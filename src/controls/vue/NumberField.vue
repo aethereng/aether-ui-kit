@@ -45,6 +45,30 @@ const props = withDefaults(
 
 const emit = defineEmits<{ 'update:modelValue': [value: number | undefined] }>()
 
+/* The input itself, which `shown` reads while the field draws. A plain variable: drawing would depend on
+   a ref, so setting one at mount would draw the field a second time, over a box that may hold a refused
+   number the user typed. */
+let box: HTMLInputElement | null = null
+function holdBox(el: unknown) {
+  box = el instanceof HTMLInputElement ? el : null
+}
+
+/* WHAT THE BOX SHOWS: the text the user typed while it reads as the number the model holds, and that
+ * number otherwise. Vue writes an input's `value` on every render as String() of what it is bound to,
+ * and String() spells a number one way: -0 as "0", 1e1 as "10", 0.10 as "0.1". Bound to the number
+ * itself, the box turned "-0" into "0" as soon as the parent took -0, and the "." and "5" typed after it
+ * made 0.5 of what the user typed as -0.5. "Reads as" is the commit's own grammar, so the text kept is
+ * one that would commit the held number; -0 and 0 are the same number to it. */
+function shown(): string {
+  if (props.modelValue === undefined) return ''
+  const text = box?.value
+  if (text !== undefined && !box?.validity.badInput) {
+    const read = coerceNumberInput(text)
+    if (read.commit && read.value === props.modelValue) return text
+  }
+  return String(props.modelValue)
+}
+
 /* Commits only on a COMPLETE number, or on a genuinely emptied field. An in-progress keystroke is
    left alone rather than written back. */
 function onInput(e: Event) {
@@ -54,13 +78,14 @@ function onInput(e: Event) {
 }
 
 /* ON COMMIT: ENTER, OR LEAVING THE FIELD. While the user types nothing moves under the caret, and an
- * unfinished "1." stays as typed. When the user commits, the box is set back to `modelValue` once the
- * parent has had its turn: a parent that accepted has already moved it there, and one that refused, or
- * answered with a value it already held, leaves the box on a number the model does not hold. A number
- * left unfinished ("1.", "-") has no value to commit, so it goes back to the model's too. */
+ * unfinished "1." stays as typed. When the user commits, the box is set to what `shown` gives once the
+ * parent has had its turn: a parent that accepted holds the number typed, so the text stays as typed;
+ * one that refused, or answered with another value, leaves the box on a number the model does not hold,
+ * and the box then draws the model's. A number left unfinished ("1.", "-") has no value to commit, so it
+ * goes back to the model's too. */
 function settle(el: HTMLInputElement) {
   nextTick(() => {
-    const held = props.modelValue === undefined ? '' : String(props.modelValue)
+    const held = shown()
     if (el.value !== held || el.validity.badInput) el.value = held
   })
 }
@@ -76,8 +101,9 @@ function onBlur(e: FocusEvent) {
 <template>
   <div class="aether-numberfield" :class="{ 'aether-numberfield--disabled': disabled }">
     <input
+      :ref="holdBox"
       type="number"
-      :value="modelValue"
+      :value="shown()"
       :min="min"
       :max="max"
       :step="numberStep({ step: props.step, precision: props.precision })"

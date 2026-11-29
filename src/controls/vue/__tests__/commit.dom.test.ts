@@ -191,3 +191,133 @@ describe('NumberField commits on Enter or on leaving the box', () => {
     w.unmount()
   })
 })
+
+/* A parent that takes every number, as `v-model` does, so each commit comes back to the field as its
+ * new `modelValue`. Keys go in one at a time: the box's text grows by one key, and a text that is not
+ * yet a number ("-", "-0.", "1e") reads back as '' with badInput set, as a browser reports it. Each
+ * key says which of the two it is. Before each key the box holds what the field left there, so a
+ * field that rewrites its own box is seen by the key that follows. */
+describe('NumberField keeps the text typed while it reads as the number held', () => {
+  function mountTaking(modelValue: number | undefined) {
+    const asked: Array<number | undefined> = []
+    const w = mount(NumberField, {
+      props: {
+        modelValue,
+        'onUpdate:modelValue': (v: number | undefined) => {
+          asked.push(v)
+          void w.setProps({ modelValue: v })
+        },
+      },
+      attachTo: document.body,
+    })
+    const el = w.get('input').element as HTMLInputElement
+    el.focus()
+    let text = el.value
+    let unfinishedLast = false
+    async function key(k: string, unfinished = false) {
+      if (!(unfinishedLast && el.value === '')) text = el.value
+      text += k
+      unfinishedLast = unfinished
+      Object.defineProperty(el, 'validity', { value: { badInput: unfinished }, configurable: true })
+      el.value = unfinished ? '' : text
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+      await settled()
+    }
+    async function clear() {
+      Object.defineProperty(el, 'validity', { value: { badInput: false }, configurable: true })
+      el.value = ''
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+      await settled()
+      text = ''
+      unfinishedLast = false
+    }
+    return { w, el, asked, key, clear }
+  }
+
+  it('commits -0.5 typed key by key, and the box reads -0.5', async () => {
+    const { w, el, asked, key, clear } = mountTaking(6)
+    await clear()
+    await key('-', true)
+    await key('0')
+    expect(el.value).toBe('-0')
+    await key('.', true)
+    await key('5')
+    expect(asked.at(-1)).toBe(-0.5)
+    expect(w.props('modelValue')).toBe(-0.5)
+    expect(el.value).toBe('-0.5')
+    w.unmount()
+  })
+
+  it('keeps -0 as typed, through Enter and leaving the box', async () => {
+    const { w, el, asked, key, clear } = mountTaking(6)
+    await clear()
+    await key('-', true)
+    await key('0')
+    expect(Object.is(asked.at(-1), -0)).toBe(true)
+    expect(el.value).toBe('-0')
+    await w.get('input').trigger('keydown.enter')
+    await settled()
+    expect(el.value).toBe('-0')
+    el.blur()
+    await settled()
+    expect(el.value).toBe('-0')
+    w.unmount()
+  })
+
+  it('keeps 1e1 as typed, so the next key adds to what the user sees', async () => {
+    const { w, el, asked, key, clear } = mountTaking(6)
+    await clear()
+    await key('1')
+    await key('e', true)
+    await key('1')
+    expect(asked.at(-1)).toBe(10)
+    expect(el.value).toBe('1e1')
+    await key('0')
+    expect(asked.at(-1)).toBe(1e10)
+    expect(el.value).toBe('1e10')
+    w.unmount()
+  })
+
+  it('keeps 0.10 as typed on Enter and on leaving the box, holding 0.1', async () => {
+    const { w, el, key, clear } = mountTaking(6)
+    await clear()
+    await key('0')
+    await key('.', true)
+    await key('1')
+    await key('0')
+    expect(w.props('modelValue')).toBe(0.1)
+    expect(el.value).toBe('0.10')
+    await w.get('input').trigger('keydown.enter')
+    await settled()
+    expect(el.value).toBe('0.10')
+    el.blur()
+    await settled()
+    expect(el.value).toBe('0.10')
+    w.unmount()
+  })
+
+  it('commits nothing for a bad entry and draws the held number on leaving the box', async () => {
+    const { w, el, asked, key, clear } = mountTaking(6)
+    await clear()
+    await key('1')
+    await key('e', true)
+    expect(asked).toEqual([undefined, 1])
+    el.blur()
+    await settled()
+    expect(el.value).toBe('1')
+    w.unmount()
+  })
+
+  it('draws a new number from the parent over the text typed', async () => {
+    const { w, el, key, clear } = mountTaking(6)
+    await clear()
+    await key('1')
+    await key('e', true)
+    await key('1')
+    expect(el.value).toBe('1e1')
+    await w.setProps({ modelValue: 3 })
+    await settled()
+    expect(el.value).toBe('3')
+    w.unmount()
+  })
+})

@@ -3,6 +3,18 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
+## 0.30.0
+
+NumberField keeps the text typed while that text reads as the number its parent holds.
+
+### Controls
+
+- **NumberField** (0bfc1a0): the box shows the text the user typed while that text, read by the commit's own grammar, gives the
+  number the parent holds, and the number otherwise; the commit on Enter or on leaving the box reads it by the same rule. Under a
+  `v-model` parent the box turned "-0" into "0" as the parent took -0, so "-0.5" typed key by key committed 0.5, and "1e1" became
+  "10" under the caret. Typed key by key, "-0.5" commits -0.5, and "-0", "1e1" and "0.10" stay as typed. A refused, unfinished or
+  replaced number draws the number the parent holds.
+
 ## 0.29.0
 
 Opening a gesture no longer hashes the whole store, Disclosure's header draws 44px under either box-sizing reset, and the repository's

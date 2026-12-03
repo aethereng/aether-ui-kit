@@ -148,6 +148,14 @@ name is kept as an alias.
   every 60 ms. The input fires `input` and `change` as before; the arrow keys are unchanged; a disabled field shows no arrows.
   No arrows are drawn under a coarse pointer, where the browser drew none.
 
+### New parts
+
+- **StepControl** (`controls/step-control`): steps in order, one at a time. Back, a dot per step, the count and Next, built on
+  RadioGroup's dots and on Button. Back is disabled on the first step and Next on the last; a press that disables its own
+  button puts the focus on the chosen dot. `countLabel` words the count, "n of N" by default, and it is announced as it
+  changes. It takes no key outside its own focus. In a narrow holder the dots wrap onto further lines. Its types are
+  `StepItem` and `StepControlProps` in `controls/core`.
+
 ### Removed
 
 - **Tree** (`controls/tree`) is removed, with the parts of its core no other part used: `visibleRows`, `treeKey`,

@@ -85,6 +85,8 @@ import RecordFieldExample from './examples/RecordFieldExample.vue'
 import RecordFieldExampleSrc from './examples/RecordFieldExample.vue?raw'
 import RecordTableExample from './examples/RecordTableExample.vue'
 import RecordTableExampleSrc from './examples/RecordTableExample.vue?raw'
+import StepControlExample from './examples/StepControlExample.vue'
+import StepControlExampleSrc from './examples/StepControlExample.vue?raw'
 
 
 
@@ -453,6 +455,10 @@ function setGroup(g: Group, open: boolean) {
 
         <GSection v-else-if="c.id === 'record-table'" :meta="c" :source="RecordTableExampleSrc">
           <RecordTableExample />
+        </GSection>
+
+        <GSection v-else-if="c.id === 'step-control'" :meta="c" :source="StepControlExampleSrc">
+          <StepControlExample />
         </GSection>
       </template>
     </template>

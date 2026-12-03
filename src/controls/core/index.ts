@@ -20,6 +20,8 @@ export type {
   SliderTick,
   RadioOption,
   RadioGroupProps,
+  StepItem,
+  StepControlProps,
 } from './types'
 export type { CheckboxProps } from './types'
 

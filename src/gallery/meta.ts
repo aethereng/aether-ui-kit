@@ -86,6 +86,26 @@ export const COMPONENTS: CompMeta[] = [
     ],
   },
   {
+    id: 'step-control',
+    name: 'StepControl',
+    subpath: '@aether/ui-kit/controls/step-control',
+    group: 'Controls',
+    core: '@aether/ui-kit/controls/core',
+    blurb: 'Steps in order, one at a time: Back, a dot per step, the count, Next.',
+    detail:
+      'Steps in order, one at a time. Built on RadioGroup\'s dots and on Button: Back is disabled on the first step and Next on the last, and the dots\' arrows stop at the ends. It takes no key outside its own focus; a page that turns its steps on keys of its own does so itself. In a narrow holder the dots wrap onto further lines and the buttons and the count keep their size.',
+    props: [
+      { name: 'steps', type: 'StepItem<I>[]', note: '{ id, label }; the label names the step\'s dot' },
+      { name: 'modelValue', type: 'I', note: 'the id of the step shown; v-model' },
+      { name: 'backLabel', type: 'string', note: 'the words on Back' },
+      { name: 'nextLabel', type: 'string', note: 'the words on Next' },
+      { name: 'countLabel', type: '(n: number, total: number) => string?', note: 'the count; default "n of N"' },
+      { name: 'ariaLabel', type: 'string?', note: 'the dots\' accessible name' },
+      { name: 'disabled', type: 'boolean?', note: 'Back, the dots and Next' },
+    ],
+    emits: [{ name: 'update:modelValue', type: '[id: I]', note: 'v-model, and the only event it emits' }],
+  },
+  {
     id: 'chip',
     name: 'Chip',
     subpath: '@aether/ui-kit/controls/chip',

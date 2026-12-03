@@ -30,6 +30,28 @@ export interface RadioGroupProps<V extends string = string> {
   wrap?: boolean
 }
 
+/** One step of a StepControl: `id` is the control's value, `label` names the step's dot. */
+export type StepItem<I extends string = string> = {
+  id: I
+  label: string
+}
+
+export interface StepControlProps<I extends string = string> {
+  steps: StepItem<I>[]
+  /** The id of the step shown. */
+  modelValue: I
+  /** The words on the button to the step before. The kit never knows words. */
+  backLabel: string
+  /** The words on the button to the step after. */
+  nextLabel: string
+  /** The count between the dots and Next, from the step's place (1 for the first) and the number of
+   *  steps. Default "n of N". */
+  countLabel?: (n: number, total: number) => string
+  /** The dots' accessible name, as RadioGroup's `ariaLabel`. */
+  ariaLabel?: string
+  disabled?: boolean
+}
+
 export type ChipOption<V extends string = string> = {
   value: V
   label: string

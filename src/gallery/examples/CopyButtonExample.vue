@@ -18,7 +18,7 @@ const words = 'Combination 6: utilisation 0.92 at member 14, station 0.5, govern
 <style scoped>
 .g-cb-line {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 4px;
 }
 .g-cb-label {

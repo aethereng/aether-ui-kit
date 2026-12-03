@@ -25,6 +25,21 @@ import Badge from '@aether/ui-kit/controls/badge'
         <Badge tone="danger">1 failed</Badge>
       </div>
     </Card>
+
+    <!-- MathML, drawn by the browser: the card keeps the fraction at the line's size. -->
+    <Card>
+      <div class="g-card-cap">Share</div>
+      <p class="g-card-line">
+        Each part is
+        <math>
+          <mfrac>
+            <mi>w</mi>
+            <mi>n</mi>
+          </mfrac>
+        </math>
+        of the whole.
+      </p>
+    </Card>
   </div>
 </template>
 
@@ -54,6 +69,10 @@ import Badge from '@aether/ui-kit/controls/badge'
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   color: var(--aether-ink-soft);
+}
+.g-card-line {
+  margin: 0;
+  font-size: 13px;
 }
 .g-card-figs b {
   color: var(--aether-ink);

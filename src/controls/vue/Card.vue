@@ -39,4 +39,18 @@
   border-radius: var(--aether-radius-surface);
   padding: 12px 14px;
 }
+
+/* MathML a caller puts in a card: a `math` element, drawn by the browser, no library.
+   It already takes the text's font size. What shrinks it is the compact style the browser gives
+   math inside a line, which sets a fraction's top and bottom at about 0.7 of that size; `normal`
+   keeps them at the text's size. A formula wider than a narrow card scrolls inside its own box
+   instead of running out of the card, and the box is capped at the card's width so inline math
+   scrolls too. The y axis is hidden, not auto: a fraction's box is a few pixels shorter than its
+   line boxes, and auto would put a vertical scrollbar on it where scrollbars take room. */
+.aether-card :deep(math) {
+  math-style: normal;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
 </style>

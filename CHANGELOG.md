@@ -166,6 +166,13 @@ name is kept as an alias.
 - `inputId` puts an id on the range input, so a `<label for>` names it; Slider's attributes otherwise stay on its wrapper.
 - With none of the three, a Slider draws as before: measured pixel for pixel on the gallery's example.
 
+### Mathematics in a Card
+
+- A `math` element (MathML, drawn by the browser) inside a Card keeps a fraction's top and bottom at the text's size, where
+  math inside a line would draw them at about 0.7 of it, and a formula wider than the card scrolls inside its own box. The
+  math font is the browser's and can look smaller than the text at the same size; the kit does not know the text's font,
+  so it leaves that to the host.
+
 ### New parts
 
 - **StepControl** (`controls/step-control`): steps in order, one at a time. Back, a dot per step, the count and Next, built on

@@ -41,6 +41,17 @@ describe('Card', () => {
     expect(card).toContain('padding: 12px 14px')
     expect(disc).toContain('padding: 12px 14px')
   })
+
+  it('keeps MathML inside it at the text’s size and inside its width', () => {
+    /* Read from source like the rules above: jsdom draws no MathML and lays nothing out. In Chrome,
+     * a fraction inside a line of 13.5px text drew its top and bottom at 9.9px without
+     * `math-style: normal`, and a long formula ran past a 160px card without the overflow. */
+    const src = readFileSync(resolve(__dirname, '../Card.vue'), 'utf8')
+    const rule = /\.aether-card :deep\(math\) \{([^}]*)\}/.exec(src)
+    expect(rule, 'no rule for math inside the card').not.toBeNull()
+    const decls = rule![1]!.split(';').map((d) => d.trim()).filter(Boolean)
+    expect(decls).toEqual(['math-style: normal', 'max-inline-size: 100%', 'overflow-x: auto', 'overflow-y: hidden'])
+  })
 })
 
 describe('Spinner', () => {

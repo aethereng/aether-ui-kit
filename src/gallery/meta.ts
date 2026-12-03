@@ -259,7 +259,7 @@ export const COMPONENTS: CompMeta[] = [
     group: 'Controls',
     blurb: 'A panel surface: bordered, padded, holds content and does nothing.',
     detail:
-      'A bordered, padded surface that holds content and does nothing else. Static by design: no click, no state. Override padding at the call site for a denser or roomier box.',
+      'A bordered, padded surface that holds content and does nothing else. Static by design: no click, no state. Override padding at the call site for a denser or roomier box. A `math` element inside it (MathML, no library) keeps a fraction at the text\'s size and scrolls when wider than the card.',
     props: [],
     emits: [],
     slots: [{ name: 'default', type: 'no props', note: 'what the card holds' }],

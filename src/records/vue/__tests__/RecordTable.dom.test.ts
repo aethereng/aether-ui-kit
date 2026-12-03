@@ -786,5 +786,7 @@ describe('RecordTable: the rules jsdom does not apply', () => {
     const words = declared(sheet, '.aether-record-table__issue')
     expect(words.display).toBe('inline-block')
     expect(words['margin-top']).toBe('0px')
+    // its own width, so the column holds the words rather than letting them run under the next one
+    expect(words.width).toBe('max-content')
   })
 })

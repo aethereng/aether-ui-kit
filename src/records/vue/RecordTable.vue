@@ -482,6 +482,10 @@ watch(() => props.openId, bringIn)
 .aether-record-table__issue {
   display: inline-block;
   margin: 0 0 0 8px;
+  /* Its own width, up to 22em, so the column grows to hold the words and a narrow table scrolls. Sized
+     by the cell instead, the words took the whole cell beside a box on the same line and ran under
+     the next column. */
+  width: max-content;
   max-width: 22em;
   white-space: normal;
   color: var(--aether-tone-danger);

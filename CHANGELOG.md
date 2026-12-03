@@ -18,8 +18,7 @@ name is kept as an alias.
   `--aether-transport-*` are `.aether-player*` and `--aether-player-*`; `.aether-overlay*`, `--aether-overlay-*` and its keyframes
   are `.aether-progress-overlay*` and `--aether-progress-overlay-*`; `.aether-graph*` and `--aether-graph-label-scale` are
   `.aether-network-graph*` and `--aether-network-graph-label-scale`.
-- `ButtonProps` now lists all seven props; it named three, so state typed against it could not pass `danger`, `title`,
-  `labelHidden` or `fill`.
+- `ButtonProps` now lists every prop Button takes; it named three, so state typed against it could not pass the rest.
 
 ### Seg is RadioGroup
 
@@ -87,6 +86,29 @@ name is kept as an alias.
 - **Tree** (`controls/tree`) is removed, with the parts of its core no other part used: `visibleRows`, `treeKey`,
   `ancestorIds`, `isExpandable`, `TreeNode`, `TreeRow` and `TreeKeyResult` leave `controls/core`. An app that draws a tree
   keeps its own. `typeahead` stays in `controls/core`, beside Menu's keyboard model.
+- **Button**: `fill` is removed from the component and from `ButtonProps`, with the class `aether-button--fill`. Pass
+  nothing; a `tone="danger"` Button is drawn as an edge and ink in rose.
+- **Checkbox**: `size` is removed from the component and from `CheckboxProps`. Pass nothing; the key is 16px a side.
+  `checkboxLengths` stays in `controls/core`.
+- **TextField**: `maxRows` is removed. Pass nothing; an `autogrow` field grows to 8 rows and then scrolls.
+- **Tooltip**: `delay` and `disabled` are removed. Pass nothing; the hover delay is 400 ms. A trigger that should show no
+  tip is drawn without a Tooltip, or with an empty `text`, which opens nothing.
+- **Toast**: `duration` is removed. Pass nothing; a message clears itself after 1700 ms.
+- **SearchField**: `ariaLabel`, `clearLabel` and `disabled` are removed, with the class `aether-search--disabled`, and so is
+  the `clear` event. The input is named by its `placeholder` and the clear button by "Clear search"; an app that acted on
+  `clear` acts on its `v-model` becoming ''.
+- **FilterRail**: `clearLabel` is removed. Pass nothing; the clear button reads "clear".
+- **RecordField**: `summary` is removed. Pass nothing; a `summary` field shows the count of entries a list holds, None for
+  no value, or the value as JSON.
+- **RecordTable**: the `changed` event is removed. An app words the step of a change in its `run`, which is given the
+  field and the values.
+- **NetworkGraph**: `projection`, `minZoom` and `maxZoom` are removed, and so are the `nodeClick` and `dragEnd` events.
+  Pass nothing; positions are drawn by their first two axes (`ortho2d`) and the scale stays between 0.25 and 6. An app
+  that needs a press on a node listens to `nodeDown`. `iso3d` leaves `viz/core`: only `projection` drew with it.
+- **PropertyEditor**: the `reference` and `placement` slots are removed. A field of either type shows its value as
+  read-only text: a reference as its string, a placement as JSON.
+- **DateField**: `disabled` is removed, with the class `aether-datefield--disabled`. Pass nothing; the field is always
+  live.
 
 ## 0.30.0
 

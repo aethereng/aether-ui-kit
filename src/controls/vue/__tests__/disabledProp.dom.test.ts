@@ -1,13 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils'
-import { nextTick } from 'vue'
-import DateField from '../DateField.vue'
-import SearchField from '../SearchField.vue'
 import Player from '../Player.vue'
 import ChatPanel from '../ChatPanel.vue'
 import { declared, stylesOf } from '../../../__tests__/sfcRules'
 
-/* DateField, SearchField, Player and ChatPanel take a `disabled` prop. Disabled reads as the kit's other
+/* Player and ChatPanel take a `disabled` prop. Disabled reads as the kit's other
  * disabled controls do (dimmed by the one opacity Switch declares), cannot be focused, and sends nothing.
  *
  * "Cannot be focused" is asserted of EVERY input, button and textarea the component draws, found by what
@@ -28,88 +25,6 @@ function opacityOf(el: Element): number {
   const raw = getComputedStyle(el).opacity
   return raw === '' ? 1 : parseFloat(raw)
 }
-
-describe('DateField: disabled', () => {
-  stylesOf('controls/vue/DateField.vue')
-  const mountDate = (disabled: boolean) => mount(DateField, { props: { modelValue: '2026-08-18', disabled }, attachTo: document.body })
-
-  it('disables the date input and the picker button, and a live one disables neither', () => {
-    const live = mountDate(false)
-    const off = mountDate(true)
-    expect(partsOf(live).length, 'precondition: the input and the trigger').toBe(2)
-    expect(partsOf(live).filter((p) => p.matches(':disabled'))).toEqual([])
-    expect(partsOf(off).filter((p) => !p.matches(':disabled'))).toEqual([])
-  })
-
-  it('is dimmed as the other disabled controls are, on the box a reader sees', () => {
-    const live = mountDate(false)
-    const off = mountDate(true)
-    expect(reference, 'precondition: the reference dims').toBeLessThan(1)
-    expect(opacityOf(live.element)).toBe(1)
-    expect(opacityOf(off.element)).toBe(reference)
-  })
-
-  it('cannot be focused, and the picker does not open from its button', async () => {
-    const off = mountDate(true)
-    for (const part of partsOf(off)) {
-      part.focus()
-      expect(document.activeElement, part.className).not.toBe(part)
-    }
-    ;(off.get('.aether-datefield__trigger').element as HTMLElement).click()
-    await nextTick()
-    expect(off.find('[role="dialog"]').exists()).toBe(false)
-  })
-
-  it('opens from its button when live, which is what the disabled one is compared against', async () => {
-    const live = mountDate(false)
-    await live.get('.aether-datefield__trigger').trigger('click')
-    expect(live.find('[role="dialog"]').exists()).toBe(true)
-  })
-
-  it('closes a picker that is open when it turns disabled', async () => {
-    const w = mountDate(false)
-    await w.get('.aether-datefield__trigger').trigger('click')
-    expect(w.find('[role="dialog"]').exists(), 'precondition: open').toBe(true)
-    await w.setProps({ disabled: true })
-    expect(w.find('[role="dialog"]').exists()).toBe(false)
-  })
-})
-
-describe('SearchField: disabled', () => {
-  stylesOf('controls/vue/SearchField.vue')
-  const mountSearch = (disabled: boolean) => mount(SearchField, { props: { modelValue: 'beam', disabled }, attachTo: document.body })
-
-  it('disables the input and the clear button, and a live one disables neither', () => {
-    const live = mountSearch(false)
-    const off = mountSearch(true)
-    expect(partsOf(live).length, 'precondition: the input and the clear button').toBe(2)
-    expect(partsOf(live).filter((p) => p.matches(':disabled'))).toEqual([])
-    expect(partsOf(off).filter((p) => !p.matches(':disabled'))).toEqual([])
-  })
-
-  it('is dimmed as the other disabled controls are, and a live one is not', () => {
-    expect(opacityOf(mountSearch(false).element)).toBe(1)
-    expect(opacityOf(mountSearch(true).element)).toBe(reference)
-  })
-
-  it('cannot be focused or cleared', () => {
-    const off = mountSearch(true)
-    for (const part of partsOf(off)) {
-      part.focus()
-      expect(document.activeElement, part.tagName).not.toBe(part)
-    }
-    ;(off.get('.aether-search__clear').element as HTMLElement).click()
-    expect(off.emitted('update:modelValue')).toBeUndefined()
-    expect(off.emitted('clear')).toBeUndefined()
-  })
-
-  it('clears when live, which is what the disabled one is compared against', () => {
-    const live = mountSearch(false)
-    ;(live.get('.aether-search__clear').element as HTMLElement).click()
-    expect(live.emitted('update:modelValue')![0]).toEqual([''])
-    expect(live.emitted('clear')).toHaveLength(1)
-  })
-})
 
 describe('Player: disabled', () => {
   stylesOf('controls/vue/Player.vue')

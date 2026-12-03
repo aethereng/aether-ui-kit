@@ -43,7 +43,7 @@ describe('the overlays degrade instead of throwing where the platform APIs are a
 
   it('Tooltip shows without showPopover', async () => {
     const w = mount(Tooltip, {
-      props: { text: 'Suppress this coupling', delay: 0 },
+      props: { text: 'Suppress this coupling' },
       slots: { default: '<button aria-label="Suppress">x</button>' },
       attachTo: document.body,
     })
@@ -195,17 +195,6 @@ describe('Tooltip: the description it does and does not add', () => {
     })
     await w.vm.$nextTick()
     expect(w.get('button').attributes('aria-describedby')).toBeUndefined()
-    w.unmount()
-  })
-
-  it('stays shut when disabled', async () => {
-    const w = mount(Tooltip, {
-      props: { text: 'Nope', disabled: true, delay: 0 },
-      slots: { default: '<button>x</button>' },
-      attachTo: document.body,
-    })
-    await w.get('span').trigger('focusin')
-    expect(w.get('[role="tooltip"]').classes()).not.toContain('is-open')
     w.unmount()
   })
 })

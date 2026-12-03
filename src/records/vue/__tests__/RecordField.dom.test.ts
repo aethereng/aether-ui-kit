@@ -154,11 +154,10 @@ describe('a table of entries', () => {
 })
 
 describe('a summary, a free text and JSON', () => {
-  it("shows the app's line and edits the value as text in the stored unit", async () => {
-    const w = field('outline', [[0, 0, 0]], { summary: 'One corner' }, SHELVES, 'wall')
-    expect(w.find('[data-summary="outline"]').text()).toBe('One corner')
+  it('shows the count of entries a list holds and edits the value as text in the stored unit', async () => {
+    const w = field('outline', [[0, 0, 0], [1, 0, 0]], {}, SHELVES, 'wall')
+    expect(w.find('[data-summary="outline"]').text()).toBe('2 entries')
     expect(w.find('.aether-disclosure, [aria-expanded]').text()).toContain('Edit as text, in m')
-    expect(field('outline', [[0, 0, 0], [1, 0, 0]], {}, SHELVES, 'wall').find('[data-summary]').text(), 'no line given').toBe('2 entries')
   })
 
   it('gives a free text trimmed, and a blank as null', async () => {
@@ -352,7 +351,7 @@ describe('what a field shows and gives as the app and the person change it', () 
     expect(given(w)).toEqual([null])
   })
 
-  it('shows None for a summary with no value and no line, its refusal in the danger tone, and the heads of its table', () => {
+  it('shows None for a summary with no value, its refusal in the danger tone, and the heads of its table', () => {
     expect(field('outline', null, {}, SHELVES, 'wall').find('[data-summary]').text()).toBe('None')
     expect(field('size', 1, { issue: 'Too small' }).find('.aether-record-field__refusal').classes()).toContain('tone-danger')
     const heads = field('layers', []).findAll('th[scope="col"]').map((h) => h.text())

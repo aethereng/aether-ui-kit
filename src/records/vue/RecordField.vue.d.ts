@@ -5,7 +5,6 @@ type __VLS_Props = {
     value: Json | undefined;
     units?: Units;
     issue?: string;
-    summary?: string;
     placeholder?: Json;
 };
 /** Gives what is typed and not yet given. */
@@ -24,7 +23,6 @@ declare const _default: import("vue").DefineComponent<__VLS_Props, {
     onRestored?: (() => any) | undefined;
 }>, {
     placeholder: Json;
-    summary: string;
     units: Units;
     issue: string;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;

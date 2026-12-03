@@ -46,7 +46,6 @@ async function paste(c: DOMWrapper<Element>, text: string): Promise<boolean> {
   await nextTick()
   return event.defaultPrevented
 }
-const changed = (w: VueWrapper) => (w.emitted('changed') ?? []).map(([column, values, pasted]) => [(column as TableColumn).key, (values as RowValue[]).map((v) => v.id), pasted])
 
 afterEach(() => {
   document.body.innerHTML = ''
@@ -533,11 +532,10 @@ describe('what the table shows', () => {
 })
 
 describe('a cell changed', () => {
-  it('gives a number left to its row as the record stores it, once, and tells the change', async () => {
+  it('gives a number left to its row as the record stores it, once', async () => {
     const { w, runs } = table(PARTS, parts())
     await give(cell(w, 'p1:size'), '20')
     expect(runs).toEqual([{ field: 'size', values: [{ id: 'p1', value: 0.02 }] }])
-    expect(changed(w)).toEqual([['size', ['p1'], false]])
     await give(cell(w, 'p2:size'), '20')
     await give(cell(w, 'p3:size'), '30')
     expect(runs.length, 'a cell left as it shows gives nothing').toBe(1)
@@ -625,7 +623,6 @@ describe('a cell changed', () => {
     await tick(w, 'p1', 'p2')
     await give(cell(w, 'p1:size'), '98')
     expect(issueOf(w, 'p1:size')).toBe('Refused for p2: Too large')
-    expect(w.emitted('changed'), 'nothing told').toBeUndefined()
   })
 })
 
@@ -700,7 +697,6 @@ describe('lines pasted into a cell', () => {
         ],
       },
     ])
-    expect(changed(w)).toEqual([['at.z', ['p2', 'p3'], true]])
     expect(await paste(cell(w, 'p1:size'), '5'), 'one line').toBe(false)
     expect(runs.length).toBe(1)
   })

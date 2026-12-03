@@ -2,7 +2,7 @@ import type { Json, Schema } from '../../verbs';
 /**
  * How the form shows a value that is not one number, one choice or one flag: three numbers x, y, z (`vector`); a set of
  * switches, over an object of flags or a list of names (`switches`); a list of objects as a table, one row per entry
- * (`rows`); a line of what the value holds, given by the app (`summary`); JSON text (`json`); free text (`text`). A field
+ * (`rows`); a line of what the value holds (`summary`); JSON text (`json`); free text (`text`). A field
  * whose control is the app's own is `app`: the kit's field draws nothing for it, and the app's form draws its control.
  */
 export type Control = 'vector' | 'switches' | 'rows' | 'summary' | 'json' | 'text' | 'app';

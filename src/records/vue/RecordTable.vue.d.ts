@@ -27,11 +27,9 @@ type __VLS_PublicProps = __VLS_Props & {
 };
 declare const _default: import("vue").DefineComponent<__VLS_PublicProps, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
     open: (id: string) => any;
-    changed: (column: TableColumn, values: RowValue[], pasted: boolean) => any;
     "update:ticked": (value: ReadonlySet<string>) => any;
 }, string, import("vue").PublicProps, Readonly<__VLS_PublicProps> & Readonly<{
     onOpen?: ((id: string) => any) | undefined;
-    onChanged?: ((column: TableColumn, values: RowValue[], pasted: boolean) => any) | undefined;
     "onUpdate:ticked"?: ((value: ReadonlySet<string>) => any) | undefined;
 }>, {
     empty: string;

@@ -15,15 +15,13 @@
  * you want for "Copied", "Queued", "Saved". */
 import { ref, watch, onBeforeUnmount } from 'vue'
 
-const props = withDefaults(
-  defineProps<{
-    /** The message. Empty string = hidden. */
-    modelValue: string
-    /** How long it stays up, in ms. */
-    duration?: number
-  }>(),
-  { duration: 1700 },
-)
+const props = defineProps<{
+  /** The message. Empty string = hidden. */
+  modelValue: string
+}>()
+
+/** How long it stays up, in ms. */
+const DURATION = 1700
 
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
@@ -41,7 +39,7 @@ watch(
     // re-trigger on a REPLACEMENT message too, not just on first show
     on.value = false
     requestAnimationFrame(() => { if (props.modelValue) on.value = true })
-    timer = setTimeout(() => emit('update:modelValue', ''), props.duration)
+    timer = setTimeout(() => emit('update:modelValue', ''), DURATION)
   },
   { immediate: true },
 )

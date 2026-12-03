@@ -11,8 +11,8 @@ import Tooltip from '../Tooltip.vue'
 
 const WORDS = 'Utilisation 0.92 at member 14'
 
-const mountTip = (delay = 400, slot = '<span data-t tabindex="0">Utilisation 0.92</span>') =>
-  mount(Tooltip, { props: { text: WORDS, delay }, slots: { default: slot }, attachTo: document.body })
+const mountTip = (slot = '<span data-t tabindex="0">Utilisation 0.92</span>') =>
+  mount(Tooltip, { props: { text: WORDS }, slots: { default: slot }, attachTo: document.body })
 
 type W = ReturnType<typeof mountTip>
 const isOpen = (w: W) => w.get('[role="tooltip"]').classes().includes('is-open')
@@ -39,12 +39,13 @@ const label = (w: W) => w.get('[data-t]').element
 
 afterEach(() => {
   document.body.innerHTML = ''
+  vi.useRealTimers()
   vi.restoreAllMocks()
 })
 
 describe('a tap opens a tooltip and a second tap closes it', () => {
   it('a tap on a label opens the tip at once, without the hover dwell', async () => {
-    const w = mountTip(400)
+    const w = mountTip()
     await press(w, label(w), 'touch')
     expect(isOpen(w)).toBe(true)
     w.unmount()
@@ -77,9 +78,11 @@ describe('a tap opens a tooltip and a second tap closes it', () => {
   })
 
   it('a touch pointer resting on the trigger opens nothing, however long (there is no hover on a finger)', async () => {
-    const w = mountTip(5)
+    vi.useFakeTimers()
+    const w = mountTip()
     await anchor(w).trigger('pointerenter', { pointerType: 'touch' })
-    await new Promise((r) => setTimeout(r, 30))
+    vi.advanceTimersByTime(4000) // ten times the hover dwell
+    await w.vm.$nextTick()
     expect(isOpen(w)).toBe(false)
     w.unmount()
   })
@@ -176,25 +179,14 @@ describe('what a tap does not open', () => {
   })
 
   it('a pen is a hovering pointer: its press toggles nothing, and its hover still opens after the dwell', async () => {
-    const w = mountTip(5)
+    vi.useFakeTimers()
+    const w = mountTip()
     await press(w, label(w), 'pen')
     expect(isOpen(w)).toBe(false)
     await anchor(w).trigger('pointerenter', { pointerType: 'pen' })
-    await new Promise((r) => setTimeout(r, 30))
+    vi.advanceTimersByTime(400) // the hover dwell
+    await w.vm.$nextTick()
     expect(isOpen(w)).toBe(true)
-    w.unmount()
-  })
-
-  it('a disabled tooltip opens nothing on a tap, and leaves no listeners to close', async () => {
-    const add = vi.spyOn(document, 'addEventListener')
-    const w = mount(Tooltip, {
-      props: { text: WORDS, disabled: true },
-      slots: { default: '<span data-t tabindex="0">label</span>' },
-      attachTo: document.body,
-    })
-    await press(w, label(w), 'touch')
-    expect(isOpen(w)).toBe(false)
-    expect(add.mock.calls.filter((c) => c[0] === 'pointerdown' || c[0] === 'keydown').length).toBe(0)
     w.unmount()
   })
 })

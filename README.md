@@ -236,7 +236,7 @@ have no border to sit inside, and their labels stay exactly where `'above'` puts
 
 | label moves inside | unchanged |
 |---|---|
-| `text` · `textarea` · `number` · `date` · `select` | `range` (a track and a read-out) · `boolean` (a pill switch) · `enum` with `variant: 'buttons'` (a button group) · `reference` and `placement` (**you** supply the widget through a slot) |
+| `text` · `textarea` · `number` · `date` · `select` | `range` (a track and a read-out) · `boolean` (a pill switch) · `enum` with `variant: 'buttons'` (a button group) · `reference` and `placement` (the value, read only) |
 
 The label is permanent, not animated: it does not rest in the value's place and rise on focus.
 `placeholder` is a real `FieldDescriptor` field, and the CSS-only floating behaviour needs
@@ -361,8 +361,8 @@ A field whose control is the app's own is declared `control: 'app'`: `formFields
 form draws it. The verbs a change calls stay the app's.
 
 `records/field` is `RecordField.vue`, one field of a form. It takes a `field` (a `FieldView` from `formFields`), the
-`value` the record holds, the app's `units`, an `issue` to show beside it, and for a `summary` field the app's line of what
-the value holds. It emits `commit` with the value when the field is left or Enter is pressed, and only where the value
+`value` the record holds, the app's `units` and an `issue` to show beside it. It emits `commit` with the value when the
+field is left or Enter is pressed, and only where the value
 differs from the record's; `invalid` with the words for text it cannot read; `open` with the id a choice of another
 record links to; and `restored` when Escape puts back a value typed and not given. With nothing typed, Escape goes on to
 whatever holds the form. A refusal is announced as it appears, and its control is marked invalid and described by it.
@@ -381,8 +381,7 @@ function that takes the values a change gives a field, one per row, and answers 
 and the words of its refusal. A cell's value is given when the cell is left or Enter is pressed, and Escape puts the cell
 back as the record holds it. A change in a ticked row goes to every ticked row, and lines pasted into a cell go one to a
 row from there down, each as one `run`; where a change cannot go to every row, nothing runs and the reason is shown
-beside the cell. It emits `open` with the id of a row whose id is clicked, and `changed` with the column, the values and
-whether they were pasted, for the words of the app's step. `ticked` is a `v-model` the app may hold. A free-text column
+beside the cell. It emits `open` with the id of a row whose id is clicked. `ticked` is a `v-model` the app may hold. A free-text column
 is edited in its cells unless the app sets `textEdited` to false, which shows it as text. A field's declared `options`, `groups` and
 `blank` give a cell its words and its choices. From 100 rows on, only the rows in sight and a screenful each side are drawn,
 the rest a gap of their height; a cell scrolled out of them is left first, which gives what is typed in it. The table has no name of its

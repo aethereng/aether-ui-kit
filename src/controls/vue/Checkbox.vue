@@ -34,7 +34,6 @@ const props = withDefaults(defineProps<CheckboxProps>(), {
   mixed: false,
   disabled: false,
   label: undefined,
-  size: 16,
 })
 
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
@@ -50,16 +49,15 @@ const slots = defineSlots<{
 
 const drawn = computed(() => checkState(props.modelValue, props.mixed))
 
-const lengths = computed(() => {
-  const l = checkboxLengths(props.size)
-  return {
-    '--side': `${l.side}px`,
-    '--radius': `${l.radius}px`,
-    '--dot': `${l.dot}px`,
-    '--bar-width': `${l.barWidth}px`,
-    '--bar-height': `${l.barHeight}px`,
-  }
-})
+/** The key is 16px a side. */
+const keyLengths = checkboxLengths(16)
+const lengths = {
+  '--side': `${keyLengths.side}px`,
+  '--radius': `${keyLengths.radius}px`,
+  '--dot': `${keyLengths.dot}px`,
+  '--bar-width': `${keyLengths.barWidth}px`,
+  '--bar-height': `${keyLengths.barHeight}px`,
+}
 
 function press() {
   if (!props.disabled) emit('update:modelValue', nextChecked(props.modelValue, props.mixed))

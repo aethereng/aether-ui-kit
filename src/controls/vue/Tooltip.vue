@@ -29,13 +29,13 @@ const props = withDefaults(
      *  keyboard and awkward to reach by touch. Anything interactive belongs in a Menu or a Dialog. */
     text: string
     placement?: 'top' | 'bottom' | 'left' | 'right'
-    /** Dwell before showing on hover, in ms. Fine pointer only: keyboard focus shows immediately, because a
-     *  keyboard user has already committed by landing on the control, and a tap shows immediately too. */
-    delay?: number
-    disabled?: boolean
   }>(),
-  { placement: 'bottom', delay: 400, disabled: false },
+  { placement: 'bottom' },
 )
+
+/** Dwell before showing on hover, in ms. Fine pointer only: keyboard focus shows immediately, because a
+ *  keyboard user has already committed by landing on the control, and a tap shows immediately too. */
+const DELAY = 400
 
 const tip = ref<HTMLElement | null>(null)
 const anchor = ref<HTMLElement | null>(null)
@@ -71,7 +71,7 @@ function clear() {
 
 function show() {
   clear()
-  if (props.disabled || !props.text) return
+  if (!props.text) return
   const el = tip.value
   if (!el || shown.value) return
   if (supportsPopover) el.showPopover()
@@ -91,7 +91,7 @@ function hide() {
 
 function showAfterDelay() {
   clear()
-  timer = setTimeout(show, props.delay)
+  timer = setTimeout(show, DELAY)
 }
 
 /* The pointer's own answer, per event, rather than a media query: a touch laptop's finger is a touch

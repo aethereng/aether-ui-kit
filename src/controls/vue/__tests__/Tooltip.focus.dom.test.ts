@@ -9,7 +9,7 @@ import Tooltip from '../Tooltip.vue'
 
 const mountTip = () =>
   mount(Tooltip, {
-    props: { text: 'Start a new conversation', delay: 0 },
+    props: { text: 'Start a new conversation' },
     slots: { default: '<button>New conversation</button>' },
     attachTo: document.body,
   })
@@ -77,7 +77,7 @@ const mountControlled = () => {
   const off = ref(false)
   const extra = ref(false)
   const w = mount(Tooltip, {
-    props: { text: 'Start a new conversation', delay: 0 },
+    props: { text: 'Start a new conversation' },
     slots: {
       default: () => [
         present.value ? h('button', { disabled: off.value }, 'New conversation') : null,
@@ -132,8 +132,11 @@ describe('a keyboard-opened tip closes when its trigger goes away while focused'
 
   it('negative arm: a pointer-opened tip is not closed by a change to its trigger while focus is elsewhere', async () => {
     const { w, extra } = mountControlled()
+    vi.useFakeTimers()
     await w.get('span').trigger('pointerenter')
-    await new Promise((r) => setTimeout(r, 5))
+    vi.advanceTimersByTime(400) // the hover dwell
+    vi.useRealTimers()
+    await w.vm.$nextTick()
     expect(isOpen(w)).toBe(true)
     extra.value = true
     await flushPromises()

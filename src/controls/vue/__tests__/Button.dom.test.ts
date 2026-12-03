@@ -156,29 +156,6 @@ describe('Button: the layout hook is a class, not a prop', () => {
   })
 })
 
-describe('Button: the filled destructive variant', () => {
-  it('fills only with the danger tone', () => {
-    /* `fill` is not a general "make it solid" switch. On its own it must do nothing, or it becomes
-     * the open style hook the variant set exists to avoid. */
-    for (const tone of [undefined, 'primary', 'warning'] as const) {
-      const w = mount(Button, { props: { label: 'Save', tone, fill: true } })
-      expect(w.classes()).not.toContain('aether-button--fill')
-      w.unmount()
-    }
-
-    const both = mount(Button, { props: { label: 'Delete', tone: 'danger', fill: true } })
-    expect(both.classes()).toContain('aether-button--fill')
-    expect(both.classes()).toContain('aether-button--danger')
-    both.unmount()
-  })
-
-  it('is outline by default, so a filled destructive button stays a deliberate choice', () => {
-    const w = mount(Button, { props: { label: 'Delete', tone: 'danger' } })
-    expect(w.classes()).not.toContain('aether-button--fill')
-    w.unmount()
-  })
-})
-
 describe('Button count', () => {
   /* A chip in a row that counts what it selects or opens: the count before its words, read first in the name. */
   it('draws the count before the label, and names the button by both', () => {

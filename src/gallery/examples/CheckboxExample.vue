@@ -19,7 +19,6 @@ function setAll(on: boolean) {
 }
 
 const locked = ref(true)
-const large = ref(true)
 </script>
 
 <template>
@@ -31,14 +30,12 @@ const large = ref(true)
       <Checkbox v-model="locked" disabled>Boundaries, locked by the map</Checkbox>
     </div>
 
-    <!-- Off, on and partly on at each size. `label` names a key with no words beside it. -->
-    <div v-for="size in [16, 20, 24]" :key="size" class="g-cb-sizes">
-      <Checkbox :model-value="false" :size="size" :label="`Off at ${size}px`" />
-      <Checkbox :model-value="true" :size="size" :label="`On at ${size}px`" />
-      <Checkbox :model-value="false" mixed :size="size" :label="`Partly on at ${size}px`" />
+    <!-- Off, on and partly on. `label` names a key with no words beside it. -->
+    <div class="g-cb-keys">
+      <Checkbox :model-value="false" label="Off" />
+      <Checkbox :model-value="true" label="On" />
+      <Checkbox :model-value="false" mixed label="Partly on" />
     </div>
-
-    <Checkbox v-model="large" :size="20">Twenty pixels, with its label</Checkbox>
 
     <code class="g-ex-state">{{ onCount }} of {{ layers.length }} on</code>
   </div>
@@ -58,7 +55,7 @@ const large = ref(true)
   align-items: flex-start;
   padding-left: 23px;
 }
-.g-cb-sizes {
+.g-cb-keys {
   display: flex;
   align-items: center;
   gap: 14px;

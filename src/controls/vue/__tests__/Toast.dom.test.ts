@@ -24,8 +24,8 @@ beforeEach(() => {
   })
 })
 
-function mountToast(modelValue = '', extra: Record<string, unknown> = {}) {
-  const w = mount(Toast, { props: { modelValue, ...extra }, attachTo: document.body })
+function mountToast(modelValue = '') {
+  const w = mount(Toast, { props: { modelValue }, attachTo: document.body })
   mounted.push(w)
   return w
 }
@@ -71,19 +71,10 @@ describe('Toast fade: the `on` class must flip, or the CSS transition never runs
 })
 
 describe('Toast dismissal', () => {
-  it('emits an empty modelValue after the default 1700ms, and not before', async () => {
+  it('emits an empty modelValue after 1700ms, and not before', async () => {
     const w = mountToast('')
     await w.setProps({ modelValue: 'Copied' })
     vi.advanceTimersByTime(1699)
-    expect(w.emitted('update:modelValue')).toBeUndefined()
-    vi.advanceTimersByTime(2)
-    expect(w.emitted('update:modelValue')![0]).toEqual([''])
-  })
-
-  it('honours a custom duration', async () => {
-    const w = mountToast('', { duration: 500 })
-    await w.setProps({ modelValue: 'Quick' })
-    vi.advanceTimersByTime(499)
     expect(w.emitted('update:modelValue')).toBeUndefined()
     vi.advanceTimersByTime(2)
     expect(w.emitted('update:modelValue')![0]).toEqual([''])

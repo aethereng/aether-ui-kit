@@ -11,13 +11,12 @@ withDefaults(
   defineProps<{
     groups: FilterGroup<V>[]
     hiddenCount?: number
-    clearLabel?: string
     /** 'vertical' stacks groups down a sidebar (label above its chips); 'horizontal' lays
      *  them along a bar (label inline before its chips). The mechanics are identical;
      *  this is the layout axis these surfaces genuinely differ on, not two components. */
     orientation?: 'vertical' | 'horizontal'
   }>(),
-  { orientation: 'vertical', hiddenCount: 0, clearLabel: 'clear' },
+  { orientation: 'vertical', hiddenCount: 0 },
 )
 
 const emit = defineEmits<{
@@ -53,7 +52,7 @@ function anyActive(groups: FilterGroup<V>[]): boolean {
         type="button"
         @click="emit('clear')"
       >
-        {{ clearLabel }}
+        clear
       </button>
       <span v-if="hiddenCount" class="aether-rail__say">
         <b>{{ hiddenCount }}</b> hidden

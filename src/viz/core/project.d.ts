@@ -1,6 +1,5 @@
 import type { Projection } from './types';
 export declare const ortho2d: Projection;
-export declare const iso3d: Projection;
 export interface Fit {
     minX: number;
     minY: number;

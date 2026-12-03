@@ -18,7 +18,7 @@ function say(msg: string) {
 
 <template>
   <div class="g-ex g-ex--tile">
-    <span class="g-variant">default duration (1700ms)</span>
+    <span class="g-variant">clears itself after 1700ms</span>
     <Button label="Copied" @click="say('Copied to clipboard')" />
   </div>
 

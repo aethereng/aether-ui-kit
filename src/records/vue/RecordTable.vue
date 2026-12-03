@@ -2,8 +2,7 @@
 // The records of one kind as a table, for changing many at once: a row per record, a column per field (records/core's
 // tableColumns), numbers in the app's units. A cell's value is given when the cell is left or Enter is pressed, as a
 // field's is, and Escape puts the cell back as the record holds it. The app's `run` takes the values, one per row, and
-// answers null where it took them all, or the row and the words of its refusal, which are shown beside the cell; then the
-// table emits `changed`, for the words of the app's step.
+// answers null where it took them all, or the row and the words of its refusal, which are shown beside the cell.
 //
 // Rows ticked in the first column are changed together: a cell changed in a ticked row gives its value to every ticked
 // row, and several lines pasted into a cell go one to a row, from that row down. A change goes to every row or to none, as
@@ -70,7 +69,7 @@ const props = withDefaults(
   }>(),
   { units: () => STORED, optionsOf: (column: TableColumn) => column.values ?? [], editable: true, openId: null, query: '', empty: undefined, textEdited: true },
 )
-const emit = defineEmits<{ open: [id: string]; changed: [column: TableColumn, values: RowValue[], pasted: boolean] }>()
+const emit = defineEmits<{ open: [id: string] }>()
 /** The rows ticked, by id, shown or hidden by the search. Cleared when the table shows another kind. */
 const ticked = defineModel<ReadonlySet<string>>('ticked', { default: () => new Set<string>() })
 
@@ -222,15 +221,14 @@ const widthOf = (column: TableColumn) => ({ width: `${widths.value.get(column.ke
 const titleOf = (text: string, column: TableColumn): string | undefined =>
   isCut(text, widths.value.get(column.key) ?? 0, column.kind === 'choice' ? PAD + ARROW : PAD, measure) ? text : undefined
 
-/** Gives the values to the app's `run`: the refusal beside the cell, or the change told. */
-function take(at: string, column: TableColumn, values: RowValue[], pasted: boolean): void {
+/** Gives the values to the app's `run`, and shows its refusal beside the cell. */
+function take(at: string, column: TableColumn, values: RowValue[]): void {
   const refused = props.run(column.field, values)
   if (refused !== null) {
     problem.value = { at, row: refused.row, words: values.length > 1 ? `Refused for ${refused.row}: ${refused.words}` : refused.words }
     return
   }
   problem.value = null
-  emit('changed', column, values, pasted)
 }
 
 /** A cell left, or Enter pressed in it: its value goes to its row, or to every ticked row (cellChange). */
@@ -244,7 +242,7 @@ function commit(row: Row, column: TableColumn, typed: string | boolean): void {
     problem.value = { at, ...out.refused }
     return
   }
-  take(at, column, out.values, false)
+  take(at, column, out.values)
 }
 
 /** Several lines pasted into a cell: one to a row, from this row down (pasteRows). One line is an ordinary paste. */
@@ -258,7 +256,7 @@ function paste(event: ClipboardEvent, row: Row, column: TableColumn): void {
     problem.value = { at, ...out.refused }
     return
   }
-  take(at, column, out.values, true)
+  take(at, column, out.values)
 }
 
 /** Escape puts the cell back as the record holds it. An input method composing keeps its Escape. */

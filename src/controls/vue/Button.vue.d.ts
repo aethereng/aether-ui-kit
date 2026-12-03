@@ -20,7 +20,6 @@ declare const __VLS_component: import("vue").DefineComponent<ButtonProps, {}, {}
 }, string, import("vue").PublicProps, Readonly<ButtonProps> & Readonly<{
     onClick?: (() => any) | undefined;
 }>, {
-    fill: boolean;
     count: number;
     on: boolean;
     type: "button" | "submit";

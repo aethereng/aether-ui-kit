@@ -4,21 +4,7 @@ type __VLS_Props = {
     modelValue: FieldValues;
     labelPlacement?: 'above' | 'inside';
 };
-declare var __VLS_57: {
-    field: FieldDescriptor;
-    value: unknown;
-    set: (v: unknown) => void;
-}, __VLS_59: {
-    field: FieldDescriptor;
-    value: unknown;
-    set: (v: unknown) => void;
-};
-type __VLS_Slots = {} & {
-    reference?: (props: typeof __VLS_57) => any;
-} & {
-    placement?: (props: typeof __VLS_59) => any;
-};
-declare const __VLS_component: import("vue").DefineComponent<__VLS_Props, {
+declare const _default: import("vue").DefineComponent<__VLS_Props, {
     isValid: () => boolean;
     getValues: () => Readonly<FieldValues>;
 }, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
@@ -28,10 +14,4 @@ declare const __VLS_component: import("vue").DefineComponent<__VLS_Props, {
     onChange?: ((key: string, value: unknown) => any) | undefined;
     "onUpdate:modelValue"?: ((values: FieldValues) => any) | undefined;
 }>, {}, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;
-declare const _default: __VLS_WithSlots<typeof __VLS_component, __VLS_Slots>;
 export default _default;
-type __VLS_WithSlots<T, S> = T & {
-    new (): {
-        $slots: S;
-    };
-};

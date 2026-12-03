@@ -9,11 +9,9 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   ForceLayout,
   ortho2d,
-  iso3d,
   fitToViewport,
   type GNode,
   type GEdge,
-  type Projection,
 } from '../core'
 
 const props = withDefaults(
@@ -22,7 +20,6 @@ const props = withDefaults(
     edges: GEdge[]
     width?: number
     height?: number
-    projection?: 'ortho2d' | 'iso3d'
     running?: boolean
     selection?: string | null
     neighbors?: Set<string> | null
@@ -35,28 +32,21 @@ const props = withDefaults(
     /** Wheel/pinch to zoom, background-drag to pan. Off by default: a graph that eats the
      *  wheel is hostile inside a scrolling page, so the host opts in. */
     zoomable?: boolean
-    minZoom?: number
-    maxZoom?: number
   }>(),
   {
     width: 720,
     height: 460,
-    projection: 'ortho2d',
     running: true,
     selection: null,
     neighbors: null,
     mapping: 'fit',
     zoomable: false,
-    minZoom: 0.25,
-    maxZoom: 6,
   },
 )
 
 const emit = defineEmits<{
-  nodeClick: [id: string]
   nodeDown: [id: string, x: number, y: number]
   drag: [id: string, x: number, y: number]
-  dragEnd: [id: string]
   /** Current scale, after every zoom. Hosts that show a percentage read this. */
   zoom: [k: number]
   /** Pointer is over a node: fired on entry and on every move while it stays there, so a
@@ -71,7 +61,6 @@ const emit = defineEmits<{
  * it happened to have at first render and the graph never filled its space. */
 const W = computed(() => props.width)
 const H = computed(() => props.height)
-const strategy: Projection = props.projection === 'iso3d' ? iso3d : ortho2d
 const dims = Math.max(2, ...props.nodes.map((n) => n.pos.length))
 
 // In running mode we copy positions into an internal ForceLayout that we step.
@@ -87,7 +76,7 @@ const live = computed(() => (props.running ? layout.nodes : props.nodes))
 // project + fit world bounds into the viewport
 const screen = computed(() => {
   void tick.value // recompute after each force step (running mode)
-  const projected = live.value.map((n) => strategy.project(n.pos, dims))
+  const projected = live.value.map((n) => ortho2d.project(n.pos, dims))
   // 'direct' draws 1:1; 'fit' shares its transform with viz/core so a caller can invert it
   // (see unproject) instead of guessing
   const { minX, minY, s, pad } =
@@ -160,6 +149,9 @@ watch(ticking, (on) => {
  * The layout keeps running in world coordinates; one <g> carries the view transform, and
  * pointer maths converts back through it, so a dragged node still lands under the cursor at
  * any scale. Labels divide the scale back out so they stay legible instead of ballooning. */
+/** The scale a zoom or a fit stays within. */
+const MIN_ZOOM = 0.25
+const MAX_ZOOM = 6
 const zk = ref(1)
 const zx = ref(0)
 const zy = ref(0)
@@ -196,7 +188,7 @@ function clampPan() {
 }
 
 function zoomAt(mx: number, my: number, factor: number) {
-  const k = Math.min(props.maxZoom, Math.max(props.minZoom, zk.value * factor))
+  const k = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zk.value * factor))
   if (k === zk.value) return
   // world point under the cursor, kept pinned there across the scale change
   const wx = (mx - zx.value) / zk.value
@@ -216,7 +208,7 @@ function zoomFit(pad = 16) {
   const bw = b.x1 - b.x0
   const bh = b.y1 - b.y0
   if (bw <= 0 || bh <= 0) { zk.value = 1; zx.value = 0; zy.value = 0; emit('zoom', 1); return }
-  const k = Math.min(props.maxZoom, Math.max(props.minZoom,
+  const k = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM,
     Math.min((W.value - pad * 2) / bw, (H.value - pad * 2) / bh)))
   zk.value = k
   zx.value = (W.value - (b.x0 + b.x1) * k) / 2
@@ -346,13 +338,10 @@ async function checkDragApplied(id: string, expectedX: number, expectedY: number
 }
 function onNodeUp() {
   if (!dragId) return
-  const id = dragId
   dragId = null
   nodeDragging.value = false
   window.removeEventListener('pointermove', onNodeMove)
   window.removeEventListener('pointerup', onNodeUp)
-  if (!moved) emit('nodeClick', id)
-  emit('dragEnd', id)
 }
 
 // ---- background pan, wheel zoom, pinch ----

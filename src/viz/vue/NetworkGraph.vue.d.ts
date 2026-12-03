@@ -4,7 +4,6 @@ type __VLS_Props = {
     edges: GEdge[];
     width?: number;
     height?: number;
-    projection?: 'ortho2d' | 'iso3d';
     running?: boolean;
     selection?: string | null;
     neighbors?: Set<string> | null;
@@ -17,8 +16,6 @@ type __VLS_Props = {
     /** Wheel/pinch to zoom, background-drag to pan. Off by default: a graph that eats the
      *  wheel is hostile inside a scrolling page, so the host opts in. */
     zoomable?: boolean;
-    minZoom?: number;
-    maxZoom?: number;
 };
 declare function zoomAt(mx: number, my: number, factor: number): void;
 declare function zoomIn(): void;
@@ -32,16 +29,12 @@ declare const _default: import("vue").DefineComponent<__VLS_Props, {
     zoom: import("vue").Ref<number, number>;
 }, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
     drag: (id: string, x: number, y: number) => any;
-    dragEnd: (id: string) => any;
-    nodeClick: (id: string) => any;
     nodeDown: (id: string, x: number, y: number) => any;
     zoom: (k: number) => any;
     nodeHover: (id: string, clientX: number, clientY: number) => any;
     nodeLeave: () => any;
 }, string, import("vue").PublicProps, Readonly<__VLS_Props> & Readonly<{
     onDrag?: ((id: string, x: number, y: number) => any) | undefined;
-    onDragEnd?: ((id: string) => any) | undefined;
-    onNodeClick?: ((id: string) => any) | undefined;
     onNodeDown?: ((id: string, x: number, y: number) => any) | undefined;
     onZoom?: ((k: number) => any) | undefined;
     onNodeHover?: ((id: string, clientX: number, clientY: number) => any) | undefined;
@@ -50,12 +43,9 @@ declare const _default: import("vue").DefineComponent<__VLS_Props, {
     width: number;
     height: number;
     selection: string | null;
-    projection: "ortho2d" | "iso3d";
     running: boolean;
     neighbors: Set<string> | null;
     mapping: "fit" | "direct";
     zoomable: boolean;
-    minZoom: number;
-    maxZoom: number;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;
 export default _default;

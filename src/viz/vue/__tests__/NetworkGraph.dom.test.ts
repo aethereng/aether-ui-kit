@@ -155,14 +155,14 @@ describe('NetworkGraph zoom is opt-in', () => {
     expect(t.y + 150 * k).toBeCloseTo(150, 3)
   })
 
-  it('clamps to minZoom and maxZoom', async () => {
-    const w = mountNetworkGraph({ zoomable: true, minZoom: 0.5, maxZoom: 2 })
+  it('clamps the scale to 0.25 and 6', async () => {
+    const w = mountNetworkGraph({ zoomable: true })
     for (let i = 0; i < 40; i++) wheel(w.element, -100, 200, 150)
     await w.vm.$nextTick()
-    expect(scaleOf(w)).toBeCloseTo(2, 5)
+    expect(scaleOf(w)).toBeCloseTo(6, 5)
     for (let i = 0; i < 80; i++) wheel(w.element, 100, 200, 150)
     await w.vm.$nextTick()
-    expect(scaleOf(w)).toBeCloseTo(0.5, 5)
+    expect(scaleOf(w)).toBeCloseTo(0.25, 5)
   })
 })
 
@@ -195,19 +195,6 @@ describe('NetworkGraph drag maths survives the view transform', () => {
     // and NOT the raw screen coordinates -- the failure mode this test exists for
     expect(got[1]).not.toBeCloseTo(224, 1)
     pu(window)
-  })
-
-  it('emits nodeClick when a press never moves, and not after a drag', async () => {
-    const w = mountNetworkGraph()
-    const node = w.element.querySelector('[data-id="b"]')!
-    pd(node, 300, 200)
-    pu(window)
-    expect(w.emitted('nodeClick')![0]).toEqual(['b'])
-
-    pd(node, 300, 200)
-    pm(window, 340, 220)
-    pu(window)
-    expect(w.emitted('nodeClick')!.length).toBe(1)
   })
 })
 

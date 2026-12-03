@@ -12,21 +12,6 @@ export const ortho2d: Projection = {
   },
 }
 
-// Isometric 3D: axes 0,1,2 -> screen via a 30° isometric transform; depth = z
-// (radius/opacity in 2D, true depth under a GL renderer). Stub for the 3D path:
-// the math is here so the core already speaks 3D; only the *drawing* differs later.
-export const iso3d: Projection = {
-  name: 'iso3d',
-  project(pos: Vec): { x: number; y: number; depth?: number; t?: number; d?: number } {
-    const x = pos[0] ?? 0
-    const y = pos[1] ?? 0
-    const z = pos[2] ?? 0
-    const sx = (x - y) * Math.cos(Math.PI / 6)
-    const sy = (x + y) * Math.sin(Math.PI / 6) - z
-    return { x: sx, y: sy, depth: z, t: pos[3], d: pos[4] }
-  },
-}
-
 /* Fitting projected points into a viewport, and getting back out again.
  *
  * NetworkGraph scales world coordinates to fill its box: cx = pad + (x - minX) * s. A caller

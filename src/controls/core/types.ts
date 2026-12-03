@@ -88,12 +88,6 @@ export interface ButtonProps {
   /** Render only the `#icon` slot, keeping `label` as the accessible name. Without an icon
    *  slot this would produce an empty button, so it is ignored unless one is supplied. */
   labelHidden?: boolean
-  /** FILLED rather than outline. Only meaningful with `tone: 'danger'`, and deliberately not a general
-   *  "make it solid" switch: the kit's destructive button is outline by default because a filled
-   *  red button repeated across a dense toolbar stops reading as a warning. Raise this for the
-   *  destructive action whose consequence is genuinely worse than its neighbours': deleting model
-   *  geometry rather than clearing a filter. If everything on a surface is filled, nothing is. */
-  fill?: boolean
   /** 'submit' makes the button its form's default, so Enter in a field of the form presses it. */
   type?: 'button' | 'submit'
   /** Draws the button ON: what it opens or names is on (a diagram drawn, a layer shown). A look only:
@@ -114,8 +108,6 @@ export interface CheckboxProps {
   disabled?: boolean
   /** The accessible name of a key with no words in its slot. */
   label?: string
-  /** The side of the key in px. */
-  size?: number
 }
 
 /* A collapsible panel: a header row that stays visible, and a region below it that does not.

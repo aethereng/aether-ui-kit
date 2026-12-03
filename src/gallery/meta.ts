@@ -62,7 +62,6 @@ export const COMPONENTS: CompMeta[] = [
     props: [
       { name: 'modelValue', type: 'string', note: "`YYYY-MM-DD`, or '' for empty; v-model" },
       { name: 'id', type: 'string?', note: 'reaches the inner input, so `<label for>` works' },
-      { name: 'disabled', type: 'boolean?', note: 'the input and the picker button; an open picker closes' },
     ],
     emits: [{ name: 'update:modelValue', type: '[value: string]' }],
   },
@@ -134,7 +133,6 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'mixed', type: 'boolean?', note: 'a group partly on; wins over modelValue' },
       { name: 'disabled', type: 'boolean?' },
       { name: 'label', type: 'string?', note: 'accessible name of a key with no words in its slot' },
-      { name: 'size', type: 'number?', note: 'side of the key in px; default 16' },
     ],
     emits: [{ name: 'update:modelValue', type: '[value: boolean]', note: 'what a press asks for' }],
     slots: [{ name: 'default', type: 'words', note: 'the visible label, inside the button, and its accessible name' }],
@@ -153,8 +151,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'rows', type: 'number?', note: 'visible rows when multiline; ignored once autogrow is on' },
       { name: 'placeholder', type: 'string?' },
       { name: 'disabled', type: 'boolean?' },
-      { name: 'autogrow', type: 'boolean?', note: 'multiline only; height tracks content, live' },
-      { name: 'maxRows', type: 'number?', note: 'autogrow only; caps growth, then scrolls internally; default 8' },
+      { name: 'autogrow', type: 'boolean?', note: 'multiline only; height tracks content, live, up to 8 rows, then scrolls internally' },
     ],
     emits: [{ name: 'update:modelValue', type: '[value: string]' }],
   },
@@ -290,12 +287,10 @@ export const COMPONENTS: CompMeta[] = [
     group: 'Overlays',
     blurb: 'Hover, focus and tap tooltip that escapes any ancestor clipping it.',
     detail:
-      'Explanatory text on hover, on keyboard focus, and on a tap. It uses the platform\'s top layer, so no ancestor\'s `overflow` or transform can clip it and there is nothing to portal. `placement` picks a side, and it flips when there is no room. A tap on a touch screen opens it and a second tap closes it; a tap elsewhere or Escape closes it too. A tap on a trigger that is itself a control (a button, a link, a field) only runs the control and opens nothing; a control that has something to say afterwards calls `show()`.',
+      'Explanatory text on hover after 400 ms, on keyboard focus at once, and on a tap. It uses the platform\'s top layer, so no ancestor\'s `overflow` or transform can clip it and there is nothing to portal. `placement` picks a side, and it flips when there is no room. A tap on a touch screen opens it and a second tap closes it; a tap elsewhere or Escape closes it too. A tap on a trigger that is itself a control (a button, a link, a field) only runs the control and opens nothing; a control that has something to say afterwards calls `show()`.',
     props: [
       { name: 'text', type: 'string', note: 'plain text; rich content is awkward to reach by touch' },
       { name: 'placement', type: "'top' | 'bottom' | 'left' | 'right'?", note: "default 'bottom'" },
-      { name: 'delay', type: 'number?', note: 'hover dwell in ms, default 400; focus and a tap are immediate' },
-      { name: 'disabled', type: 'boolean?' },
     ],
     slots: [{ name: 'default', type: 'no props', note: 'the trigger element' }],
     exposed: [
@@ -376,11 +371,6 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'type', type: "'button' | 'submit'", note: "default 'button'; 'submit' presses on Enter in its form" },
       { name: 'on', type: 'boolean?', note: 'a look: what it opens is on; it announces aria-expanded, which the caller puts on it' },
       { name: 'block', type: 'boolean?', note: 'a bar the full width it is given; with the default slot, a summary bar or a list row' },
-      {
-        name: 'fill',
-        type: 'boolean?',
-        note: "filled rather than outline; only meaningful with `tone: 'danger'`. Outline is the default because a filled red button repeated across a toolbar stops reading as a warning; raise it for the destructive action whose consequence is genuinely worse than its neighbours’",
-      },
     ],
     slots: [
       {
@@ -431,7 +421,6 @@ export const COMPONENTS: CompMeta[] = [
     props: [
       { name: 'groups', type: 'FilterGroup<V>[]', note: '{ key, label, options, selected: Set<V> }' },
       { name: 'hiddenCount', type: 'number?', note: 'shown as "N hidden" when non-zero' },
-      { name: 'clearLabel', type: 'string?', note: 'defaults to "clear"' },
       {
         name: 'orientation',
         type: "'vertical' | 'horizontal'?",
@@ -453,15 +442,9 @@ export const COMPONENTS: CompMeta[] = [
       'A search input with a clear button that appears once there is something to clear. Clearing returns the caret to the field. `focus()` is exposed so a host shortcut need not reach into the DOM.',
     props: [
       { name: 'modelValue', type: 'string', note: 'the query: the caller owns it' },
-      { name: 'placeholder', type: 'string?' },
-      { name: 'ariaLabel', type: 'string?', note: 'defaults to the placeholder' },
-      { name: 'clearLabel', type: 'string?', note: 'tooltip + accessible name for the clear button' },
-      { name: 'disabled', type: 'boolean?', note: 'the input and the clear button' },
+      { name: 'placeholder', type: 'string?', note: "default 'Search…'; also the input's accessible name" },
     ],
-    emits: [
-      { name: 'update:modelValue', type: '[value: string]', note: 'v-model' },
-      { name: 'clear', type: '[]', note: 'fires alongside the empty update, for callers that reset more than the query' },
-    ],
+    emits: [{ name: 'update:modelValue', type: '[value: string]', note: "v-model; '' when the clear button is pressed" }],
   },
   {
     id: 'player',
@@ -551,27 +534,22 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'edges', type: 'GEdge[]', note: '{ a, b, w? }' },
       { name: 'width', type: 'number?' },
       { name: 'height', type: 'number?' },
-      { name: 'projection', type: "'ortho2d' | 'iso3d'?", note: 'how N-D positions flatten to 2-D' },
       { name: 'running', type: 'boolean?', note: 'default true: the component owns the sim' },
       { name: 'selection', type: 'string | null?' },
       { name: 'neighbors', type: 'Set<string> | null?', note: 'emphasise a neighbourhood' },
       {
         name: 'zoomable',
         type: 'boolean?',
-        note: 'default false: wheel/pinch zoom, background-drag pan. Off by default because a graph that eats the wheel is hostile inside a scrolling page.',
+        note: 'default false: wheel/pinch zoom, from 0.25 to 6 times, background-drag pan. Off by default because a graph that eats the wheel is hostile inside a scrolling page.',
       },
-      { name: 'minZoom', type: 'number?', note: 'default 0.25' },
-      { name: 'maxZoom', type: 'number?', note: 'default 6' },
     ],
     emits: [
-      { name: 'nodeClick', type: '[id: string]' },
       { name: 'nodeDown', type: '[id: string, x: number, y: number]' },
       {
         name: 'drag',
         type: '[id: string, x: number, y: number]',
         note: 'world coords: the view transform is already inverted, so a drag lands under the cursor at any zoom',
       },
-      { name: 'dragEnd', type: '[id: string]' },
       { name: 'zoom', type: '[k: number]', note: 'current scale, after every zoom' },
       {
         name: 'nodeHover',
@@ -707,13 +685,12 @@ export const COMPONENTS: CompMeta[] = [
       'A transient message. It dismisses itself on a timer that pauses while the pointer is over it, and the caller owns the message it shows.',
     props: [
       { name: 'modelValue', type: 'string', note: 'the message; empty string = hidden' },
-      { name: 'duration', type: 'number?', note: 'ms before it clears itself; default 1700' },
     ],
     emits: [
       {
         name: 'update:modelValue',
         type: '[value: string]',
-        note: "emits '' when the timer expires, so the caller's state stays authoritative",
+        note: "emits '' 1700ms after the message arrives, so the caller's state stays authoritative",
       },
     ],
   },

@@ -214,27 +214,11 @@ defineExpose({ isValid: () => !hasErrors.value, getValues: () => engine.getValue
         @update:model-value="onFieldInput(field.key, $event)"
       />
 
-      <!-- reference / placement: the widget a real consumer supplies via a slot, since only the
-           caller knows how to pick a referenced entity or edit a 3D placement -- this component
-           renders the raw value and gets out of the way rather than guessing at that UI. -->
-      <slot
-        v-else-if="field.type === 'reference'"
-        name="reference"
-        :field="field"
-        :value="view[field.key]"
-        :set="(v: unknown) => onFieldInput(field.key, v)"
-      >
-        <input readonly :value="String(view[field.key] ?? '')" />
-      </slot>
-      <slot
-        v-else-if="field.type === 'placement'"
-        name="placement"
-        :field="field"
-        :value="view[field.key]"
-        :set="(v: unknown) => onFieldInput(field.key, v)"
-      >
-        <input readonly :value="JSON.stringify(view[field.key] ?? null)" />
-      </slot>
+      <!-- reference / placement: the raw value, read only. Only the caller knows how to pick a
+           referenced entity or edit a 3D placement, so this component shows the value rather than
+           guessing at that UI. -->
+      <input v-else-if="field.type === 'reference'" readonly :value="String(view[field.key] ?? '')" />
+      <input v-else-if="field.type === 'placement'" readonly :value="JSON.stringify(view[field.key] ?? null)" />
 
       <span v-if="errors[field.key]" class="aether-property-editor__error">{{
         errors[field.key]

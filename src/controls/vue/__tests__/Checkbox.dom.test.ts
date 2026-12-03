@@ -388,20 +388,10 @@ describe('Checkbox is named', () => {
 })
 
 describe('Checkbox is sized', () => {
-  const side = (props: Record<string, unknown>) => {
-    const w = mount(Checkbox, { props: { modelValue: false, label: 'Row', ...props } })
-    const out = (w.element as HTMLElement).style.getPropertyValue('--side')
+  it('at 16px', () => {
+    const w = mount(Checkbox, { props: { modelValue: false, label: 'Row' } })
+    expect((w.element as HTMLElement).style.getPropertyValue('--side')).toBe('16px')
     w.unmount()
-    return out
-  }
-
-  it('at 16px unless the caller says otherwise', () => {
-    expect(side({})).toBe('16px')
-    expect(side({ size: 24 })).toBe('24px')
-  })
-
-  it('and draws at its smallest where the size is no number', () => {
-    expect(side({ size: Number.NaN })).toBe('4px')
   })
 })
 

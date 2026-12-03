@@ -30,13 +30,12 @@ import type { ButtonProps } from '../core/types'
 
 /* Props come from the EXPORTED ButtonProps rather than an inline literal, so the public type and
  * what the component accepts cannot diverge. They had: the exported type named three of the
- * seven props, so a caller typing its own state against it could not pass `danger` or `fill`. */
+ * seven props, so a caller typing its own state against it could not pass `danger` or `labelHidden`. */
 const props = withDefaults(defineProps<ButtonProps>(), {
   tone: undefined,
   count: undefined,
   title: undefined,
   labelHidden: false,
-  fill: false,
   type: 'button',
   on: false,
   block: false,
@@ -78,7 +77,6 @@ const slots = defineSlots<{
       'aether-button--primary': tone === 'primary',
       'aether-button--warning': tone === 'warning',
       'aether-button--danger': tone === 'danger',
-      'aether-button--fill': !!fill && tone === 'danger',
       'aether-button--on': on,
       'aether-button--block': block,
       'aether-button--icon': !!slots.icon,

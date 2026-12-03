@@ -59,7 +59,7 @@ describe('TextField', () => {
       })
       // getComputedStyle().lineHeight has the same problem as border-width above (jsdom applies
       // no SFC style, so this component's real `line-height: 1.5` is invisible here); but
-      // unlike border-width, the maxRows math NEEDS a real number to multiply: 'normal' isn't
+      // unlike border-width, the row ceiling's math NEEDS a real number to multiply: 'normal' isn't
       // one, and parseFloat('normal') is NaN, which poisons the whole calculation silently
       // (el.style.height = 'NaNpx' is an invalid CSS value, so the assignment is just dropped,
       // leaving the 'auto' from grow()'s own reset step sitting there looking like nothing ran).
@@ -103,48 +103,53 @@ describe('TextField', () => {
       return `${scrollHeight + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth)}px`
     }
 
+    // A scrollHeight under the 8-row ceiling (8 x the stubbed 20px line), so a test of growth
+    // tracking is not clamped by the cap, which is dedicated coverage below.
+    function underTheCeiling(el: HTMLTextAreaElement) {
+      Object.defineProperty(el, 'scrollHeight', { configurable: true, get: () => 100 })
+    }
+
     it('grows to fit content, live, as it is typed', async () => {
-      // maxRows: 100 keeps this test testing what it says -- growth tracking -- uninterrupted
-      // by the DEFAULT cap, which is dedicated coverage below and would otherwise clamp this
-      // long before it demonstrates anything about tracking content.
-      const w = mount(TextField, { props: { modelValue: '', multiline: true, autogrow: true, maxRows: 100 } })
+      const w = mount(TextField, { props: { modelValue: '', multiline: true, autogrow: true } })
       const el = w.element as HTMLTextAreaElement
+      underTheCeiling(el)
       el.value = 'a lot more text than three rows holds'
       await w.get('textarea').trigger('input')
       await nextTick() // past the component's own nextTick(grow) inside its modelValue watcher
-      expect(el.style.height).toBe(expectedHeight(el, 480)) // 480 is the stubbed scrollHeight
+      expect(el.style.height).toBe(expectedHeight(el, 100)) // 100 is the element's stubbed scrollHeight
       w.unmount()
     })
 
     it('re-measures when a caller reassigns modelValue directly: the case this exists for, not just typing', async () => {
       // A caller loading a different record into the same field never fires a DOM 'input'
       // event; a listener on 'input' alone (the obvious first implementation) would miss it.
-      const w = mount(TextField, { props: { modelValue: 'short', multiline: true, autogrow: true, maxRows: 100 } })
+      const w = mount(TextField, { props: { modelValue: 'short', multiline: true, autogrow: true } })
       const el = w.element as HTMLTextAreaElement
+      underTheCeiling(el)
       await w.setProps({ modelValue: 'a completely different, much longer value than before' })
       await nextTick()
-      expect(el.style.height).toBe(expectedHeight(el, 480))
+      expect(el.style.height).toBe(expectedHeight(el, 100))
       w.unmount()
     })
 
-    it('caps growth at maxRows instead of pushing on whatever it sits in forever', async () => {
-      // 480 (the stubbed scrollHeight) would demand far more than 2 rows of height -- this is
+    it('caps growth at 8 rows instead of pushing on whatever it sits in forever', async () => {
+      // 480 (the stubbed scrollHeight) would demand far more than 8 rows of height: this is
       // exactly the held-Enter-key case the cap exists for. Expect the CEILING, not scrollHeight.
-      const w = mount(TextField, { props: { modelValue: '', multiline: true, autogrow: true, maxRows: 2 } })
+      const w = mount(TextField, { props: { modelValue: '', multiline: true, autogrow: true } })
       const el = w.element as HTMLTextAreaElement
       el.value = 'x'
       await w.get('textarea').trigger('input')
       await nextTick()
       const cs = getComputedStyle(el)
-      const ceiling = parseFloat(cs.lineHeight) * 2 + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)
+      const ceiling = parseFloat(cs.lineHeight) * 8 + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)
         + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth)
       expect(el.style.height).toBe(`${ceiling}px`)
       expect(ceiling).toBeLessThan(480) // otherwise this test could pass for the wrong reason
       w.unmount()
     })
 
-    it('defaults maxRows to 8 rather than requiring every caller to opt in', async () => {
-      // Same ceiling formula as above, just leaning on the prop default instead of passing one.
+    it('caps growth at 8 rows from the first measure, before anything is typed', async () => {
+      // Same ceiling formula as above, measured at mount rather than on input.
       // Async, unlike a first draft of this test: mount-time grow() runs via the modelValue
       // watcher's OWN nextTick(), so a synchronous assertion right after mount reads
       // el.style.height before that has resolved -- still '', not yet wrong OR right.
@@ -345,19 +350,18 @@ describe('Select after a change the parent answers', () => {
 })
 
 describe('SearchField', () => {
-  it('names itself from the placeholder when given no explicit label', () => {
+  it('names itself from the placeholder', () => {
     const w = mount(SearchField, { props: { modelValue: '', placeholder: 'filter by id' } })
     expect(w.get('input').attributes('aria-label')).toBe('filter by id')
     w.unmount()
   })
 
-  it('clears the value and says so, then hands focus back', async () => {
+  it('clears the value, then hands focus back', async () => {
     /* Clearing is almost always followed by retyping, so focus returning to the field is part of
      * the contract rather than a nicety. */
     const w = mount(SearchField, { props: { modelValue: 'beam' }, attachTo: document.body })
     await w.get('.aether-search__clear').trigger('click')
     expect(w.emitted('update:modelValue')![0]).toEqual([''])
-    expect(w.emitted('clear')).toHaveLength(1)
     expect(document.activeElement).toBe(w.get('input').element)
     w.unmount()
   })

@@ -95,18 +95,14 @@ const neighbors = computed<Set<string> | null>(() => {
   return s
 })
 
-function onNodeClick(id: string) {
+function onNodeDown(id: string) {
   selected.value = selected.value === id ? null : id
 }
 
+/* A dragged node is pinned where it is dropped; the rest of the layout settles around it. */
 function onDrag(id: string, x: number, y: number) {
   layout.pin(id, [x, y])
   dragged.value = id
-  ensureRunning()
-}
-function onDragEnd(id: string) {
-  layout.unpin(id)
-  layout.reheat(0.3) // let the neighbourhood settle back after release
   ensureRunning()
 }
 
@@ -134,8 +130,9 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
 
 <template>
   <p class="g-hint">
-    Drag a node: its neighbours follow. Click one to light its neighbourhood. Wheel or pinch to
-    zoom, drag the background to pan; hover a node for the card.
+    Drag a node: its neighbours follow, and it stays where it is dropped. Press one to light its
+    neighbourhood, and again to clear it. Wheel or pinch to zoom, drag the background to pan; hover
+    a node for the card.
     <button class="g-mini" type="button" @click="rerun()">Re-run layout</button>
     <button class="g-mini" type="button" @click="graph?.zoomOut()">−</button>
     <button class="g-mini" type="button" @click="graph?.zoomIn()">+</button>
@@ -153,9 +150,8 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
     :selection="selected"
     :neighbors="neighbors"
     zoomable
-    @node-click="onNodeClick"
+    @node-down="onNodeDown"
     @drag="onDrag"
-    @drag-end="onDragEnd"
     @zoom="zoom = $event"
     @node-hover="onNodeHover"
     @node-leave="hover = null"

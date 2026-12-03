@@ -4,7 +4,6 @@ import { ref, useTemplateRef } from 'vue'
 import SearchField from '@aether/ui-kit/controls/search-field'
 
 const query = ref('')
-const cleared = ref(0)
 
 /* focus() is exposed through a template ref, for the '/' shortcut a host usually wants. Shown
    because an exposed method nobody demonstrates is an exposed method nobody knows about. */
@@ -14,12 +13,7 @@ const field = useTemplateRef<InstanceType<typeof SearchField>>('field')
 <template>
   <div class="g-ex">
     <span class="g-variant">v-model, with a clear button that appears once there is text</span>
-    <SearchField
-      ref="field"
-      v-model="query"
-      placeholder="Search titles, paths, tags…"
-      @clear="cleared++"
-    />
+    <SearchField ref="field" v-model="query" placeholder="Search titles, paths, tags…" />
   </div>
 
   <div class="g-ex">
@@ -28,6 +22,6 @@ const field = useTemplateRef<InstanceType<typeof SearchField>>('field')
   </div>
 
   <code class="g-ex-state">
-    query = {{ query ? '"' + query + '"' : '∅' }} · cleared {{ cleared }}×
+    query = {{ query ? '"' + query + '"' : '∅' }}
   </code>
 </template>

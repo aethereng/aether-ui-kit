@@ -751,20 +751,6 @@
   color: var(--aether-rose);
   border-color: var(--aether-rose);
 }
-/* The filled destructive variant. Off by default -- see Button's `fill` prop for why outline is the
-   default and when to override it. --aether-warm-ink is the token for "text on a saturated fill";
-   it already exists for the primary variant and inverts correctly in a dark theme, which a hardcoded
-   white would not. */
-.aether-button--fill.aether-button--danger {
-  background: var(--aether-rose);
-  border-color: var(--aether-rose);
-  color: var(--aether-warm-ink);
-}
-.aether-button--fill.aether-button--danger:hover:not(:disabled) {
-  background: var(--aether-rose);
-  border-color: var(--aether-ink-soft);
-  color: var(--aether-warm-ink);
-}
 /* ON: what the button opens or names is on. The accent edge and a wash of it, so it reads as on in a
    row of buttons that are not, without the fill that marks the main action. */
 .aether-button--on {
@@ -855,8 +841,8 @@
    departure from it.
 
    Only the five BOXED types get it. range (a track and a read-out), boolean (a pill switch),
-   enum/buttons (a button group) and the two slot types have no border to sit inside, and they keep
-   the label above. That split is stated in the README, because one component rendering ten types
+   enum/buttons (a button group), reference and placement (read-only text) have no border to sit
+   inside, and they keep the label above. That split is stated in the README, because one component rendering ten types
    from one descriptor array has to write the rule down where eight separately-designed components
    would just absorb it. */
 .aether-property-editor--inside
@@ -1192,7 +1178,7 @@
 
   /* 16px is the iOS zoom threshold, exactly. Two things to keep in mind if this is edited:
      `:not([type='checkbox'])` protects the switch below, and the FIRST selector is the only
-     one that reaches PropertyEditor's readonly reference/placement fallbacks -- those <input>
+     one that reaches PropertyEditor's readonly reference/placement inputs: those <input>
      elements carry no `type` attribute at all, so an `input[type='text']` selector does not
      match them. Keep both. */
   .aether-property-editor__field input:not([type='checkbox']),

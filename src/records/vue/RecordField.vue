@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // One field of a record, in the control its view takes (records/core's formFields): a number with its unit; three numbers
 // x, y, z; a set of switches over an object of flags or a list of names, with the values offered above them; a list of
-// objects as a table; a line of what the value holds, given by the app (`summary`), with its text to edit; a choice, a
+// objects as a table; a line of what the value holds (`summary`), with its text to edit; a choice, a
 // flag, a list of references, a free text; JSON text for the rest. A field whose control is the app's own (`app`) draws
 // nothing: the app's form draws its control in its place.
 //
@@ -27,10 +27,9 @@ import { holdsTyped as numberHoldsTyped, numberCommit, readNumber } from '../../
 import type { Json } from '../../verbs'
 import { STORED, numberText, placeholderOf, shapeLine, type FieldView, type Units } from '../core'
 
-const props = withDefaults(defineProps<{ field: FieldView; value: Json | undefined; units?: Units; issue?: string; summary?: string; placeholder?: Json }>(), {
+const props = withDefaults(defineProps<{ field: FieldView; value: Json | undefined; units?: Units; issue?: string; placeholder?: Json }>(), {
   units: () => STORED,
   issue: undefined,
-  summary: undefined,
   placeholder: undefined,
 })
 const emit = defineEmits<{ commit: [value: Json]; invalid: [words: string]; open: [id: string]; restored: [] }>()
@@ -270,9 +269,8 @@ function leaveRow(e: FocusEvent): void {
   commitRows()
 }
 
-/** What a summary shows: the app's line, or the count of entries a list holds, or none. */
+/** What a summary shows: the count of entries a list holds, None for no value, or the value as JSON. */
 const summaryLine = computed(() => {
-  if (props.summary !== undefined) return props.summary
   const v = props.value
   if (Array.isArray(v)) return `${v.length} ${v.length === 1 ? 'entry' : 'entries'}`
   return v === null || v === undefined ? 'None' : JSON.stringify(v)

@@ -152,4 +152,11 @@ describe('Gallery: the rules jsdom does not apply', () => {
     expect(declared(sheet, '.aether-gallery__grid', PHONE)['grid-template-columns']).toBe('1fr')
     expect(ratio(declared(sheet, '.aether-gallery__media', PHONE)['aspect-ratio'])).toBe(16 / 9)
   })
+
+  it("sets the foot's 1em icon on the middle of the foot's first line", () => {
+    const line = Number(declared(sheet, '.aether-gallery__foot')['line-height'])
+    const drop = declared(sheet, '.aether-gallery__foot-icon')['margin-top'] ?? ''
+    expect(drop.endsWith('em')).toBe(true)
+    expect(parseFloat(drop)).toBeCloseTo((line - 1) / 2, 6)
+  })
 })

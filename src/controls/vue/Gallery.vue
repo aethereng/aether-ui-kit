@@ -177,9 +177,11 @@ const sections = computed(() => gallerySections(props.families, props.items))
   line-height: 1.4;
   color: var(--aether-faint);
 }
+/* On the middle of the foot's first line: the icon is 1em and the line 1.4em, so it stands 0.2em down.
+   The foot starts its items at the top so a foot that wraps keeps its icon on its first line. */
 .aether-gallery__foot-icon {
   flex: none;
-  margin-top: 1px;
+  margin-top: 0.2em;
 }
 .aether-gallery__note {
   margin: 0;

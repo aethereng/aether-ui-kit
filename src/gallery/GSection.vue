@@ -354,16 +354,15 @@ const tabs = computed<RadioOption<Tab>[]>(() => {
 
 /* The demo sits on the component surface so it reads as the kit's own space,
    distinct from the page behind it. Wide demos (Gantt) scroll inside here rather
-   than pushing the page sideways. */
+   than pushing the page sideways. Its padding and the gap between examples are the
+   spacing rule's, in App.vue's shared styles beside the rest of it. */
 .g-demo {
   margin-top: 16px;
-  padding: 18px;
   border: 1px solid var(--aether-line);
   border-radius: 10px;
   background: var(--aether-surface);
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
   align-items: center;
   overflow-x: auto;
 }

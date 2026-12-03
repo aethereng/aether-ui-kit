@@ -32,7 +32,7 @@ const checks: { verdict: Verdict; title: string; note: string }[] = [
 </script>
 
 <template>
-  <div class="g-callout-rows">
+  <div class="g-ex g-ex--full g-callout-rows">
     <Callout>The four tones, at rest. This one is <code>info</code> (the default and the quiet one).</Callout>
 
     <!-- Domain -> tone, resolved by the caller. -->
@@ -53,10 +53,9 @@ const checks: { verdict: Verdict; title: string; note: string }[] = [
 </template>
 
 <style scoped>
+/* A callout is a block: it takes the example's width. */
 .g-callout-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  align-items: stretch;
 }
 .g-callout-rows :deep(p) {
   margin: 0 0 8px;

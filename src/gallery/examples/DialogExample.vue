@@ -23,7 +23,7 @@ const out = ref<FieldValues>({ ...values })
 </script>
 
 <template>
-  <div class="g-dlg">
+  <div class="g-ex-row">
     <Button label="Open dialog" tone="primary" @click="open = true" />
     <Button :label="locked ? 'Dismissible: off' : 'Dismissible: on'" @click="locked = !locked" />
 
@@ -48,11 +48,3 @@ const out = ref<FieldValues>({ ...values })
   </div>
 </template>
 
-<style scoped>
-.g-dlg {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-</style>

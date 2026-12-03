@@ -84,14 +84,14 @@ const out = ref<FieldValues>({ ...values })
        border to sit inside, so they keep their label above in both columns. That is the rule, not
        an omission. -->
   <div class="g-pe-pair">
-    <div>
-      <p class="g-pe-cap"><code>labelPlacement="above"</code> (the default). A property sheet.</p>
+    <div class="g-ex">
+      <span class="g-variant">labelPlacement="above", the default: a property sheet</span>
       <div class="g-pe">
         <PropertyEditor :fields="fields" :model-value="values" @update:model-value="out = $event" />
       </div>
     </div>
-    <div>
-      <p class="g-pe-cap"><code>labelPlacement="inside"</code> (for form surfaces).</p>
+    <div class="g-ex">
+      <span class="g-variant">labelPlacement="inside", for form surfaces</span>
       <div class="g-pe">
         <PropertyEditor
           label-placement="inside"
@@ -107,14 +107,11 @@ const out = ref<FieldValues>({ ...values })
 </template>
 
 <style scoped>
+/* Columns only: the distance between the two is the demo's own gap between examples. */
 .g-pe-pair {
   display: grid;
-  gap: 24px;
+  gap: inherit;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-}
-.g-pe-cap {
-  margin: 0 0 10px;
-  font-size: 12px;
-  color: var(--aether-ink-soft);
+  width: 100%;
 }
 </style>

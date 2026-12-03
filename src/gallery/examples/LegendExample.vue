@@ -9,12 +9,12 @@ const NO_VALUE = '#a33b52'
 
 <template>
   <div class="g-lg">
-    <div>
+    <div class="g-field">
       <span class="g-variant">a ramp, with the numbers the app has formatted</span>
       <Legend label="Elevation" unit="m" :stops="TERRAIN" :ticks="['0', '450', '900']" />
     </div>
 
-    <div>
+    <div class="g-field">
       <span class="g-variant">a ramp over a field with a few values it cannot place</span>
       <Legend
         label="Rainfall"
@@ -27,12 +27,12 @@ const NO_VALUE = '#a33b52'
     </div>
 
     <!-- No ramp from 0 to 0. The sentence is the app's, in its own words and its own language. -->
-    <div>
+    <div class="g-field">
       <span class="g-variant">state="zero", with the app's note</span>
       <Legend label="Snowfall" unit="mm" state="zero" :stops="TERRAIN" note="No snow fell on this map." />
     </div>
 
-    <div>
+    <div class="g-field">
       <span class="g-variant">state="nonfinite", with the app's note</span>
       <Legend
         label="Humidity"
@@ -47,10 +47,11 @@ const NO_VALUE = '#a33b52'
 </template>
 
 <style scoped>
+/* Columns only: the distance between the legends is the demo's own gap between examples. */
 .g-lg {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 22px;
+  gap: inherit;
   width: 100%;
 }
 </style>

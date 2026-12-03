@@ -57,7 +57,7 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
 </script>
 
 <template>
-  <div class="g-ex" style="flex-basis: 100%">
+  <div class="g-ex g-ex--full">
     <span class="g-variant">speed-mode="cycle" (default): one button steps through the speeds</span>
     <Player
       :current="current"
@@ -73,7 +73,7 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
     />
   </div>
 
-  <div class="g-ex" style="flex-basis: 100%">
+  <div class="g-ex g-ex--full">
     <!-- Same state as the bar above, so they read as two views of one player and the ladder
          tracks the cycling button.
          No `:speeds` override, deliberately. It used to pass [0.2, 0.5, 1, 2, 5] while the cycling
@@ -95,7 +95,7 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
     />
   </div>
 
-  <div class="g-ex" style="flex-basis: 100%">
+  <div class="g-ex g-ex--full">
     <!-- phase="precompute" swaps the scrub for a progress bar: there is nothing to scrub yet. -->
     <span class="g-variant">phase="precompute": building, not playing</span>
     <Player
@@ -110,7 +110,7 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
     />
   </div>
 
-  <div class="g-ex" style="flex-basis: 100%" data-g-player-narrow>
+  <div class="g-ex g-ex--full" data-g-player-narrow>
     <!-- The dashed box is the holder: the bar's border and padding sit inside its width, so it never runs past it. -->
     <span class="g-variant">in a holder 420px wide: the bar fills it and stops at its edge</span>
     <div class="g-holder">

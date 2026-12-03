@@ -9,7 +9,7 @@ const open = ref(true)
 </script>
 
 <template>
-  <div class="g-tt">
+  <div class="g-ex">
     <!-- Two shapes, and they want different treatment. A label restatement on an icon button gets
          NO aria-describedby, because the accessible name already says it and a screen reader would
          read the same words twice; an explanatory sentence does. The component decides by comparing
@@ -27,7 +27,7 @@ const open = ref(true)
       <span class="g-tt-label" tabindex="0">Utilisation 0.92</span>
     </Tooltip>
 
-    <div class="g-tt-row">
+    <div class="g-ex-row">
       <Tooltip text="Fit view" placement="bottom">
         <Button label="Fit view" label-hidden>
           <template #icon>
@@ -80,15 +80,6 @@ const open = ref(true)
 </template>
 
 <style scoped>
-.g-tt {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-.g-tt-row {
-  display: flex;
-  gap: 8px;
-}
 .g-tt-label {
   align-self: flex-start;
   font-size: var(--aether-control-font-size);

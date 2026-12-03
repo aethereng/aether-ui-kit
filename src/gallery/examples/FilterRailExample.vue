@@ -49,22 +49,20 @@ function onClear() {
 </script>
 
 <template>
-  <div class="g-rails">
-    <div class="g-ex">
-      <span class="g-variant">orientation="vertical" (default): a filter sidebar</span>
-      <FilterRail :groups="groups" :hidden-count="hidden" @toggle="onToggle" @clear="onClear" />
-    </div>
+  <div class="g-ex g-ex--full">
+    <span class="g-variant">orientation="vertical" (default): a filter sidebar</span>
+    <FilterRail :groups="groups" :hidden-count="hidden" @toggle="onToggle" @clear="onClear" />
+  </div>
 
-    <div class="g-ex">
-      <span class="g-variant">orientation="horizontal": the same rail, same state, as a header bar</span>
-      <FilterRail
-        :groups="groups"
-        :hidden-count="hidden"
-        orientation="horizontal"
-        @toggle="onToggle"
-        @clear="onClear"
-      />
-    </div>
+  <div class="g-ex g-ex--full">
+    <span class="g-variant">orientation="horizontal": the same rail, same state, as a header bar</span>
+    <FilterRail
+      :groups="groups"
+      :hidden-count="hidden"
+      orientation="horizontal"
+      @toggle="onToggle"
+      @clear="onClear"
+    />
   </div>
 
   <code class="g-ex-state">

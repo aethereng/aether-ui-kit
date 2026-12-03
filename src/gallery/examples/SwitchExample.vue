@@ -13,20 +13,20 @@ const solids = 4812
 </script>
 
 <template>
-  <div class="g-sw">
+  <div class="g-ex g-sw">
     <!-- The switch is one bare input and owns no label. Association is the caller's, exactly as
          it is inside PropertyEditor; this lets a label carry whatever the surface needs. -->
-    <div class="g-sw-row">
+    <div class="g-ex-row">
       <Switch id="sw-gravity" v-model="gravity" />
       <label for="sw-gravity">Gravity</label>
     </div>
 
-    <div class="g-sw-row">
+    <div class="g-ex-row">
       <Switch id="sw-samples" v-model="edges" />
       <label for="sw-samples">Raw samples <span class="g-sw-n">{{ solids }}</span></label>
     </div>
 
-    <div class="g-sw-row">
+    <div class="g-ex-row">
       <Switch id="sw-locked" v-model="locked" disabled />
       <label for="sw-locked">Locked while the run is active</label>
     </div>
@@ -36,18 +36,7 @@ const solids = 4812
 </template>
 
 <style scoped>
-.g-sw {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  align-items: flex-start;
-}
-.g-sw-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.g-sw-row label {
+.g-sw label {
   font-size: 13px;
   font-weight: 500;
   color: var(--aether-ink);

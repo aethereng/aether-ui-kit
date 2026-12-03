@@ -14,28 +14,28 @@ const setpoint = ref<number | undefined>(65)
 </script>
 
 <template>
-  <div class="g-nf">
-    <label class="g-nf-row"><span>Flow rate</span>
+  <div class="g-ex g-ex--full g-nf">
+    <label class="g-field"><span class="g-variant">Flow rate</span>
       <NumberField v-model="flow" :min="0" :step="0.5" suffix="L/min" />
     </label>
 
-    <label class="g-nf-row"><span>Live ratio: commit="typing"</span>
+    <label class="g-field"><span class="g-variant">Live ratio: commit="typing"</span>
       <NumberField v-model="live" :precision="2" commit="typing" />
     </label>
 
     <!-- `precision` derives the step when none is given: 2 → 0.01, so the spinner moves by a sane
          amount for the decimals expected. It does not round what is stored or shown. -->
-    <label class="g-nf-row"><span>Mixing ratio: precision 2, no explicit step</span>
+    <label class="g-field"><span class="g-variant">Mixing ratio: precision 2, no explicit step</span>
       <NumberField v-model="ratio" :precision="2" />
     </label>
 
     <!-- Clearing it emits `undefined`, not 0: a caller has to tell "no value" from "zero", and
          only `validity.badInput` separates an empty field from a half-typed one. -->
-    <label class="g-nf-row"><span>Setpoint: clear this one</span>
+    <label class="g-field"><span class="g-variant">Setpoint: clear this one</span>
       <NumberField v-model="setpoint" suffix="°C" placeholder="unset" />
     </label>
 
-    <label class="g-nf-row"><span>Disabled</span>
+    <label class="g-field"><span class="g-variant">Disabled</span>
       <NumberField :model-value="65" suffix="°C" disabled />
     </label>
 
@@ -44,21 +44,8 @@ const setpoint = ref<number | undefined>(65)
 </template>
 
 <style scoped>
+/* A width only: the spacing is the gallery's one rule. */
 .g-nf {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
   max-width: 340px;
-}
-.g-nf-row {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.g-nf-row > span {
-  font-size: 11.5px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--aether-ink-soft);
 }
 </style>

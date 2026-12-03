@@ -140,7 +140,7 @@ onBeforeUnmount(() => clearInterval(timer))
     {{ messages.filter((m) => m.role === 'you' && m.queued).length }}
   </code>
 
-  <p class="g-hint g-hint--spaced">
+  <p class="g-hint">
     <code>rich</code> reads a reply as markdown with reference chips and marked numerals. This page adds
     the rest: a notice of its own through <code>#entry</code>, a line through <code>#above-compose</code>
     while the reply streams, and Send and Stop through <code>#actions</code>.

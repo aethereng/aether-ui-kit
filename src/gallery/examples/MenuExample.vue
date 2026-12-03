@@ -27,7 +27,7 @@ function onSelect(id: string) {
 </script>
 
 <template>
-  <div class="g-menu">
+  <div class="g-ex-row">
     <!-- Try the keyboard: Down opens onto the first item, Up onto the last, typing jumps by label
          and repeating a letter cycles through matches, Home/End reach the ends, Escape closes and
          returns focus here, Tab closes and moves on. All of that is controls/core/menu.ts. -->
@@ -39,11 +39,3 @@ function onSelect(id: string) {
   </div>
 </template>
 
-<style scoped>
-.g-menu {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-</style>

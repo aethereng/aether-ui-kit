@@ -27,8 +27,8 @@ const counts = [
 </script>
 
 <template>
-  <div class="g-badge-rows">
-    <div class="g-badge-row">
+  <div class="g-ex">
+    <div class="g-ex-row">
       <Badge>neutral</Badge>
       <Badge tone="success">success</Badge>
       <Badge tone="warning">warning</Badge>
@@ -37,27 +37,14 @@ const counts = [
 
     <!-- Six-in-a-row is why neutral is the quiet one: filled pills all the way across read as a
          wall of alarms, and the exception stops standing out. -->
-    <div class="g-badge-row">
+    <div class="g-ex-row">
       <Badge v-for="c in counts" :key="c.label" :tone="c.tone">{{ c.label }}</Badge>
     </div>
 
     <!-- Domain -> tone, resolved by the caller. -->
-    <div class="g-badge-row">
+    <div class="g-ex-row">
       <Badge v-for="s in runs" :key="s" :tone="toneOf[s]">{{ s }}</Badge>
     </div>
   </div>
 </template>
 
-<style scoped>
-.g-badge-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.g-badge-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-</style>

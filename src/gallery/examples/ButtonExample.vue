@@ -107,7 +107,7 @@ const chips = [
   <div class="g-ex g-ex--tile">
     <span class="g-variant">on, as an opener: aria-expanded is the caller's</span>
     <Button label="Diagram" :on="panelOn" :aria-expanded="panelOn" aria-controls="g-button-panel" @click="panelOn = !panelOn" />
-    <span id="g-button-panel" class="g-variant">{{ panelOn ? 'panel open' : 'panel closed' }}</span>
+    <code id="g-button-panel" class="g-ex-state">{{ panelOn ? 'panel open' : 'panel closed' }}</code>
   </div>
 
   <div class="g-ex g-ex--tile-wide">

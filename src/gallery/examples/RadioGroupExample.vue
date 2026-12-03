@@ -27,19 +27,19 @@ const source = ref<'sensor' | 'manual'>('sensor')
 </script>
 
 <template>
-  <div class="g-rg">
-    <div class="g-rg-row">
-      <span class="g-rg-cap">Units: a value</span>
+  <div class="g-ex">
+    <div class="g-field">
+      <span class="g-variant">Units: a value</span>
       <RadioGroup v-model="unit" :options="units" aria-label="Units" />
     </div>
 
-    <div class="g-rg-row">
-      <span class="g-rg-cap">Smoothing: a value, one option unavailable</span>
+    <div class="g-field">
+      <span class="g-variant">Smoothing: a value, one option unavailable</span>
       <RadioGroup v-model="smoothing" :options="smoothings" aria-label="Smoothing" />
     </div>
 
-    <div class="g-rg-row">
-      <span class="g-rg-cap">Source: the joined look</span>
+    <div class="g-field">
+      <span class="g-variant">Source: the joined look</span>
       <RadioGroup
         v-model="source"
         variant="joined"
@@ -57,23 +57,6 @@ const source = ref<'sensor' | 'manual'>('sensor')
 </template>
 
 <style scoped>
-.g-rg {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  align-items: flex-start;
-}
-.g-rg-row {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.g-rg-cap {
-  font-size: 11.5px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--aether-ink-soft);
-}
 .g-rg-swap {
   font-size: 12px;
   color: var(--aether-faint);

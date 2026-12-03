@@ -957,17 +957,10 @@ body {
   color: var(--aether-ink-soft);
   font-size: 12px;
 }
-.g-hint--spaced {
-  margin-top: 22px;
-}
-.g-rails {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  width: 100%;
-}
+/* A note on how to use the demo beside it. It sits in the demo as an example does, so the demo's gap
+   is its distance from the next thing. */
 .g-hint {
-  margin: 0 0 10px;
+  margin: 0;
   font-size: 12.5px;
   color: var(--aether-ink-soft);
   display: flex;
@@ -1031,10 +1024,49 @@ body {
    (src/gallery/examples/), and a scoped block here would not reach them. They are the only
    gallery-owned classes an example file may use, so an example stays copy-pasteable apart from
    this thin labelling layer. */
+
+/* ── THE SPACING RULE, for every example, and the only place it is set ──
+   Four distances, smallest first, so a caption sits nearer the control it names than anything else:
+     --g-cap   a caption to its control
+     --g-row   a row to the next row inside one example
+     --g-pair  a caption that starts a new pair inside one example, and whatever follows a field
+     the demo's own gap   one example (or tile) to the next
+   A tile's own padding is --g-tile-pad. An example file sets none of these and carries no gap of its
+   own between captions, rows or examples: when one looks wrong, the fix is here, for every page.
+   Margins between children rather than a flex `gap`, because the distance depends on what the two
+   neighbours are, and a gap is one number for all of them. */
+.g-demo {
+  --g-cap: 6px;
+  --g-row: 10px;
+  --g-pair: 20px;
+  --g-tile-pad: 12px;
+  padding: 20px;
+  gap: 24px 20px;
+}
 .g-ex {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+}
+.g-ex > * + * {
+  margin-top: var(--g-row);
+}
+.g-ex > .g-variant + * {
+  margin-top: var(--g-cap);
+}
+.g-ex > * + .g-variant,
+.g-ex > * + .g-field,
+.g-ex > .g-field + * {
+  margin-top: var(--g-pair);
+}
+/* A caption and the one field it labels, as a <label>: the caption is the field's name, and a field
+   takes the width of its example, as a form field does. */
+.g-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--g-cap);
+  align-self: stretch;
+  min-width: 0;
 }
 /* Full-width, so a caption cannot be misread as belonging to the block beside it. .g-demo is a
    wrapping flex row, so by default several labelled examples sit shoulder to shoulder and the
@@ -1047,17 +1079,25 @@ body {
    separated by the length of the previous label -- read as gaps in a row of buttons, which is
    exactly what it was. A tile gives every block the same width, wraps the caption inside it, and
    lets the controls pack left on a grid instead of drifting with the caption.
-   `align-self: stretch` overrides .g-demo's `align-items: center` for these only, so a tile fills
-   its row's height and the caption below can take the slack. */
+   A tile is framed and padded, so where one variant ends and the next begins is drawn rather than
+   inferred from white space. It reads top down: its caption, then the control right under it.
+   GIVEN UP: tiles used to push every caption's slack above it, so the controls of one tile row sat
+   on a common bottom line; the price was a caption up to 200px above the control it named. A
+   caption beside its control is the thing this page cannot do without, and the line is not.
+   `align-self: stretch` overrides .g-demo's `align-items: center` for these only, so the tiles of
+   one row are drawn the same height. */
 .g-ex--tile,
 .g-ex--tile-wide {
-  /* 146px, measured rather than picked: the narrowest width that still keeps every caption in these
-     two sections to TWO lines. 158/172px leave the tile exactly as tall and simply waste width (the
-     gap between adjacent buttons grows from 77-106px to 103-132px); 134px fits six per row but tips
-     the longest captions onto a third line, buying horizontal space the caption then spends anyway. */
-  --g-tile: 146px;
+  /* 146px of content, measured rather than picked: the narrowest width that keeps every caption in
+     these sections to two or three lines. The padding and the frame are added to it, so the
+     caption's measure does not shrink when the padding changes. */
+  --g-tile: calc(146px + 2 * var(--g-tile-pad) + 2px);
   flex: 0 0 auto;
   align-self: stretch;
+  max-width: 100%;
+  padding: var(--g-tile-pad);
+  border: 1px solid var(--aether-line);
+  border-radius: 8px;
 }
 .g-ex--tile {
   width: var(--g-tile);
@@ -1065,22 +1105,17 @@ body {
 /* Two columns and the gap between them, so it still lands on the same grid. For a variant whose
    demo is a .g-ex-row: that class exists to keep siblings SIDE BY SIDE, and a one-column tile
    stacks them without saying so -- which is the exact misrepresentation .g-ex-row was added to
-   prevent. Derived from --g-tile rather than written as 304px, so the two cannot drift. */
+   prevent. Derived from --g-tile and the demo's column gap, so the three cannot drift. */
 .g-ex--tile-wide {
-  width: calc(var(--g-tile) * 2 + 12px);
-}
-/* The caption absorbs the leftover height, which puts every control on a common line at the bottom
-   of the row regardless of whether its label wrapped to one line or three. */
-.g-ex--tile .g-variant,
-.g-ex--tile-wide .g-variant {
-  flex: 1 1 auto;
+  width: calc(var(--g-tile) * 2 + 20px);
 }
 /* siblings that belong side by side rather than stacked -- e.g. two pill capsules that share a
-   header in real use, where stacking them would misrepresent the pattern */
+   header in real use, where stacking them would misrepresent the pattern. A row that wraps keeps
+   the row-to-row distance between its lines. */
 .g-ex-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--g-row);
   align-items: center;
 }
 /* the live state readout, when it belongs to the example rather than the section shell */
@@ -1102,9 +1137,9 @@ body {
   color: var(--aether-ink-soft);
 }
 
+/* A caption. Its distance from what it names is the spacing rule's, not its own. */
 .g-variant {
   display: block;
-  margin-bottom: 8px;
   font-family: var(--g-mono);
   font-size: 11.5px;
   letter-spacing: 0.06em;

@@ -22,8 +22,8 @@ const zoomTicks: SliderTick[] = [{ value: 43, label: '×1' }]
 </script>
 
 <template>
-  <div class="g-sl">
-    <label class="g-sl-row"><span>Opacity: the stored value, shown as a percentage</span>
+  <div class="g-ex g-ex--full g-sl">
+    <label class="g-field"><span class="g-variant">Opacity: the stored value, shown as a percentage</span>
       <Slider
         v-model="opacity"
         :min="0"
@@ -34,7 +34,7 @@ const zoomTicks: SliderTick[] = [{ value: 43, label: '×1' }]
       />
     </label>
 
-    <label class="g-sl-row"><span>Zoom: a mapped value, with a tick at ×1</span>
+    <label class="g-field"><span class="g-variant">Zoom: a mapped value, with a tick at ×1</span>
       <Slider v-model="zoom" :min="0" :max="100" :step="1" :format="zoomLabel" :ticks="zoomTicks" />
     </label>
 
@@ -43,21 +43,8 @@ const zoomTicks: SliderTick[] = [{ value: 43, label: '×1' }]
 </template>
 
 <style scoped>
+/* A width only: the spacing is the gallery's one rule. */
 .g-sl {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
   max-width: 340px;
-}
-.g-sl-row {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.g-sl-row > span {
-  font-size: 11.5px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--aether-ink-soft);
 }
 </style>

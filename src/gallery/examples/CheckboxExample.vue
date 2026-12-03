@@ -22,7 +22,7 @@ const locked = ref(true)
 </script>
 
 <template>
-  <div class="g-cb">
+  <div class="g-ex">
     <Checkbox :model-value="all" :mixed="some" @update:model-value="setAll">All layers</Checkbox>
 
     <div class="g-cb-rows">
@@ -31,7 +31,7 @@ const locked = ref(true)
     </div>
 
     <!-- Off, on and partly on. `label` names a key with no words beside it. -->
-    <div class="g-cb-keys">
+    <div class="g-ex-row">
       <Checkbox :model-value="false" label="Off" />
       <Checkbox :model-value="true" label="On" />
       <Checkbox :model-value="false" mixed label="Partly on" />
@@ -42,22 +42,13 @@ const locked = ref(true)
 </template>
 
 <style scoped>
-.g-cb {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  align-items: flex-start;
-}
+/* The list under its group key, indented and as dense as a list of layers is in use: this is the
+   part's own density, not the gallery's spacing. */
 .g-cb-rows {
   display: flex;
   flex-direction: column;
   gap: 6px;
   align-items: flex-start;
   padding-left: 23px;
-}
-.g-cb-keys {
-  display: flex;
-  align-items: center;
-  gap: 14px;
 }
 </style>

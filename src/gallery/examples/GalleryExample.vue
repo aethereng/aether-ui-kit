@@ -52,16 +52,16 @@ const opened = ref<string | null>(null)
 </script>
 
 <template>
-  <div class="g-fill">
+  <div class="g-ex g-fill g-gal">
     <!-- The page around it stays the app's: its head, how it scrolls and what closes it. -->
     <Gallery :families="families" :items="items" @open="opened = $event" />
-    <code class="g-ex-state g-gal-state">opened = {{ opened ?? 'nothing yet' }}</code>
+    <code class="g-ex-state">opened = {{ opened ?? 'nothing yet' }}</code>
   </div>
 </template>
 
 <style scoped>
-.g-gal-state {
-  display: block;
-  margin-top: 14px;
+/* The sections take the example's width. */
+.g-gal {
+  align-items: stretch;
 }
 </style>

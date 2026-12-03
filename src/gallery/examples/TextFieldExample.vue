@@ -11,14 +11,14 @@ const longNote = ref(
 </script>
 
 <template>
-  <div class="g-tf">
-    <label class="g-tf-row"><span>Sample label</span>
+  <div class="g-ex g-ex--full g-tf">
+    <label class="g-field"><span class="g-variant">Sample label</span>
       <TextField v-model="label" placeholder="Untitled" />
     </label>
 
     <!-- `multiline` is a PROP, not a second component: a textarea types exactly like an input:
          same data, same commit-per-keystroke, same bordered box; and only its shape differs. -->
-    <label class="g-tf-row"><span>Note (multiline)</span>
+    <label class="g-field"><span class="g-variant">Note (multiline)</span>
       <TextField v-model="note" multiline :rows="2" placeholder="Anything worth recording…" />
     </label>
 
@@ -27,11 +27,11 @@ const longNote = ref(
          the resize. Seeded past its 8-row ceiling on purpose, so the demo shows the
          capped-and-scrolling state at rest, not just the open-ended growth. Try adding or
          deleting lines (including past the point where it starts scrolling instead of growing). -->
-    <label class="g-tf-row"><span>Note: autogrow (capped at 8 rows)</span>
+    <label class="g-field"><span class="g-variant">Note: autogrow (capped at 8 rows)</span>
       <TextField v-model="longNote" multiline autogrow placeholder="Grows as you type…" />
     </label>
 
-    <label class="g-tf-row"><span>Disabled</span>
+    <label class="g-field"><span class="g-variant">Disabled</span>
       <TextField model-value="Locked while the run is active" disabled />
     </label>
 
@@ -40,21 +40,8 @@ const longNote = ref(
 </template>
 
 <style scoped>
+/* A width only: the spacing is the gallery's one rule. */
 .g-tf {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
   max-width: 340px;
-}
-.g-tf-row {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.g-tf-row > span {
-  font-size: 11.5px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--aether-ink-soft);
 }
 </style>

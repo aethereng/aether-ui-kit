@@ -36,22 +36,22 @@ const channelGroups: SelectGroup[] = [
 </script>
 
 <template>
-  <div class="g-sel">
-    <label class="g-sel-row"><span>Solvent: a flat list</span>
+  <div class="g-ex g-ex--full g-sel">
+    <label class="g-field"><span class="g-variant">Solvent: a flat list</span>
       <Select v-model="solvent" :options="solvents" />
     </label>
 
-    <label class="g-sel-row"><span>Channel: two kinds of thing, so two groups</span>
+    <label class="g-field"><span class="g-variant">Channel: two kinds of thing, so two groups</span>
       <Select v-model="channel" :groups="channelGroups" />
     </label>
 
     <!-- Same value in both, so the only difference on screen is `disabled`: dimmed as the kit's other
          unavailable controls are, and it opens nothing. -->
-    <div class="g-sel-pair">
-      <label class="g-sel-row"><span>Enabled</span>
+    <div class="g-ex-row g-sel-pair">
+      <label class="g-field"><span class="g-variant">Enabled</span>
         <Select v-model="solvent" :options="solvents" />
       </label>
-      <label class="g-sel-row"><span>Disabled</span>
+      <label class="g-field"><span class="g-variant">Disabled</span>
         <Select v-model="solvent" :options="solvents" disabled />
       </label>
     </div>
@@ -61,26 +61,16 @@ const channelGroups: SelectGroup[] = [
 </template>
 
 <style scoped>
+/* A width only: the spacing is the gallery's one rule. */
 .g-sel {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
   max-width: 340px;
 }
-.g-sel-row {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
+/* The pair shares the column evenly. */
 .g-sel-pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  align-self: stretch;
+  flex-wrap: nowrap;
 }
-.g-sel-row > span {
-  font-size: 11.5px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--aether-ink-soft);
+.g-sel-pair > * {
+  flex: 1 1 0;
 }
 </style>

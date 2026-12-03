@@ -7,7 +7,7 @@ const channels = 12
 </script>
 
 <template>
-  <div class="g-card-col">
+  <div class="g-ex g-ex--full g-card-col">
     <Card>
       <div class="g-card-cap">Reactor 3</div>
       <div class="g-card-figs">
@@ -36,11 +36,10 @@ const channels = 12
 </template>
 
 <style scoped>
+/* A width only, and cards that take it: the spacing between them is the gallery's one rule. */
 .g-card-col {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
   max-width: 320px;
+  align-items: stretch;
 }
 .g-card-cap {
   font-size: 11.5px;

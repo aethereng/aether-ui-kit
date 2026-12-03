@@ -186,6 +186,12 @@ name is kept as an alias.
   Each value is a `<data>` element with its number in `value`, in figures of one width. A name with no value shows `pending`,
   an ellipsis by default; a value the template does not name draws nothing. It is one inline element and sets no colour.
   Its types are `FigureValue` and `FigureLineProps` in `controls/core`.
+- **`viz/core/plot`**: the arithmetic of a line plot, with no framework. `axisOf` gives an axis that holds its data and 0,
+  its ends on ticks a whole number of a clean step from 0 (`niceStep`: 1, 2 or 5 times a power of ten), so it keeps still
+  while points arrive; `zero: false` holds the data alone, and `range` fixes both ends. `tickText` prints a tick by a
+  `format` or as the number; `drawable` says whether a point can be drawn; `linePath` is the SVG line through a series,
+  broken at a point that is not a number; `nearestPoint` is the point nearest a place in pixels; `scaleOf` places a value
+  in pixels. Its types are `PlotPoint`, `PlotAxis` and `PlotAxisOptions`.
 
 ### Removed
 

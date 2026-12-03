@@ -186,6 +186,10 @@
       "types": "./src/viz/core/gantt.d.ts",
       "import": "./src/viz/core/gantt.ts"
     },
+    "./viz/core/plot": {
+      "types": "./src/viz/core/plot.d.ts",
+      "import": "./src/viz/core/plot.ts"
+    },
     "./viz/legend": {
       "types": "./src/viz/vue/Legend.vue.d.ts",
       "import": "./src/viz/vue/Legend.vue"

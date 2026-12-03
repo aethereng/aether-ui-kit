@@ -35,6 +35,7 @@ const DRAWS_NOTHING: Record<string, string> = {
   './verbs': 'the verb registry and its functions; no template',
   './records/core': 'the record model under RecordField and RecordTable: units, checks, rows; plain TypeScript',
   './viz/core/gantt': 'the Gantt layout and drag arithmetic in day indices; plain TypeScript',
+  './viz/core/plot': 'the axes, ticks, line and nearest point under LinePlot; plain TypeScript',
   './viz/core': 'the force layout and view transform under NetworkGraph; plain TypeScript',
   './styles': "the kit's stylesheet and its fallback tokens; a CSS file, imported once by a host",
 }

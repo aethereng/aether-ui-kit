@@ -87,7 +87,12 @@ function hide(returnFocus = true) {
 async function focusCursor() {
   await nextTick()
   if (!cursor.value) return
-  surface.value?.querySelector<HTMLElement>(`[data-mid="${CSS.escape(cursor.value)}"]`)?.focus()
+  /* Found by comparing each item's id, not through a selector: a selector needs the id escaped, and
+     CSS.escape is absent where jsdom runs a consumer's tests, so opening the menu threw there. */
+  const id = cursor.value
+  Array.from(surface.value?.querySelectorAll<HTMLElement>('[data-mid]') ?? [])
+    .find((el) => el.dataset.mid === id)
+    ?.focus()
 }
 
 function onTriggerKey(e: KeyboardEvent) {

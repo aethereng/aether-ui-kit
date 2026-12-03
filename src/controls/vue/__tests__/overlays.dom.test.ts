@@ -1,8 +1,10 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import Dialog from '../Dialog.vue'
 import Tooltip from '../Tooltip.vue'
 import Menu from '../Menu.vue'
+import RadioGroup from '../RadioGroup.vue'
 import type { MenuItem } from '../../core/menu'
 
 /* Grouped on purpose: what these three share is not markup, it is a dependency on platform APIs
@@ -57,6 +59,51 @@ describe('the overlays degrade instead of throwing where the platform APIs are a
     const w = mount(Menu, { props: { items }, attachTo: document.body })
     await w.get('button.aether-menu__trigger').trigger('click')
     expect(w.get('[role="menu"]').classes()).toContain('is-open')
+    w.unmount()
+  })
+})
+
+/* This jsdom has CSS.escape and a consumer's may not; one without it threw on the first focus move.
+ * Each test takes it away and first checks that it is gone, so a test here cannot pass on a CSS.escape
+ * that is still there. */
+describe('focus moves where CSS.escape is absent', () => {
+  beforeEach(() => {
+    vi.stubGlobal('CSS', { supports: () => false })
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('Menu lands on its first item when it opens', async () => {
+    expect((globalThis as { CSS?: { escape?: unknown } }).CSS?.escape).toBeUndefined()
+    const w = mount(Menu, { props: { items }, attachTo: document.body })
+    await w.get('button.aether-menu__trigger').trigger('click')
+    await nextTick()
+    await nextTick()
+    expect((document.activeElement as HTMLElement | null)?.dataset.mid).toBe('new')
+    w.unmount()
+  })
+
+  it('RadioGroup moves focus with an arrow key', async () => {
+    expect((globalThis as { CSS?: { escape?: unknown } }).CSS?.escape).toBeUndefined()
+    const w = mount(RadioGroup, {
+      props: {
+        options: [
+          { value: 'a', label: 'A' },
+          { value: 'b', label: 'B' },
+        ],
+        modelValue: 'a',
+        ariaLabel: 'Pick',
+        'onUpdate:modelValue': (v: string | null) => void w.setProps({ modelValue: v }),
+      },
+      attachTo: document.body,
+    })
+    const radios = w.findAll('[role="radio"]')
+    ;(radios[0]!.element as HTMLElement).focus()
+    await radios[0]!.trigger('keydown', { key: 'ArrowRight' })
+    await nextTick()
+    await nextTick()
+    expect(document.activeElement).toBe(radios[1]!.element)
     w.unmount()
   })
 })

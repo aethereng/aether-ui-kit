@@ -44,6 +44,12 @@ name is kept as an alias.
 - The commit rule is one core, `numberCommit` (with `readNumber` and `holdsTyped`) in `controls/core`, which NumberField and
   RecordField's number field both use.
 
+### Focus without CSS.escape
+
+- Menu, when it opens, and RadioGroup, on an arrow key, find the item to focus by comparing ids instead of through a selector
+  escaped by `CSS.escape`. A test environment without `CSS.escape` threw on that focus move; a consumer's test setup that defines
+  it only for the kit can go.
+
 ## 0.30.0
 
 NumberField keeps the text typed while that text reads as the number its parent holds.

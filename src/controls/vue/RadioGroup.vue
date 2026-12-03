@@ -74,7 +74,11 @@ function onKey(e: KeyboardEvent) {
      bug that survives a demo. */
   nextTick(() => {
     const held = props.options.find((o) => o.value === props.modelValue)?.value ?? value
-    root.value?.querySelector<HTMLElement>(`[data-rv="${CSS.escape(held)}"]`)?.focus()
+    /* Compared by value rather than found through a selector, which would need the value escaped by
+       CSS.escape: absent where jsdom runs a consumer's tests, so an arrow key threw there. */
+    Array.from(root.value?.querySelectorAll<HTMLElement>('[data-rv]') ?? [])
+      .find((el) => el.dataset.rv === held)
+      ?.focus()
   })
 }
 </script>

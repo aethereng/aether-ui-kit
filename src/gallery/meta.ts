@@ -370,7 +370,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'title', type: 'string?', note: 'native tooltip' },
       { name: 'labelHidden', type: 'boolean?', note: 'icon only; ignored without an #icon slot' },
       { name: 'type', type: "'button' | 'submit'?", note: "default 'button'; 'submit' presses on Enter in its form" },
-      { name: 'on', type: 'boolean?', note: 'a look: what it opens is on; it announces aria-expanded, which the caller puts on it' },
+      { name: 'on', type: 'boolean?', note: 'a look, for an opener while what it opens is open; the caller sets aria-expanded' },
       { name: 'block', type: 'boolean?', note: 'a bar the full width it is given; with the default slot, a summary bar or a list row' },
     ],
     slots: [
@@ -529,7 +529,7 @@ export const COMPONENTS: CompMeta[] = [
     core: '@aether/ui-kit/viz/core',
     blurb: 'Force-directed graph over an SVG renderer.',
     detail:
-      'A force-directed node graph: pan, zoom, and drag a node to place it. The layout is a framework-free core, so the maths is usable without the component.',
+      'A force-directed node graph: pan, zoom, and drag a node to place it. `nodeDown` reports the press on a node, the one that starts a drag included. The layout is a framework-free core, so the maths is usable without the component.',
     props: [
       {
         name: 'mapping',
@@ -550,7 +550,7 @@ export const COMPONENTS: CompMeta[] = [
       },
     ],
     emits: [
-      { name: 'nodeDown', type: '[id: string, x: number, y: number]' },
+      { name: 'nodeDown', type: '[id: string, x: number, y: number]', note: 'on the press, so the press that starts a drag fires it too' },
       {
         name: 'drag',
         type: '[id: string, x: number, y: number]',
@@ -585,7 +585,7 @@ export const COMPONENTS: CompMeta[] = [
       {
         name: 'weekLabels',
         type: '{ day: number; label: string }[]?',
-        note: 'captions down the spine; the demo passes these',
+        note: 'a caption at each given day along the spine, the strip at the top',
       },
       { name: 'items', type: 'GanttItem[]', note: '{ id, start, end?, type, status, anchor? }' },
       { name: 'lanes', type: 'GanttLane[]', note: '{ type, name, color, wash }' },

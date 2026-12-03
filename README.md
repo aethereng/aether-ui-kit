@@ -183,12 +183,12 @@ focus ring), which every component needs and no component owns.
 |---|---|---|
 | **Chip** | `controls/chip` | Toggle chips with counts and colour dots. Multi-select via a `Set`. |
 | **Button** | `controls/button` | An action button in one of four tones (neutral, primary, warning, danger), a closed set chosen by `tone`. `count` draws a number before the label, for a chip that selects or opens what it counts. |
-| **Disclosure** | `controls/disclosure` | A collapsible panel whose header row can hold its own controls: a link or badge stays reachable while the panel is shut. Brings its own picker-free chrome; not a <details>, because a <summary> hides everything after it when closed. |
+| **Disclosure** | `controls/disclosure` | A collapsible panel whose header row can hold its own controls: a link or a badge stays reachable while the panel is shut. Not a `<details>`, because everything after a `<summary>` is hidden while it is closed. |
 | **FilterRail** | `controls/filter-rail` | Groups of toggle chips with clear-all and a hidden-count readout. Vertical sidebar or horizontal bar. |
 | **Badge** | `controls/badge` | Static status marker in four tones. A `<span>`; if it is clickable it is a `Chip`. |
 | **DateField** | `controls/date-field` | A date input with the kit's own picker. Keeps the native input for typing and the OS wheel on touch; replaces only the desktop popup, which cannot be themed. |
 | **RadioGroup** | `controls/radio-group` | One choice out of a few, as separate buttons or, with `variant="joined"`, one strip. A `role="radiogroup"`; `null` when nothing is chosen. Arrows wrap and select; one tab stop. |
-| **Card** | `controls/card` | A panel surface: bordered, padded, holds content. Static: a clickable card is a different component. Padding and radius match `Disclosure`, which consumers stack it beside. |
+| **Card** | `controls/card` | A panel surface: bordered, padded, holds content. Static: a clickable card is a different component. Padding and radius match `Disclosure`. |
 | **Legend** | `viz/legend` | What the colour on a drawing means for one field: a ramp from `stops` with the `ticks` the app has formatted, or the app's own sentence for a field that is zero or has no finite range. |
 | **ProgressOverlay** | `controls/progress-overlay` | A full-page card for work the app must wait on, shown through the deferred flag: a title, what is being worked on, a bar that sweeps or fills to `progress`, a line of detail, and a stop button. `aside` takes it away at once. |
 | **Gallery** | `controls/gallery` | Sample cards in one section per family: a picture, a title, a line, a foot and a note. Emits `open` with the item's id. The page around it stays the app's. |
@@ -212,7 +212,7 @@ focus ring), which every component needs and no component owns.
 | **PropertyEditor** | `property-editor` | Schema-driven form. Bind a `FieldDescriptor[]`, get an editor. Composes the standalone controls. |
 | **RecordField** | `records/field` | One field of a record, in the control its `FieldView` takes (`records/core`). Gives its value when it is left or Enter is pressed. |
 | **RecordTable** | `records/table` | The records of one kind as a table, a column per field (`records/core`). A cell's value goes to its row, or to every row ticked, when it is left or Enter is pressed; lines pasted go one to a row. |
-| **NetworkGraph** | `viz/network-graph` | Force-directed graph over SVG. Opt-in zoom/pan/pinch, hover reporting, edge-pan while dragging. Positions are `number[]`, so the core is dimension-agnostic. |
+| **NetworkGraph** | `viz/network-graph` | Force-directed graph over SVG. Opt-in zoom/pan/pinch, hover reporting, edge-pan while dragging. `nodeDown` reports the press on a node, so the press that starts a drag reports too. Positions are `number[]`, so the core is dimension-agnostic. |
 | **Gantt** | `viz/gantt` | Lanes, spans, points and anchors in day-index space. Drag to move, edges to resize. |
 
 All under `@aether/ui-kit/…`. Framework-free cores, importable on their own: `controls/core`, `property-editor/core`, `viz/core`, `viz/core/gantt`, `records/core`, `theme/core`.
@@ -228,8 +228,7 @@ There is also one plain CSS class, `.aether-button-group`, for a joined row of `
 `'above'` is a property **sheet**: labels align down the left, values down the right, and a long
 list scans well. `'inside'` puts a small permanent label in the control's own box, for **form**
 surfaces: a dialog that already scrolls, where each field should read as one object. On the
-gallery's eleven-field example, `'inside'` takes a text field from 50px to 39px and the whole form
-from 616px to 541px.
+gallery's example, `'inside'` makes each boxed field shorter, and the form with it.
 
 `'inside'` moves the label on the five field types that have a box of their own. The other five
 have no border to sit inside, and their labels stay exactly where `'above'` puts them:

@@ -1120,6 +1120,9 @@ body {
    labels stop being attributable -- which is exactly how one section became unreadable. */
 .g-ex--full {
   flex-basis: 100%;
+  /* A flex item does not shrink below its content by default; this one takes the demo box's width,
+     so a part wider than the box (RecordTable at a phone's width) scrolls inside itself. */
+  min-width: 0;
 }
 /* Variants whose CONTROL is far narrower than its caption. Button's buttons measure 27-88px under
    captions of 129-493px, so the caption set the block width and consecutive buttons ended up

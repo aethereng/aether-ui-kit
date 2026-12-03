@@ -88,6 +88,9 @@ name is kept as an alias.
   `aria-checked`: a test that set one with `setValue` presses it. The column is narrower, 44px where it was 56px.
 - Switch and Checkbox say which is for what: a switch is one setting that acts at once; a checkbox ticks items in a list, or
   a choice that waits for an Apply.
+- RecordTable is never wider than its holder (`max-width: 100%`). In a holder that sets its items at their own width, such
+  as a column with `align-items: flex-start`, it took its rows' whole width, so the holder scrolled and the fixed tick and id
+  columns scrolled away with it; its rows now scroll inside it.
 
 ### Field height
 

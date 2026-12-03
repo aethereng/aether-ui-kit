@@ -387,6 +387,9 @@ watch(() => props.openId, bringIn)
   --aether-record-table-tick: calc(var(--aether-touch-dense) + 12px);
   flex: 1 1 auto;
   min-height: 0;
+  /* Never wider than its holder, also in one that sets its items at their own width: the rows scroll
+     here, under the fixed head and first columns, and the holder does not scroll them away. */
+  max-width: 100%;
   overflow: auto;
   border-top: 1px solid var(--aether-line);
 }

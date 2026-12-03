@@ -789,4 +789,13 @@ describe('RecordTable: the rules jsdom does not apply', () => {
     // its own width, so the column holds the words rather than letting them run under the next one
     expect(words.width).toBe('max-content')
   })
+
+  it('keeps to the width its holder gives it and scrolls its own rows, its first columns fixed', () => {
+    const root = declared(sheet, '.aether-record-table')
+    // A holder that sets its items at their own width (a column with align-items: flex-start) gave the
+    // table its whole width, past the holder, so the holder scrolled and the fixed columns went with it.
+    expect(root['max-width']).toBe('100%')
+    expect(root.overflow).toBe('auto')
+    expect(declared(sheet, '.aether-record-table__tick').left).toBe('0px')
+  })
 })

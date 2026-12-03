@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import Player from '../Player.vue'
+import { declared, stylesOf } from '../../../__tests__/sfcRules'
 
 /* Player had no wrapper tests, and `package-contract.test.ts` said so in a comment: "which is
  * most of Player's surface"; so the gap was written down rather than noticed. Its CORE is
@@ -117,5 +118,14 @@ describe('Player precompute phase', () => {
     b.trigger('click')
     expect(on.emitted('stop')).toBeTruthy()
     on.unmount()
+  })
+})
+
+describe('Player in its holder', () => {
+  it('draws its padding and border inside the width it is given, so a host of content-box boxes is not overrun', () => {
+    /* width: 100% with content-box ran 22px past the holder: 20px of padding and a 1px border each side. */
+    const root = declared(stylesOf('controls/vue/Player.vue'), '.aether-player')
+    expect(root['width']).toBe('100%')
+    expect(root['box-sizing']).toBe('border-box')
   })
 })

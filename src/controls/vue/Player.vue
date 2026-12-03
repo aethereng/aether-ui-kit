@@ -206,6 +206,8 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 8px;
   width: 100%;
+  /* The padding and border inside the width, so the bar stops at its holder's edge in a host whose boxes are content-box. */
+  box-sizing: border-box;
   padding: 6px 12px 6px 8px;
   border-radius: var(--aether-player-radius);
   background: var(--aether-player-bg);

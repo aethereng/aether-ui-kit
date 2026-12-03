@@ -63,6 +63,11 @@ name is kept as an alias.
   the tone of what it counts; the chip that opens the list under the row is a Button with `on` and the caller's
   `aria-expanded`.
 
+### Player
+
+- Player draws its padding and border inside the width it is given (`box-sizing: border-box`). In a host whose boxes are
+  content-box it ran 22px past its holder; an app rule that set `box-sizing` on `.aether-player` for this can go.
+
 ### Escape in a field inside a popover
 
 - `useDismiss` and `bindDismiss` let what a popover holds read an Escape pressed inside it first. A NumberField or a

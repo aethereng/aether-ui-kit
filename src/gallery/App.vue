@@ -627,6 +627,13 @@ html.g-no-transition *::after {
   transition: none !important;
 }
 
+/* ui-kit.css clears the browser's tap colour for the whole page and gives the kit's parts a pressed
+   look in its place. The gallery's own links, buttons and panel heads take the same look, or a
+   finger on them would get no answer at all. Checkbox keeps its own. */
+:is(a[href], button, summary):not(.aether-checkbox):active:not(:disabled):not([aria-disabled='true']) {
+  background-image: linear-gradient(var(--aether-press), var(--aether-press));
+}
+
 * {
   box-sizing: border-box;
 }

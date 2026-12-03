@@ -1,0 +1,170 @@
+import { describe, it, expect, afterEach } from 'vitest'
+import { globSync, readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { mount, type VueWrapper } from '@vue/test-utils'
+import Button from '../controls/vue/Button.vue'
+import Checkbox from '../controls/vue/Checkbox.vue'
+import Chip from '../controls/vue/Chip.vue'
+import CopyButton from '../controls/vue/CopyButton.vue'
+import Disclosure from '../controls/vue/Disclosure.vue'
+import Player from '../controls/vue/Player.vue'
+import RadioGroup from '../controls/vue/RadioGroup.vue'
+import Switch from '../controls/vue/Switch.vue'
+
+/* What a finger gets while it holds a part down. A touch browser paints its own tap colour over
+ * whatever is touched (Chrome's is a semi-transparent blue rectangle); ui-kit.css clears it once at
+ * the root and gives every part a finger can press one pressed look in its place: --aether-press
+ * painted over the part's background. jsdom has no :active and no paint, so these read the rule and
+ * ask the selector engine which rendered parts it reaches; the drawn look was measured in Chrome. */
+
+const SHEET = readFileSync(
+  resolve(dirname(fileURLToPath(import.meta.url)), '../styles/ui-kit.css'),
+  'utf8',
+)
+
+function styleRules(): CSSStyleRule[] {
+  const el = document.createElement('style')
+  el.textContent = SHEET
+  document.head.append(el)
+  const out: CSSStyleRule[] = []
+  const walk = (rules: CSSRuleList) => {
+    for (const r of Array.from(rules)) {
+      if (r instanceof CSSStyleRule) out.push(r)
+      else if ('cssRules' in r) walk((r as CSSGroupingRule).cssRules)
+    }
+  }
+  walk(el.sheet!.cssRules)
+  el.remove()
+  return out
+}
+
+/** The rules that paint the pressed look, read from the sheet. */
+const pressRules = () =>
+  styleRules().filter((r) =>
+    r.style.getPropertyValue('background-image').includes('--aether-press'),
+  )
+
+const mounted: VueWrapper[] = []
+const keep = <T extends VueWrapper>(w: T): T => (mounted.push(w), w)
+afterEach(() => mounted.splice(0).forEach((w) => w.unmount()))
+
+/** Whether the press rule would draw on `el` were it held down. */
+function pressed(el: Element): boolean {
+  const [rule] = pressRules()
+  return el.matches(rule!.selectorText.replace(/:active\b/g, ''))
+}
+
+describe('a press', () => {
+  it('clears the browser’s tap colour once, at the root, for every part to inherit', () => {
+    // jsdom's CSSOM drops the prefixed property, so this reads the sheet's text, comments removed
+    const code = SHEET.replace(/\/\*[\s\S]*?\*\//g, '')
+    expect(code.match(/tap-highlight-color/g)).toHaveLength(1)
+    expect(code).toMatch(/(^|\})\s*:root\s*\{\s*-webkit-tap-highlight-color:\s*transparent;\s*\}/)
+    const parts = globSync('src/**/*.vue', {
+      cwd: resolve(dirname(fileURLToPath(import.meta.url)), '../..'),
+    })
+    expect(parts.length).toBeGreaterThan(30)
+    const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+    expect(
+      parts.filter((f) => readFileSync(resolve(root, f), 'utf8').includes('tap-highlight-color')),
+    ).toEqual([])
+  })
+
+  it('is one rule, drawn while held, that changes no size and moves nothing', () => {
+    const rules = pressRules()
+    expect(rules).toHaveLength(1)
+    expect(rules[0]!.selectorText).toMatch(/:active/)
+    expect(Array.from(rules[0]!.style)).toEqual(['background-image'])
+    expect(rules[0]!.style.getPropertyValue('background-image')).toBe(
+      'linear-gradient(var(--aether-press), var(--aether-press))',
+    )
+  })
+
+  it('takes its tint from one token, set at the root', () => {
+    const root = styleRules().filter(
+      (r) => r.selectorText === ':root' && r.style.getPropertyValue('--aether-press'),
+    )
+    // jsdom writes the value lowercased and without the space after each comma
+    const tint = (r: CSSStyleRule) =>
+      r.style
+        .getPropertyValue('--aether-press')
+        .trim()
+        .toLowerCase()
+        .replace(/\s*,\s*/g, ', ')
+    expect(root.map(tint)).toEqual(['color-mix(in srgb, currentcolor 16%, transparent)'])
+  })
+
+  it('reaches every tone of Button, and no disabled one', () => {
+    for (const tone of [undefined, 'primary', 'warning', 'danger'] as const) {
+      const w = keep(mount(Button, { props: { label: 'Go', tone }, attachTo: document.body }))
+      expect(pressed(w.element), String(tone)).toBe(true)
+    }
+    const off = keep(
+      mount(Button, { props: { label: 'Go', disabled: true }, attachTo: document.body }),
+    )
+    expect(pressed(off.element)).toBe(false)
+  })
+
+  it('reaches Chip, RadioGroup’s options, Switch, Disclosure, CopyButton and Player’s buttons', () => {
+    const opts = [
+      { value: 'a', label: 'A' },
+      { value: 'b', label: 'B' },
+    ]
+    const chip = keep(
+      mount(Chip, {
+        props: { options: opts, modelValue: new Set(['a']) },
+        attachTo: document.body,
+      }),
+    )
+    const radio = keep(
+      mount(RadioGroup, {
+        props: { options: opts, modelValue: 'a', ariaLabel: 'Kind' },
+        attachTo: document.body,
+      }),
+    )
+    const sw = keep(mount(Switch, { props: { modelValue: false }, attachTo: document.body }))
+    const disc = keep(
+      mount(Disclosure, {
+        props: { label: 'More' },
+        slots: { default: '<p>body</p>' },
+        attachTo: document.body,
+      }),
+    )
+    const copy = keep(
+      mount(CopyButton, { props: { words: 'x', label: 'Copy' }, attachTo: document.body }),
+    )
+    const player = keep(
+      mount(Player, {
+        props: { current: 5, duration: 20, playing: false },
+        attachTo: document.body,
+      }),
+    )
+    const parts: [string, Element[]][] = [
+      ['Chip', chip.findAll('button').map((b) => b.element)],
+      ['RadioGroup', radio.findAll('button').map((b) => b.element)],
+      ['Switch', [sw.element]],
+      ['Disclosure', [disc.find('button').element]],
+      ['CopyButton', [copy.find('button').element]],
+      ['Player', player.findAll('button').map((b) => b.element)],
+    ]
+    for (const [name, els] of parts) {
+      expect(els.length, `${name} rendered no button`).toBeGreaterThan(0)
+      for (const el of els) expect(pressed(el), `${name}: ${el.outerHTML.slice(0, 80)}`).toBe(true)
+    }
+  })
+
+  it('leaves Checkbox its own pressed look, and the slider and fields theirs', () => {
+    const cb = keep(
+      mount(Checkbox, { props: { modelValue: false, label: 'Tick' }, attachTo: document.body }),
+    )
+    expect(pressed(cb.element)).toBe(false)
+    const player = keep(
+      mount(Player, {
+        props: { current: 5, duration: 20, playing: false },
+        attachTo: document.body,
+      }),
+    )
+    expect(pressed(player.find('input[type="range"]').element)).toBe(false)
+  })
+})

@@ -58,6 +58,8 @@ function onChange(e: Event) {
   height: 22px;
   border-radius: 11px;
   background: var(--aether-line-strong);
+  /* No text, so this is the knob's colour: the press tint (ui-kit.css) is drawn in it. */
+  color: var(--aether-surface);
   position: relative;
   cursor: pointer;
   flex: none;

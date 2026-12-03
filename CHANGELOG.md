@@ -105,6 +105,21 @@ name is kept as an alias.
   corners and now has that corner; its border on focus is `--aether-ink-soft`, as the other fields' are, where it was
   `--aether-ink`.
 
+### Press
+
+- `ui-kit.css` sets `-webkit-tap-highlight-color: transparent` on `:root`, so a touch browser no longer paints its own tap
+  colour (Chrome's semi-transparent blue rectangle) over what a finger touches. Everything on the page inherits it, an app's own
+  links and buttons too: an app that wants them to answer a finger gives them a pressed look of its own, and may use the new
+  token `--aether-press` for it.
+- Every part a finger can press takes one look while it is held down: `--aether-press` (its own text colour at 16%) painted over
+  its background as a `background-image`. Nothing changes size or place, and a disabled part takes none. It reaches every
+  Button, Chip, RadioGroup option, Switch, Menu trigger and row, Disclosure, Player button, CopyButton, ChatRefChip, Dialog's
+  close, SearchField's clear, DateField's calendar button, Gallery's card and RecordTable's open link.
+- Checkbox keeps its own pressed look. Slider, Player's scrub bar, Gantt's bars and NetworkGraph's nodes answer by moving under
+  the finger; the fields and Select show focus or open.
+- Switch and SearchField's clear button now set `color` to `--aether-surface`, the colour of the knob and of the cross they
+  draw, which the pressed tint is drawn in.
+
 ### NumberField's arrows
 
 - NumberField hides the browser's up and down arrows and draws its own pair in the theme's ink, shown while the box is under

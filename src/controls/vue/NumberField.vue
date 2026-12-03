@@ -274,9 +274,13 @@ onBeforeUnmount(stopRepeat)
   height: 22px;
   visibility: hidden;
 }
-.aether-numberfield:hover .aether-numberfield__arrows,
 .aether-numberfield:focus-within .aether-numberfield__arrows {
   visibility: visible;
+}
+@media (hover: hover) {
+  .aether-numberfield:hover .aether-numberfield__arrows {
+    visibility: visible;
+  }
 }
 .aether-numberfield--disabled .aether-numberfield__arrows {
   visibility: hidden;
@@ -295,9 +299,11 @@ onBeforeUnmount(stopRepeat)
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.aether-numberfield__arrow:hover {
-  background: var(--aether-panel);
-  color: var(--aether-ink);
+@media (hover: hover) {
+  .aether-numberfield__arrow:hover {
+    background: var(--aether-panel);
+    color: var(--aether-ink);
+  }
 }
 /* None on touch, where the browser drew none: a finger types the number. */
 @media (pointer: coarse) {

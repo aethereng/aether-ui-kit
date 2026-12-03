@@ -286,9 +286,11 @@ function stepMonth(delta: number) {
   color: var(--aether-ink-soft);
   cursor: pointer;
 }
-.aether-datefield__trigger:hover {
-  color: var(--aether-ink);
-  border-color: var(--aether-line-strong);
+@media (hover: hover) {
+  .aether-datefield__trigger:hover {
+    color: var(--aether-ink);
+    border-color: var(--aether-line-strong);
+  }
 }
 .aether-datefield__trigger:focus-visible {
   outline: 2px solid var(--aether-cool);
@@ -334,9 +336,11 @@ function stepMonth(delta: number) {
   line-height: 1;
   cursor: pointer;
 }
-.aether-datefield__nav:hover {
-  color: var(--aether-ink);
-  border-color: var(--aether-line-strong);
+@media (hover: hover) {
+  .aether-datefield__nav:hover {
+    color: var(--aether-ink);
+    border-color: var(--aether-line-strong);
+  }
 }
 .aether-datefield__nav:focus-visible,
 .aether-datefield__day:focus-visible {
@@ -368,8 +372,10 @@ function stepMonth(delta: number) {
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
-.aether-datefield__day:hover {
-  background: var(--aether-panel);
+@media (hover: hover) {
+  .aether-datefield__day:hover {
+    background: var(--aether-panel);
+  }
 }
 /* Borrowed days stay visible but recede: hiding them would leave holes that break the grid's
    shape, and greying them is how you tell 31 July from 1 August at a glance. */

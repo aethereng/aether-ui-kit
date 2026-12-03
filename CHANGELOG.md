@@ -120,6 +120,15 @@ name is kept as an alias.
 - Switch and SearchField's clear button now set `color` to `--aether-surface`, the colour of the knob and of the cross they
   draw, which the pressed tint is drawn in.
 
+### Hover
+
+- Every hover look the kit draws is inside `@media (hover: hover)`. A touch browser keeps `:hover` on the last thing a finger
+  lifted from, so a tapped Button kept its hover fill and a Chip its hover colours until the next touch elsewhere. With a mouse
+  nothing changes.
+- Gallery's card lifts for the keyboard when a part inside it has `:focus-visible`, where it lifted for any focus inside it: a
+  tap focuses the card's button, so on a touch screen the card stayed lifted.
+- NumberField's arrows show while the box is under the mouse or holds the caret, as before; none are drawn on touch.
+
 ### NumberField's arrows
 
 - NumberField hides the browser's up and down arrows and draws its own pair in the theme's ink, shown while the box is under

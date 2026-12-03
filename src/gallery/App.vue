@@ -758,8 +758,10 @@ body {
 }
 /* The whole head lights up, not just the label: at this size the toggle and its jump link read as
    one row, and hovering half a row is a worse signal than hovering none. */
-#g-rail .aether-disclosure__head:hover {
-  background: var(--aether-panel);
+@media (hover: hover) {
+  #g-rail .aether-disclosure__head:hover {
+    background: var(--aether-panel);
+  }
 }
 #g-rail .aether-disclosure__label {
   font-family: var(--g-mono);
@@ -794,9 +796,11 @@ body {
   line-height: 1;
   text-decoration: none;
 }
-.g-rail__jump:hover {
-  color: var(--aether-cool);
-  background: var(--aether-surface);
+@media (hover: hover) {
+  .g-rail__jump:hover {
+    color: var(--aether-cool);
+    background: var(--aether-surface);
+  }
 }
 .g-rail__jump:focus-visible {
   outline: 2px solid var(--aether-cool);
@@ -818,9 +822,11 @@ body {
   color: var(--aether-ink-soft);
   text-decoration: none;
 }
-.g-rail__item:hover {
-  background: var(--aether-panel);
-  color: var(--aether-cool);
+@media (hover: hover) {
+  .g-rail__item:hover {
+    background: var(--aether-panel);
+    color: var(--aether-cool);
+  }
 }
 
 
@@ -1025,9 +1031,11 @@ body {
   font-size: 11px;
   cursor: pointer;
 }
-.g-mini:hover {
-  border-color: var(--aether-cool);
-  color: var(--aether-cool);
+@media (hover: hover) {
+  .g-mini:hover {
+    border-color: var(--aether-cool);
+    color: var(--aether-cool);
+  }
 }
 /* Caption naming which variant an instance is. It was 10.5px in --aether-faint, a token that
    measures 3.03:1 against the panel and so fails WCAG AA -- present in the DOM and invisible in

@@ -149,10 +149,12 @@ function onKeyup(e: KeyboardEvent) {
     box-shadow 0.14s,
     transform 0.12s;
 }
-.aether-checkbox:hover:not(:disabled) .aether-checkbox__key {
-  box-shadow:
-    inset 0 0 0 1px var(--aether-ink),
-    inset 0 1px 2px rgba(0, 0, 0, 0.32);
+@media (hover: hover) {
+  .aether-checkbox:hover:not(:disabled) .aether-checkbox__key {
+    box-shadow:
+      inset 0 0 0 1px var(--aether-ink),
+      inset 0 1px 2px rgba(0, 0, 0, 0.32);
+  }
 }
 .aether-checkbox:active:not(:disabled) .aether-checkbox__key {
   transform: scale(0.92);
@@ -160,18 +162,24 @@ function onKeyup(e: KeyboardEvent) {
 
 /* On: it stands up and lights. The gradient runs between the host's two mark colours, the outer shadow
    lifts it off the surface, and the top edge catches the light. */
-.aether-checkbox--on .aether-checkbox__key,
-.aether-checkbox--on:hover:not(:disabled) .aether-checkbox__key {
+.aether-checkbox--on .aether-checkbox__key {
   background: linear-gradient(160deg, var(--aether-mark-warm), var(--aether-mark-cool));
   box-shadow:
     0 1px 5px color-mix(in srgb, var(--aether-mark-cool) 50%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
+@media (hover: hover) {
+  .aether-checkbox--on:hover:not(:disabled) .aether-checkbox__key {
+    background: linear-gradient(160deg, var(--aether-mark-warm), var(--aether-mark-cool));
+    box-shadow:
+      0 1px 5px color-mix(in srgb, var(--aether-mark-cool) 50%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  }
+}
 
 /* Partly on: the same light, dimmed by a mix with the ground rather than by opacity, so that the bar on
    it stays at full strength. */
-.aether-checkbox--mixed .aether-checkbox__key,
-.aether-checkbox--mixed:hover:not(:disabled) .aether-checkbox__key {
+.aether-checkbox--mixed .aether-checkbox__key {
   background: linear-gradient(
     160deg,
     color-mix(in srgb, var(--aether-mark-warm) 62%, var(--aether-surface)),
@@ -181,6 +189,19 @@ function onKeyup(e: KeyboardEvent) {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.2),
     inset 0 0 0 1px color-mix(in srgb, var(--aether-ink) 52%, transparent);
+}
+@media (hover: hover) {
+  .aether-checkbox--mixed:hover:not(:disabled) .aether-checkbox__key {
+    background: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--aether-mark-warm) 62%, var(--aether-surface)),
+      color-mix(in srgb, var(--aether-mark-cool) 62%, var(--aether-surface))
+    );
+    /* A dimmed fill cannot hold 3:1 on its ground, so the well's ring stays as its edge. */
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      inset 0 0 0 1px color-mix(in srgb, var(--aether-ink) 52%, transparent);
+  }
 }
 
 /* A page printed without backgrounds would lose the fill, the dot and the bar, which are all backgrounds.
@@ -255,12 +276,18 @@ function onKeyup(e: KeyboardEvent) {
     border: 1px solid ButtonText;
   }
   .aether-checkbox--on .aether-checkbox__key,
-  .aether-checkbox--on:hover:not(:disabled) .aether-checkbox__key,
-  .aether-checkbox--mixed .aether-checkbox__key,
-  .aether-checkbox--mixed:hover:not(:disabled) .aether-checkbox__key {
+  .aether-checkbox--mixed .aether-checkbox__key {
     background: Highlight;
     box-shadow: none;
     border-color: Highlight;
+  }
+  @media (hover: hover) {
+    .aether-checkbox--on:hover:not(:disabled) .aether-checkbox__key,
+    .aether-checkbox--mixed:hover:not(:disabled) .aether-checkbox__key {
+      background: Highlight;
+      box-shadow: none;
+      border-color: Highlight;
+    }
   }
   .aether-checkbox__glyph,
   .aether-checkbox--mixed .aether-checkbox__glyph {

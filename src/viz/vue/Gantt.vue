@@ -621,8 +621,10 @@ const anchors = computed(() =>
   font-weight: 400;
   letter-spacing: 0;
 }
-.ag-canchor:hover .atxt .t {
-  text-decoration: underline;
+@media (hover: hover) {
+  .ag-canchor:hover .atxt .t {
+    text-decoration: underline;
+  }
 }
 .ag-canchor.sel .dia {
   outline: 2px solid var(--aether-cool);
@@ -662,9 +664,11 @@ const anchors = computed(() =>
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.ag-ev:hover {
-  box-shadow: var(--aether-shadow-hover);
-  z-index: 2;
+@media (hover: hover) {
+  .ag-ev:hover {
+    box-shadow: var(--aether-shadow-hover);
+    z-index: 2;
+  }
 }
 .ag-ev.dragging {
   cursor: grabbing;

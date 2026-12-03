@@ -104,10 +104,17 @@ const sections = computed(() => gallerySections(props.families, props.items))
     transform 0.2s ease,
     border-color 0.2s ease;
 }
-.aether-gallery__card:hover,
-.aether-gallery__card:focus-within {
+/* The keyboard's lift. `:focus-within` also matched after a tap, which focuses the card's button, so on
+   a touch screen the card stayed lifted once the finger was gone. */
+.aether-gallery__card:has(:focus-visible) {
   transform: translateY(-3px);
   border-color: var(--aether-cool-soft);
+}
+@media (hover: hover) {
+  .aether-gallery__card:hover {
+    transform: translateY(-3px);
+    border-color: var(--aether-cool-soft);
+  }
 }
 .aether-gallery__open {
   display: flex;
@@ -218,9 +225,13 @@ const sections = computed(() => gallerySections(props.families, props.items))
   .aether-gallery__card {
     transition: none;
   }
-  .aether-gallery__card:hover,
-  .aether-gallery__card:focus-within {
+  .aether-gallery__card:has(:focus-visible) {
     transform: none;
+  }
+  @media (hover: hover) {
+    .aether-gallery__card:hover {
+      transform: none;
+    }
   }
 }
 /* A phone keeps one column, with the pictures cut to 16:9 so a screen shows more of the list. The line

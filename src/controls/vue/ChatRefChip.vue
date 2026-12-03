@@ -92,8 +92,10 @@ const text = computed(() => describeRef(props.reference, props.data))
   overflow-wrap: anywhere;
   cursor: pointer;
 }
-.aether-chat-chip:hover {
-  background: var(--aether-panel);
+@media (hover: hover) {
+  .aether-chat-chip:hover {
+    background: var(--aether-panel);
+  }
 }
 /* Own focus ring rather than the shared one in ui-kit.css: scoping adds an attribute selector to
    these rules, so a global ring would lose the specificity contest against them. */
@@ -118,8 +120,10 @@ const text = computed(() => describeRef(props.reference, props.data))
   border-color: var(--aether-tone-warning);
   background: var(--aether-tone-warning-wash);
 }
-.aether-chat-chip--unresolved:hover {
-  background: var(--aether-panel);
+@media (hover: hover) {
+  .aether-chat-chip--unresolved:hover {
+    background: var(--aether-panel);
+  }
 }
 .aether-chat-chip__icon {
   margin-right: 4px;

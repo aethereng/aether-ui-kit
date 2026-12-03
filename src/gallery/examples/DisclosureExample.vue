@@ -69,7 +69,9 @@ const diagnostics = ref(false)
   text-decoration: none;
   white-space: nowrap;
 }
-.g-aside-link:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .g-aside-link:hover {
+    text-decoration: underline;
+  }
 }
 </style>

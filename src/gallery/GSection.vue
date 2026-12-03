@@ -353,9 +353,11 @@ const tabs = computed<RadioOption<Tab>[]>(() => {
   cursor: pointer;
   flex: none;
 }
-.g-copy:hover {
-  color: var(--aether-ink);
-  border-color: var(--aether-cool);
+@media (hover: hover) {
+  .g-copy:hover {
+    color: var(--aether-ink);
+    border-color: var(--aether-cool);
+  }
 }
 
 /* The demo sits on the component surface so it reads as the kit's own space,
@@ -419,8 +421,10 @@ const tabs = computed<RadioOption<Tab>[]>(() => {
 .g-panel[open] > .g-panel__summary::before {
   transform: rotate(90deg);
 }
-.g-panel__summary:hover {
-  color: var(--aether-ink);
+@media (hover: hover) {
+  .g-panel__summary:hover {
+    color: var(--aether-ink);
+  }
 }
 .g-panel__summary:focus-visible {
   outline: 2px solid var(--aether-cool);

@@ -71,7 +71,15 @@ describe('Select: disabled', () => {
     const block = Array.from(sheet.cssRules).find(
       (r): r is CSSGroupingRule => 'conditionText' in r && String((r as CSSConditionRule).conditionText).includes('base-select'),
     )
-    const rows = (): CSSStyleRule[] => Array.from(block!.cssRules).filter((r): r is CSSStyleRule => 'selectorText' in r)
+    // with the rows a pointer lights, which sit in @media (hover: hover) inside the block
+    const rows = (): CSSStyleRule[] =>
+      Array.from(block!.cssRules).flatMap((r): CSSStyleRule[] =>
+        'selectorText' in r
+          ? [r as CSSStyleRule]
+          : r instanceof CSSMediaRule && r.media.mediaText === '(hover: hover)'
+            ? Array.from(r.cssRules).filter((x): x is CSSStyleRule => 'selectorText' in x)
+            : [],
+      )
     const listing = (selector: string): CSSStyleRule[] =>
       rows().filter((r) => r.selectorText.split(',').some((s) => s.trim() === selector))
 

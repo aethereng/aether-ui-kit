@@ -288,11 +288,17 @@ watch(() => props.items, () => {
   text-align: left;
   cursor: pointer;
 }
-.aether-menu__item:hover:not(:disabled),
 .aether-menu__item:focus-visible {
   background: var(--aether-selected-wash);
   color: var(--aether-selected);
   outline: none;
+}
+@media (hover: hover) {
+  .aether-menu__item:hover:not(:disabled) {
+    background: var(--aether-selected-wash);
+    color: var(--aether-selected);
+    outline: none;
+  }
 }
 .aether-menu__item:disabled {
   color: var(--aether-faint);

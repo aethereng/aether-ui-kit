@@ -230,8 +230,10 @@ onBeforeUnmount(() => {
   cursor: pointer;
   font: 13px/1 var(--aether-font-mono);
 }
-.at-btn:hover:not(:disabled) {
-  border-color: var(--aether-cool);
+@media (hover: hover) {
+  .at-btn:hover:not(:disabled) {
+    border-color: var(--aether-cool);
+  }
 }
 /* The bar is the visible thing, so it dims as a whole: Switch's, Checkbox's, Slider's and RadioGroup's
    dimming, applied once to the bar and to no button in it. */

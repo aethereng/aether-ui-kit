@@ -264,8 +264,10 @@
 }
 /* both reference surfaces give a non-active segment a hover; the port had none, so a
    segmented control was inert until clicked */
-.aether-radiogroup--joined button:hover:not(.on):not(:disabled) {
-  color: var(--aether-ink);
+@media (hover: hover) {
+  .aether-radiogroup--joined button:hover:not(.on):not(:disabled) {
+    color: var(--aether-ink);
+  }
 }
 .aether-radiogroup--joined button:disabled {
   opacity: 0.55;
@@ -304,10 +306,15 @@
   border-bottom-right-radius: var(--aether-radius);
 }
 /* a hovered/focused button must paint its full outline over its neighbour's */
-.aether-button-group > .aether-button:hover:not(:disabled),
 .aether-button-group > .aether-button:focus-visible {
   position: relative;
   z-index: 1;
+}
+@media (hover: hover) {
+  .aether-button-group > .aether-button:hover:not(:disabled) {
+    position: relative;
+    z-index: 1;
+  }
 }
 
 /* ---- Chip (controls) ---- */
@@ -340,9 +347,11 @@
   font-family: inherit;
 }
 /* all three original chip variants define a hover; this had none */
-.aether-chip:hover:not(:disabled) {
-  border-color: var(--aether-ink-soft);
-  color: var(--aether-ink);
+@media (hover: hover) {
+  .aether-chip:hover:not(:disabled) {
+    border-color: var(--aether-ink-soft);
+    color: var(--aether-ink);
+  }
 }
 .aether-chip:disabled {
   opacity: 0.5;
@@ -407,9 +416,11 @@
   text-align: left;
   transition: background 0.18s;
 }
-.aether-chip--row:hover:not(:disabled) {
-  background: var(--aether-panel);
-  border-color: transparent;
+@media (hover: hover) {
+  .aether-chip--row:hover:not(:disabled) {
+    background: var(--aether-panel);
+    border-color: transparent;
+  }
 }
 .aether-chip--row.on {
   background: var(--aether-panel);
@@ -420,9 +431,11 @@
    so pointing at an already-selected filter changed nothing and the row read as dead. Not a taste
    question -- a control that does not answer the pointer looks broken. The accent wash is the
    answer rather than a darker panel, because it also says WHICH state is being hovered. */
-.aether-chip--row.on:hover:not(:disabled) {
-  background: var(--aether-selected-wash);
-  color: var(--aether-selected);
+@media (hover: hover) {
+  .aether-chip--row.on:hover:not(:disabled) {
+    background: var(--aether-selected-wash);
+    color: var(--aether-selected);
+  }
 }
 /* the count sits in its own right-hand column, which is what makes a rail scannable */
 .aether-chip--row .n {
@@ -499,8 +512,10 @@
   stroke-width: 1.9;
   stroke-linecap: round;
 }
-.aether-search__clear:hover {
-  background: var(--aether-cool);
+@media (hover: hover) {
+  .aether-search__clear:hover {
+    background: var(--aether-cool);
+  }
 }
 
 /* ---- Toast (controls) ---- */
@@ -678,9 +693,11 @@
   box-shadow: var(--aether-shadow);
   font-family: inherit;
 }
-.aether-button:hover:not(:disabled) {
-  border-color: var(--aether-ink-soft);
-  color: var(--aether-ink);
+@media (hover: hover) {
+  .aether-button:hover:not(:disabled) {
+    border-color: var(--aether-ink-soft);
+    color: var(--aether-ink);
+  }
 }
 /* Only applied when a #icon slot is actually supplied, so a plain Button keeps its existing box
    model untouched -- inline-flex on every Button would have changed the layout of every existing
@@ -743,10 +760,12 @@
   border-color: var(--aether-warm);
   color: var(--aether-warm-ink);
 }
-.aether-button--primary:hover:not(:disabled) {
-  background: var(--aether-warm-soft);
-  border-color: var(--aether-warm-soft);
-  color: var(--aether-warm-ink);
+@media (hover: hover) {
+  .aether-button--primary:hover:not(:disabled) {
+    background: var(--aether-warm-soft);
+    border-color: var(--aether-warm-soft);
+    color: var(--aether-warm-ink);
+  }
 }
 /* Warning is drawn as danger is, an edge and ink in its tone, where primary is a fill of the same warm: a warm fill is the main
    action, a warm edge is a look asked for. On the hover wash the words turn to ink, because warm on its own wash measures 4.1:1
@@ -755,19 +774,23 @@
   color: var(--aether-warm);
   border-color: var(--aether-warm);
 }
-.aether-button--warning:hover:not(:disabled) {
-  background: var(--aether-tone-warning-wash);
-  color: var(--aether-ink);
-  border-color: var(--aether-warm);
+@media (hover: hover) {
+  .aether-button--warning:hover:not(:disabled) {
+    background: var(--aether-tone-warning-wash);
+    color: var(--aether-ink);
+    border-color: var(--aether-warm);
+  }
 }
 .aether-button--danger {
   color: var(--aether-rose);
   border-color: var(--aether-rose);
 }
-.aether-button--danger:hover:not(:disabled) {
-  background: var(--aether-rose-wash);
-  color: var(--aether-rose);
-  border-color: var(--aether-rose);
+@media (hover: hover) {
+  .aether-button--danger:hover:not(:disabled) {
+    background: var(--aether-rose-wash);
+    color: var(--aether-rose);
+    border-color: var(--aether-rose);
+  }
 }
 /* ON: what the button opens or names is on. The accent edge and a wash of it, so it reads as on in a
    row of buttons that are not, without the fill that marks the main action. */
@@ -976,9 +999,13 @@
   opacity: 0.5;
   cursor: pointer;
 }
-.aether-property-editor__field input[type='date']:hover::-webkit-calendar-picker-indicator,
 .aether-property-editor__field input[type='date']:focus::-webkit-calendar-picker-indicator {
   opacity: 0.85;
+}
+@media (hover: hover) {
+  .aether-property-editor__field input[type='date']:hover::-webkit-calendar-picker-indicator {
+    opacity: 0.85;
+  }
 }
 .aether-property-editor__field input:focus,
 .aether-property-editor__field textarea:focus,
@@ -1128,8 +1155,10 @@
   border: 8px solid transparent;
   background-clip: padding-box;
 }
-*::-webkit-scrollbar-thumb:hover {
-  filter: brightness(0.85);
+@media (hover: hover) {
+  *::-webkit-scrollbar-thumb:hover {
+    filter: brightness(0.85);
+  }
 }
 /* The clickable step-arrows WebKit draws at each end of the track by default. Removed rather
    than themed: at 32px wide they would be two large glyphs bookending the bar, and nothing asked

@@ -152,10 +152,15 @@ function onChange(e: Event) {
   /* The blue, replaced. `:hover` is the pointer highlight and `:focus` the keyboard one: both are
      needed, or arrowing through the list leaves the system colour in place for keyboard users.
      Neither applies to a disabled row, which lights up for nothing it can do. */
-  .aether-select option:hover:not(:disabled),
   .aether-select option:focus:not(:disabled) {
     background: var(--aether-cool-wash);
     color: var(--aether-cool);
+  }
+  @media (hover: hover) {
+    .aether-select option:hover:not(:disabled) {
+      background: var(--aether-cool-wash);
+      color: var(--aether-cool);
+    }
   }
   .aether-select option:checked {
     font-weight: 650;

@@ -442,19 +442,22 @@ function paint(map: Record<string, string>, value: string): string {
   throw new Error(`contrast: cannot resolve the colour "${v}"`)
 }
 
-/** Each toned state: the rules whose declarations draw it, the later winning, as the cascade lays them for these selectors. */
-const TONED_STATES: [string, string[]][] = [
+/** Each toned state: the rules whose declarations draw it, the later winning, as the cascade lays them for these selectors.
+ *  A hover look is read inside `@media (hover: hover)`, the only place the sheet draws one. */
+const HOVER = '(hover: hover)'
+const TONED_STATES: [string, (string | [string, string])[]][] = [
   ['warning', ['.aether-button', '.aether-button--warning']],
-  ['warning, hovered', ['.aether-button', '.aether-button--warning', '.aether-button--warning:hover:not(:disabled)']],
+  ['warning, hovered', ['.aether-button', '.aether-button--warning', ['.aether-button--warning:hover:not(:disabled)', HOVER]]],
   ['warning, on', ['.aether-button', '.aether-button--warning', '.aether-button--on', '.aether-button--on.aether-button--warning']],
   ['danger', ['.aether-button', '.aether-button--danger']],
-  ['danger, hovered', ['.aether-button', '.aether-button--danger', '.aether-button--danger:hover:not(:disabled)']],
+  ['danger, hovered', ['.aether-button', '.aether-button--danger', ['.aether-button--danger:hover:not(:disabled)', HOVER]]],
   ['danger, on', ['.aether-button', '.aether-button--danger', '.aether-button--on', '.aether-button--on.aether-button--danger']],
 ]
 
 function tonedFailures(map: Record<string, string>, rules = sheet): string[] {
   return TONED_STATES.flatMap(([state, selectors]) => {
-    const drawn = Object.assign({}, ...selectors.map((s) => declared(rules, s))) as Record<string, string>
+    const read = (s: string | [string, string]) => (typeof s === 'string' ? declared(rules, s) : declared(rules, s[0], s[1]))
+    const drawn = Object.assign({}, ...selectors.map(read)) as Record<string, string>
     const words = paint(map, drawn['color']!)
     const ground = paint(map, drawn['background'] ?? drawn['background-color']!)
     const r = ratio(words, ground)
@@ -477,7 +480,7 @@ describe('Button tones clear WCAG AA in every state', () => {
     /* The look this guards against: the hover keeping the tone's words over its own wash. Its precondition is the real sheet
      * passing, which the arm above holds. */
     const el = document.createElement('style')
-    el.textContent = css + '\n.aether-button--warning:hover:not(:disabled) { color: var(--aether-warm); }'
+    el.textContent = css + '\n@media (hover: hover) { .aether-button--warning:hover:not(:disabled) { color: var(--aether-warm); } }'
     document.head.append(el)
     expect(tonedFailures(tokens, el.sheet!).map((f) => f.split(' ').slice(0, 2).join(' '))).toEqual(['warning, hovered'])
     el.remove()

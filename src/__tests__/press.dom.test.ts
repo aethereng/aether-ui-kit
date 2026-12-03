@@ -3,6 +3,7 @@ import { globSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { mount, type VueWrapper } from '@vue/test-utils'
+import { stylesOf } from './sfcRules'
 import Button from '../controls/vue/Button.vue'
 import Checkbox from '../controls/vue/Checkbox.vue'
 import Chip from '../controls/vue/Chip.vue'
@@ -166,5 +167,61 @@ describe('a press', () => {
       }),
     )
     expect(pressed(player.find('input[type="range"]').element)).toBe(false)
+  })
+})
+
+/* A hover look stays on a touch screen: the browser moves its pointer to where the finger lifted and
+ * keeps :hover there until the next touch elsewhere, so a pressed button kept its hover fill. Every
+ * :hover rule the kit ships, and the gallery's own, sits inside @media (hover: hover), where the
+ * primary pointer can hover. */
+describe('a hover look', () => {
+  const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+
+  /** The :hover selectors of a sheet that sit outside @media (hover: hover). */
+  function ungated(sheet: CSSStyleSheet): string[] {
+    const out: string[] = []
+    const walk = (rules: CSSRuleList, gated: boolean) => {
+      for (const r of Array.from(rules)) {
+        if (r instanceof CSSStyleRule) {
+          if (!gated && r.selectorText.includes(':hover')) out.push(r.selectorText)
+        } else if (r instanceof CSSMediaRule)
+          walk(r.cssRules, gated || r.media.mediaText.includes('(hover: hover)'))
+        else if ('cssRules' in r) walk((r as CSSGroupingRule).cssRules, gated)
+      }
+    }
+    walk(sheet.cssRules, false)
+    return out
+  }
+  const sheetOf = (css: string): CSSStyleSheet => {
+    const el = document.createElement('style')
+    el.textContent = css
+    document.head.append(el)
+    return el.sheet!
+  }
+
+  it('is drawn only where a pointer can hover, in every sheet', () => {
+    const parts = globSync('**/*.vue', { cwd: SRC }).filter((f) => !f.includes('__tests__'))
+    expect(parts.length).toBeGreaterThan(30)
+    const found: Record<string, string[]> = { 'styles/ui-kit.css': ungated(sheetOf(SHEET)) }
+    let read = 0
+    for (const f of parts) {
+      const sheet = stylesOf(f)
+      found[f] = ungated(sheet)
+      read += sheet.cssRules.length
+    }
+    expect(read, 'no component rule read').toBeGreaterThan(100)
+    expect(Object.entries(found).filter(([, s]) => s.length)).toEqual([])
+  })
+
+  it('would be caught outside the media block, and passes inside it', () => {
+    expect(ungated(sheetOf(`${SHEET}\n.aether-chip:hover { color: red; }`))).toEqual([
+      '.aether-chip:hover',
+    ])
+    expect(
+      ungated(sheetOf(`${SHEET}\n@media (hover: hover) { .aether-chip:hover { color: red; } }`)),
+    ).toEqual([])
+    expect(ungated(sheetOf(`@supports (display: grid) { .x:hover { color: red; } }`))).toEqual([
+      '.x:hover',
+    ])
   })
 })

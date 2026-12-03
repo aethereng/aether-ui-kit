@@ -423,10 +423,14 @@ describe('Checkbox’s own rules', () => {
     expect(declared(sheet, mixed)['box-shadow']).not.toBe(well['box-shadow'])
   })
 
-  it.each(['.aether-checkbox__key', '.aether-checkbox:hover:not(:disabled) .aether-checkbox__key'])(
+  it.each([
+    ['.aether-checkbox__key', undefined],
+    // a hover look is drawn only where a pointer can hover
+    ['.aether-checkbox:hover:not(:disabled) .aether-checkbox__key', '(hover: hover)'],
+  ])(
     'paints the ring over the well’s shadow, which would darken its top edge under 3:1 on a dark ground: %s',
-    (selector) => {
-      const shadows = declared(sheet, selector)['box-shadow']!
+    (selector, media) => {
+      const shadows = declared(sheet, selector, media)['box-shadow']!
       const ring = shadows.indexOf('inset 0 0 0 1px')
       const shadow = shadows.indexOf('inset 0 1px 2px')
       expect([ring, shadow].every((at) => at >= 0), 'precondition: both are drawn').toBe(true)

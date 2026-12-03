@@ -110,8 +110,10 @@ const regionId = useId()
   gap: 12px;
   padding: 10px 14px;
 }
-.aether-disclosure__head:hover {
-  background: var(--aether-panel);
+@media (hover: hover) {
+  .aether-disclosure__head:hover {
+    background: var(--aether-panel);
+  }
 }
 /* The toggle has to read as header text, so it carries no button chrome -- which means undoing
    the font, colour, padding and alignment a UA stylesheet imposes on <button>.

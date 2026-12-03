@@ -183,9 +183,11 @@ onBeforeUnmount(release)
   color: var(--aether-ink-soft);
   cursor: pointer;
 }
-.aether-dialog__x:hover {
-  color: var(--aether-ink);
-  border-color: var(--aether-line-strong);
+@media (hover: hover) {
+  .aether-dialog__x:hover {
+    color: var(--aether-ink);
+    border-color: var(--aether-line-strong);
+  }
 }
 .aether-dialog__x:focus-visible {
   outline: 2px solid var(--aether-cool);

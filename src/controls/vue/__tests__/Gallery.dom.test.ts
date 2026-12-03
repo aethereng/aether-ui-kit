@@ -137,9 +137,11 @@ describe('Gallery: the rules jsdom does not apply', () => {
   }
 
   it('lifts a card for the keyboard as for the pointer', () => {
-    const lift = declared(sheet, '.aether-gallery__card:focus-within')
+    // the keyboard's lift is :focus-visible inside the card, which a tap does not set; the pointer's
+    // is :hover, read only where a pointer can hover
+    const lift = declared(sheet, '.aether-gallery__card:has(:focus-visible)')
     expect(lift.transform).toBe('translateY(-3px)')
-    expect(lift).toEqual(declared(sheet, '.aether-gallery__card:hover'))
+    expect(lift).toEqual(declared(sheet, '.aether-gallery__card:hover', '(hover: hover)'))
   })
 
   it('holds the picture box to the ratio the image states, so nothing moves as it loads', () => {

@@ -113,8 +113,10 @@ function anyActive(groups: FilterGroup<V>[]): boolean {
   cursor: pointer;
   padding: 2px 0;
 }
-.aether-rail__clear:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .aether-rail__clear:hover {
+    text-decoration: underline;
+  }
 }
 .aether-rail__say {
   font:

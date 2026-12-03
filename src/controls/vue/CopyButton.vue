@@ -119,9 +119,11 @@ onBeforeUnmount(() => {
      tap area from the pseudo-element below. */
   min-height: 0;
 }
-.aether-copy:hover {
-  border-color: var(--aether-line-strong);
-  color: var(--aether-ink);
+@media (hover: hover) {
+  .aether-copy:hover {
+    border-color: var(--aether-line-strong);
+    color: var(--aether-ink);
+  }
 }
 .aether-copy--done {
   color: var(--aether-cool);

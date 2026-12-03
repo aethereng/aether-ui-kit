@@ -81,6 +81,14 @@ name is kept as an alias.
   escaped by `CSS.escape`. A test environment without `CSS.escape` threw on that focus move; a consumer's test setup that defines
   it only for the kit can go.
 
+### RecordTable's ticks
+
+- The ticks of a RecordTable's first column are Checkboxes, where they were Switches. The head's tick is drawn partly on
+  while some of the rows shown are ticked, and a press on it then ticks them all. A tick is a `role="checkbox"` button with
+  `aria-checked`: a test that set one with `setValue` presses it. The column is narrower, 44px where it was 56px.
+- Switch and Checkbox say which is for what: a switch is one setting that acts at once; a checkbox ticks items in a list, or
+  a choice that waits for an Apply.
+
 ### Removed
 
 - **Tree** (`controls/tree`) is removed, with the parts of its core no other part used: `visibleRows`, `treeKey`,

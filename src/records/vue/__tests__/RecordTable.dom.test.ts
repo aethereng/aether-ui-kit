@@ -36,7 +36,7 @@ async function give(c: DOMWrapper<Element>, value: string): Promise<void> {
 }
 const issueOf = (w: VueWrapper, at: string) => cell(w, at).element.closest('td')!.querySelector('[data-cell-issue]')?.textContent ?? null
 async function tick(w: VueWrapper, ...ids: string[]): Promise<void> {
-  for (const id of ids) await w.find(`[data-table-tick="${id}"]`).setValue(true)
+  for (const id of ids) await w.find(`[data-table-tick="${id}"]`).trigger('click')
 }
 /** A paste of text into a cell, as the browser hands it to the page; whether the table took it from the browser. */
 async function paste(c: DOMWrapper<Element>, text: string): Promise<boolean> {
@@ -98,7 +98,7 @@ describe('RecordTable, many rows', () => {
     sized()
     const w = table(PARTS, many(500)).w
     await nextTick()
-    await w.find('[data-table-tick-all]').setValue(true)
+    await w.find('[data-table-tick-all]').trigger('click')
     const ticked = w.emitted('update:ticked')!.at(-1)![0] as ReadonlySet<string>
     expect(ticked.size).toBe(500)
     expect(ticked.has('p499')).toBe(true)
@@ -527,7 +527,7 @@ describe('what the table shows', () => {
     expect(w.find('.aether-record-table__none').exists(), 'rows shown').toBe(false)
     const blank = table(PARTS, [], { query: '  ' }).w
     expect(blank.find('.aether-record-table__none').text(), 'a query of spaces').toBe('No part yet.')
-    expect((blank.find('[data-table-tick-all]').element as HTMLInputElement).checked, 'no row to tick').toBe(false)
+    expect(blank.find('[data-table-tick-all]').attributes('aria-checked'), 'no row to tick').toBe('false')
   })
 })
 
@@ -638,16 +638,28 @@ describe('rows ticked', () => {
       { field: 'size', values: [{ id: 'p2', value: 0.007 }] },
     ])
     expect(w.findAll('.aether-record-table__row--ticked').map((r) => r.attributes('data-table-row'))).toEqual(['p1', 'p3'])
-    await w.find('[data-table-tick="p3"]').setValue(false)
+    await w.find('[data-table-tick="p3"]').trigger('click')
     expect([...(w.emitted('update:ticked')!.at(-1)![0] as Set<string>)], 'a row unticked').toEqual(['p1'])
   })
 
   it('ticks every row shown, and none', async () => {
     const { w } = table(PARTS, parts(), { query: 'p1' })
-    await w.find('[data-table-tick-all]').setValue(true)
+    await w.find('[data-table-tick-all]').trigger('click')
     expect([...(w.emitted('update:ticked')!.at(-1)![0] as Set<string>)]).toEqual(['p1'])
-    await w.find('[data-table-tick-all]').setValue(false)
+    await w.find('[data-table-tick-all]').trigger('click')
     expect([...(w.emitted('update:ticked')!.at(-1)![0] as Set<string>)]).toEqual([])
+  })
+
+  it('draws its ticks as checkboxes, the head partly on while some of the rows shown are ticked', async () => {
+    const { w } = table(PARTS, parts())
+    const head = () => w.find('[data-table-tick-all]')
+    expect([head().attributes('role'), w.find('[data-table-tick="p1"]').attributes('role')]).toEqual(['checkbox', 'checkbox'])
+    expect(head().attributes('aria-checked'), 'none ticked').toBe('false')
+    await w.find('[data-table-tick="p2"]').trigger('click')
+    expect([head().attributes('aria-checked'), w.find('[data-table-tick="p2"]').attributes('aria-checked')], 'some ticked').toEqual(['mixed', 'true'])
+    await head().trigger('click')
+    expect([...(w.emitted('update:ticked')!.at(-1)![0] as Set<string>)], 'a press on the head partly on').toEqual(['p1', 'p2', 'p3'])
+    expect(head().attributes('aria-checked'), 'all ticked').toBe('true')
   })
 
   it('holds the rows the app ticks', async () => {

@@ -4,7 +4,8 @@
 // field's is, and Escape puts the cell back as the record holds it. The app's `run` takes the values, one per row, and
 // answers null where it took them all, or the row and the words of its refusal, which are shown beside the cell.
 //
-// Rows ticked in the first column are changed together: a cell changed in a ticked row gives its value to every ticked
+// Rows ticked in the first column are changed together (each tick a Checkbox; the head's is partly on while some of the rows
+// shown are ticked, and a press on it then ticks them all): a cell changed in a ticked row gives its value to every ticked
 // row, and several lines pasted into a cell go one to a row, from that row down. A change goes to every row or to none, as
 // records/core's cellChange and pasteRows state it. The search (`query`) narrows the rows shown, and a field declared read
 // only is shown and takes no change.
@@ -15,6 +16,7 @@
 // Of a table of many rows only those in sight and a screenful each side are drawn, the rest being a gap of their height, so that a
 // thousand rows open and scroll as ten do. A cell scrolled out of the drawn rows is left first, which gives what is typed in it.
 import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch } from 'vue'
+import Checkbox from '../../controls/vue/Checkbox.vue'
 import Select from '../../controls/vue/Select.vue'
 import Switch from '../../controls/vue/Switch.vue'
 import TextField from '../../controls/vue/TextField.vue'
@@ -136,6 +138,8 @@ function tick(id: string, on: boolean): void {
 }
 const tickedRows = computed(() => props.rows.filter((r) => ticked.value.has(r.id)))
 const allTicked = computed(() => shownRows.value.length > 0 && shownRows.value.every((r) => ticked.value.has(r.id)))
+/** Some of the rows shown are ticked and not all: the head's tick is drawn partly on. */
+const someTicked = computed(() => !allTicked.value && shownRows.value.some((r) => ticked.value.has(r.id)))
 function tickAll(on: boolean): void {
   ticked.value = on ? new Set(shownRows.value.map((r) => r.id)) : new Set()
 }
@@ -290,7 +294,7 @@ watch(() => props.openId, bringIn)
       <thead>
         <tr>
           <th class="aether-record-table__tick" scope="col">
-            <Switch :model-value="allTicked" aria-label="Tick every row" data-table-tick-all @update:model-value="tickAll" />
+            <Checkbox :model-value="allTicked" :mixed="someTicked" label="Tick every row" data-table-tick-all @update:model-value="tickAll" />
           </th>
           <th scope="col" class="aether-record-table__idhead">Id</th>
           <th v-for="c in columns" :key="c.key" scope="col" :title="c.head === c.label ? undefined : c.label" :data-column="c.key">
@@ -311,7 +315,7 @@ watch(() => props.openId, bringIn)
           :data-table-row="r.id"
         >
           <td class="aether-record-table__tick">
-            <Switch :model-value="ticked.has(r.id)" :aria-label="`Tick ${r.id}`" :data-table-tick="r.id" @update:model-value="tick(r.id, $event)" />
+            <Checkbox :model-value="ticked.has(r.id)" :label="`Tick ${r.id}`" :data-table-tick="r.id" @update:model-value="tick(r.id, $event)" />
           </td>
           <th scope="row" class="aether-record-table__id">
             <button type="button" class="aether-record-table__open" :data-table-open="r.id" @click="emit('open', r.id)">{{ r.id }}</button>
@@ -379,7 +383,8 @@ watch(() => props.openId, bringIn)
 <style scoped>
 /* The fixed head and first columns are painted in --aether-record-table-ground (ui-kit.css), the colour the table sits on. */
 .aether-record-table {
-  --aether-record-table-tick: 56px;
+  /* A Checkbox at its size under a coarse pointer, and the cell's padding each side. */
+  --aether-record-table-tick: calc(var(--aether-touch-dense) + 12px);
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;

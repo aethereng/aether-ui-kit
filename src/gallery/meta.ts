@@ -112,7 +112,7 @@ export const COMPONENTS: CompMeta[] = [
     group: 'Forms',
     blurb: 'Boolean toggle as a pill switch. One bare input; you own the label.',
     detail:
-      'A boolean, drawn as a pill switch. One bare `input[type=checkbox]` with no wrapper and no label of its own: pair it with a `<label for>` so the label can carry whatever the surface needs: a count, a swatch, a second line.',
+      'A boolean, drawn as a pill switch. One bare `input[type=checkbox]` with no wrapper and no label of its own: pair it with a `<label for>` so the label can carry whatever the surface needs: a count, a swatch, a second line. A switch is one setting that acts at once; to tick items in a list, or a choice that waits for an Apply, use a Checkbox.',
     props: [
       { name: 'modelValue', type: 'boolean', note: 'controlled; v-model' },
       { name: 'disabled', type: 'boolean?' },
@@ -127,7 +127,7 @@ export const COMPONENTS: CompMeta[] = [
     core: '@aether/ui-kit/controls/core',
     blurb: 'One choice in a list, drawn as a small key: off, on, or partly on for a group.',
     detail:
-      'A well when off; when on it stands up and lights, with a dot; a group partly on is dimmed, with a bar. Use it for a choice in a list, down to 16px in a row: a setting that takes effect as it moves is a Switch. Controlled, and a press on a group partly on asks for all of it on. The two ends of its light are `--aether-mark-warm` and `--aether-mark-cool`.',
+      'A well when off; when on it stands up and lights, with a dot; a group partly on is dimmed, with a bar. A checkbox ticks items in a list, down to 16px in a row, or a choice that waits for an Apply; one setting that acts at once is a Switch. Controlled, and a press on a group partly on asks for all of it on. The two ends of its light are `--aether-mark-warm` and `--aether-mark-cool`.',
     props: [
       { name: 'modelValue', type: 'boolean', note: 'controlled; v-model' },
       { name: 'mixed', type: 'boolean?', note: 'a group partly on; wins over modelValue' },

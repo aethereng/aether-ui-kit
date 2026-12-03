@@ -155,6 +155,17 @@ name is kept as an alias.
   once only when it is a member. The input's `min` and `max` are the set's ends and its `step` is `any`.
 - `valueSet`, `nearestIndex` and `neighbour` in `controls/core` are that rule, for a caller showing the same set elsewhere.
 
+### Slider over a set, with a box
+
+- `values` gives Slider a set it moves through, read by the same rule as NumberField's. The range runs over the set's indices,
+  so each member is one step of the thumb whatever the gap to the next; a held value that is not a member puts the thumb on
+  the nearest. `aria-valuetext` always carries the member, through `format` and with the suffix, since the range's own
+  number is an index. Ticks sit at their values, read between the two members they fall between.
+- `box` draws a kit NumberField where the read-out is, sharing `values` (or `min`, `max` and `step`) and the suffix. An
+  emptied box asks for nothing. The box is named by the labels that name the range; a label with no id is given one.
+- `inputId` puts an id on the range input, so a `<label for>` names it; Slider's attributes otherwise stay on its wrapper.
+- With none of the three, a Slider draws as before: measured pixel for pixel on the gallery's example.
+
 ### New parts
 
 - **StepControl** (`controls/step-control`): steps in order, one at a time. Back, a dot per step, the count and Next, built on

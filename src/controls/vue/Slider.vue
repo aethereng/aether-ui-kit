@@ -26,10 +26,23 @@
  * compiler's default `whitespace: 'condense'` strips, so every consumer read "521m". Measured in a
  * host app, not reasoned about: the emitted HTML was `521<span>m</span>`. The entity survives
  * condensing, and being non-breaking is what the pair wants anyway: a value and its unit are one
- * token, and this read-out is a 4.5ch column narrow enough to wrap them apart. */
+ * token, and this read-out is a 4.5ch column narrow enough to wrap them apart.
+ *
+ * `values` IS A SET THE SLIDER MOVES THROUGH, unevenly spaced if need be: the range runs over the
+ * set's indices, so each member is one step of the thumb whatever the gap to the next. It is read
+ * by the same core as NumberField's (`valueSet`): finite members, ascending, each once. The range's
+ * own number is then an index, the wrong quantity to announce, so `aria-valuetext` always carries
+ * the member, through `format` and with the suffix.
+ *
+ * `box` PUTS A KIT NumberField WHERE THE READ-OUT IS, sharing `values` (or min, max and step), so
+ * a number can be typed as well as dragged. The box is named by the labels that name the range: a
+ * `<label for>` the range's `inputId`, or a `<label>` round the slider. With neither the box has
+ * no name, as the range has none. */
 
-import { computed, nextTick } from 'vue'
+import { computed, nextTick, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
 import type { SliderTick } from '../core/types'
+import { nearestIndex, valueSet } from '../core/valueSet'
+import NumberField from './NumberField.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -44,6 +57,12 @@ const props = withDefaults(
     /** Marks on the track, at values the scale does not make obvious. See SliderTick. */
     ticks?: SliderTick[]
     disabled?: boolean
+    /** The values the slider moves through, in place of min, max and step. */
+    values?: readonly number[]
+    /** A NumberField where the read-out is, sharing the values. */
+    box?: boolean
+    /** The range input's id, so a `<label for>` names it. */
+    inputId?: string
   }>(),
   {
     min: 0,
@@ -53,10 +72,22 @@ const props = withDefaults(
     format: undefined,
     ticks: () => [],
     disabled: false,
+    values: undefined,
+    box: false,
+    inputId: undefined,
   },
 )
 
 const emit = defineEmits<{ 'update:modelValue': [value: number] }>()
+
+/* The set, when `values` gives one with any member; an empty set is no set. */
+const set = computed(() => (props.values ? valueSet(props.values) : []))
+const inSet = computed(() => set.value.length > 0)
+/* The range input's own numbers: the set's indices over a set, the value itself otherwise. */
+const lo = computed(() => (inSet.value ? 0 : props.min))
+const hi = computed(() => (inSet.value ? set.value.length - 1 : props.max))
+const rangeStep = computed(() => (inSet.value ? 1 : props.step))
+const rangeValue = computed(() => (inSet.value ? nearestIndex(set.value, props.modelValue) : props.modelValue))
 
 /* The thumb has already moved when `input` fires, and `:value` is patched only when modelValue moves
  * or the component renders. A parent that refuses, or answers with the value it already held, moves
@@ -66,21 +97,37 @@ const emit = defineEmits<{ 'update:modelValue': [value: number] }>()
  * never rewritten. */
 function onInput(e: Event) {
   const input = e.target as HTMLInputElement
-  const asked = Number(input.value)
+  const at = Number(input.value)
+  const asked = inSet.value ? set.value[at]! : at
   emit('update:modelValue', asked)
   nextTick(() => {
-    if (asked !== props.modelValue) input.value = String(props.modelValue)
+    if (asked !== props.modelValue) input.value = String(rangeValue.value)
   })
 }
 
-/* Where a value sits along the thumb's TRAVEL, 0..1: the one number both the filled track and
-   every tick are positioned from, so a mark and the thumb it marks cannot drift apart.
+/* A number from the box; an emptied box asks for nothing, and the box then shows the held number. */
+function onBox(v: number | undefined) {
+  if (v !== undefined) emit('update:modelValue', v)
+}
+
+/* Where a range number sits along the thumb's TRAVEL, 0..1: the one number both the filled track
+   and every tick are positioned from, so a mark and the thumb it marks cannot drift apart.
    Clamped: a tick outside [min,max] is a caller's mistake, and pinning it to the end it overshot
    keeps it on the control instead of flying off into the layout. */
-function fraction(value: number): number {
-  const span = props.max - props.min
+function fraction(at: number): number {
+  const span = hi.value - lo.value
   if (span === 0) return 0
-  return Math.max(0, Math.min(1, (value - props.min) / span))
+  return Math.max(0, Math.min(1, (at - lo.value) / span))
+}
+
+/* A tick's place in range numbers: the value itself, or over a set its index, read between the two
+   members it falls between. */
+function tickAt(value: number): number {
+  if (!inSet.value) return value
+  const s = set.value
+  const i = s.findIndex((m) => m >= value)
+  if (i <= 0) return i === 0 ? 0 : s.length - 1
+  return i - 1 + (value - s[i - 1]!) / (s[i]! - s[i - 1]!)
 }
 
 const readout = computed(() =>
@@ -91,26 +138,53 @@ const readout = computed(() =>
    whole class of control `format` exists for is the wrong quantity: "25" where the field reads
    "×1.0". Setting it from the same function the read-out uses is what keeps the spoken and the
    printed value one thing. Left undefined when there is nothing to correct, so an ordinary slider
-   keeps the platform's own announcement rather than a stringified copy of it. */
+   keeps the platform's own announcement rather than a stringified copy of it. Over a set the
+   range's number is an index, so there is always something to correct. */
 const valueText = computed(() => {
-  if (!props.format && !props.suffix) return undefined
+  if (!props.format && !props.suffix && !inSet.value) return undefined
   return props.suffix ? `${readout.value} ${props.suffix}` : readout.value
 })
+
+/* The box's name: the ids of the labels that name the range, each given one where it has none. */
+const range = useTemplateRef<HTMLInputElement>('range')
+const uid = useId()
+const boxNames = ref<string | undefined>()
+function nameBox() {
+  const labels = props.box && range.value?.labels ? Array.from(range.value.labels) : []
+  boxNames.value = labels.map((l, i) => l.id || (l.id = `${uid}-label-${i}`)).join(' ') || undefined
+}
+onMounted(nameBox)
+watch(() => [props.box, props.inputId], () => nextTick(nameBox))
 </script>
 
 <template>
-  <div class="aether-slider" :style="{ '--at': fraction(modelValue) }">
+  <div class="aether-slider" :style="{ '--at': fraction(rangeValue) }">
     <input
+      :id="inputId"
+      ref="range"
       type="range"
-      :value="modelValue"
-      :min="min"
-      :max="max"
-      :step="step"
+      :value="rangeValue"
+      :min="lo"
+      :max="hi"
+      :step="rangeStep"
       :disabled="disabled"
       :aria-valuetext="valueText"
       @input="onInput"
     />
-    <output class="aether-slider__readout">
+    <NumberField
+      v-if="box"
+      class="aether-slider__box"
+      :model-value="modelValue"
+      :values="values"
+      :min="min"
+      :max="max"
+      :step="step"
+      :suffix="suffix"
+      :disabled="disabled"
+      :aria-labelledby="boxNames"
+      @update:model-value="onBox"
+    />
+    <output v-else class="aether-slider__readout">
       {{ readout }}<span v-if="suffix">&nbsp;{{ suffix }}</span>
     </output>
     <!-- aria-hidden because this is the same information twice: the marks are a visual scale for
@@ -122,7 +196,7 @@ const valueText = computed(() => {
         v-for="t in ticks"
         :key="t.value"
         class="aether-slider__tick"
-        :style="{ '--at': fraction(t.value) }"
+        :style="{ '--at': fraction(tickAt(t.value)) }"
       >
         <span v-if="t.label" class="aether-slider__tick-label">{{ t.label }}</span>
       </span>
@@ -246,6 +320,13 @@ const valueText = computed(() => {
   font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--aether-ink-soft);
+}
+
+/* The box where the read-out is: a kit NumberField, wide enough for a few digits, the arrows and a
+   short unit. Two classes, so this wins over the field's own full width. */
+.aether-slider .aether-slider__box {
+  grid-area: 1 / 2;
+  width: 7.5em;
 }
 
 /* Row two, the same width as the track above it. */

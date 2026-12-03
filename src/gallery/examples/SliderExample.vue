@@ -19,6 +19,11 @@ const zoomLabel = (pos: number) => {
    That is the case for `ticks`: on a non-linear scale the meaningful value sits somewhere
    arbitrary, and a mark is what puts it back within reach. */
 const zoomTicks: SliderTick[] = [{ value: 43, label: '×1' }]
+
+/* A SET OF VALUES, unevenly spaced: one member per step of the thumb, and a number box beside it
+   that takes the same set. `inputId` lets the label outside name the range, and the box with it. */
+const size = ref(10)
+const sizes = [6, 8, 10, 12, 16, 20, 25, 32]
 </script>
 
 <template>
@@ -38,7 +43,12 @@ const zoomTicks: SliderTick[] = [{ value: 43, label: '×1' }]
       <Slider v-model="zoom" :min="0" :max="100" :step="1" :format="zoomLabel" :ticks="zoomTicks" />
     </label>
 
-    <code class="g-ex-state">opacity = {{ opacity }} · zoom = {{ zoom }} → {{ zoomLabel(zoom) }}</code>
+    <div class="g-field">
+      <label class="g-variant" for="g-sl-size">Bar size: a set of values, with a box</label>
+      <Slider v-model="size" :values="sizes" box suffix="mm" input-id="g-sl-size" />
+    </div>
+
+    <code class="g-ex-state">opacity = {{ opacity }} · zoom = {{ zoom }} → {{ zoomLabel(zoom) }} · size = {{ size }}</code>
   </div>
 </template>
 

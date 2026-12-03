@@ -238,7 +238,7 @@ export const COMPONENTS: CompMeta[] = [
     core: '@aether/ui-kit/controls/core',
     blurb: 'A number you drag rather than type, with a read-out beside it.',
     detail:
-      'A number you drag, with a read-out beside it. `format` maps the stored value to what is shown and to `aria-valuetext`, so a 0–100 position can display as the quantity it means. `ticks` marks values on the track. It never writes a step-corrected value back.',
+      'A number you drag, with a read-out beside it. `format` maps the stored value to what is shown and to `aria-valuetext`, so a 0–100 position can display as the quantity it means. `ticks` marks values on the track. It never writes a step-corrected value back. `values` gives a set it moves through, unevenly spaced if need be, one member per step of the thumb. `box` puts a NumberField where the read-out is, sharing the set, named by the labels that name the range.',
     props: [
       { name: 'modelValue', type: 'number', note: 'controlled; v-model' },
       { name: 'min / max / step', type: 'number?', note: 'straight to the native input' },
@@ -246,6 +246,9 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'ticks', type: 'SliderTick[]?', note: 'marks on the track; { value, label? }' },
       { name: 'suffix', type: 'string?', note: 'a unit the kit renders and never interprets' },
       { name: 'disabled', type: 'boolean?' },
+      { name: 'values', type: 'readonly number[]?', note: 'the values it moves through; the range runs over their indices' },
+      { name: 'box', type: 'boolean?', note: 'a NumberField where the read-out is, sharing the values' },
+      { name: 'inputId', type: 'string?', note: 'the range input\'s id, for a `<label for>`' },
     ],
     emits: [{ name: 'update:modelValue', type: '[value: number]' }],
   },

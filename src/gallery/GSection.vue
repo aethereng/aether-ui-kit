@@ -320,9 +320,8 @@ const tabs = computed<RadioOption<Tab>[]>(() => {
   padding: 6px 10px;
   border-radius: 6px;
   overflow-x: auto;
-  /* `pre` so several imports stay several lines. `nowrap` still holds per line: a path should
-     scroll rather than fold; but the block must be free to be taller than one row, so the flex
-     parent stops centring it against a button that is now shorter than it. */
+  /* `pre`: a path scrolls rather than folds. The block holds one import, the section's one component,
+     so it is one line and the copy button is centred on it. */
   white-space: pre;
   margin: 0;
   /* `normal` gave 16px at 12px type: a 1.33 ratio, which is fine for the single line this block
@@ -330,9 +329,6 @@ const tabs = computed<RadioOption<Tab>[]>(() => {
      less: the eye tracks a line by its indentation, and stacked import paths are near-identical
      strings that have to be told apart at a glance. */
   line-height: 1.7;
-}
-.g-import {
-  align-items: flex-start;
 }
 .g-copy {
   font-family: var(--g-mono);

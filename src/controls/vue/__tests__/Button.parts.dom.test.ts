@@ -61,7 +61,7 @@ describe('Button with rich content', () => {
 
 describe('Button danger', () => {
   it('draws as aether-button--danger, never a bare danger class an app rule could catch', () => {
-    const w = mount(Button, { props: { label: 'Delete', danger: true } })
+    const w = mount(Button, { props: { label: 'Delete', tone: 'danger' } })
     expect(w.classes()).toContain('aether-button--danger')
     expect(w.classes()).not.toContain('danger')
   })

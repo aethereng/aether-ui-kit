@@ -13,7 +13,7 @@ name is kept as an alias.
 - **Tool** is **Button** (`controls/button`), **Transport** is **Player** (`controls/player`, its core
   `controls/core/player.ts`), **Overlay** is **ProgressOverlay** (`controls/progress-overlay`), **Graph2D** is **NetworkGraph**
   (`viz/network-graph`). Types follow: `ToolProps` is `ButtonProps`.
-- Button's `hot` is `primary`, drawn as the class `aether-button--primary` where `hot` was a bare class.
+- Button's `hot` is `tone="primary"`, drawn as the class `aether-button--primary` where `hot` was a bare class.
 - Classes and custom properties move with their part: `.aether-tool*` is `.aether-button*`; `.aether-transport*` and
   `--aether-transport-*` are `.aether-player*` and `--aether-player-*`; `.aether-overlay*`, `--aether-overlay-*` and its keyframes
   are `.aether-progress-overlay*` and `--aether-progress-overlay-*`; `.aether-graph*` and `--aether-graph-label-scale` are
@@ -51,7 +51,17 @@ name is kept as an alias.
   the `aria-expanded` and `aria-controls` its caller puts on it, which reach the button.
 - The default slot draws rich content in the label's place (a name, a colour ramp, a value); `label` stays the accessible name.
 - `block` draws a bar the full width it is given, with a trailing slot at its end.
-- `danger` draws as the class `aether-button--danger`, where it was a bare `danger` that an app's own `.danger` rule could catch.
+- One `tone` prop, `'primary' | 'warning' | 'danger'`, replaces the booleans `primary` and `danger`. An app moves
+  `<Button primary>` to `<Button tone="primary">` and `<Button danger>` to `<Button tone="danger">`; a bound boolean moves to a
+  bound tone, as `:tone="stop ? 'danger' : undefined"`. Where both booleans were passed, danger won: pass `tone="danger"`.
+- `tone="warning"` is new: the warm edge and ink, as danger is the rose. On its hover wash, and drawn `on`, a warning Button's
+  words are ink; a danger Button drawn `on` keeps its rose edge.
+- Each tone draws as its class, `aether-button--primary`, `--warning` or `--danger`; danger was a bare `danger` that an app's
+  own `.danger` rule could catch.
+- `count` draws a number before the label in strong figures of one width, grouped in the reader's locale; a zero is drawn. The
+  accessible name is the count and the label, as "3 warnings". A chip that selects what it counts is a Button with a count and
+  the tone of what it counts; the chip that opens the list under the row is a Button with `on` and the caller's
+  `aria-expanded`.
 
 ### Focus without CSS.escape
 

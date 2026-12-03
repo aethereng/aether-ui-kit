@@ -363,13 +363,13 @@ export const COMPONENTS: CompMeta[] = [
     name: 'Button',
     subpath: '@aether/ui-kit/controls/button',
     group: 'Controls',
-    blurb: 'Header action button, in three variants: neutral, primary, destructive.',
+    blurb: 'An action button in four tones (neutral, primary, warning, destructive), with an optional count.',
     detail:
-      'A compact toolbar button. `primary` marks the main action. On a coarse pointer the tap area is 44px and the drawn button keeps the height it has on a mouse.',
+      'A compact toolbar button. `tone` picks its colour: `primary` marks the main action, `warning` an action on things that need a look, `danger` a destructive one. `count` draws a number before the label, so a row of chips that each select or open what they count is a row of Buttons. On a coarse pointer the tap area is 44px and the drawn button keeps the height it has on a mouse.',
     props: [
       { name: 'label', type: 'string', note: 'also the accessible name when the label is hidden' },
-      { name: 'primary', type: 'boolean?', note: 'the primary action on a surface' },
-      { name: 'danger', type: 'boolean?', note: 'destructive: delete, discard' },
+      { name: 'tone', type: "'primary' | 'warning' | 'danger'?", note: 'none is neutral; primary is filled, warning and danger are an edge and ink in their colour' },
+      { name: 'count', type: 'number?', note: 'drawn before the label in strong figures, a zero included; the accessible name reads it first' },
       { name: 'disabled', type: 'boolean?' },
       { name: 'title', type: 'string?', note: 'native tooltip' },
       { name: 'labelHidden', type: 'boolean?', note: 'icon only; ignored without an #icon slot' },
@@ -379,7 +379,7 @@ export const COMPONENTS: CompMeta[] = [
       {
         name: 'fill',
         type: 'boolean?',
-        note: 'filled rather than outline; only meaningful with `danger`. Outline is the default because a filled red button repeated across a toolbar stops reading as a warning; raise it for the destructive action whose consequence is genuinely worse than its neighbours’',
+        note: "filled rather than outline; only meaningful with `tone: 'danger'`. Outline is the default because a filled red button repeated across a toolbar stops reading as a warning; raise it for the destructive action whose consequence is genuinely worse than its neighbours’",
       },
     ],
     slots: [

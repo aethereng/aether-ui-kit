@@ -60,11 +60,19 @@ describe('Button: with an #icon slot', () => {
   })
 })
 
-describe('Button: the variant set is still closed', () => {
-  it('danger wins over primary, because mislabelling a destructive action is the worse failure', () => {
-    const w = mountButton({ primary: true, danger: true })
-    expect(w.classes()).toContain('aether-button--danger')
-    expect(w.classes()).not.toContain('aether-button--primary')
+describe('Button: the tone set is closed', () => {
+  it.each(['primary', 'warning', 'danger'] as const)('draws tone %s as its class, and no other tone', (tone) => {
+    const w = mountButton({ tone })
+    const tones = w.classes().filter((c) => /^aether-button--(primary|warning|danger)$/.test(c))
+    expect(tones).toEqual([`aether-button--${tone}`])
+  })
+
+  it('draws no tone class without a tone, nor for a name outside the set', () => {
+    // A caller without types can pass any string; it must not become a class an app rule could style.
+    for (const tone of [undefined, 'hot']) {
+      const w = mountButton({ tone })
+      expect(w.classes().filter((c) => /^aether-button--(primary|warning|danger|hot)$/.test(c))).toEqual([])
+    }
   })
 
   it('emits click, and does not when disabled', async () => {
@@ -149,33 +157,72 @@ describe('Button: the layout hook is a class, not a prop', () => {
 })
 
 describe('Button: the filled destructive variant', () => {
-  it('fills only when danger is also set', () => {
+  it('fills only with the danger tone', () => {
     /* `fill` is not a general "make it solid" switch. On its own it must do nothing, or it becomes
      * the open style hook the variant set exists to avoid. */
-    const solo = mount(Button, { props: { label: 'Save', fill: true } })
-    expect(solo.classes()).not.toContain('aether-button--fill')
-    solo.unmount()
+    for (const tone of [undefined, 'primary', 'warning'] as const) {
+      const w = mount(Button, { props: { label: 'Save', tone, fill: true } })
+      expect(w.classes()).not.toContain('aether-button--fill')
+      w.unmount()
+    }
 
-    const both = mount(Button, { props: { label: 'Delete', danger: true, fill: true } })
+    const both = mount(Button, { props: { label: 'Delete', tone: 'danger', fill: true } })
     expect(both.classes()).toContain('aether-button--fill')
     expect(both.classes()).toContain('aether-button--danger')
     both.unmount()
   })
 
   it('is outline by default, so a filled destructive button stays a deliberate choice', () => {
-    const w = mount(Button, { props: { label: 'Delete', danger: true } })
+    const w = mount(Button, { props: { label: 'Delete', tone: 'danger' } })
     expect(w.classes()).not.toContain('aether-button--fill')
     w.unmount()
   })
+})
 
-  it('still loses to danger when primary is passed as well', () => {
-    // The precedence rule is unchanged by fill: mislabelling a destructive action stays the worse
-    // failure, and a filled one would be louder about the wrong thing.
-    const w = mount(Button, { props: { label: 'Discard', primary: true, danger: true, fill: true } })
-    expect(w.classes()).toContain('aether-button--danger')
-    expect(w.classes()).not.toContain('aether-button--primary')
-    expect(w.classes()).toContain('aether-button--fill')
-    w.unmount()
+describe('Button count', () => {
+  /* A chip in a row that counts what it selects or opens: the count before its words, read first in the name. */
+  it('draws the count before the label, and names the button by both', () => {
+    const w = mountButton({ label: 'warnings', count: 3 })
+    const count = w.get('.aether-button__count')
+    expect(count.text()).toBe('3')
+    expect(w.text()).toBe('3warnings') // two boxes; the gap between them is the sheet's
+    expect(w.attributes('aria-label')).toBe('3 warnings')
+    expect(w.classes()).toContain('aether-button--count')
+    // the count is the first thing drawn, ahead of the words
+    expect(w.element.firstElementChild).toBe(count.element)
+  })
+
+  it('draws a zero', () => {
+    const w = mountButton({ label: 'failed', count: 0 })
+    expect(w.get('.aether-button__count').text()).toBe('0')
+    expect(w.attributes('aria-label')).toBe('0 failed')
+  })
+
+  it('draws nothing and sets no name of its own without a count', () => {
+    const w = mountButton({ label: 'Show the list' })
+    expect(w.find('.aether-button__count').exists()).toBe(false)
+    expect(w.classes()).not.toContain('aether-button--count')
+    expect(w.attributes('aria-label')).toBeUndefined()
+  })
+
+  it('leads the name of an icon-only button and of rich content too', () => {
+    const icon = mountButton({ label: 'notes', count: 12, labelHidden: true }, { icon: '<svg></svg>' })
+    expect(icon.attributes('aria-label')).toBe('12 notes')
+    expect(icon.get('.aether-button__count').text()).toBe('12')
+    const rich = mountButton({ label: 'notes', count: 12 }, { default: '<em>notes</em>' })
+    expect(rich.attributes('aria-label')).toBe('12 notes')
+    expect(rich.find('em').exists()).toBe(true)
+  })
+
+  it('is a chip in each tone, on, and disabled, and a disabled chip emits nothing', async () => {
+    for (const tone of [undefined, 'warning', 'danger'] as const) {
+      const w = mountButton({ label: 'notes', count: 4, tone, on: true, disabled: true })
+      expect(w.classes()).toContain('aether-button--on')
+      if (tone) expect(w.classes()).toContain(`aether-button--${tone}`)
+      expect(w.attributes('disabled')).toBeDefined()
+      await w.trigger('click')
+      expect(w.emitted('click')).toBeUndefined()
+    }
   })
 })
 

@@ -24,7 +24,7 @@ const out = ref<FieldValues>({ ...values })
 
 <template>
   <div class="g-dlg">
-    <Button label="Open dialog" primary @click="open = true" />
+    <Button label="Open dialog" tone="primary" @click="open = true" />
     <Button :label="locked ? 'Dismissible: off' : 'Dismissible: on'" @click="locked = !locked" />
 
     <!-- <dialog> carries the parts that are usually hand-rolled and usually wrong: the top layer
@@ -40,7 +40,7 @@ const out = ref<FieldValues>({ ...values })
       />
       <template #footer>
         <Button label="Cancel" @click="open = false" />
-        <Button label="Apply" primary @click="open = false" />
+        <Button label="Apply" tone="primary" @click="open = false" />
       </template>
     </Dialog>
 

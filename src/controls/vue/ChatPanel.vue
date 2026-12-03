@@ -348,7 +348,7 @@ defineExpose({ focus: () => textareaEl.value?.focus(), announce })
       ></textarea>
       <div class="aether-chat__actions">
         <slot name="actions">
-          <Button :label="queueLabel" primary :disabled="disabled" @click="emit('queue')" />
+          <Button :label="queueLabel" tone="primary" :disabled="disabled" @click="emit('queue')" />
           <Button :label="sendLabel" :disabled="disabled" @click="emit('send')" />
           <Button :label="applyLabel" :disabled="disabled" @click="emit('apply-reply')" />
           <span class="aether-chat__hint">{{ pending ? pending + ' queued' : 'nothing queued' }}</span>

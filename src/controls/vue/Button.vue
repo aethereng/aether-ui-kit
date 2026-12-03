@@ -3,13 +3,15 @@
  * every surface that has a header. Click handler is the caller's; this wrapper owns only
  * presentation + emit.
  *
- * Three variants, deliberately a closed set rather than an open style hook:
- *   default: a neutral action
+ * Four looks, deliberately a closed set rather than an open style hook, chosen by one `tone`:
+ *   none: a neutral action
  *   primary: the main action on a surface
- *   danger: a destructive action (delete, discard)
- * `primary` and `danger` are mutually exclusive in practice; if both are passed,
- * danger wins, because mislabelling a destructive action as primary is the
- * worse failure.
+ *   warning: an action on things that need a look
+ *   danger: a destructive action (delete, discard), or one on things that failed
+ * One prop rather than a boolean each, so two tones cannot be asked for at once.
+ *
+ * `count` draws a number before the label: a row of chips that each select or open what they count
+ * is a row of these buttons, each in the tone of what it counts.
  *
  * There is deliberately NO pressed state (no aria-pressed). `on` is a LOOK, drawn for a button whose
  * panel or layer is on; what it announces is the caller's aria-expanded. Button is a STATELESS COMMAND, and that is the
@@ -23,12 +25,28 @@
  * own SVG and costs the kit nothing. `label` stays required even for an icon-only button -- it
  * becomes the accessible name via aria-label, so an icon button is never unlabelled to a screen
  * reader. Pass `labelHidden` to render the icon alone. */
+import { computed } from 'vue'
 import type { ButtonProps } from '../core/types'
 
 /* Props come from the EXPORTED ButtonProps rather than an inline literal, so the public type and
  * what the component accepts cannot diverge. They had: the exported type named three of the
  * seven props, so a caller typing its own state against it could not pass `danger` or `fill`. */
-withDefaults(defineProps<ButtonProps>(), { title: undefined, labelHidden: false, fill: false, type: 'button', on: false, block: false })
+const props = withDefaults(defineProps<ButtonProps>(), {
+  tone: undefined,
+  count: undefined,
+  title: undefined,
+  labelHidden: false,
+  fill: false,
+  type: 'button',
+  on: false,
+  block: false,
+})
+
+/** The count as drawn: grouped in the reader's locale, so 1200 reads as 1,200 where that is the custom. */
+const countText = computed(() => (props.count === undefined ? '' : props.count.toLocaleString()))
+/** The accessible name, the count first. It is set as aria-label wherever the drawn text is not the plain label: an icon
+ *  alone, rich content, or a count, whose figure and words are two boxes a reader could run together. */
+const name = computed(() => (props.count === undefined ? props.label : `${countText.value} ${props.label}`))
 
 const emit = defineEmits<{
   click: []
@@ -57,21 +75,24 @@ const slots = defineSlots<{
     :type="type"
     :class="{
       'aether-button': true,
-      'aether-button--primary': !!primary && !danger,
-      'aether-button--danger': !!danger,
-      'aether-button--fill': !!fill && !!danger,
+      'aether-button--primary': tone === 'primary',
+      'aether-button--warning': tone === 'warning',
+      'aether-button--danger': tone === 'danger',
+      'aether-button--fill': !!fill && tone === 'danger',
       'aether-button--on': on,
       'aether-button--block': block,
       'aether-button--icon': !!slots.icon,
+      'aether-button--count': count !== undefined,
       'aether-button--trailing': !!slots.trailing,
       'aether-button--icon-only': !!slots.icon && labelHidden,
     }"
     :disabled="disabled"
     :title="title"
-    :aria-label="(slots.icon && labelHidden) || slots.default ? label : undefined"
+    :aria-label="(slots.icon && labelHidden) || slots.default || count !== undefined ? name : undefined"
     @click="emit('click')"
   >
     <span v-if="slots.icon" class="aether-button__icon" aria-hidden="true"><slot name="icon" /></span>
+    <span v-if="count !== undefined" class="aether-button__count">{{ countText }}</span>
     <!-- labelHidden is honoured only alongside an icon: hiding the label of a button with no
          icon would render an empty control. -->
     <span v-if="slots.default" class="aether-button__content"><slot /></span>

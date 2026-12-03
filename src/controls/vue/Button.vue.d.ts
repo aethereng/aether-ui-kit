@@ -21,9 +21,11 @@ declare const __VLS_component: import("vue").DefineComponent<ButtonProps, {}, {}
     onClick?: (() => any) | undefined;
 }>, {
     fill: boolean;
+    count: number;
     on: boolean;
     type: "button" | "submit";
     title: string;
+    tone: "primary" | "warning" | "danger";
     labelHidden: boolean;
     block: boolean;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;

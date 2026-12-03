@@ -29,7 +29,7 @@ function say(msg: string) {
 
   <div class="g-ex g-ex--tile">
     <span class="g-variant">dismiss early by setting the model to ''</span>
-    <Button label="Dismiss now" danger :disabled="!toast" @click="toast = ''" />
+    <Button label="Dismiss now" tone="danger" :disabled="!toast" @click="toast = ''" />
   </div>
 
   <!-- Fixed bottom-centre and pointer-events:none, so it never blocks what is under it. -->

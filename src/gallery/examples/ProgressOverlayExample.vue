@@ -37,12 +37,12 @@ onBeforeUnmount(stop)
 <template>
   <div class="g-ex g-ex--tile">
     <span class="g-variant">work that cannot say how far along it is</span>
-    <Button label="Run 3 s" primary @click="run(3000, false)" />
+    <Button label="Run 3 s" tone="primary" @click="run(3000, false)" />
   </div>
 
   <div class="g-ex g-ex--tile">
     <span class="g-variant">work that reports a fraction</span>
-    <Button label="Run 3 s" primary @click="run(3000, true)" />
+    <Button label="Run 3 s" tone="primary" @click="run(3000, true)" />
   </div>
 
   <div class="g-ex g-ex--tile">

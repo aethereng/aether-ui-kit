@@ -63,16 +63,20 @@ export interface ChipProps<V extends string = string> {
 }
 export interface ButtonProps {
     label: string;
-    /** The main action on a surface. Loses to `danger` when both are passed. */
-    primary?: boolean;
-    /** A destructive action: delete, discard. */
-    danger?: boolean;
+    /** The button's colour; none draws the neutral button.
+     *  'primary': the main action on a surface, filled.
+     *  'warning': an action on things that need a look, in the warm edge and ink.
+     *  'danger': a destructive action (delete, discard), or one on things that failed, in the rose edge and ink. */
+    tone?: 'primary' | 'warning' | 'danger';
+    /** A number drawn before the label in strong figures: how many things the press acts on. A zero is drawn. The accessible
+     *  name reads it before the label. */
+    count?: number;
     disabled?: boolean;
     title?: string;
     /** Render only the `#icon` slot, keeping `label` as the accessible name. Without an icon
      *  slot this would produce an empty button, so it is ignored unless one is supplied. */
     labelHidden?: boolean;
-    /** FILLED rather than outline. Only meaningful with `danger`, and deliberately not a general
+    /** FILLED rather than outline. Only meaningful with `tone: 'danger'`, and deliberately not a general
      *  "make it solid" switch: the kit's destructive button is outline by default because a filled
      *  red button repeated across a dense toolbar stops reading as a warning. Raise this for the
      *  destructive action whose consequence is genuinely worse than its neighbours': deleting model

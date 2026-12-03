@@ -182,7 +182,7 @@ focus ring), which every component needs and no component owns.
 | | Import | What it is |
 |---|---|---|
 | **Chip** | `controls/chip` | Toggle chips with counts and colour dots. Multi-select via a `Set`. |
-| **Button** | `controls/button` | Header action button: neutral, primary, destructive. A closed variant set, not a style hook. |
+| **Button** | `controls/button` | An action button in one of four tones (neutral, primary, warning, destructive), a closed set chosen by `tone`. `count` draws a number before the label, for a chip that selects or opens what it counts. |
 | **Tree** | `controls/tree` | A keyboard-complete tree: roving focus, typeahead, and both asymmetric arrows: Right expands a closed node but steps into an open one, Left closes an open one but steps out of a closed one. Flat-rendered with aria-level/setsize/posinset. |
 | **Disclosure** | `controls/disclosure` | A collapsible panel whose header row can hold its own controls: a link or badge stays reachable while the panel is shut. Brings its own picker-free chrome; not a <details>, because a <summary> hides everything after it when closed. |
 | **FilterRail** | `controls/filter-rail` | Groups of toggle chips with clear-all and a hidden-count readout. Vertical sidebar or horizontal bar. |

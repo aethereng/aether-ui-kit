@@ -78,7 +78,7 @@ const fraction = computed(() => (props.progress === null ? null : Math.min(1, Ma
       </div>
       <p v-if="detail !== undefined" class="aether-progress-overlay__detail">{{ detail }}</p>
       <div v-if="stoppable" class="aether-progress-overlay__stop">
-        <Button :label="stopLabel" :danger="stopDanger" @click="$emit('stop')" />
+        <Button :label="stopLabel" :tone="stopDanger ? 'danger' : undefined" @click="$emit('stop')" />
       </div>
     </div>
   </div>

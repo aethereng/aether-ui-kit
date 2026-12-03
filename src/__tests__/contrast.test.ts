@@ -417,3 +417,76 @@ describe('the mark tokens are free to ignore', () => {
     expect(tokens['--aether-mark-cool']).toBe('var(--aether-cool)')
   })
 })
+
+/* Button's warning and danger tones draw their words in the tone's own colour on the page, which is the pairing Badge avoids by
+ * filling. So each state is read as the sheet draws it: the words' colour and the ground under them, a wash resolved over the
+ * surface. Text, so the floor is 4.5. */
+function kitSheet(): CSSStyleSheet {
+  const el = document.createElement('style')
+  el.textContent = css
+  document.head.append(el)
+  return el.sheet!
+}
+const sheet = kitSheet()
+
+/** A colour the sheet writes, as hex: a token (through its aliases), a color-mix of a token with another or with transparent, or
+ *  an rgba; anything translucent is laid over the surface. */
+function paint(map: Record<string, string>, value: string): string {
+  const v = value.trim()
+  const alias = /^var[(](--aether-[a-z0-9-]+)[)]$/.exec(v)
+  if (alias) return paint(map, map[alias[1]!] ?? '')
+  if (HEX.test(v)) return v
+  const mix = /^color-mix[(]in srgb, *var[(](--aether-[a-z0-9-]+)[)] +(\d+)%, *(transparent|var[(]--aether-[a-z0-9-]+[)])[)]$/.exec(v)
+  if (mix) {
+    const under = mix[3] === 'transparent' ? paint(map, 'var(--aether-surface)') : paint(map, mix[3]!)
+    return mixed(paint(map, `var(${mix[1]})`), under, Number(mix[2]) / 100)
+  }
+  const rgba = /^rgba[(](\d+), *(\d+), *(\d+), *([\d.]+)[)]$/.exec(v)
+  if (rgba) {
+    const hex = '#' + [1, 2, 3].map((i) => Number(rgba[i]).toString(16).padStart(2, '0')).join('')
+    return mixed(hex, paint(map, 'var(--aether-surface)'), Number(rgba[4]))
+  }
+  throw new Error(`contrast: cannot resolve the colour "${v}"`)
+}
+
+/** Each toned state: the rules whose declarations draw it, the later winning, as the cascade lays them for these selectors. */
+const TONED_STATES: [string, string[]][] = [
+  ['warning', ['.aether-button', '.aether-button--warning']],
+  ['warning, hovered', ['.aether-button', '.aether-button--warning', '.aether-button--warning:hover:not(:disabled)']],
+  ['warning, on', ['.aether-button', '.aether-button--warning', '.aether-button--on', '.aether-button--on.aether-button--warning']],
+  ['danger', ['.aether-button', '.aether-button--danger']],
+  ['danger, hovered', ['.aether-button', '.aether-button--danger', '.aether-button--danger:hover:not(:disabled)']],
+  ['danger, on', ['.aether-button', '.aether-button--danger', '.aether-button--on', '.aether-button--on.aether-button--danger']],
+]
+
+function tonedFailures(map: Record<string, string>, rules = sheet): string[] {
+  return TONED_STATES.flatMap(([state, selectors]) => {
+    const drawn = Object.assign({}, ...selectors.map((s) => declared(rules, s))) as Record<string, string>
+    const words = paint(map, drawn['color']!)
+    const ground = paint(map, drawn['background'] ?? drawn['background-color']!)
+    const r = ratio(words, ground)
+    return r < 4.5 ? [`${state} ${r.toFixed(2)}`] : []
+  })
+}
+
+describe('Button tones clear WCAG AA in every state', () => {
+  const themes: [string, Record<string, string>][] = [
+    ['the kit fallback', tokens],
+    ['gallery light', resolveTheme({})],
+    ['gallery dark (timber)', resolveTheme(THEMES['gallery dark (timber)'])],
+  ]
+
+  it.each(themes)('%s', (_name, map) => {
+    expect(tonedFailures(map)).toEqual([])
+  })
+
+  it('sees warm words on the warm wash, which measure under the floor in the light palette', () => {
+    /* The look this guards against: the hover keeping the tone's words over its own wash. Its precondition is the real sheet
+     * passing, which the arm above holds. */
+    const el = document.createElement('style')
+    el.textContent = css + '\n.aether-button--warning:hover:not(:disabled) { color: var(--aether-warm); }'
+    document.head.append(el)
+    expect(tonedFailures(tokens, el.sheet!).map((f) => f.split(' ').slice(0, 2).join(' '))).toEqual(['warning, hovered'])
+    el.remove()
+  })
+})

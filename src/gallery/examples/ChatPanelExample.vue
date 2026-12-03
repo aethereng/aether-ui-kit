@@ -164,7 +164,7 @@ onBeforeUnmount(() => clearInterval(timer))
         <p v-if="busy" class="g-chat-busy">A reply is arriving.</p>
       </template>
       <template #actions>
-        <Button label="Send" primary :disabled="busy" @click="onRichSend" />
+        <Button label="Send" tone="primary" :disabled="busy" @click="onRichSend" />
         <Button v-if="busy" label="Stop" @click="finish" />
       </template>
     </ChatPanel>

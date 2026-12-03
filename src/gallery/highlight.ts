@@ -69,3 +69,12 @@ function run(src: string, re: RegExp): string {
 export function highlight(src: string, lang: 'template' | 'script'): string {
   return run(src, lang === 'script' ? TS : VUE)
 }
+
+/** A line of the gallery's text cut at its backticks: the pieces between a pair are code, drawn as
+ *  code, and the backticks themselves are not drawn. Text, not HTML: the caller renders each piece. */
+export function words(text: string): { code: boolean; text: string }[] {
+  return text
+    .split('`')
+    .map((piece, i) => ({ code: i % 2 === 1, text: piece }))
+    .filter((w) => w.text !== '')
+}

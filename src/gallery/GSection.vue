@@ -5,11 +5,11 @@
  *
  * The tabs are the kit's own RadioGroup, joined. The gallery is built out of the thing it
  * documents on purpose; if RadioGroup broke, this page would visibly break with it. */
-import { computed, ref } from 'vue'
+import { computed, h, ref, type FunctionalComponent } from 'vue'
 import RadioGroup from '@/controls/vue/RadioGroup.vue'
 import type { RadioOption } from '@/controls/core/types'
 import type { CompMeta } from './meta'
-import { highlight } from './highlight'
+import { highlight, words } from './highlight'
 
 const props = defineProps<{
   meta: CompMeta
@@ -35,6 +35,10 @@ const props = defineProps<{
  * plain specifier again; a test holds every line to being well-formed and to naming a subpath the
  * exports map declares. */
 const importLine = computed(() => `import ${props.meta.name} from '${props.meta.subpath}'`)
+
+/* The blurb, the detail and the API notes write code between backticks; it is drawn as code. */
+const Words: FunctionalComponent<{ text?: string }> = (p) => words(p.text ?? '').map((w) => (w.code ? h('code', w.text) : w.text))
+Words.props = ['text']
 
 /* The panel's one-line contents summary. `emit` and `slot` are irregular only in that they need an
    -s when there is more than one; spelling that out beats hand-writing four v-ifs in the template. */
@@ -141,8 +145,8 @@ const tabs = computed<RadioOption<Tab>[]>(() => {
       <span v-if="meta.core" class="g-badge" title="has a framework-free core module">core</span>
     </div>
 
-    <p class="g-sec__blurb">{{ meta.blurb }}</p>
-    <p v-if="meta.detail" class="g-sec__detail">{{ meta.detail }}</p>
+    <p class="g-sec__blurb"><Words :text="meta.blurb" /></p>
+    <p v-if="meta.detail" class="g-sec__detail"><Words :text="meta.detail" /></p>
 
     <div class="g-import">
       <!-- pre, not code: a section documenting several components emits several lines, and the
@@ -207,7 +211,7 @@ const tabs = computed<RadioOption<Tab>[]>(() => {
           <tr v-for="p in meta.props" :key="p.name">
             <td><code>{{ p.name }}</code></td>
             <td><code class="g-type">{{ p.type }}</code></td>
-            <td>{{ p.note || '' }}</td>
+            <td><Words :text="p.note" /></td>
           </tr>
         </tbody>
       </table>
@@ -220,7 +224,7 @@ const tabs = computed<RadioOption<Tab>[]>(() => {
           <tr v-for="e in meta.emits" :key="e.name">
             <td><code>{{ e.name }}</code></td>
             <td><code class="g-type">{{ e.type }}</code></td>
-            <td>{{ e.note || '' }}</td>
+            <td><Words :text="e.note" /></td>
           </tr>
         </tbody>
       </table>
@@ -233,7 +237,7 @@ const tabs = computed<RadioOption<Tab>[]>(() => {
           <tr v-for="sl in meta.slots" :key="sl.name">
             <td><code>{{ sl.name }}</code></td>
             <td><code class="g-type">{{ sl.type }}</code></td>
-            <td>{{ sl.note || '' }}</td>
+            <td><Words :text="sl.note" /></td>
           </tr>
         </tbody>
       </table>
@@ -246,7 +250,7 @@ const tabs = computed<RadioOption<Tab>[]>(() => {
           <tr v-for="x in meta.exposed" :key="x.name">
             <td><code>{{ x.name }}</code></td>
             <td><code class="g-type">{{ x.type }}</code></td>
-            <td>{{ x.note || '' }}</td>
+            <td><Words :text="x.note" /></td>
           </tr>
         </tbody>
       </table>
@@ -304,6 +308,12 @@ const tabs = computed<RadioOption<Tab>[]>(() => {
   line-height: 1.6;
   color: var(--aether-ink-soft);
   max-width: 68ch;
+}
+.g-sec__blurb code,
+.g-sec__detail code {
+  font-family: var(--g-mono);
+  font-size: 0.9em;
+  color: var(--aether-ink);
 }
 
 .g-import {

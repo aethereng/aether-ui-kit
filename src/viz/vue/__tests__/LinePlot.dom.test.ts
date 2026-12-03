@@ -85,6 +85,21 @@ describe('LinePlot: drawing', () => {
     expect(w.find('[data-mark] text').text()).toBe('Peak')
   })
 
+  it('with fixed ends, reads no point past them and draws no reference past them', async () => {
+    const over = { ...A, points: [{ x: 0, y: 0.2 }, { x: 1, y: 2 }, { x: 2, y: 0.8 }] }
+    const w = mount(LinePlot, {
+      props: { ...base, series: [over], y: { label: 'H', range: [0, 1] as const }, references: [{ y: 5, label: 'Far' }, { y: 0.5, label: 'Near' }] },
+    })
+    const svg = w.find('svg')
+    await svg.trigger('keydown', { key: 'ArrowRight' })
+    await svg.trigger('keydown', { key: 'ArrowRight' })
+    expect(w.emitted('read')!.map((e) => e[0])).toEqual([
+      { series: 'a', index: 0 },
+      { series: 'a', index: 2 },
+    ])
+    expect(w.findAll('[data-reference] text').map((t) => t.text())).toEqual(['Near'])
+  })
+
   it('takes its height from height, or from its width over aspect', () => {
     expect(mount(LinePlot, { props: { ...base, height: 240 } }).find('svg').attributes('height')).toBe('240')
     expect(mount(LinePlot, { props: { ...base, aspect: 2 } }).find('svg').attributes('height')).toBe('160')

@@ -111,9 +111,14 @@ interface Spot {
   point: PlotPoint
   at: PlotPoint
 }
+// A point past a fixed end is cut off with its line, so it is not read either.
+const within = (p: PlotPoint): boolean =>
+  p.x >= xAxis.value.lo && p.x <= xAxis.value.hi && p.y >= yAxis.value.lo && p.y <= yAxis.value.hi
 const spots = computed<Spot[]>(() =>
   props.series.flatMap((s, i) =>
-    s.points.flatMap((point, index) => (drawable(point) ? [{ series: s, color: colorOf(s, i), index, point, at: placed(point) }] : [])),
+    s.points.flatMap((point, index) =>
+      drawable(point) && within(point) ? [{ series: s, color: colorOf(s, i), index, point, at: placed(point) }] : [],
+    ),
   ),
 )
 const spotOf = (p: PlotPlace | null): number =>
@@ -256,7 +261,7 @@ const cell = (v: number): string => (Number.isFinite(v) ? text(v) : props.noValu
       <text class="aether-line-plot__title" :x="width - RIGHT" :y="height - 6" text-anchor="end" data-axis="x">{{ title(x) }}</text>
 
       <g v-for="(r, i) in references" :key="`r${i}`" data-reference>
-        <template v-if="Number.isFinite(r.y)">
+        <template v-if="Number.isFinite(r.y) && r.y >= yAxis.lo && r.y <= yAxis.hi">
           <line class="aether-line-plot__reference" :x1="left" :x2="width - RIGHT" :y1="py(r.y)" :y2="py(r.y)" />
           <text class="aether-line-plot__reference-label" :x="left + 4" :y="py(r.y) - 4">{{ r.label }}</text>
         </template>

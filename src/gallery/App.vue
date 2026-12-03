@@ -1102,8 +1102,8 @@ body {
    GIVEN UP: tiles used to push every caption's slack above it, so the controls of one tile row sat
    on a common bottom line; the price was a caption up to 200px above the control it named. A
    caption beside its control is the thing this page cannot do without, and the line is not.
-   `align-self: stretch` overrides .g-demo's `align-items: center` for these only, so the tiles of
-   one row are drawn the same height. */
+   A tile starts at the top of its row and its frame ends where its content ends. Drawn the height of
+   the row, a short tile beside a tall one was a frame mostly empty. */
 .g-ex--tile,
 .g-ex--tile-wide {
   /* 146px of content, measured rather than picked: the narrowest width that keeps every caption in
@@ -1111,7 +1111,7 @@ body {
      caption's measure does not shrink when the padding changes. */
   --g-tile: calc(146px + 2 * var(--g-tile-pad) + 2px);
   flex: 0 0 auto;
-  align-self: stretch;
+  align-self: flex-start;
   max-width: 100%;
   padding: var(--g-tile-pad);
   border: 1px solid var(--aether-line);

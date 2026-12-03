@@ -123,6 +123,42 @@ describe('a press', () => {
     expect(drawnWhileHeld(off.get('.aether-disclosure__toggle').element)).toEqual([])
   })
 
+  it('gives RecordTable’s id a rounded tint with room round its letters, and moves nothing', async () => {
+    const sheet = stylesOf('records/vue/RecordTable.vue')
+    const RecordTable = (await import('../records/vue/RecordTable.vue')).default
+    const { PARTS, UNITS, row } = await import('../records/core/__tests__/toy')
+    const table = keep(
+      mount(RecordTable, {
+        props: {
+          kind: PARTS,
+          rows: [row('p1', { size: 0.01 })],
+          units: UNITS,
+          run: () => null,
+          optionsOf: () => [],
+        },
+        attachTo: document.body,
+      }),
+    )
+    const id = table.get('.aether-record-table__open').element
+    expect(pressed(id)).toBe(true)
+    const rule = Array.from(sheet.cssRules).find(
+      (r): r is CSSStyleRule =>
+        r instanceof CSSStyleRule && r.selectorText === '.aether-record-table__open',
+    )
+    expect(rule, 'precondition: the sheet has the id’s rule').toBeDefined()
+    const px = (p: string) => parseFloat(rule!.style.getPropertyValue(p))
+    for (const side of ['top', 'right', 'bottom', 'left']) {
+      // the tint is painted over the padding, so room round the letters is padding
+      expect(px(`padding-${side}`), side).toBeGreaterThan(0)
+      // and the margin takes it back, so neither the letters nor the row move
+      expect(px(`margin-${side}`), side).toBe(-px(`padding-${side}`))
+    }
+    expect(px('padding-left')).toBeGreaterThan(px('padding-top'))
+    // jsdom keeps the shorthand whole
+    expect(px('border-radius')).toBeGreaterThan(0)
+    sheet.ownerNode?.remove()
+  })
+
   it('takes its tint from one token, set at the root', () => {
     const root = styleRules().filter(
       (r) => r.selectorText === ':root' && r.style.getPropertyValue('--aether-press'),

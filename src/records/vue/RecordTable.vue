@@ -447,9 +447,13 @@ watch(() => props.openId, bringIn)
 .aether-record-table__table thead .aether-record-table__idhead {
   z-index: 2;
 }
-/* A row's id, which opens the record: a native button drawn as a link, since the kit has no link control. */
+/* A row's id, which opens the record: a native button drawn as a link, since the kit has no link control.
+   The padding is room round the letters for the pressed tint (ui-kit.css), which paints over it with
+   rounded corners; the margin takes the padding back, so the letters and the row do not move. */
 .aether-record-table__open {
-  padding: 0;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  border-radius: 4px;
   border: 0;
   background: none;
   color: inherit;

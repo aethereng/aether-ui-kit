@@ -46,11 +46,11 @@ declare const __VLS_component: import("vue").DefineComponent<__VLS_Props, {}, {}
     "onScrub-end"?: (() => any) | undefined;
 }>, {
     disabled: boolean;
+    format: (t: number) => string;
     speed: number;
     speeds: number[];
     phase: "play" | "precompute";
     precomputePct: number;
-    format: (t: number) => string;
     speedMode: "cycle" | "presets";
     speedLabel: (s: number) => string;
     stoppable: boolean;

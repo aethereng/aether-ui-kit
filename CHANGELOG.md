@@ -89,6 +89,16 @@ name is kept as an alias.
 - Switch and Checkbox say which is for what: a switch is one setting that acts at once; a checkbox ticks items in a list, or
   a choice that waits for an Apply.
 
+### Field height
+
+- Every one-line field draws 32px tall with a mouse: TextField, Select, NumberField, DateField, SearchField, and the boxes
+  RecordField and RecordTable draw with them. They were 31 to 38px, and RecordField's were 44px. The height is the new token
+  `--aether-field-height`, read as each box's `min-height`, so a field with its label inside, or with larger text, still grows.
+- Under a coarse pointer the token is `--aether-touch`, so every one-line field is 44px there. A standalone TextField, Select,
+  NumberField or DateField kept its mouse height on touch; a NumberField or DateField in a PropertyEditor drew 56 to 60px.
+- RecordField's buttons, and a flag row beside a field, follow the token too: 32px with a mouse, 44px on touch.
+- Select sets the chosen option's words on the middle of its box.
+
 ### Removed
 
 - **Tree** (`controls/tree`) is removed, with the parts of its core no other part used: `visibleRows`, `treeKey`,

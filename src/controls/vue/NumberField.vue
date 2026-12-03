@@ -175,7 +175,9 @@ function onEscape(e: KeyboardEvent) {
   background: var(--aether-surface);
   border: 1px solid var(--aether-line-strong);
   border-radius: 7px;
-  padding: 7px 9px;
+  /* The kit's field height (ui-kit.css); the input sits on its middle. */
+  min-height: var(--aether-field-height);
+  padding: 0 9px;
 }
 /* Focus lives on the WRAPPER, since the wrapper is the thing with the border. Styling the input's
    own :focus would decorate an element that no longer has a visible edge, and the field would give

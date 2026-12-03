@@ -119,6 +119,12 @@
      afterthought. A host wanting the enhanced figure throughout can set both to 44px. */
   --aether-touch: 44px;
   --aether-touch-dense: 32px;
+  /* The drawn height of every one-line field: TextField, Select, NumberField, DateField, SearchField,
+     and the boxes RecordField and RecordTable draw with them. Each part reads it as its min-height,
+     so a field with a label inside it, or with larger text, still grows. Under a coarse pointer it
+     becomes --aether-touch (the block at the end of this file), so a host sets the mouse figure
+     here and the touch figure there. */
+  --aether-field-height: 32px;
   /* NOTE: there is deliberately no --aether-color-scheme token. `color-scheme` decides how the
      native widgets the kit cannot draw -- the date picker popup, spinner arrows, in-field
      scrollbars -- are rendered, and it is an INHERITED property, so a host that declares it on
@@ -435,7 +441,8 @@
   flex: 1 1 auto;
   width: 100%;
   box-sizing: border-box;
-  padding: 7px 34px 7px 11px;
+  min-height: var(--aether-field-height);
+  padding: 0 34px 0 11px;
   background: var(--aether-panel);
   border: 1px solid var(--aether-line);
   border-radius: var(--aether-radius);
@@ -1128,6 +1135,11 @@
    does not.
 */
 @media (pointer: coarse) {
+  /* Every one-line field is the full touch floor tall, from the one value they all read. */
+  :root {
+    --aether-field-height: var(--aether-touch);
+  }
+
   /* This rule sets the touch target for .aether-button, which is also every ChatPanel compose
      button (ChatPanel renders three <Button>s and carries no button CSS of its own) and every
      .aether-button-group child; --primary and .danger change colour only, so they take it too.
@@ -1189,14 +1201,15 @@
     font-size: 16px;
   }
 
-  .aether-property-editor__field input:not([type='checkbox']),
-  .aether-property-editor__field select,
-  .aether-search input {
+  /* The fields take their touch height from --aether-field-height above. What is left here is the
+     form's read-only reference and placement inputs, which are no kit field and draw no box. This
+     reached the inner input of a number or date box too, and stood that box 60px tall. */
+  .aether-property-editor__field > input[readonly] {
     min-height: var(--aether-touch);
   }
 
   /* The search clear button deliberately does NOT take a min-height. It is
-     `position: absolute; right: 7px; top: 50%` inside a field only ~31px tall, so a 44px floor
+     `position: absolute; right: 7px; top: 50%` inside a field, so a 44px floor
      would burst the field it sits in. Grow the HIT AREA instead and leave the painted 20px
      circle where it is -- free, because the button is already positioned. */
   .aether-search__clear::after {

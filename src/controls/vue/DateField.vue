@@ -238,7 +238,9 @@ function stepMonth(delta: number) {
   background: var(--aether-surface);
   border: 1px solid var(--aether-line-strong);
   border-radius: 7px;
-  padding: 5px 7px 5px 9px;
+  /* The kit's field height (ui-kit.css); the input and the 26px trigger sit on its middle. */
+  min-height: var(--aether-field-height);
+  padding: 0 7px 0 9px;
 }
 /* Focus feedback moves to the wrapper, because the wrapper is the thing with a visible edge now. */
 .aether-datefield:focus-within {

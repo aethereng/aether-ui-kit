@@ -557,7 +557,8 @@ const refused = computed(() => (props.issue ? { 'aria-invalid': 'true' as const,
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  /* a flag beside a field stands as tall as it */
+  min-height: var(--aether-field-height);
   font-size: 13.5px;
 }
 .aether-record-field__box {
@@ -575,7 +576,8 @@ const refused = computed(() => (props.issue ? { 'aria-invalid': 'true' as const,
   outline: none;
   min-width: 0;
   flex: 1 1 auto;
-  min-height: 42px;
+  /* the kit's field height (ui-kit.css), less the border the box draws round it */
+  min-height: calc(var(--aether-field-height) - 2px);
   background: transparent;
   font-variant-numeric: tabular-nums;
 }
@@ -692,6 +694,6 @@ const refused = computed(() => (props.issue ? { 'aria-invalid': 'true' as const,
 }
 .aether-record-field :deep(.aether-button),
 .aether-record-field :deep(.aether-select) {
-  min-height: 44px;
+  min-height: var(--aether-field-height);
 }
 </style>

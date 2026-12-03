@@ -145,6 +145,13 @@ function onBlur(e: FocusEvent) {
   padding: 7px 9px;
   accent-color: var(--aether-cool);
 }
+/* One line: the kit's field height (ui-kit.css), with the text set on its middle. `input` in the
+   selector keeps this below the form's labelPlacement="inside" padding in specificity, so a label
+   inside the box still makes it taller. A multi-line field keeps its padding and its rows. */
+input.aether-textfield {
+  min-height: var(--aether-field-height);
+  padding-block: 0;
+}
 .aether-textfield:focus {
   outline: none;
   border-color: var(--aether-ink-soft);

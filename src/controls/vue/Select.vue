@@ -82,7 +82,9 @@ function onChange(e: Event) {
   background: var(--aether-surface);
   border: 1px solid var(--aether-line-strong);
   border-radius: 7px;
-  padding: 7px 9px;
+  /* The kit's field height (ui-kit.css); the text sits on its middle. */
+  min-height: var(--aether-field-height);
+  padding: 0 9px;
   accent-color: var(--aether-cool);
   /* A picker is pressed, not typed into. Left at the UA default it computed to `auto`: an arrow,
      the same pointer the page background gets: while every other control you click in this kit
@@ -106,6 +108,9 @@ function onChange(e: Event) {
 @supports (appearance: base-select) {
   .aether-select {
     appearance: base-select;
+    /* The base appearance lays the box out as a flex row that stretches its content, which put the
+       chosen option's words at the top of a field taller than they are. */
+    align-items: center;
   }
   /* The disclosure arrow the base appearance draws for us. */
   .aether-select::picker-icon {

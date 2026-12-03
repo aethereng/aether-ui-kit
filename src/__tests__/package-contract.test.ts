@@ -457,6 +457,7 @@ describe('the small parts are worded for any app', () => {
     'src/controls/core/gallery.ts',
     'src/viz/vue/Legend.vue',
     'src/viz/core/plot.ts',
+    'src/viz/vue/LinePlot.vue',
     'src/theme/core/theme.ts',
     'src/theme/vue/refs.ts',
   ]

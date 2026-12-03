@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { declared, stylesOf } from './sfcRules'
+import { SERIES_COLORS } from '../viz/core/plot'
 
 /* The palette clears WCAG AA by a hair, not by a mile, and that is a design decision rather than an
  * accident: `--aether-faint` was tuned to land just over the 4.5 floor on `--aether-panel`, which is
@@ -484,5 +485,40 @@ describe('Button tones clear WCAG AA in every state', () => {
     document.head.append(el)
     expect(tonedFailures(tokens, el.sheet!).map((f) => f.split(' ').slice(0, 2).join(' '))).toEqual(['warning, hovered'])
     el.remove()
+  })
+})
+
+/* A LINE IS A GRAPHIC, so its floor is 3:1 (WCAG 1.4.11), against both grounds a plot is set on, in
+ * the kit's fallback palette and in each of the gallery's themes. The run is read from SERIES_COLORS
+ * itself, so a colour added to it is held here without this file changing. The faint style is drawn
+ * at part opacity on purpose and is not held to this floor; its points are in the plot's table. */
+describe("LinePlot's series colours clear 3:1 as lines", () => {
+  const palettes: Record<string, Record<string, string>> = {
+    'kit fallback': tokens,
+    ...Object.fromEntries(Object.entries(THEMES).map(([name, theme]) => [name, resolveTheme(theme)])),
+  }
+  const lineFailures = (run: readonly string[], p: Record<string, string>): string[] =>
+    run.flatMap((v) => {
+      const name = /^var\((--aether-[a-z0-9-]+)\)$/.exec(v)?.[1]
+      if (!name) return [`${v} is not one theme token`]
+      return GROUNDS.filter((bg) => ratio(p[name]!, p[bg]!) < 3).map((bg) => `${name} on ${bg} ${ratio(p[name]!, p[bg]!).toFixed(2)}`)
+    })
+
+  it('reads a run to check', () => {
+    expect(SERIES_COLORS.length).toBeGreaterThan(1)
+  })
+
+  for (const [name, p] of Object.entries(palettes)) {
+    it(`${name}: every colour of the run`, () => {
+      expect(lineFailures(SERIES_COLORS, p)).toEqual([])
+    })
+  }
+
+  it('sees a colour that fails, and a colour that is not a token', () => {
+    const light = palettes['gallery light']!
+    expect(lineFailures(['var(--aether-faint)'], light)).toEqual([
+      `--aether-faint on --aether-panel ${ratio(light['--aether-faint']!, light['--aether-panel']!).toFixed(2)}`,
+    ])
+    expect(lineFailures(['#123456'], tokens)).toEqual(['#123456 is not one theme token'])
   })
 })

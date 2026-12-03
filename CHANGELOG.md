@@ -192,6 +192,16 @@ name is kept as an alias.
   `format` or as the number; `drawable` says whether a point can be drawn; `linePath` is the SVG line through a series,
   broken at a point that is not a number; `nearestPoint` is the point nearest a place in pixels; `scaleOf` places a value
   in pixels. Its types are `PlotPoint`, `PlotAxis` and `PlotAxisOptions`.
+- **LinePlot** (`viz/line-plot`): lines of points against two axes. `series` holds each line's points in order, its
+  `style` (`solid`, `faint` or `dashed`) and an optional `color`; a series without one takes the next of `SERIES_COLORS`,
+  four theme tokens. `x` and `y` name the axes and may fix their `range` or let go of 0 with `zero: false`. `marks` are
+  dots with labels and `references` lines across. The mouse reads the nearest point in pixels and a click picks it; a finger
+  scrubs when dragged across and lets a vertical swipe scroll; the arrow keys walk the points series by series, Enter or
+  Space picks and Escape lets go. `read` and `pick` give `{ series, index }`, and `at` places the app's marker. The `tip`
+  slot fills the box beside the point read. It fills its holder's width and redraws when that changes, its height `height`
+  or the width over `aspect`; it animates nothing. A screen reader gets its name and a table of every point. `lineStroke`
+  in `viz/core/plot` is the stroke of each style. Its types are `LineSeries`, `LineStyle`, `PlotAxisSpec`, `PlotMark`,
+  `PlotReference`, `PlotPlace` and `LinePlotProps`.
 
 ### Removed
 

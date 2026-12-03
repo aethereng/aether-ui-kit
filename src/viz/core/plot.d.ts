@@ -37,6 +37,68 @@ export declare function scaleOf(axis: PlotAxis, from: number, to: number): (v: n
 /** The line through `points` in their order as an SVG path, each placed in pixels by `at`, and broken
  *  at a point that cannot be drawn: the next one that can starts a new piece. */
 export declare function linePath(points: readonly PlotPoint[], at: (p: PlotPoint) => PlotPoint): string;
+/** How a line is drawn: `solid`, `faint` (thinner and half seen, for a line that is context) or `dashed`. */
+export type LineStyle = 'solid' | 'faint' | 'dashed';
+/** The SVG stroke of each line style. LinePlot's lines and Legend's line samples both draw from this,
+ *  so a legend and a plot cannot draw one style two ways. */
+export declare function lineStroke(style?: LineStyle): {
+    'stroke-width': number;
+    'stroke-opacity': number;
+    'stroke-dasharray'?: string;
+};
+/** The colours a series without its own takes, in turn: theme tokens, so each reads in every theme. */
+export declare const SERIES_COLORS: readonly string[];
+/** A series of a line plot: its points in the order the line joins them. */
+export interface LineSeries {
+    id: string;
+    label: string;
+    points: readonly PlotPoint[];
+    style?: LineStyle;
+    /** Any CSS colour. Without one the series takes the next of `SERIES_COLORS`. */
+    color?: string;
+}
+/** One axis of a line plot. */
+export interface PlotAxisSpec {
+    label: string;
+    unit?: string;
+    /** Both ends, fixed (`axisOf`'s `range`). */
+    range?: readonly [number, number];
+    /** Whether the axis holds 0 as well as the data. Default true. */
+    zero?: boolean;
+}
+/** A point drawn as a dot with its label beside it. */
+export interface PlotMark extends PlotPoint {
+    label: string;
+}
+/** A line across the plot at one `y`, with its label. */
+export interface PlotReference {
+    y: number;
+    label: string;
+}
+/** A point of a series, by the series' id and the point's index in it. */
+export interface PlotPlace {
+    series: string;
+    index: number;
+}
+export interface LinePlotProps {
+    series: readonly LineSeries[];
+    x: PlotAxisSpec;
+    y: PlotAxisSpec;
+    marks?: readonly PlotMark[];
+    references?: readonly PlotReference[];
+    /** The text of a number on the ticks, in the tip and in the table. Default `String`. */
+    format?: (value: number) => string;
+    /** The height in pixels. Without one the height is the width over `aspect`. */
+    height?: number;
+    /** Width over height, where no `height` is given. Default 1.6. */
+    aspect?: number;
+    /** The point the marker stands on, held by the app: a playhead. `null` or none draws no marker. */
+    at?: PlotPlace | null;
+    /** The name of the plot, read first: the caption of its table too. Default "<y label> against <x label>". */
+    ariaLabel?: string;
+    /** What the table says for a number that is not one. Default "no value". */
+    noValue?: string;
+}
 /** The place in `at` of the point nearest to (`x`, `y`), all in pixels, so that two points at one `x`
  *  are told apart by where the pointer stands; -1 where no point in `at` is a number. */
 export declare function nearestPoint(x: number, y: number, at: readonly PlotPoint[]): number;

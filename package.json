@@ -194,6 +194,10 @@
       "types": "./src/viz/vue/Legend.vue.d.ts",
       "import": "./src/viz/vue/Legend.vue"
     },
+    "./viz/line-plot": {
+      "types": "./src/viz/vue/LinePlot.vue.d.ts",
+      "import": "./src/viz/vue/LinePlot.vue"
+    },
     "./viz/core": {
       "types": "./src/viz/core/index.d.ts",
       "import": "./src/viz/core/index.ts"

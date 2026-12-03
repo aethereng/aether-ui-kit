@@ -79,6 +79,8 @@ import ProgressOverlayExample from './examples/ProgressOverlayExample.vue'
 import ProgressOverlayExampleSrc from './examples/ProgressOverlayExample.vue?raw'
 import LegendExample from './examples/LegendExample.vue'
 import LegendExampleSrc from './examples/LegendExample.vue?raw'
+import LinePlotExample from './examples/LinePlotExample.vue'
+import LinePlotExampleSrc from './examples/LinePlotExample.vue?raw'
 import IconExample from './examples/IconExample.vue'
 import IconExampleSrc from './examples/IconExample.vue?raw'
 import RecordFieldExample from './examples/RecordFieldExample.vue'
@@ -445,6 +447,10 @@ function setGroup(g: Group, open: boolean) {
 
         <GSection v-else-if="c.id === 'legend'" :meta="c" :source="LegendExampleSrc">
           <LegendExample />
+        </GSection>
+
+        <GSection v-else-if="c.id === 'line-plot'" :meta="c" :source="LinePlotExampleSrc">
+          <LinePlotExample />
         </GSection>
 
         <GSection v-else-if="c.id === 'icon'" :meta="c" :source="IconExampleSrc">

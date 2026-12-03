@@ -680,6 +680,8 @@ body {
   align-items: center;
   gap: 16px;
 }
+/* The padding is room round the words for the pressed tint, with rounded corners; the margin takes it
+   back, so nothing moves. */
 .g-nav__brand {
   font-family: var(--g-mono);
   font-size: 12.5px;
@@ -687,6 +689,9 @@ body {
   color: var(--aether-ink);
   text-decoration: none;
   flex: none;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  border-radius: 4px;
 }
 .g-nav__spacer {
   flex: 1 1 auto;

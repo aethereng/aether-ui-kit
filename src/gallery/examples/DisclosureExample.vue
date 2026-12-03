@@ -51,13 +51,18 @@ const diagnostics = ref(false)
 </template>
 
 <style scoped>
-/* The aside is the caller's markup, so the caller styles it; the kit ships no link appearance. */
+/* The aside is the caller's markup, so the caller styles it; the kit ships no link appearance. The
+   padding is room round the words for the pressed tint, with rounded corners; the margin takes it
+   back, so nothing moves. */
 .g-aside-link {
   flex: none;
   color: var(--aether-cool);
   font-size: 12px;
   text-decoration: none;
   white-space: nowrap;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  border-radius: 4px;
 }
 @media (hover: hover) {
   .g-aside-link:hover {

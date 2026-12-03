@@ -39,10 +39,6 @@ const DRAWS_NOTHING: Record<string, string> = {
   './styles': "the kit's stylesheet and its fallback tokens; a CSS file, imported once by a host",
 }
 
-/* Parts that ship and have no page yet. Carried from the guard this one replaces; a part leaves
-   this list when its page lands, and nothing may join it. */
-const NO_PAGE_YET = ['Icon', 'RecordField', 'RecordTable']
-
 type Api = { props: Map<string, boolean>; emits: Set<string>; slots: Set<string> }
 
 /** The <slot> elements a template renders, by name: `default` for an unnamed one. A slot whose
@@ -133,10 +129,6 @@ describe('every export is a part with a page, or draws nothing and says why', ()
     const name = C.__name!
     expect(name, `precondition: ${file} compiled with a name`).toBeTruthy()
     const meta = COMPONENTS.find((c) => c.subpath === subpath)
-    if (NO_PAGE_YET.includes(name)) {
-      expect(meta, `${name} has a page now: take it off NO_PAGE_YET`).toBeUndefined()
-      return
-    }
     expect(meta, `${subpath} has no page in meta.ts`).toBeDefined()
     expect(meta!.name, `${subpath}: the page is named for another part`).toBe(name)
     expect(existsSync(join(SRC, 'gallery', 'examples', `${name}Example.vue`)), `${name}Example.vue`).toBe(true)
@@ -144,15 +136,6 @@ describe('every export is a part with a page, or draws nothing and says why', ()
     expect(at, `App.vue has no branch for ${meta!.id}`).toBeGreaterThan(0)
     const branch = app.slice(at, app.indexOf('</GSection>', at))
     expect(branch).toContain(`<${name}Example />`)
-  })
-
-  it('and the README names the parts that have no page yet', () => {
-    const readme = readFileSync(join(ROOT, 'README.md'), 'utf8')
-    const start = readme.indexOf('\n## Gallery')
-    expect(start, 'precondition: the section was found').toBeGreaterThan(0)
-    const section = readme.slice(start, readme.indexOf('\n## ', start + 1))
-    for (const name of NO_PAGE_YET) expect(section).toContain(`\`${name}\``)
-    if (NO_PAGE_YET.length) expect(section).not.toMatch(/every component/i)
   })
 
   it('and every page is for a part the package exports', () => {
@@ -164,7 +147,7 @@ describe('every export is a part with a page, or draws nothing and says why', ()
 describe("meta.ts's rows are the parts' props, emits and slots, both ways", () => {
   it.each(PARTS)('$key', async ({ file, subpath }) => {
     const meta = COMPONENTS.find((c) => c.subpath === subpath)
-    if (!meta) return // a part with no page yet; the block above holds it to NO_PAGE_YET
+    if (!meta) return // a part with no page; the block above fails it
     const C = (await import(/* @vite-ignore */ file)).default as Component
     const real = apiOf(C, readFileSync(file, 'utf8'))
     /* Precondition: the part was read. A part with neither props nor emits nor slots would compare

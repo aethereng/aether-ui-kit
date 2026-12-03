@@ -761,6 +761,71 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'noValueKey', type: 'string?', note: 'the words beside that swatch under a ramp' },
     ],
   },
+  {
+    id: 'icon',
+    name: 'Icon',
+    subpath: '@aether/ui-kit/controls/icon',
+    group: 'Controls',
+    blurb: 'An icon drawn from an SVG path string on a 24 by 24 grid.',
+    detail:
+      'The kit ships no icon set: the app imports its own path strings (the form `@mdi/js` exports) and hands one over, so the set stays the app\'s dependency and nothing unused is bundled. Sized 1em by default, so it follows the text or the button it sits in. With no `label` it is decoration and hidden from a screen reader; with one it is an image of that name.',
+    props: [
+      { name: 'path', type: 'string', note: "the path's `d`, on a 24 by 24 grid" },
+      { name: 'size', type: 'number | string?', note: 'width and height as a CSS length; a number is pixels; default 1em' },
+      { name: 'label', type: 'string?', note: 'accessible name; omit it where the words beside the icon already name it' },
+    ],
+  },
+  {
+    id: 'record-field',
+    name: 'RecordField',
+    subpath: '@aether/ui-kit/records/field',
+    group: 'Forms',
+    core: '@aether/ui-kit/records/core',
+    blurb: "One field of a record, in the control its declaration calls for, in the app's units.",
+    detail:
+      "The field comes from `formFields`, which reads the app's declaration of a kind of record: a number with its unit, three numbers, a choice, a flag, a set of switches, a list of references, a table of rows, a free text, or JSON for the rest. A value is given on Enter or on leaving the field, and only when it differs from the record's. A number is typed in the unit shown and given as the record stores it. What cannot be read is answered in words through `invalid`, and nothing is given; Escape puts back what was typed and not given.",
+    props: [
+      { name: 'field', type: 'FieldView', note: "one of formFields' fields: its name, label, control and rules" },
+      { name: 'value', type: 'Json | undefined', note: 'what the record holds; undefined where it holds nothing' },
+      { name: 'units', type: 'Units?', note: "how a quantity is shown and stored; default the stored units, unconverted" },
+      { name: 'issue', type: 'string?', note: "words of a refusal, shown beside the control, which they describe" },
+      { name: 'placeholder', type: 'Json?', note: 'a value shown greyed where a number, a text or a box of three holds no text; never given' },
+    ],
+    emits: [
+      { name: 'commit', type: '[value: Json]', note: 'the value to give the record, already in its stored units' },
+      { name: 'invalid', type: '[words: string]', note: 'what was typed cannot be the value, and why' },
+      { name: 'open', type: '[id: string]', note: 'the link beside a choice of another record was pressed' },
+      { name: 'restored', type: '[]', note: 'Escape put back a value typed and not given' },
+    ],
+    exposed: [{ name: 'flush()', type: '() => void', note: 'gives what is typed and not yet given; a form calls it on every field before it saves' }],
+  },
+  {
+    id: 'record-table',
+    name: 'RecordTable',
+    subpath: '@aether/ui-kit/records/table',
+    group: 'Forms',
+    core: '@aether/ui-kit/records/core',
+    blurb: 'The records of one kind as a table, for changing many at once.',
+    detail:
+      "A row per record and a column per field it can edit in a cell, numbers in the app's units. A cell gives its value on Enter or on leaving it. Rows ticked in the first column change together, and lines pasted into a cell go one to a row; the app's `run` takes the values, one per row, and answers null where it took them all, or the row and the words of its refusal. A change goes to every row or to none. Only the rows in sight are drawn, so a thousand rows scroll as ten do.",
+    props: [
+      { name: 'kind', type: 'KindDecl', note: "the app's declaration of the kind; its fields make the columns" },
+      { name: 'rows', type: 'readonly Row[]', note: '{ id, record }, every record of the kind, those the search hides among them' },
+      { name: 'run', type: '(field, values: readonly RowValue[]) => CellRefusal | null', note: 'takes a change, one value per row; null, or { row, words }' },
+      { name: 'units', type: 'Units?', note: 'how a quantity is shown and stored' },
+      { name: 'optionsOf', type: '(column, row?) => readonly string[]?', note: "what a choice column offers; default the column's own values" },
+      { name: 'editable', type: 'boolean?', note: 'cells take changes; default true' },
+      { name: 'openId', type: 'string | null?', note: 'the row open in the app, marked and brought into sight' },
+      { name: 'query', type: 'string?', note: 'narrows the rows shown' },
+      { name: 'empty', type: 'string?', note: 'what the table says where it shows no row' },
+      { name: 'textEdited', type: 'boolean?', note: 'free-text columns are edited in their cells; default true' },
+      { name: 'ticked', type: 'ReadonlySet<string>?', note: 'v-model:ticked; the rows ticked, by id' },
+    ],
+    emits: [
+      { name: 'open', type: '[id: string]', note: "a row's id was pressed, to open that record" },
+      { name: 'update:ticked', type: '[ticked: ReadonlySet<string>]', note: 'v-model:ticked' },
+    ],
+  },
 ]
 
 export const GROUPS: Group[] = ['Controls', 'Overlays', 'Forms', 'Visualization']

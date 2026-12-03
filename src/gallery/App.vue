@@ -79,6 +79,12 @@ import ProgressOverlayExample from './examples/ProgressOverlayExample.vue'
 import ProgressOverlayExampleSrc from './examples/ProgressOverlayExample.vue?raw'
 import LegendExample from './examples/LegendExample.vue'
 import LegendExampleSrc from './examples/LegendExample.vue?raw'
+import IconExample from './examples/IconExample.vue'
+import IconExampleSrc from './examples/IconExample.vue?raw'
+import RecordFieldExample from './examples/RecordFieldExample.vue'
+import RecordFieldExampleSrc from './examples/RecordFieldExample.vue?raw'
+import RecordTableExample from './examples/RecordTableExample.vue'
+import RecordTableExampleSrc from './examples/RecordTableExample.vue?raw'
 
 
 
@@ -435,6 +441,18 @@ function setGroup(g: Group, open: boolean) {
 
         <GSection v-else-if="c.id === 'legend'" :meta="c" :source="LegendExampleSrc">
           <LegendExample />
+        </GSection>
+
+        <GSection v-else-if="c.id === 'icon'" :meta="c" :source="IconExampleSrc">
+          <IconExample />
+        </GSection>
+
+        <GSection v-else-if="c.id === 'record-field'" :meta="c" :source="RecordFieldExampleSrc">
+          <RecordFieldExample />
+        </GSection>
+
+        <GSection v-else-if="c.id === 'record-table'" :meta="c" :source="RecordTableExampleSrc">
+          <RecordTableExample />
         </GSection>
       </template>
     </template>

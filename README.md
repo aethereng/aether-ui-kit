@@ -448,7 +448,7 @@ Each takes plain data, and the app says how it looks where its look differs from
 
 ### **[aethereng.github.io/aether-ui-kit](https://aethereng.github.io/aether-ui-kit/)**
 
-The components, live, each with its props, emits, exposed methods, and a copyable worked example including its data. `Icon`, `RecordField` and `RecordTable` are not on it yet. Deploys when a version tag is pushed, or by hand from the Actions tab.
+The components, live, each with its props, emits, exposed methods, and a copyable worked example including its data. Deploys when a version tag is pushed, or by hand from the Actions tab.
 
 Or run it locally:
 

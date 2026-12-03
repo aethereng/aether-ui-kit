@@ -4,6 +4,9 @@ import { nextTick } from 'vue'
 import GalleryExample from '../gallery/examples/GalleryExample.vue'
 import LegendExample from '../gallery/examples/LegendExample.vue'
 import ProgressOverlayExample from '../gallery/examples/ProgressOverlayExample.vue'
+import IconExample from '../gallery/examples/IconExample.vue'
+import RecordFieldExample from '../gallery/examples/RecordFieldExample.vue'
+import RecordTableExample from '../gallery/examples/RecordTableExample.vue'
 import Spinner from '../controls/vue/Spinner.vue'
 
 /* The site's newest examples, mounted through the imports a reader copies. Each is also the source its
@@ -97,5 +100,49 @@ describe('the gallery on the site', () => {
     expect(w.find('[data-card="coast"] img').attributes('src')).toMatch(/^data:image[/]svg/)
     expect(w.find('[data-card="valley"] [data-card-foot] svg').exists()).toBe(true)
     expect(w.find('[data-card="seasons"] [data-card-note]').text()).toContain('Credit.')
+  })
+})
+
+describe('the icon on the site', () => {
+  it('draws five, and names only the one with nothing beside it', () => {
+    const w = mount(IconExample)
+    const svgs = w.findAll('svg')
+    expect(svgs).toHaveLength(5)
+    const named = svgs.filter((s) => s.attributes('aria-hidden') !== 'true')
+    expect(named.map((s) => s.attributes('aria-label'))).toEqual(['Needs review'])
+  })
+})
+
+describe('the record field on the site', () => {
+  it('takes a depth typed in mm and keeps it in m', async () => {
+    const w = mount(RecordFieldExample, { attachTo: document.body })
+    const depth = w.find('input[data-field="depth"]')
+    expect((depth.element as HTMLInputElement).value).toBe('300')
+    await depth.setValue('450')
+    await depth.trigger('change')
+    expect(w.find('.g-ex-state').text()).toContain('"depth":0.45')
+    w.unmount()
+  })
+
+  it('answers a depth it cannot read beside the field, and gives nothing', async () => {
+    const w = mount(RecordFieldExample, { attachTo: document.body })
+    const depth = w.find('input[data-field="depth"]')
+    await depth.setValue('deep')
+    await depth.trigger('change')
+    expect(w.find('[data-field-row="depth"]').text()).toContain('Write a number')
+    expect(w.find('.g-ex-state').text()).toContain('"depth":0.3')
+    w.unmount()
+  })
+})
+
+describe('the record table on the site', () => {
+  it('draws a row per member, and refuses a depth of 0 where the app does', async () => {
+    const w = mount(RecordTableExample, { attachTo: document.body })
+    expect(w.findAll('[data-table-open]').map((b) => b.text())).toEqual(['B1', 'B2', 'B3', 'C1'])
+    const cell = w.find('[data-cell="B2:depth"]')
+    ;(cell.element as HTMLInputElement).value = '0'
+    await cell.trigger('change')
+    expect(cell.element.closest('td')!.querySelector('[data-cell-issue]')?.textContent).toContain('A depth is more than 0')
+    w.unmount()
   })
 })

@@ -71,14 +71,15 @@ export const COMPONENTS: CompMeta[] = [
     subpath: '@aether/ui-kit/controls/radio-group',
     group: 'Forms',
     core: '@aether/ui-kit/controls/core',
-    blurb: 'One choice out of a few, as separate buttons or a joined strip.',
+    blurb: 'One choice out of a few, as separate buttons, a joined strip or a row of dots.',
     detail:
-      'One choice out of a few, drawn as buttons. A `radiogroup`: one tab stop, arrows that move and select, disabled options skipped. `modelValue` may be null for "nothing matches", which a preset picker over continuous state needs. `variant: \'joined\'` draws the options as one strip.',
+      'One choice out of a few, drawn as buttons. A `radiogroup`: one tab stop, arrows that move and select, disabled options skipped. `modelValue` may be null for "nothing matches", which a preset picker over continuous state needs. `variant: \'joined\'` draws the options as one strip; `variant: \'dots\'` draws a dot per option, its label the dot\'s accessible name. `wrap: false` stops the arrows at the ends.',
     props: [
       { name: 'options', type: 'RadioOption<V>[]', note: '{ value, label, disabled? }' },
       { name: 'modelValue', type: 'V | null', note: 'controlled; v-model; null = nothing chosen' },
       { name: 'ariaLabel', type: 'string?', note: 'the group\'s accessible name' },
-      { name: 'variant', type: "'separate' | 'joined'?", note: 'separate buttons (default) or one strip' },
+      { name: 'variant', type: "'separate' | 'joined' | 'dots'?", note: 'separate buttons (default), one strip, or a dot per option' },
+      { name: 'wrap', type: 'boolean?', note: 'default true: an arrow past the last goes to the first' },
     ],
     emits: [
       { name: 'update:modelValue', type: '[value: V]', note: 'v-model, and the only event it emits' },

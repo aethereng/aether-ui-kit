@@ -17,6 +17,17 @@ const smoothings: RadioOption[] = [
    say; and the two sit side by side here because that is the only decision worth making when you
    reach for either. */
 const source = ref<'sensor' | 'manual'>('sensor')
+
+/* DOTS, for options in an order: a dot per page, each page's name its dot's accessible name.
+   `wrap: false` stops the arrows at the first and the last page. */
+const page = ref('inputs')
+const pages: RadioOption[] = [
+  { value: 'overview', label: 'Overview' },
+  { value: 'inputs', label: 'Inputs' },
+  { value: 'method', label: 'Method' },
+  { value: 'results', label: 'Results' },
+  { value: 'summary', label: 'Summary' },
+]
 </script>
 
 <template>
@@ -40,7 +51,22 @@ const source = ref<'sensor' | 'manual'>('sensor')
       <span class="g-rg-swap">{{ source === 'sensor' ? 'channel · sample rate' : 'value · recorded at' }}</span>
     </div>
 
-    <code class="g-ex-state">smoothing = {{ smoothing }} · source = {{ source }}</code>
+    <div class="g-field">
+      <span class="g-variant">Page: dots, no wrap</span>
+      <RadioGroup v-model="page" variant="dots" :wrap="false" :options="pages" aria-label="Page" />
+    </div>
+
+    <div class="g-field">
+      <span class="g-variant">Dots, disabled</span>
+      <RadioGroup
+        model-value="inputs"
+        variant="dots"
+        :options="pages.map((p) => ({ ...p, disabled: true }))"
+        aria-label="Page, disabled"
+      />
+    </div>
+
+    <code class="g-ex-state">smoothing = {{ smoothing }} · source = {{ source }} · page = {{ page }}</code>
   </div>
 </template>
 

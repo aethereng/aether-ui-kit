@@ -201,6 +201,12 @@ describe('a press', () => {
         attachTo: document.body,
       }),
     )
+    const dots = keep(
+      mount(RadioGroup, {
+        props: { options: opts, modelValue: 'a', ariaLabel: 'Page', variant: 'dots' },
+        attachTo: document.body,
+      }),
+    )
     const sw = keep(mount(Switch, { props: { modelValue: false }, attachTo: document.body }))
     const disc = keep(
       mount(Disclosure, {
@@ -221,6 +227,7 @@ describe('a press', () => {
     const parts: [string, Element[]][] = [
       ['Chip', chip.findAll('button').map((b) => b.element)],
       ['RadioGroup', radio.findAll('button').map((b) => b.element)],
+      ['RadioGroup dots', dots.findAll('button').map((b) => b.element)],
       ['Switch', [sw.element]],
       ['CopyButton', [copy.find('button').element]],
       ['Player', player.findAll('button').map((b) => b.element)],

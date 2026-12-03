@@ -30,6 +30,10 @@ name is kept as an alias.
   is one tab stop with arrow keys, Home and End, which Seg did not have.
 - Seg's `variant="pill"` is removed. A pill Seg moves to `variant="joined"` and draws as the strip.
 - RadioGroup's own look is `variant="separate"`, the default, unchanged.
+- `variant="dots"` draws a dot per option: a ring when off, filled when chosen. Each option's label is its dot's accessible
+  name; no tooltip is added. The dot's box is 24px with a mouse and the dense touch floor under a coarse pointer.
+- `wrap` (default true) says whether an arrow past the last option goes to the first. With `wrap` false an arrow at an end
+  is used and moves nothing.
 
 ### One number commit
 

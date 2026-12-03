@@ -22,8 +22,12 @@ export interface RadioGroupProps<V extends string = string> {
   /** The group's accessible name. A radiogroup with no name announces only its options. */
   ariaLabel?: string
   /** 'separate': each option its own bordered button, the chosen one in the selection wash.
-   *  'joined':   the options as one bordered strip, the chosen one in the panel grey. */
-  variant?: 'separate' | 'joined'
+   *  'joined':   the options as one bordered strip, the chosen one in the panel grey.
+   *  'dots':     a dot per option, the chosen one filled; each option's label is its dot's accessible name. */
+  variant?: 'separate' | 'joined' | 'dots'
+  /** Whether an arrow past the last option goes on to the first, and back past the first to the last.
+   *  Default true. False stops at the ends, for options in an order: steps, pages. */
+  wrap?: boolean
 }
 
 export type ChipOption<V extends string = string> = {

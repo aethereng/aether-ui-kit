@@ -24,7 +24,7 @@
 import { nextTick, useTemplateRef } from 'vue'
 import type { RadioOption, RadioGroupProps } from '../core/types'
 
-const props = withDefaults(defineProps<RadioGroupProps<V>>(), { ariaLabel: undefined, variant: 'separate' })
+const props = withDefaults(defineProps<RadioGroupProps<V>>(), { ariaLabel: undefined, variant: 'separate', wrap: true })
 
 const emit = defineEmits<{ 'update:modelValue': [value: V] }>()
 
@@ -49,19 +49,22 @@ function select(opt: RadioOption<V>) {
    chosen one, so there is no separate commit step. Home/End reach the ends. Space and Enter are
    left to the button's own click. `preventDefault` stops the page scrolling under the group.
    Disabled options are skipped rather than landed on, or an arrow could park focus somewhere that
-   refuses to be chosen. */
+   refuses to be chosen. With `wrap` false an arrow at an end is used and moves nothing: options in
+   an order (steps, pages) do not go from the last to the first. */
 function onKey(e: KeyboardEvent) {
   const opts = props.options.filter((o) => !o.disabled)
   if (opts.length === 0) return
   const at = opts.findIndex((o) => o.value === props.modelValue)
+  const last = opts.length - 1
   let next = -1
-  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (at + 1 + opts.length) % opts.length
-  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (at <= 0 ? opts.length : at) - 1
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = at < last ? at + 1 : props.wrap ? 0 : -1
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = at > 0 ? at - 1 : at < 0 || props.wrap ? last : -1
   else if (e.key === 'Home') next = 0
-  else if (e.key === 'End') next = opts.length - 1
+  else if (e.key === 'End') next = last
   else return
 
   e.preventDefault()
+  if (next < 0) return
   const value = opts[next]!.value
   emit('update:modelValue', value)
   /* Focus follows the checked option, or the roving tabindex points at a button the user is not on.
@@ -95,9 +98,10 @@ function onKey(e: KeyboardEvent) {
       :tabindex="tabIndexFor(opt.value)"
       :disabled="opt.disabled"
       :class="{ on: opt.value === modelValue }"
+      :aria-label="variant === 'dots' ? opt.label : undefined"
       @click="select(opt)"
     >
-      {{ opt.label }}
+      <template v-if="variant !== 'dots'">{{ opt.label }}</template>
     </button>
   </div>
 </template>
@@ -151,6 +155,66 @@ function onKey(e: KeyboardEvent) {
 .aether-radiogroup--separate button:disabled {
   cursor: default;
   opacity: 0.55;
+}
+/* THE DOTS LOOK: one dot per option, for options in an order where the labels would crowd the row
+   (steps, pages). The label is each dot's accessible name and no tooltip is added: a dot is found by
+   its place, and a caller that wants the label seen draws it beside the group.
+   Off is a ring and on is filled, so the chosen dot differs in shape and not only in colour. The
+   ring is --aether-faint, the kit's quietest text colour, which clears the 3:1 a part's edge needs.
+   The button is the dot's box, larger than the dot and transparent: 24px with a mouse, the size
+   WCAG 2.2 asks of a target, and the kit's dense touch floor under a coarse pointer, as a row of
+   repeated options takes. The pressed look is the shared one (ui-kit.css reaches
+   `.aether-radiogroup button`), painted over this round box. */
+.aether-radiogroup--dots {
+  /* Local geometry, as Slider's thumb: two numbers its rules agree on, not a theming surface. */
+  --hit: 24px;
+  --dot: 10px;
+  display: flex;
+  flex-wrap: wrap;
+}
+.aether-radiogroup--dots button {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: var(--hit);
+  height: var(--hit);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.aether-radiogroup--dots button::before {
+  content: '';
+  box-sizing: border-box;
+  width: var(--dot);
+  height: var(--dot);
+  border: 1.5px solid var(--aether-faint);
+  border-radius: 50%;
+}
+@media (hover: hover) {
+  .aether-radiogroup--dots button:hover:not(.on):not(:disabled)::before {
+    border-color: var(--aether-ink);
+  }
+}
+.aether-radiogroup--dots button.on::before {
+  border-color: var(--aether-selected);
+  background: var(--aether-selected);
+}
+.aether-radiogroup--dots button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+/* Inside the dot's box, which touches its neighbours' boxes: a ring outside it would cross theirs. */
+.aether-radiogroup--dots button:focus-visible {
+  outline: 2px solid var(--aether-cool);
+  outline-offset: -2px;
+}
+@media (pointer: coarse) {
+  .aether-radiogroup--dots {
+    --hit: var(--aether-touch-dense);
+  }
 }
 /* The kit's ring, carried over unchanged. It was already there: ui-kit.css named
    `.aether-property-editor__buttons button:focus-visible` in the shared block; so this is the

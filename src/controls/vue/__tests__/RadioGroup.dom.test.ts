@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import RadioGroup from '../RadioGroup.vue'
+import { declared, stylesOf } from '../../../__tests__/sfcRules'
 import PropertyEditor from '../../../property-editor/vue/PropertyEditor.vue'
 import type { RadioOption } from '../../core/types'
 import type { FieldDescriptor, FieldValues } from '../../../property-editor/core/types'
@@ -335,6 +336,110 @@ describe('RadioGroup looks', () => {
     const separate = opacityIn(own, '.aether-radiogroup--separate button:disabled')
     expect(separate).toBeDefined()
     expect(opacityIn(css, '.aether-radiogroup--joined button:disabled')).toBe(separate)
+  })
+})
+
+describe('RadioGroup dots', () => {
+  const mountDots = (modelValue: string | null = 'idea', extra: Record<string, unknown> = {}) =>
+    mount(RadioGroup, {
+      props: { options, modelValue, ariaLabel: 'Kind', variant: 'dots' as const, ...extra },
+      attachTo: document.body,
+    })
+
+  it('draws a dot per option, named by its label, with no words and no tooltip', () => {
+    const w = mountDots()
+    expect(w.classes()).toContain('aether-radiogroup--dots')
+    const dots = w.findAll('[role="radio"]')
+    expect(dots.map((d) => d.attributes('aria-label'))).toEqual(['Fact', 'Idea', 'Risk'])
+    expect(dots.map((d) => d.text())).toEqual(['', '', ''])
+    expect(dots.some((d) => d.attributes('title') !== undefined)).toBe(false)
+    expect(dots.map((d) => d.attributes('aria-checked'))).toEqual(['false', 'true', 'false'])
+    w.unmount()
+  })
+
+  it('keeps the other looks’ words as their names, with no aria-label', () => {
+    const w = mountGroup()
+    expect(w.findAll('[role="radio"]').map((d) => d.attributes('aria-label'))).toEqual([undefined, undefined, undefined])
+    expect(w.findAll('[role="radio"]').map((d) => d.text())).toEqual(['Fact', 'Idea', 'Risk'])
+    w.unmount()
+  })
+
+  it('is one tab stop whose arrows select, as the other looks', async () => {
+    const w = mountDots()
+    expect(w.findAll('[tabindex="0"]').map((d) => d.attributes('aria-label'))).toEqual(['Idea'])
+    await w.trigger('keydown', { key: 'ArrowRight' })
+    expect(w.emitted('update:modelValue')).toEqual([['risk']])
+    w.unmount()
+  })
+
+  it('draws off as a ring and on filled, hover only where a pointer hovers, disabled dimmed, focus inside the box', () => {
+    const sheet = stylesOf('controls/vue/RadioGroup.vue')
+    const off = declared(sheet, '.aether-radiogroup--dots button::before')
+    expect(off['border']).toContain('var(--aether-faint)')
+    expect(off['background']).toBeUndefined()
+    const on = declared(sheet, '.aether-radiogroup--dots button.on::before')
+    expect(on['background']).toBe('var(--aether-selected)')
+    expect(on['border-color']).toBe('var(--aether-selected)')
+    expect(declared(sheet, '.aether-radiogroup--dots button:hover:not(.on):not(:disabled)::before', '(hover: hover)')['border-color']).toBe(
+      'var(--aether-ink)',
+    )
+    expect(declared(sheet, '.aether-radiogroup--dots button:disabled')['opacity']).toBe(
+      declared(sheet, '.aether-radiogroup--separate button:disabled')['opacity'],
+    )
+    const ring = declared(sheet, '.aether-radiogroup--dots button:focus-visible')
+    expect(ring['outline']).toBe('2px solid var(--aether-cool)')
+    expect(ring['outline-offset']).toBe('-2px')
+    sheet.ownerNode?.remove()
+  })
+
+  it('gives each dot the kit’s dense touch floor as its box under a coarse pointer', () => {
+    const sheet = stylesOf('controls/vue/RadioGroup.vue')
+    const box = declared(sheet, '.aether-radiogroup--dots button')
+    expect(box['width']).toBe('var(--hit)')
+    expect(box['height']).toBe('var(--hit)')
+    expect(declared(sheet, '.aether-radiogroup--dots')['--hit'].trim()).toBe('24px')
+    expect(declared(sheet, '.aether-radiogroup--dots', '(pointer: coarse)')['--hit'].trim()).toBe('var(--aether-touch-dense)')
+    sheet.ownerNode?.remove()
+  })
+})
+
+describe('RadioGroup wrap', () => {
+  it('wraps by default, at both ends', async () => {
+    const last = mountGroup('risk')
+    await last.trigger('keydown', { key: 'ArrowRight' })
+    expect(picked(last)).toEqual(['fact'])
+    last.unmount()
+    const first = mountGroup('fact')
+    await first.trigger('keydown', { key: 'ArrowLeft' })
+    expect(picked(first)).toEqual(['risk'])
+    first.unmount()
+  })
+
+  it('stops at both ends with wrap false: the key is used and nothing is emitted', async () => {
+    for (const [at, key] of [
+      ['risk', 'ArrowRight'],
+      ['risk', 'ArrowDown'],
+      ['fact', 'ArrowLeft'],
+      ['fact', 'ArrowUp'],
+    ] as const) {
+      const w = mount(RadioGroup, { props: { options, modelValue: at, ariaLabel: 'Kind', wrap: false }, attachTo: document.body })
+      const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+      w.element.dispatchEvent(e)
+      await nextTick()
+      expect(w.emitted('update:modelValue'), `${at} ${key}`).toBeUndefined()
+      expect(e.defaultPrevented, `${at} ${key}`).toBe(true)
+      w.unmount()
+    }
+  })
+
+  it('still moves inside the ends, and Home and End still reach them, with wrap false', async () => {
+    const w = mount(RadioGroup, { props: { options, modelValue: 'idea', ariaLabel: 'Kind', wrap: false }, attachTo: document.body })
+    await w.trigger('keydown', { key: 'ArrowRight' })
+    await w.trigger('keydown', { key: 'ArrowLeft' })
+    await w.trigger('keydown', { key: 'Home' })
+    await w.trigger('keydown', { key: 'End' })
+    expect(w.emitted('update:modelValue')).toEqual([['risk'], ['fact'], ['fact'], ['risk']])
+    w.unmount()
   })
 })
 

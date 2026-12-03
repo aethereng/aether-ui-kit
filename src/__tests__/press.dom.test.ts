@@ -50,11 +50,23 @@ const mounted: VueWrapper[] = []
 const keep = <T extends VueWrapper>(w: T): T => (mounted.push(w), w)
 afterEach(() => mounted.splice(0).forEach((w) => w.unmount()))
 
-/** Whether the press rule would draw on `el` were it held down. */
-function pressed(el: Element): boolean {
-  const [rule] = pressRules()
-  return el.matches(rule!.selectorText.replace(/:active\b/g, ''))
+/** The elements a press rule draws on while `held` is held down. A browser makes the held element
+ *  and every ancestor of it :active, so they take a class standing in for :active while the rules'
+ *  selectors are asked which elements they reach. */
+function drawnWhileHeld(held: Element): Element[] {
+  const marked: Element[] = []
+  for (let e: Element | null = held; e; e = e.parentElement) {
+    e.classList.add('x-held')
+    marked.push(e)
+  }
+  const sels = pressRules().map((r) => r.selectorText.replace(/:active\b/g, '.x-held'))
+  const out = sels.flatMap((s) => Array.from(document.querySelectorAll(s)))
+  marked.forEach((e) => e.classList.remove('x-held'))
+  return out
 }
+
+/** Whether a press rule would draw on `el` were it held down. */
+const pressed = (el: Element): boolean => drawnWhileHeld(el).includes(el)
 
 describe('a press', () => {
   it('clears the browser’s tap colour once, at the root, for every part to inherit', () => {
@@ -72,14 +84,43 @@ describe('a press', () => {
     ).toEqual([])
   })
 
-  it('is one rule, drawn while held, that changes no size and moves nothing', () => {
+  it('is two rules, the parts’ own and Disclosure’s head, drawn while held, that change no size and move nothing', () => {
     const rules = pressRules()
-    expect(rules).toHaveLength(1)
-    expect(rules[0]!.selectorText).toMatch(/:active/)
-    expect(Array.from(rules[0]!.style)).toEqual(['background-image'])
-    expect(rules[0]!.style.getPropertyValue('background-image')).toBe(
-      'linear-gradient(var(--aether-press), var(--aether-press))',
+    expect(rules).toHaveLength(2)
+    for (const rule of rules) {
+      expect(rule.selectorText).toMatch(/:active/)
+      expect(Array.from(rule.style)).toEqual(['background-image'])
+      expect(rule.style.getPropertyValue('background-image')).toBe(
+        'linear-gradient(var(--aether-press), var(--aether-press))',
+      )
+    }
+  })
+
+  it('tints Disclosure’s whole head while its toggle is held, and the toggle not at all', () => {
+    const disc = keep(
+      mount(Disclosure, {
+        props: { label: 'More' },
+        slots: {
+          default: '<p>body</p>',
+          aside: '<button type="button" class="aether-button">Act</button><a href="#x">Jump</a>',
+        },
+        attachTo: document.body,
+      }),
     )
+    const head = disc.get('.aether-disclosure__head').element
+    const toggle = disc.get('.aether-disclosure__toggle').element
+    const label = disc.get('.aether-disclosure__label').element
+    const act = disc.get('.aether-button').element
+    expect(drawnWhileHeld(toggle)).toEqual([head])
+    // a finger lands on the words inside the toggle as often as on the toggle itself
+    expect(drawnWhileHeld(label)).toEqual([head])
+    // a press on the aside's own button draws on that button and leaves the head
+    expect(drawnWhileHeld(act)).toEqual([act])
+    expect(drawnWhileHeld(disc.get('a').element)).toEqual([])
+    const off = keep(
+      mount(Disclosure, { props: { label: 'More', disabled: true }, attachTo: document.body }),
+    )
+    expect(drawnWhileHeld(off.get('.aether-disclosure__toggle').element)).toEqual([])
   })
 
   it('takes its tint from one token, set at the root', () => {
@@ -107,7 +148,7 @@ describe('a press', () => {
     expect(pressed(off.element)).toBe(false)
   })
 
-  it('reaches Chip, RadioGroup’s options, Switch, Disclosure, CopyButton and Player’s buttons', () => {
+  it('reaches Chip, RadioGroup’s options, Switch, Disclosure’s head, CopyButton and Player’s buttons', () => {
     const opts = [
       { value: 'a', label: 'A' },
       { value: 'b', label: 'B' },
@@ -145,7 +186,6 @@ describe('a press', () => {
       ['Chip', chip.findAll('button').map((b) => b.element)],
       ['RadioGroup', radio.findAll('button').map((b) => b.element)],
       ['Switch', [sw.element]],
-      ['Disclosure', [disc.find('button').element]],
       ['CopyButton', [copy.find('button').element]],
       ['Player', player.findAll('button').map((b) => b.element)],
     ]
@@ -153,6 +193,9 @@ describe('a press', () => {
       expect(els.length, `${name} rendered no button`).toBeGreaterThan(0)
       for (const el of els) expect(pressed(el), `${name}: ${el.outerHTML.slice(0, 80)}`).toBe(true)
     }
+    expect(drawnWhileHeld(disc.get('button').element)).toEqual([
+      disc.get('.aether-disclosure__head').element,
+    ])
   })
 
   it('leaves Checkbox its own pressed look, and the slider and fields theirs', () => {

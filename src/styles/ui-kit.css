@@ -1077,8 +1077,16 @@
   -webkit-tap-highlight-color: transparent;
 }
 :is(button[class*='aether-'], .aether-radiogroup button, .aether-player button, input.aether-switch):not(
-    .aether-checkbox
+    .aether-checkbox,
+    .aether-disclosure__toggle
   ):active:not(:disabled):not([aria-disabled='true']) {
+  background-image: linear-gradient(var(--aether-press), var(--aether-press));
+}
+/* Disclosure's toggle sits inside a padded head, so a tint on the toggle was a block in the middle of
+   the row. The head takes it instead, edge to edge and clipped by the panel's corners, the same area
+   its hover fills. A press on a button or link in the head's aside does not make the toggle active, so
+   it tints that and leaves the head. A rule of its own: a browser without :has() drops only this one. */
+.aether-disclosure__head:has(> .aether-disclosure__toggle:active:not(:disabled)) {
   background-image: linear-gradient(var(--aether-press), var(--aether-press));
 }
 /* A long press on a part is a slow press, not a request to select its words or open the browser's

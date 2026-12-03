@@ -1,0 +1,68 @@
+import { describe, it, expect } from 'vitest'
+import { mount } from '@vue/test-utils'
+import { h } from 'vue'
+import Button from '../Button.vue'
+
+describe('Button type', () => {
+  it('is a plain button by default, and a form default with type submit', () => {
+    expect(mount(Button, { props: { label: 'Open' } }).attributes('type')).toBe('button')
+    expect(mount(Button, { props: { label: 'Save', type: 'submit' } }).attributes('type')).toBe('submit')
+  })
+
+  it('submits its form when pressed as type submit', async () => {
+    const submitted: string[] = []
+    const Form = {
+      render: () =>
+        h('form', { onSubmit: (e: Event) => (e.preventDefault(), submitted.push('form')) }, [h('input'), h(Button, { label: 'Save', type: 'submit' })]),
+    }
+    const w = mount(Form, { attachTo: document.body })
+    await w.get('button').trigger('click')
+    expect(submitted).toEqual(['form'])
+    w.unmount()
+  })
+})
+
+describe('Button as an opener', () => {
+  it('draws on with `on`, and announces no pressed state', () => {
+    const on = mount(Button, { props: { label: 'Diagram', on: true } })
+    expect(on.classes()).toContain('aether-button--on')
+    expect(on.attributes('aria-pressed')).toBeUndefined()
+    expect(mount(Button, { props: { label: 'Diagram' } }).classes()).not.toContain('aether-button--on')
+  })
+
+  it('carries the aria-expanded and aria-controls its caller puts on it', () => {
+    const w = mount(Button, { props: { label: 'Diagram' }, attrs: { 'aria-expanded': 'true', 'aria-controls': 'panel' } })
+    expect(w.attributes('aria-expanded')).toBe('true')
+    expect(w.attributes('aria-controls')).toBe('panel')
+  })
+})
+
+describe('Button with rich content', () => {
+  it('draws the default slot in the label place and keeps the label as its name', () => {
+    const w = mount(Button, {
+      props: { label: 'von Mises, 120 MPa' },
+      slots: { default: '<b class="name">von Mises</b><i class="ramp"></i><span>120 MPa</span>' },
+    })
+    expect(w.find('.aether-button__content .name').text()).toBe('von Mises')
+    expect(w.find('.aether-button__content .ramp').exists()).toBe(true)
+    expect(w.attributes('aria-label')).toBe('von Mises, 120 MPa')
+    expect(w.text()).toBe('von Mises120 MPa')
+  })
+
+  it('has no aria-label of its own without the slot, so its text names it', () => {
+    expect(mount(Button, { props: { label: 'Open' } }).attributes('aria-label')).toBeUndefined()
+  })
+
+  it('fills its width as a bar with `block`', () => {
+    expect(mount(Button, { props: { label: 'Summary', block: true } }).classes()).toContain('aether-button--block')
+    expect(mount(Button, { props: { label: 'Summary' } }).classes()).not.toContain('aether-button--block')
+  })
+})
+
+describe('Button danger', () => {
+  it('draws as aether-button--danger, never a bare danger class an app rule could catch', () => {
+    const w = mount(Button, { props: { label: 'Delete', danger: true } })
+    expect(w.classes()).toContain('aether-button--danger')
+    expect(w.classes()).not.toContain('danger')
+  })
+})

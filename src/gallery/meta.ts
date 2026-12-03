@@ -373,6 +373,9 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'disabled', type: 'boolean?' },
       { name: 'title', type: 'string?', note: 'native tooltip' },
       { name: 'labelHidden', type: 'boolean?', note: 'icon only; ignored without an #icon slot' },
+      { name: 'type', type: "'button' | 'submit'", note: "default 'button'; 'submit' presses on Enter in its form" },
+      { name: 'on', type: 'boolean?', note: 'a look: what it opens is on; it announces aria-expanded, which the caller puts on it' },
+      { name: 'block', type: 'boolean?', note: 'a bar the full width it is given; with the default slot, a summary bar or a list row' },
       {
         name: 'fill',
         type: 'boolean?',

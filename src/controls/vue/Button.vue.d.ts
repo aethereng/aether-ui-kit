@@ -1,5 +1,9 @@
 import type { ButtonProps } from '../core/types';
 type __VLS_Slots = {
+    /** Rich content drawn in the label's place: a name beside a colour ramp and a value, a count before
+     *  its words. `label` stays the accessible name (aria-label), so what the slot draws must say what
+     *  `label` says. */
+    default?: () => unknown;
     /** Leading icon. The caller's own markup -- an inline SVG, a font glyph, anything. */
     icon?: () => unknown;
     /** Trailing affordance, after the label: a dropdown caret, a disclosure chevron.
@@ -17,8 +21,11 @@ declare const __VLS_component: import("vue").DefineComponent<ButtonProps, {}, {}
     onClick?: (() => any) | undefined;
 }>, {
     fill: boolean;
+    on: boolean;
+    type: "button" | "submit";
     title: string;
     labelHidden: boolean;
+    block: boolean;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;
 declare const _default: __VLS_WithSlots<typeof __VLS_component, __VLS_Slots>;
 export default _default;

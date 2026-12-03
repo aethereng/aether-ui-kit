@@ -11,7 +11,8 @@
  * danger wins, because mislabelling a destructive action as primary is the
  * worse failure.
  *
- * There is deliberately NO active/pressed state. Button is a STATELESS COMMAND, and that is the
+ * There is deliberately NO pressed state (no aria-pressed). `on` is a LOOK, drawn for a button whose
+ * panel or layer is on; what it announces is the caller's aria-expanded. Button is a STATELESS COMMAND, and that is the
  * line between it and RadioGroup (one chosen option) -- `.aether-button-group` exists in ui-kit.css
  * precisely because a joined row of commands is not a segmented control, and the touch-target
  * block leans on that same split. A control where several things can be simultaneously on is
@@ -27,13 +28,17 @@ import type { ButtonProps } from '../core/types'
 /* Props come from the EXPORTED ButtonProps rather than an inline literal, so the public type and
  * what the component accepts cannot diverge. They had: the exported type named three of the
  * seven props, so a caller typing its own state against it could not pass `danger` or `fill`. */
-withDefaults(defineProps<ButtonProps>(), { title: undefined, labelHidden: false, fill: false })
+withDefaults(defineProps<ButtonProps>(), { title: undefined, labelHidden: false, fill: false, type: 'button', on: false, block: false })
 
 const emit = defineEmits<{
   click: []
 }>()
 
 const slots = defineSlots<{
+  /** Rich content drawn in the label's place: a name beside a colour ramp and a value, a count before
+   *  its words. `label` stays the accessible name (aria-label), so what the slot draws must say what
+   *  `label` says. */
+  default?: () => unknown
   /** Leading icon. The caller's own markup -- an inline SVG, a font glyph, anything. */
   icon?: () => unknown
   /** Trailing affordance, after the label: a dropdown caret, a disclosure chevron.
@@ -49,25 +54,28 @@ const slots = defineSlots<{
 
 <template>
   <button
-    type="button"
+    :type="type"
     :class="{
       'aether-button': true,
       'aether-button--primary': !!primary && !danger,
-      danger: !!danger,
+      'aether-button--danger': !!danger,
       'aether-button--fill': !!fill && !!danger,
+      'aether-button--on': on,
+      'aether-button--block': block,
       'aether-button--icon': !!slots.icon,
       'aether-button--trailing': !!slots.trailing,
       'aether-button--icon-only': !!slots.icon && labelHidden,
     }"
     :disabled="disabled"
     :title="title"
-    :aria-label="slots.icon && labelHidden ? label : undefined"
+    :aria-label="(slots.icon && labelHidden) || slots.default ? label : undefined"
     @click="emit('click')"
   >
     <span v-if="slots.icon" class="aether-button__icon" aria-hidden="true"><slot name="icon" /></span>
     <!-- labelHidden is honoured only alongside an icon: hiding the label of a button with no
          icon would render an empty control. -->
-    <span v-if="!(slots.icon && labelHidden)">{{ label }}</span>
+    <span v-if="slots.default" class="aether-button__content"><slot /></span>
+    <span v-else-if="!(slots.icon && labelHidden)">{{ label }}</span>
     <span v-if="slots.trailing" class="aether-button__trailing" aria-hidden="true"
       ><slot name="trailing"
     /></span>

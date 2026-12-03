@@ -63,7 +63,7 @@ describe('Button: with an #icon slot', () => {
 describe('Button: the variant set is still closed', () => {
   it('danger wins over primary, because mislabelling a destructive action is the worse failure', () => {
     const w = mountButton({ primary: true, danger: true })
-    expect(w.classes()).toContain('danger')
+    expect(w.classes()).toContain('aether-button--danger')
     expect(w.classes()).not.toContain('aether-button--primary')
   })
 
@@ -158,7 +158,7 @@ describe('Button: the filled destructive variant', () => {
 
     const both = mount(Button, { props: { label: 'Delete', danger: true, fill: true } })
     expect(both.classes()).toContain('aether-button--fill')
-    expect(both.classes()).toContain('danger')
+    expect(both.classes()).toContain('aether-button--danger')
     both.unmount()
   })
 
@@ -172,7 +172,7 @@ describe('Button: the filled destructive variant', () => {
     // The precedence rule is unchanged by fill: mislabelling a destructive action stays the worse
     // failure, and a filled one would be louder about the wrong thing.
     const w = mount(Button, { props: { label: 'Discard', primary: true, danger: true, fill: true } })
-    expect(w.classes()).toContain('danger')
+    expect(w.classes()).toContain('aether-button--danger')
     expect(w.classes()).not.toContain('aether-button--primary')
     expect(w.classes()).toContain('aether-button--fill')
     w.unmount()

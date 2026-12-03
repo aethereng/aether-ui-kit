@@ -78,6 +78,15 @@ export interface ButtonProps {
      *  destructive action whose consequence is genuinely worse than its neighbours': deleting model
      *  geometry rather than clearing a filter. If everything on a surface is filled, nothing is. */
     fill?: boolean;
+    /** 'submit' makes the button its form's default, so Enter in a field of the form presses it. */
+    type?: 'button' | 'submit';
+    /** Draws the button ON: what it opens or names is on (a diagram drawn, a layer shown). A look only:
+     *  an opener says whether its panel is open with the `aria-expanded` and `aria-controls` the caller
+     *  puts on it, which reach the button. */
+    on?: boolean;
+    /** Fills the width it is given, its content spread from the start edge to the end edge: a summary
+     *  bar over a panel, a row in a list. */
+    block?: boolean;
 }
 export interface CheckboxProps {
     modelValue: boolean;

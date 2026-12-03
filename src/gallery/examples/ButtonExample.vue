@@ -9,6 +9,7 @@ import Button from '@aether/ui-kit/controls/button'
 import { mdiContentSave, mdiDelete } from '@mdi/js'
 
 const clicks = ref(0)
+const panelOn = ref(false)
 
 /* A closed variant set rather than an open style hook. If both `primary` and `danger` are passed,
    danger wins; mislabelling a destructive action as primary is the worse failure, so the
@@ -68,6 +69,26 @@ const clicks = ref(0)
     </Button>
   </div>
 
+  <div class="g-ex g-ex--tile">
+    <span class="g-variant">on, as an opener: aria-expanded is the caller's</span>
+    <Button label="Diagram" :on="panelOn" :aria-expanded="panelOn" aria-controls="g-button-panel" @click="panelOn = !panelOn" />
+    <span id="g-button-panel" class="g-variant">{{ panelOn ? 'panel open' : 'panel closed' }}</span>
+  </div>
+
+  <div class="g-ex g-ex--tile-wide">
+    <span class="g-variant">block, with rich content: a summary bar, the label as its name</span>
+    <Button label="Stress, von Mises, up to 120 MPa" block :aria-expanded="panelOn" @click="panelOn = !panelOn">
+      <strong>Stress</strong>
+      <span class="g-ramp" aria-hidden="true"></span>
+      <span>up to 120 MPa</span>
+      <template #trailing>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M4 6.5 8 10.5 12 6.5" />
+        </svg>
+      </template>
+    </Button>
+  </div>
+
   <!-- Two tiles wide: the two buttons below are a .g-ex-row and must stay side by side, which a
        single-column tile is too narrow to allow. -->
   <div class="g-ex g-ex--tile-wide">
@@ -105,3 +126,14 @@ const clicks = ref(0)
 
   <code class="g-ex-state">clicks = {{ clicks }}</code>
 </template>
+
+<style scoped>
+/* A colour ramp, as a field legend draws one beside its name. */
+.g-ramp {
+  display: inline-block;
+  width: 48px;
+  height: 8px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #2c7bb6, #ffffbf, #d7191c);
+}
+</style>

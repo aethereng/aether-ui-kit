@@ -44,6 +44,15 @@ name is kept as an alias.
 - The commit rule is one core, `numberCommit` (with `readNumber` and `holdsTyped`) in `controls/core`, which NumberField and
   RecordField's number field both use.
 
+### Button
+
+- `type="submit"` makes a Button its form's default, so Enter in a field of the form presses it.
+- `on` draws a Button on (an accent edge and wash) where what it opens is on. It is a look; an opener announces its panel with
+  the `aria-expanded` and `aria-controls` its caller puts on it, which reach the button.
+- The default slot draws rich content in the label's place (a name, a colour ramp, a value); `label` stays the accessible name.
+- `block` draws a bar the full width it is given, with a trailing slot at its end.
+- `danger` draws as the class `aether-button--danger`, where it was a bare `danger` that an app's own `.danger` rule could catch.
+
 ### Focus without CSS.escape
 
 - Menu, when it opens, and RadioGroup, on an arrow key, find the item to focus by comparing ids instead of through a selector

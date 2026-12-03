@@ -270,8 +270,8 @@ describe('the tokens a host is expected to remap', () => {
 
   it('text on a filled destructive button uses the inverting token, not a literal', () => {
     // A hardcoded white here is unreadable the moment a host inverts --aether-rose for a dark theme.
-    expect(css).toContain('.aether-button--fill.danger')
-    const block = css.slice(css.indexOf('.aether-button--fill.danger'))
+    expect(css).toContain('.aether-button--fill.aether-button--danger')
+    const block = css.slice(css.indexOf('.aether-button--fill.aether-button--danger'))
     expect(block.slice(0, 200)).toContain('var(--aether-warm-ink)')
   })
 })

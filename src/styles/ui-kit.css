@@ -724,11 +724,11 @@
   border-color: var(--aether-warm-soft);
   color: var(--aether-warm-ink);
 }
-.aether-button.danger {
+.aether-button--danger {
   color: var(--aether-rose);
   border-color: var(--aether-rose);
 }
-.aether-button.danger:hover:not(:disabled) {
+.aether-button--danger:hover:not(:disabled) {
   background: var(--aether-rose-wash);
   color: var(--aether-rose);
   border-color: var(--aether-rose);
@@ -737,15 +737,42 @@
    default and when to override it. --aether-warm-ink is the token for "text on a saturated fill";
    it already exists for the primary variant and inverts correctly in a dark theme, which a hardcoded
    white would not. */
-.aether-button--fill.danger {
+.aether-button--fill.aether-button--danger {
   background: var(--aether-rose);
   border-color: var(--aether-rose);
   color: var(--aether-warm-ink);
 }
-.aether-button--fill.danger:hover:not(:disabled) {
+.aether-button--fill.aether-button--danger:hover:not(:disabled) {
   background: var(--aether-rose);
   border-color: var(--aether-ink-soft);
   color: var(--aether-warm-ink);
+}
+/* ON: what the button opens or names is on. The accent edge and a wash of it, so it reads as on in a
+   row of buttons that are not, without the fill that marks the main action. */
+.aether-button--on {
+  border-color: var(--aether-cool);
+  background: color-mix(in srgb, var(--aether-cool) 12%, var(--aether-surface));
+  color: var(--aether-ink);
+}
+/* A bar: the full width it is given, its content laid from the start edge, a trailing chevron at the
+   end. */
+.aether-button--block {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: start;
+}
+.aether-button--block .aether-button__trailing {
+  margin-left: auto;
+}
+/* The rich content a caller draws in the label's place, on one line with the icon and trailing slots. */
+.aether-button__content {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 .aether-button:disabled {
   opacity: 0.5;

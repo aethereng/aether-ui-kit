@@ -147,6 +147,13 @@ name is kept as an alias.
 - A press steps the number by `step`, between `min` and `max`, and holding the mouse down steps again after 400 ms and then
   every 60 ms. The input fires `input` and `change` as before; the arrow keys are unchanged; a disabled field shows no arrows.
   No arrows are drawn under a coarse pointer, where the browser drew none.
+- `values` gives NumberField the set of numbers it takes, in place of `min`, `max` and `step`. The set is read as its finite
+  members in ascending order, each once, so it may arrive unsorted and need not be evenly spaced; an empty set is no set. The
+  kit's arrows and the arrow keys go to the neighbouring member of the number in the box, and stop at the ends. A number
+  typed takes the nearest member when it is given, on Enter or on leaving the box; between two at the same distance, the
+  larger. An emptied box and text that is no number are as without a set. With `commit="typing"`, a number typed is given at
+  once only when it is a member. The input's `min` and `max` are the set's ends and its `step` is `any`.
+- `valueSet`, `nearestIndex` and `neighbour` in `controls/core` are that rule, for a caller showing the same set elsewhere.
 
 ### New parts
 

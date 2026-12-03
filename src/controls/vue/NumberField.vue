@@ -21,6 +21,7 @@
 import { computed, nextTick, onBeforeUnmount, useAttrs } from 'vue'
 import { coerceNumberInput, numberStep } from '../../property-editor/core/PropertyEditorEngine'
 import { holdsTyped, numberCommit } from '../core/numberCommit'
+import { nearestIndex, neighbour, valueSet } from '../core/valueSet'
 
 /* The input is the control, so the attributes that name and describe a control reach it: `id` (a
    <label for> points at it) and every `aria-*`. The rest (a class, a style, data-* and listeners) stay
@@ -49,6 +50,10 @@ const props = withDefaults(
      *  for a parent that acts on the number before the box is left (a button the number enables, a
      *  result drawn while it is typed). */
     commit?: 'leave' | 'typing'
+    /** The numbers the field takes, in place of `min`, `max` and `step`: the arrows and the arrow keys
+     *  move to the neighbouring member, and a number typed takes the nearest member when it is
+     *  given. Read as its finite members in ascending order, each once; spacing plays no part. */
+    values?: readonly number[]
   }>(),
   {
     min: undefined,
@@ -59,8 +64,20 @@ const props = withDefaults(
     placeholder: undefined,
     disabled: false,
     commit: 'leave',
+    values: undefined,
   },
 )
+
+/* THE SET, when `values` gives one with any member. Its ends are the input's min and max, so the
+   browser's own range check agrees with it, and `step` is "any" because the members need not sit on
+   one step. An empty set is no set. */
+const set = computed(() => (props.values ? valueSet(props.values) : []))
+const inSet = computed(() => set.value.length > 0)
+const lowest = computed(() => (inSet.value ? set.value[0] : props.min))
+const highest = computed(() => (inSet.value ? set.value[set.value.length - 1] : props.max))
+const stepAttr = computed(() => (inSet.value ? 'any' : numberStep({ step: props.step, precision: props.precision })))
+/** The member nearest a number. */
+const snap = (n: number): number => set.value[nearestIndex(set.value, n)]!
 
 const emit = defineEmits<{ 'update:modelValue': [value: number | undefined] }>()
 
@@ -93,10 +110,13 @@ function heldText(): string {
   return props.modelValue === undefined ? '' : String(props.modelValue)
 }
 
-/* The box's reading of its own text: the grammar of a number input, a blank box as none. */
+/* The box's reading of its own text: the grammar of a number input, a blank box as none. Over a set, a
+   number reads as the member nearest it, so the commit gives a member. */
 function readBox(text: string): number | null | undefined {
   const read = coerceNumberInput(text)
-  return read.commit ? (read.value ?? null) : undefined
+  if (!read.commit) return undefined
+  if (read.value === undefined) return null
+  return inSet.value ? snap(read.value) : read.value
 }
 const boxNow = (el: HTMLInputElement) => ({ text: el.value, shown: shown(), held: props.modelValue, bad: el.validity.badInput })
 
@@ -106,7 +126,12 @@ function onInput(e: Event) {
   if (props.commit !== 'typing') return
   const el = e.target as HTMLInputElement
   const result = coerceNumberInput(el.value, el.validity.badInput)
-  if (result.commit) emit('update:modelValue', result.value)
+  if (!result.commit) return
+  /* Over a set, a number typed is given now only when it is a member: snapping it here would write the
+     member over the box while the user is still typing ("1" on the way to "12"). Any other waits for
+     Enter or leaving the box, which gives the nearest member. */
+  if (inSet.value && result.value !== undefined && !set.value.includes(result.value)) return
+  emit('update:modelValue', result.value)
 }
 
 /* ON COMMIT: ENTER, OR LEAVING THE FIELD. With `commit="leave"` the number typed is given here, by the
@@ -117,7 +142,7 @@ function onInput(e: Event) {
  * a number the model does not hold, and the box then draws the model's. A number left unfinished ("1.",
  * "-") has no value to commit, so it goes back to the model's too. */
 function commitBox(el: HTMLInputElement) {
-  if (props.commit === 'leave') {
+  if (props.commit === 'leave' || inSet.value) {
     const c = numberCommit(boxNow(el), readBox)
     if (c.kind === 'give') emit('update:modelValue', c.value ?? undefined)
   }
@@ -153,10 +178,28 @@ function onEscape(e: KeyboardEvent) {
 let repeat: ReturnType<typeof setTimeout> | undefined
 function stepOnce(dir: 1 | -1) {
   if (!box || props.disabled) return
-  if (dir > 0) box.stepUp()
+  if (inSet.value) {
+    const to = memberFrom(box, dir)
+    if (to === undefined) return
+    box.value = String(to)
+  } else if (dir > 0) box.stepUp()
   else box.stepDown()
   box.dispatchEvent(new Event('input', { bubbles: true }))
   box.dispatchEvent(new Event('change', { bubbles: true }))
+}
+/* OVER A SET, a step goes to the neighbouring member of the number in the box: the text typed when it
+   reads as a number, the number held otherwise. From an empty box the up arrow goes to the lowest
+   member and the down arrow to the highest. Past an end there is no step, and nothing is fired. */
+function memberFrom(el: HTMLInputElement, dir: 1 | -1): number | undefined {
+  const read = el.validity.badInput ? { commit: false as const } : coerceNumberInput(el.value)
+  const from = read.commit && read.value !== undefined ? read.value : props.modelValue
+  return neighbour(set.value, from ?? (dir > 0 ? -Infinity : Infinity), dir)
+}
+/* The arrow keys over a set step as the kit's arrows do. Without a set they are the input's own. */
+function onArrowKey(e: KeyboardEvent, dir: 1 | -1) {
+  if (!inSet.value || e.isComposing) return
+  e.preventDefault()
+  stepOnce(dir)
 }
 function stopRepeat() {
   clearTimeout(repeat)
@@ -189,14 +232,16 @@ onBeforeUnmount(stopRepeat)
       v-bind="inputAttrs"
       type="number"
       :value="shown()"
-      :min="min"
-      :max="max"
-      :step="numberStep({ step: props.step, precision: props.precision })"
+      :min="lowest"
+      :max="highest"
+      :step="stepAttr"
       :placeholder="placeholder"
       :disabled="disabled"
       @input="onInput"
       @keydown.enter="onEnter"
       @keydown.escape="onEscape"
+      @keydown.up="onArrowKey($event, 1)"
+      @keydown.down="onArrowKey($event, -1)"
       @blur="onBlur"
     />
     <span class="aether-numberfield__arrows" aria-hidden="true">

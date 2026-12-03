@@ -4,6 +4,7 @@ export type { MenuItem, MenuKeyResult } from './menu';
 export { focusableItems, firstItem, lastItem, menuKey, isTypeaheadKey, typeahead } from './menu';
 export type { NumberBox, NumberCommit } from './numberCommit';
 export { holdsTyped, numberCommit, readNumber } from './numberCommit';
+export { valueSet, nearestIndex, neighbour } from './valueSet';
 export declare function isChipActive<V extends string>(value: V, active: V | Set<V>): boolean;
 export { DEFAULT_SPEEDS, cycleSpeed, isAtEnd, beginScrub, endScrub } from './player';
 export type { ScrubHandle } from './player';

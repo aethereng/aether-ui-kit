@@ -11,6 +11,11 @@ const flow = ref(2.5)
 const live = ref(0.5)
 const ratio = ref(1.0)
 const setpoint = ref<number | undefined>(65)
+
+/* A SET OF VALUES, unevenly spaced: the arrows and the arrow keys go to the neighbouring size, and a
+   number typed takes the nearest size when it is given. */
+const size = ref(10)
+const sizes = [6, 8, 10, 12, 16, 20, 25, 32]
 </script>
 
 <template>
@@ -39,7 +44,11 @@ const setpoint = ref<number | undefined>(65)
       <NumberField :model-value="65" suffix="°C" disabled />
     </label>
 
-    <code class="g-ex-state">flow = {{ flow }} · live = {{ live }} · ratio = {{ ratio }} · setpoint = {{ setpoint === undefined ? 'undefined' : setpoint }}</code>
+    <label class="g-field"><span class="g-variant">Bar size: one of a set</span>
+      <NumberField v-model="size" :values="sizes" suffix="mm" />
+    </label>
+
+    <code class="g-ex-state">flow = {{ flow }} · live = {{ live }} · ratio = {{ ratio }} · setpoint = {{ setpoint === undefined ? 'undefined' : setpoint }} · size = {{ size }}</code>
   </div>
 </template>
 

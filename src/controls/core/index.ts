@@ -38,6 +38,11 @@ export { focusableItems, firstItem, lastItem, menuKey, isTypeaheadKey, typeahead
 export type { NumberBox, NumberCommit } from './numberCommit'
 export { holdsTyped, numberCommit, readNumber } from './numberCommit'
 
+/* The set of values NumberField and Slider move through when given `values`: sorted and deduplicated
+   once, its nearest member and a value's neighbours. Public so a caller showing the same set elsewhere
+   reads it by the same rule. */
+export { valueSet, nearestIndex, neighbour } from './valueSet'
+
 /* Chip supports a single active value OR a Set of them (multi-select filters), and choosing
  * between those two shapes is the only real decision in this file; this is why this is the only
  * predicate left. Chip.vue calls it; a caller reproducing Chip's active-state logic should too.

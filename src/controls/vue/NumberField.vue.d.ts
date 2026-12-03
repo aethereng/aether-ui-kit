@@ -14,12 +14,17 @@ type __VLS_Props = {
      *  for a parent that acts on the number before the box is left (a button the number enables, a
      *  result drawn while it is typed). */
     commit?: 'leave' | 'typing';
+    /** The numbers the field takes, in place of `min`, `max` and `step`: the arrows and the arrow keys
+     *  move to the neighbouring member, and a number typed takes the nearest member when it is
+     *  given. Read as its finite members in ascending order, each once; spacing plays no part. */
+    values?: readonly number[];
 };
 declare const _default: import("vue").DefineComponent<__VLS_Props, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
     "update:modelValue": (value: number | undefined) => any;
 }, string, import("vue").PublicProps, Readonly<__VLS_Props> & Readonly<{
     "onUpdate:modelValue"?: ((value: number | undefined) => any) | undefined;
 }>, {
+    values: readonly number[];
     max: number;
     min: number;
     disabled: boolean;

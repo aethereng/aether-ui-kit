@@ -359,7 +359,7 @@ export const COMPONENTS: CompMeta[] = [
     name: 'Button',
     subpath: '@aether/ui-kit/controls/button',
     group: 'Controls',
-    blurb: 'An action button in four tones (neutral, primary, warning, destructive), with an optional count.',
+    blurb: 'An action button in four tones (neutral, primary, warning, danger), with an optional count.',
     detail:
       'A compact toolbar button. `tone` picks its colour: `primary` marks the main action, `warning` an action on things that need a look, `danger` a destructive one. `count` draws a number before the label, so a row of chips that each select or open what they count is a row of Buttons. On a coarse pointer the tap area is 44px and the drawn button keeps the height it has on a mouse.',
     props: [

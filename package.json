@@ -102,10 +102,6 @@
       "types": "./src/controls/vue/Button.vue.d.ts",
       "import": "./src/controls/vue/Button.vue"
     },
-    "./controls/tree": {
-      "types": "./src/controls/vue/Tree.vue.d.ts",
-      "import": "./src/controls/vue/Tree.vue"
-    },
     "./controls/disclosure": {
       "types": "./src/controls/vue/Disclosure.vue.d.ts",
       "import": "./src/controls/vue/Disclosure.vue"

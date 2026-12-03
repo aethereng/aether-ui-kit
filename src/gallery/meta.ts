@@ -397,34 +397,6 @@ export const COMPONENTS: CompMeta[] = [
     emits: [{ name: 'click', type: '[]' }],
   },
   {
-    id: 'tree',
-    name: 'Tree',
-    subpath: '@aether/ui-kit/controls/tree',
-    group: 'Controls',
-    core: '@aether/ui-kit/controls/core',
-    blurb: 'A keyboard-complete tree: roving focus, both asymmetric arrows, typeahead.',
-    detail:
-      'A hierarchy that expands and collapses. Rows derive from `TreeNode<T>[]` and the caller owns which nodes are open. The whole keyboard model (arrows, Home/End, typeahead) lives in the framework-free core.',
-    props: [
-      { name: 'nodes', type: 'TreeNode<T>[]', note: 'id, label, optional children and free-form data' },
-      { name: 'expanded', type: 'string[]?', note: 'open node ids; the caller owns them' },
-      { name: 'selected', type: 'string | null?' },
-      { name: 'ariaLabel', type: 'string?', note: 'names the tree for a screen reader' },
-      { name: 'indent', type: 'number?', note: 'px per level, default 14' },
-    ],
-    emits: [
-      { name: 'update:expanded', type: '[string[]]' },
-      { name: 'select', type: '[id: string, node: TreeNode<T>]', note: 'click, Enter or Space' },
-    ],
-    slots: [
-      {
-        name: 'row',
-        type: '{ row: TreeRow<T> }',
-        note: 'replace a row’s content: badges, counts, icons. Anything focusable in here breaks the roving tabindex, so controls belong outside the tree',
-      },
-    ],
-  },
-  {
     id: 'disclosure',
     name: 'Disclosure',
     subpath: '@aether/ui-kit/controls/disclosure',

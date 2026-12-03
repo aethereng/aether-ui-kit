@@ -19,3 +19,7 @@ export declare function lastItem(items: readonly MenuItem[]): string | null;
 export declare function menuKey(items: readonly MenuItem[], key: string, cursorId: string | null): MenuKeyResult;
 /** A printable character that should feed typeahead: one grapheme, no modifier combination. */
 export declare function isTypeaheadKey(key: string): boolean;
+export declare function typeahead(rows: readonly {
+    id: string;
+    label: string;
+}[], query: string, cursorId: string): string | null;

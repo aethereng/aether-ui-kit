@@ -1,7 +1,7 @@
 export type { ChipOption, FilterGroup, ChipProps, ButtonProps, DisclosureProps, SelectOption, SelectGroup, SliderTick, RadioOption, RadioGroupProps, } from './types';
 export type { CheckboxProps } from './types';
 export type { MenuItem, MenuKeyResult } from './menu';
-export { focusableItems, firstItem, lastItem, menuKey, isTypeaheadKey } from './menu';
+export { focusableItems, firstItem, lastItem, menuKey, isTypeaheadKey, typeahead } from './menu';
 export type { NumberBox, NumberCommit } from './numberCommit';
 export { holdsTyped, numberCommit, readNumber } from './numberCommit';
 export declare function isChipActive<V extends string>(value: V, active: V | Set<V>): boolean;
@@ -11,8 +11,6 @@ export type { ChatMessage, ChatMark, ChatOwnEntry, ChatEntry, ChatSegment, BareN
 export { isTextMessage, usableMarks, splitReferences, findBareNumerals, describeRef, REF_HASH_LENGTH, UNRESOLVED_TEXT, REDUCED_TEXT, STREAM_FOLLOW_THRESHOLD, CHIP_TEXT_LIMIT, } from './chat';
 export { DEFAULT_REFERENCE_SCOPES, DEFAULT_PATH_RULES, numeralGate, referencesIn, hasReservedCharacter, reservedCharactersOf, idsIn, slug, parsePath, formatPath, resolvePath, modelLeaves, } from './refs';
 export type { ReferenceScopes, Violation, ViolationKind, PathRules, PathStep, ParsedPath, Reduction, TupleTable, Leaf, LeafOptions, } from './refs';
-export { visibleRows, treeKey, typeahead, ancestorIds, isExpandable } from './tree';
-export type { TreeNode, TreeRow, TreeKeyResult } from './tree';
 export { deferredFlag } from './deferred';
 export type { DeferredFlag, DeferredFlagOptions } from './deferred';
 export { bindDismiss } from './dismiss';

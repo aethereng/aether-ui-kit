@@ -82,6 +82,12 @@ name is kept as an alias.
   escaped by `CSS.escape`. A test environment without `CSS.escape` threw on that focus move; a consumer's test setup that defines
   it only for the kit can go.
 
+### Removed
+
+- **Tree** (`controls/tree`) is removed, with the parts of its core no other part used: `visibleRows`, `treeKey`,
+  `ancestorIds`, `isExpandable`, `TreeNode`, `TreeRow` and `TreeKeyResult` leave `controls/core`. An app that draws a tree
+  keeps its own. `typeahead` stays in `controls/core`, beside Menu's keyboard model.
+
 ## 0.30.0
 
 NumberField keeps the text typed while that text reads as the number its parent holds.

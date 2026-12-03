@@ -23,11 +23,10 @@ export type {
 } from './types'
 export type { CheckboxProps } from './types'
 
-/* Menu's keyboard model, exported for the same reason Tree's is: a caller building its own menu
-   surface should be able to reuse the model rather than re-derive which keys wrap and which items
-   are skipped. `typeahead` lives in ./tree and is shared by both. */
+/* Menu's keyboard model, exported so a caller building its own menu surface can reuse the model
+   rather than re-derive which keys wrap and which items are skipped. */
 export type { MenuItem, MenuKeyResult } from './menu'
-export { focusableItems, firstItem, lastItem, menuKey, isTypeaheadKey } from './menu'
+export { focusableItems, firstItem, lastItem, menuKey, isTypeaheadKey, typeahead } from './menu'
 
 /* The commit rule of a number box, which NumberField and RecordField's number field share: what Enter or
    leaving the box gives, against the number held, and what Escape puts back. Public so a caller with a
@@ -115,11 +114,6 @@ export type {
   Leaf,
   LeafOptions,
 } from './refs'
-
-// The Tree core: the row model and the whole keyboard contract, framework-free. Public because a
-// caller types its own node data against TreeNode<T> and may drive the same key handling itself.
-export { visibleRows, treeKey, typeahead, ancestorIds, isExpandable } from './tree'
-export type { TreeNode, TreeRow, TreeKeyResult } from './tree'
 
 // A busy flag that shows late and stays a minimum time, and how a popover closes: the halves of
 // useDeferredFlag and useDismiss (controls/composables) that need no framework.

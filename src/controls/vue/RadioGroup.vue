@@ -18,8 +18,8 @@
  * ONE EMIT. v-model is the contract, and nothing else is offered.
  *
  * The keyboard model lives in this file rather than controls/core, and that is proportionate
- * rather than inconsistent: menuKey and treeKey are in core because a caller building its own menu
- * or tree surface reuses them, while this is ten lines of index arithmetic with exactly one
+ * rather than inconsistent: menuKey is in core because a caller building its own menu surface
+ * reuses it, while this is ten lines of index arithmetic with exactly one
  * consumer: itself. It moves to core the day something else needs it. */
 import { nextTick, useTemplateRef } from 'vue'
 import type { RadioOption, RadioGroupProps } from '../core/types'

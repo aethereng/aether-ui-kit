@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { firstItem, focusableItems, isTypeaheadKey, lastItem, menuKey } from '../menu'
+import { firstItem, focusableItems, isTypeaheadKey, lastItem, menuKey, typeahead } from '../menu'
 import type { MenuItem } from '../menu'
-import { typeahead } from '../tree'
 
 /* The File menu from a real consumer: five actions, one conditionally disabled, one separator. */
 const items: MenuItem[] = [
@@ -95,7 +94,7 @@ describe('menuKey: activation and dismissal', () => {
 })
 
 describe('typeahead over menu items', () => {
-  it('works on MenuItem, which is why tree.ts widened its parameter', () => {
+  it('works on MenuItem', () => {
     expect(typeahead(items, 's', 'new')).toBe('save')
   })
 
@@ -105,6 +104,46 @@ describe('typeahead over menu items', () => {
 
   it('finds nothing for a query no label starts with', () => {
     expect(typeahead(items, 'zz', 'new')).toBeNull()
+  })
+})
+
+/* Any list of id and label: what a caller with rows of its own passes. */
+const rows = [
+  { id: 'shared', label: 'shared' },
+  { id: 'company', label: 'company.md' },
+  { id: 'glossary', label: 'glossary.md' },
+  { id: 'technical', label: 'technical' },
+  { id: 'readme', label: 'README.md' },
+]
+
+describe('typeahead over plain rows', () => {
+  it('jumps to the next match after the cursor', () => {
+    expect(typeahead(rows, 'g', 'shared')).toBe('glossary')
+  })
+
+  it('is case-insensitive and matches a prefix', () => {
+    expect(typeahead(rows, 'READ', 'shared')).toBe('readme')
+  })
+
+  it('wraps past the end', () => {
+    expect(typeahead(rows, 's', 'readme')).toBe('shared')
+  })
+
+  it('cycles rather than sticking when the same letter repeats', () => {
+    // Searching from the row AFTER the cursor is what makes this work; searching from the cursor
+    // itself returns the cursor forever.
+    const two = [
+      { id: 'a1', label: 'alpha' },
+      { id: 'a2', label: 'anchor' },
+      { id: 'b1', label: 'beta' },
+    ]
+    expect(typeahead(two, 'a', 'a1')).toBe('a2')
+    expect(typeahead(two, 'a', 'a2')).toBe('a1')
+  })
+
+  it('returns null for no match and for an empty query', () => {
+    expect(typeahead(rows, 'zzz', 'shared')).toBeNull()
+    expect(typeahead(rows, '', 'shared')).toBeNull()
   })
 })
 

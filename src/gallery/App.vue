@@ -53,8 +53,6 @@ import DialogExample from './examples/DialogExample.vue'
 import DialogExampleSrc from './examples/DialogExample.vue?raw'
 import ButtonExample from './examples/ButtonExample.vue'
 import ButtonExampleSrc from './examples/ButtonExample.vue?raw'
-import TreeExample from './examples/TreeExample.vue'
-import TreeExampleSrc from './examples/TreeExample.vue?raw'
 import DisclosureExample from './examples/DisclosureExample.vue'
 import DisclosureExampleSrc from './examples/DisclosureExample.vue?raw'
 import SearchFieldExample from './examples/SearchFieldExample.vue'
@@ -385,9 +383,6 @@ function setGroup(g: Group, open: boolean) {
           <ButtonExample />
         </GSection>
 
-        <GSection v-else-if="c.id === 'tree'" :meta="c" :source="TreeExampleSrc">
-          <TreeExample />
-        </GSection>
 
         <GSection v-else-if="c.id === 'disclosure'" :meta="c" :source="DisclosureExampleSrc">
           <DisclosureExample />

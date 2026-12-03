@@ -1,7 +1,7 @@
 /* Framework-free core for the Menu control: the keyboard model, as pure functions over plain data.
  * No Vue, no DOM.
  *
- * Same reasoning as tree.ts. A menu's keyboard contract is small but exact: arrows wrap, disabled
+ * A menu's keyboard contract is small but exact: arrows wrap, disabled
  * items are skipped rather than landed on and ignored, Home/End are not optional, Escape closes and
  * returns focus to the trigger, and Tab closes rather than moving inside. Written once and tested
  * without a browser, because every one of those is a thing a hand-rolled menu forgets. */
@@ -27,8 +27,7 @@ export function focusableItems(items: readonly MenuItem[]): MenuItem[] {
   return items.filter((i) => !i.separator && !i.disabled)
 }
 
-/* Movement wraps in both directions. Wrapping is the behaviour a menu is expected to have; unlike
-   a tree, where running off the end means you have reached the end of a structure. */
+/* Movement wraps in both directions: wrapping is the behaviour a menu is expected to have. */
 function step(items: readonly MenuItem[], cursorId: string | null, delta: 1 | -1): string | null {
   const list = focusableItems(items)
   if (!list.length) return null
@@ -95,4 +94,24 @@ export function menuKey(
 /** A printable character that should feed typeahead: one grapheme, no modifier combination. */
 export function isTypeaheadKey(key: string): boolean {
   return key.length === 1 && key !== ' '
+}
+
+/* Typeahead: jump to the next item whose label starts with what has been typed, wrapping past the
+ * end. Searching from the item AFTER the cursor is what makes repeatedly pressing the same letter
+ * cycle through matches instead of sticking on the first one. It reads only an id and a label, so a
+ * caller with its own list of rows can use it too. */
+export function typeahead(
+  rows: readonly { id: string; label: string }[],
+  query: string,
+  cursorId: string,
+): string | null {
+  if (!query) return null
+  const q = query.toLowerCase()
+  const start = rows.findIndex((r) => r.id === cursorId)
+  const n = rows.length
+  for (let step = 1; step <= n; step++) {
+    const row = rows[(start + step + n) % n]
+    if (row && row.label.toLowerCase().startsWith(q)) return row.id
+  }
+  return null
 }

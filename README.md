@@ -171,7 +171,7 @@ is one file behind a single `@aether/ui-kit/styles` entry, so it cannot be tree-
 importing one component today pays for every rule in it, including components it will never render.
 Scoped CSS travels with the component and disappears when the component is not imported.
 
-Player, Disclosure, DateField and Tree follow this. Chip, Button, the joined RadioGroup and PropertyEditor predate it
+Player, Disclosure and DateField follow this. Chip, Button, the joined RadioGroup and PropertyEditor predate it
 and still live in the global sheet; they are not worth moving, but nothing new should join them.
 
 The exception is genuinely shared machinery (the tokens themselves, the coarse-pointer floor, the
@@ -183,7 +183,6 @@ focus ring), which every component needs and no component owns.
 |---|---|---|
 | **Chip** | `controls/chip` | Toggle chips with counts and colour dots. Multi-select via a `Set`. |
 | **Button** | `controls/button` | An action button in one of four tones (neutral, primary, warning, destructive), a closed set chosen by `tone`. `count` draws a number before the label, for a chip that selects or opens what it counts. |
-| **Tree** | `controls/tree` | A keyboard-complete tree: roving focus, typeahead, and both asymmetric arrows: Right expands a closed node but steps into an open one, Left closes an open one but steps out of a closed one. Flat-rendered with aria-level/setsize/posinset. |
 | **Disclosure** | `controls/disclosure` | A collapsible panel whose header row can hold its own controls: a link or badge stays reachable while the panel is shut. Brings its own picker-free chrome; not a <details>, because a <summary> hides everything after it when closed. |
 | **FilterRail** | `controls/filter-rail` | Groups of toggle chips with clear-all and a hidden-count readout. Vertical sidebar or horizontal bar. |
 | **Badge** | `controls/badge` | Static status marker in four tones. A `<span>`; if it is clickable it is a `Chip`. |

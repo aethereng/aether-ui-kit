@@ -4,13 +4,11 @@
  * click anywhere outside closes it without a document listener that has to be added, removed, and
  * taught not to fire on the opening click.
  *
- * The keyboard model is NOT here. It is in controls/core/menu.ts as pure functions, for the same
- * reason the tree's is: arrows wrap, disabled items are skipped rather than landed on, Home/End are
+ * The keyboard model is NOT here. It is in controls/core/menu.ts as pure functions: arrows wrap, disabled items are skipped rather than landed on, Home/End are
  * not optional, and Tab closes rather than walking into the surface. Every one of those is a thing
  * a hand-rolled menu forgets, and none of them need a browser to test. */
 import { nextTick, ref, useId, watch } from 'vue'
-import { typeahead } from '../core/tree'
-import { firstItem, isTypeaheadKey, lastItem, menuKey } from '../core/menu'
+import { firstItem, isTypeaheadKey, lastItem, menuKey, typeahead } from '../core/menu'
 import type { MenuItem } from '../core/menu'
 
 const props = withDefaults(

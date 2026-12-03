@@ -128,8 +128,10 @@
   /* The text in those fields; 16px under a coarse pointer (the same block). */
   --aether-field-font-size: 13.5px;
   /* NOTE: there is deliberately no --aether-color-scheme token. `color-scheme` decides how the
-     native widgets the kit cannot draw -- the date picker popup, spinner arrows, in-field
-     scrollbars -- are rendered, and it is an INHERITED property, so a host that declares it on
+     native widgets the kit does not draw are rendered: the system's date picker on touch, and a
+     Select's list in a browser without `appearance: base-select`. (NumberField draws its own
+     arrows and the kit themes the scrollbars, so neither follows it.) It is an INHERITED
+     property, so a host that declares it on
      html/body is already correct and the kit must not restate it. Two attempts at tokenising it
      both failed: `light` as a default forced a dark host's calendar back to white, and `inherit`
      is a CSS-wide keyword that on a custom property means "inherit the property from my parent" --

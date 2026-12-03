@@ -18,7 +18,7 @@
  * The framework a consumer is migrating off has no separate number component, so its number fields
  * are text fields wearing `type="number"`. That conflation is the framework's, not the domain's,
  * and it is not worth copying in. */
-import { computed, nextTick, useAttrs } from 'vue'
+import { computed, nextTick, onBeforeUnmount, useAttrs } from 'vue'
 import { coerceNumberInput, numberStep } from '../../property-editor/core/PropertyEditorEngine'
 import { holdsTyped, numberCommit } from '../core/numberCommit'
 
@@ -142,6 +142,44 @@ function onEscape(e: KeyboardEvent) {
   e.preventDefault()
   el.value = heldText()
 }
+
+/* THE ARROWS. The browser's own pair is hidden: it is drawn in the page's `color-scheme`, so on a dark
+ * theme in a page that declares none it is a white box. The kit draws its pair in the theme's colours,
+ * and a press steps the input the way the browser's arrows do: `stepUp` and `stepDown` honour min, max
+ * and step, and the input then fires `input` and `change` as it does for the browser's pair. Holding
+ * the mouse down steps again after 400 ms, then every 60 ms, until it is let go or leaves the arrow.
+ * The arrow keys step the input itself and are unchanged. The pair is not in the accessibility tree,
+ * as the browser's is not: the input stays a spin button with its own value. */
+let repeat: ReturnType<typeof setTimeout> | undefined
+function stepOnce(dir: 1 | -1) {
+  if (!box || props.disabled) return
+  if (dir > 0) box.stepUp()
+  else box.stepDown()
+  box.dispatchEvent(new Event('input', { bubbles: true }))
+  box.dispatchEvent(new Event('change', { bubbles: true }))
+}
+function stopRepeat() {
+  clearTimeout(repeat)
+  repeat = undefined
+  window.removeEventListener('pointerup', stopRepeat)
+  window.removeEventListener('pointercancel', stopRepeat)
+}
+function onArrowDown(e: PointerEvent, dir: 1 | -1) {
+  if (e.button !== 0 || props.disabled) return
+  // The caret stays in the input, so Enter and leaving the box commit as they do after typing.
+  e.preventDefault()
+  box?.focus()
+  stopRepeat()
+  stepOnce(dir)
+  const again = () => {
+    stepOnce(dir)
+    repeat = setTimeout(again, 60)
+  }
+  repeat = setTimeout(again, 400)
+  window.addEventListener('pointerup', stopRepeat)
+  window.addEventListener('pointercancel', stopRepeat)
+}
+onBeforeUnmount(stopRepeat)
 </script>
 
 <template>
@@ -161,6 +199,14 @@ function onEscape(e: KeyboardEvent) {
       @keydown.escape="onEscape"
       @blur="onBlur"
     />
+    <span class="aether-numberfield__arrows" aria-hidden="true">
+      <span class="aether-numberfield__arrow" data-step="up" @pointerdown="onArrowDown($event, 1)" @pointerleave="stopRepeat">
+        <svg viewBox="0 0 8 5" width="8" height="5"><path d="M1 4 4 1l3 3" /></svg>
+      </span>
+      <span class="aether-numberfield__arrow" data-step="down" @pointerdown="onArrowDown($event, -1)" @pointerleave="stopRepeat">
+        <svg viewBox="0 0 8 5" width="8" height="5"><path d="M1 1l3 3 3-3" /></svg>
+      </span>
+    </span>
     <span v-if="suffix" class="aether-numberfield__suffix">{{ suffix }}</span>
   </div>
 </template>
@@ -206,6 +252,58 @@ function onEscape(e: KeyboardEvent) {
 }
 .aether-numberfield input[type='number']:focus {
   outline: none;
+}
+/* The browser's arrows, hidden: the kit draws its own below. */
+.aether-numberfield input[type='number']::-webkit-inner-spin-button,
+.aether-numberfield input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+.aether-numberfield input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+/* The kit's pair, where the browser's stood: shown while the box is under the mouse or holds the caret,
+   as the browser's were, with its room kept so the number does not move when it shows. */
+.aether-numberfield__arrows {
+  flex: none;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  width: 14px;
+  height: 22px;
+  visibility: hidden;
+}
+.aether-numberfield:hover .aether-numberfield__arrows,
+.aether-numberfield:focus-within .aether-numberfield__arrows {
+  visibility: visible;
+}
+.aether-numberfield--disabled .aether-numberfield__arrows {
+  visibility: hidden;
+}
+.aether-numberfield__arrow {
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  color: var(--aether-ink-soft);
+  cursor: default;
+}
+.aether-numberfield__arrow svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.aether-numberfield__arrow:hover {
+  background: var(--aether-panel);
+  color: var(--aether-ink);
+}
+/* None on touch, where the browser drew none: a finger types the number. */
+@media (pointer: coarse) {
+  .aether-numberfield__arrows {
+    display: none;
+  }
 }
 .aether-numberfield__suffix {
   flex: none;

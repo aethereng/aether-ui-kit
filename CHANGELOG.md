@@ -102,6 +102,15 @@ name is kept as an alias.
   a mouse). A Select, and a NumberField or DateField outside a PropertyEditor, kept 13.5px on touch, which made iOS zoom the
   page when one took focus.
 
+### NumberField's arrows
+
+- NumberField hides the browser's up and down arrows and draws its own pair in the theme's ink, shown while the box is under
+  the mouse or holds the caret, as the browser's were. The browser's pair takes its colours from the page's `color-scheme`, so
+  on a dark theme in an app that declares none it was a white box.
+- A press steps the number by `step`, between `min` and `max`, and holding the mouse down steps again after 400 ms and then
+  every 60 ms. The input fires `input` and `change` as before; the arrow keys are unchanged; a disabled field shows no arrows.
+  No arrows are drawn under a coarse pointer, where the browser drew none.
+
 ### Removed
 
 - **Tree** (`controls/tree`) is removed, with the parts of its core no other part used: `visibleRows`, `treeKey`,

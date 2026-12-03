@@ -357,9 +357,9 @@ const cell = (v: number): string => (Number.isFinite(v) ? text(v) : props.noValu
 .aether-line-plot__title {
   fill: var(--aether-ink-soft);
 }
+/* the stroke itself, width, dash and cap, is lineStroke's, shared with Legend's line samples */
 .aether-line-plot__line {
   fill: none;
-  stroke-linecap: round;
   stroke-linejoin: round;
 }
 .aether-line-plot__reference {

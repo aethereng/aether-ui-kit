@@ -790,11 +790,12 @@ export const COMPONENTS: CompMeta[] = [
     group: 'Visualization',
     blurb: 'What the colour on a drawing means, for one field.',
     detail:
-      'A ramp from the same colour list the drawing colours from, with the numbers the caller has formatted under it. A field that is zero everywhere or has no finite range has no ramp: `state` says which, and `note` is the sentence in its place, in the caller\'s words. A panel around it stays the caller\'s, and one legend is one field, so several stack.',
+      'A ramp from the same colour list the drawing colours from, with the numbers the caller has formatted under it. A field that is zero everywhere or has no finite range has no ramp: `state` says which, and `note` is the sentence in its place, in the caller\'s words. A panel around it stays the caller\'s, and one legend is one field, so several stack. `rows` are line samples with their labels, for a LinePlot\'s lines: each style is drawn by the stroke the plot draws it with.',
     props: [
       { name: 'label', type: 'string', note: "the field's name" },
       { name: 'unit', type: 'string?', note: 'drawn apart from the name' },
-      { name: 'stops', type: 'string', note: 'the colour stops as CSS, as linear-gradient takes them' },
+      { name: 'stops', type: 'string?', note: 'the colour stops as CSS, as linear-gradient takes them; required unless `rows` are given' },
+      { name: 'rows', type: 'readonly LegendRow[]?', note: "{ label, color, style }: a line sample and its label, drawn as LinePlot draws that style; `state` is read only without rows" },
       { name: 'ticks', type: 'readonly string[]?', note: 'text the caller has formatted, spread from the left end to the right end' },
       { name: 'state', type: "'ramp' | 'zero' | 'nonfinite'?", note: "default 'ramp'; the other two draw `note` and no bar" },
       { name: 'note', type: 'string?', note: 'the sentence for `zero` and `nonfinite`; without one the legend names the field and stops' },

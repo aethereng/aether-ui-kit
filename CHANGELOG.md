@@ -203,6 +203,15 @@ name is kept as an alias.
   in `viz/core/plot` is the stroke of each style. Its types are `LineSeries`, `LineStyle`, `PlotAxisSpec`, `PlotMark`,
   `PlotReference`, `PlotPlace` and `LinePlotProps`.
 
+### Legend rows
+
+- `rows` gives Legend line samples with their labels, `{ label, color, style }` with LinePlot's style words (`solid`,
+  `faint`, `dashed`), running across and wrapping. Each sample is drawn by `lineStroke` in `viz/core/plot`, which draws
+  LinePlot's lines, so a style cannot look different in the two. `stops` may be left out when `rows` are given, and then
+  no ramp is drawn; with both, the rows sit under the ramp. `state` is read only without rows. A legend without `rows` is
+  drawn as before. The type is `LegendRow` in `viz/core/plot`.
+- `lineStroke` gives every style a round cap, which LinePlot set in its stylesheet before.
+
 ### Removed
 
 - **Tree** (`controls/tree`) is removed, with the parts of its core no other part used: `visibleRows`, `treeKey`,

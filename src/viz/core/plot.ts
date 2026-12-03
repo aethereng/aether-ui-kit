@@ -110,11 +110,20 @@ export type LineStyle = 'solid' | 'faint' | 'dashed'
 export function lineStroke(style: LineStyle = 'solid'): {
   'stroke-width': number
   'stroke-opacity': number
+  'stroke-linecap': 'round'
   'stroke-dasharray'?: string
 } {
-  if (style === 'faint') return { 'stroke-width': 1.5, 'stroke-opacity': 0.55 }
-  if (style === 'dashed') return { 'stroke-width': 2, 'stroke-opacity': 1, 'stroke-dasharray': '6 4' }
-  return { 'stroke-width': 2, 'stroke-opacity': 1 }
+  if (style === 'faint') return { 'stroke-width': 1.5, 'stroke-opacity': 0.55, 'stroke-linecap': 'round' }
+  if (style === 'dashed') return { 'stroke-width': 2, 'stroke-opacity': 1, 'stroke-linecap': 'round', 'stroke-dasharray': '6 4' }
+  return { 'stroke-width': 2, 'stroke-opacity': 1, 'stroke-linecap': 'round' }
+}
+
+/** A row of a legend for lines: a sample of the line, drawn by `lineStroke`, and its label. */
+export interface LegendRow {
+  label: string
+  /** Any CSS colour: the colour the line is drawn in. */
+  color: string
+  style: LineStyle
 }
 
 /** The colours a series without its own takes, in turn: theme tokens, so each reads in every theme. */

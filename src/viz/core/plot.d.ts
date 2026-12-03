@@ -44,8 +44,16 @@ export type LineStyle = 'solid' | 'faint' | 'dashed';
 export declare function lineStroke(style?: LineStyle): {
     'stroke-width': number;
     'stroke-opacity': number;
+    'stroke-linecap': 'round';
     'stroke-dasharray'?: string;
 };
+/** A row of a legend for lines: a sample of the line, drawn by `lineStroke`, and its label. */
+export interface LegendRow {
+    label: string;
+    /** Any CSS colour: the colour the line is drawn in. */
+    color: string;
+    style: LineStyle;
+}
 /** The colours a series without its own takes, in turn: theme tokens, so each reads in every theme. */
 export declare const SERIES_COLORS: readonly string[];
 /** A series of a line plot: its points in the order the line joins them. */

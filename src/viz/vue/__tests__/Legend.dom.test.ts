@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import Legend from '../Legend.vue'
 import { declared, stylesOf } from '../../../__tests__/sfcRules'
+import { lineStroke } from '../../core/plot'
 
 /* A legend is the only place a drawing's colours get their numbers, so these pin what a wrong
  * legend would say: a ramp over a field with no range, numbers out of order, and a colour nobody
@@ -117,5 +118,54 @@ describe('Legend: the rules jsdom does not apply', () => {
 
   it('sets the note with no range in the warning colour', () => {
     expect(declared(sheet, '.aether-legend__note--warn').color).toBe('var(--aether-warm-soft)')
+  })
+})
+
+describe('Legend: rows of line samples', () => {
+  const rows = [
+    { label: 'Run 1', color: 'var(--aether-cool)', style: 'solid' as const },
+    { label: 'Run 2', color: 'red', style: 'dashed' as const },
+    { label: 'First guess', color: 'blue', style: 'faint' as const },
+  ]
+
+  it('draws a row per line, in order, each sample by the stroke LinePlot draws that style with', () => {
+    const w = mount(Legend, { props: { label: 'Readings', rows } })
+    const items = w.findAll('.aether-legend__row')
+    expect(items.map((r) => r.text())).toEqual(['Run 1', 'Run 2', 'First guess'])
+    items.forEach((item, i) => {
+      const line = item.find('line')
+      expect(line.attributes('stroke')).toBe(rows[i]!.color)
+      for (const [k, v] of Object.entries(lineStroke(rows[i]!.style))) expect(line.attributes(k)).toBe(String(v))
+    })
+    expect(items[1]!.find('line').attributes('stroke-dasharray')).toBe('6 4')
+    expect(items[0]!.find('line').attributes('stroke-dasharray')).toBeUndefined()
+  })
+
+  it('hides the samples from a screen reader, which reads the labels', () => {
+    const w = mount(Legend, { props: { label: 'Readings', rows } })
+    expect(w.findAll('.aether-legend__sample').every((s) => s.attributes('aria-hidden') === 'true')).toBe(true)
+  })
+
+  it('draws no ramp without stops, and the ramp above the rows with them', () => {
+    const bare = mount(Legend, { props: { label: 'Readings', rows } })
+    expect(bare.find('[data-legend="rows"]').exists()).toBe(true)
+    expect(bare.find('.aether-legend__bar').exists()).toBe(false)
+    expect(bare.find('.aether-legend__label').text()).toBe('Readings')
+    const both = mount(Legend, { props: { ...base, rows } })
+    const parts = both.findAll('.aether-legend__bar, .aether-legend__rows').map((e) => e.classes()[0])
+    expect(parts).toEqual(['aether-legend__bar', 'aether-legend__rows'])
+  })
+
+  it('draws as before without rows: a ramp, and no list', () => {
+    const w = mount(Legend, { props: base })
+    expect(w.find('[data-legend="ramp"]').exists()).toBe(true)
+    expect(w.find('ul').exists()).toBe(false)
+  })
+
+  it('reads state only without rows', () => {
+    expect(mount(Legend, { props: { ...base, state: 'zero' as const } }).find('[data-legend="zero"]').exists()).toBe(true)
+    const w = mount(Legend, { props: { ...base, state: 'zero' as const, rows } })
+    expect(w.find('[data-legend="zero"]').exists()).toBe(false)
+    expect(w.findAll('.aether-legend__row')).toHaveLength(3)
   })
 })

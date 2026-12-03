@@ -12,9 +12,15 @@
  * was sampled and the language it is told in are the caller's. A ramp whose field holds a few such
  * samples beside finite ones stays a ramp, and `noValueKey` explains the colour they are drawn in.
  *
+ * ROWS: line samples with their labels, for a plot's lines. Each sample is drawn by `lineStroke`
+ * from `viz/core/plot`, which draws LinePlot's lines too, so a style reads the same in both. With
+ * `rows` the legend may have no ramp, and `stops` may be left out; `state` is read only without rows.
+ *
  * A panel around it, its place on the screen and the words for a field still on its way stay the
  * app's. The inner parts carry `aether-legend__*` classes for an app that sets the ramp larger. */
 import { computed } from 'vue'
+import { lineStroke } from '../core/plot'
+import type { LegendRow } from '../core/plot'
 
 const props = withDefaults(
   defineProps<{
@@ -22,8 +28,10 @@ const props = withDefaults(
     label: string
     /** Its unit, drawn apart from the name. */
     unit?: string
-    /** The ramp's colour stops, as CSS: `#00f 0%, #fff 50%, #f00 100%`. */
-    stops: string
+    /** The ramp's colour stops, as CSS: `#00f 0%, #fff 50%, #f00 100%`. Required unless `rows` are given. */
+    stops?: string
+    /** Line samples with their labels, under the ramp where there is one. */
+    rows?: readonly LegendRow[]
     /** The numbers under the ramp, spread from its left end to its right end. */
     ticks?: readonly string[]
     /** `ramp`, or why there is none. */
@@ -35,32 +43,51 @@ const props = withDefaults(
     /** The words beside that swatch under a ramp. */
     noValueKey?: string
   }>(),
-  { unit: undefined, ticks: () => [], state: 'ramp', note: undefined, noValueColor: undefined, noValueKey: undefined },
+  {
+    unit: undefined,
+    stops: undefined,
+    rows: () => [],
+    ticks: () => [],
+    state: 'ramp',
+    note: undefined,
+    noValueColor: undefined,
+    noValueKey: undefined,
+  },
 )
 
 const named = computed(() => (props.unit ? `${props.label} ${props.unit}` : props.label))
 </script>
 
 <template>
-  <p v-if="state === 'zero'" class="aether-legend__note" data-legend="zero">{{ note ?? named }}</p>
-  <p v-else-if="state === 'nonfinite'" class="aether-legend__note aether-legend__note--warn" data-legend="nonfinite">
+  <p v-if="state === 'zero' && rows.length === 0" class="aether-legend__note" data-legend="zero">{{ note ?? named }}</p>
+  <p v-else-if="state === 'nonfinite' && rows.length === 0" class="aether-legend__note aether-legend__note--warn" data-legend="nonfinite">
     <span v-if="noValueColor" class="aether-legend__swatch" :style="{ background: noValueColor }" aria-hidden="true" />
     <span>{{ note ?? named }}</span>
   </p>
-  <div v-else class="aether-legend" data-legend="ramp">
+  <div v-else class="aether-legend" :data-legend="rows.length === 0 ? 'ramp' : 'rows'">
     <div class="aether-legend__label">
       {{ label }} <span v-if="unit" class="aether-legend__unit">{{ unit }}</span>
     </div>
-    <!-- backgroundImage rather than the `background` shorthand, which would put back the
-         background-clip an app sets for a translucent border. -->
-    <div class="aether-legend__bar" :style="{ backgroundImage: `linear-gradient(to right, ${stops})` }" />
-    <div class="aether-legend__ticks">
-      <span v-for="(tick, i) in ticks" :key="i">{{ tick }}</span>
-    </div>
-    <p v-if="noValueKey" class="aether-legend__note aether-legend__key" data-legend="nonfinite-key">
-      <span v-if="noValueColor" class="aether-legend__swatch" :style="{ background: noValueColor }" aria-hidden="true" />
-      <span>{{ noValueKey }}</span>
-    </p>
+    <template v-if="stops !== undefined">
+      <!-- backgroundImage rather than the `background` shorthand, which would put back the
+           background-clip an app sets for a translucent border. -->
+      <div class="aether-legend__bar" :style="{ backgroundImage: `linear-gradient(to right, ${stops})` }" />
+      <div class="aether-legend__ticks">
+        <span v-for="(tick, i) in ticks" :key="i">{{ tick }}</span>
+      </div>
+      <p v-if="noValueKey" class="aether-legend__note aether-legend__key" data-legend="nonfinite-key">
+        <span v-if="noValueColor" class="aether-legend__swatch" :style="{ background: noValueColor }" aria-hidden="true" />
+        <span>{{ noValueKey }}</span>
+      </p>
+    </template>
+    <ul v-if="rows.length > 0" class="aether-legend__rows">
+      <li v-for="(row, i) in rows" :key="i" class="aether-legend__row">
+        <svg class="aether-legend__sample" width="24" height="10" viewBox="0 0 24 10" aria-hidden="true">
+          <line x1="2" x2="22" y1="5" y2="5" :stroke="row.color" v-bind="lineStroke(row.style)" />
+        </svg>
+        <span>{{ row.label }}</span>
+      </li>
+    </ul>
   </div>
 </template>
 
@@ -100,6 +127,25 @@ const named = computed(() => (props.unit ? `${props.label} ${props.unit}` : prop
 }
 .aether-legend__key {
   margin-top: var(--aether-space-1);
+}
+/* the rows run across and wrap, a sample before each label */
+.aether-legend__rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aether-space-1) calc(var(--aether-space-1) * 3);
+  margin: var(--aether-space-1) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--aether-text-sm);
+  line-height: 1.4;
+}
+.aether-legend__row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aether-space-1);
+}
+.aether-legend__sample {
+  flex: none;
 }
 /* the no-value colour may be as light as the panel, so it carries an edge of its own */
 .aether-legend__swatch {

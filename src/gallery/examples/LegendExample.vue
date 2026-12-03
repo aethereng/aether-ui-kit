@@ -43,6 +43,19 @@ const NO_VALUE = '#a33b52'
         note="No humidity reading on this map is a number, so it has no range."
       />
     </div>
+
+    <!-- Lines, not a ramp: each sample is drawn as LinePlot draws a line of that style. -->
+    <div class="g-field">
+      <span class="g-variant">rows, and no stops</span>
+      <Legend
+        label="Readings"
+        :rows="[
+          { label: 'Run 1', color: 'var(--aether-cool)', style: 'solid' },
+          { label: 'Run 2', color: 'var(--aether-warm)', style: 'dashed' },
+          { label: 'First guess', color: 'var(--aether-rose)', style: 'faint' },
+        ]"
+      />
+    </div>
   </div>
 </template>
 

@@ -12,7 +12,7 @@ const field = useTemplateRef<InstanceType<typeof SearchField>>('field')
 
 <template>
   <div class="g-ex">
-    <span class="g-variant">v-model, with a clear button that appears once there is text</span>
+    <span class="g-variant">a clear button once there is text</span>
     <SearchField ref="field" v-model="query" placeholder="Search titles, paths, tags…" />
   </div>
 

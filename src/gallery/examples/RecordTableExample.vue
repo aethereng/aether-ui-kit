@@ -51,7 +51,7 @@ const openId = ref<string | null>(null)
 
 <template>
   <div class="g-ex g-ex--full g-rt">
-    <span class="g-variant">tick rows, then change a cell: every ticked row takes the value, or none does</span>
+    <span class="g-variant">tick rows, then change a cell</span>
     <SearchField v-model="query" placeholder="Search the members…" />
     <RecordTable
       v-model:ticked="ticked"

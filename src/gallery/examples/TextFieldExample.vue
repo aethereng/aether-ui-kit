@@ -6,7 +6,18 @@ import TextField from '@aether/ui-kit/controls/text-field'
 const label = ref('Batch A-14')
 const note = ref('')
 const longNote = ref(
-  'This field grows with what you put in it.\n\nType past a few lines and watch the box follow: no scrollbar hiding the rest of it, no drag handle to fight with, because there is nothing left for one to do.\n\nThat growth has a ceiling, though: eight rows. Past that it stops pushing on whatever layout it sits in (this card, in this demo) and scrolls internally instead, the same themed scrollbar a plain multiline field shows when its own fixed rows overflow.\n\nThis paragraph exists to prove it: long enough on its own that the field above is already past its ceiling and scrolling before you have typed a single character.',
+  [
+    'Day 1: mixed at 65 °C.',
+    'Day 2: held overnight.',
+    'Day 3: first sample taken.',
+    'Day 4: pH 6.8.',
+    'Day 5: second sample taken.',
+    'Day 6: filter changed.',
+    'Day 7: pH 6.9.',
+    'Day 8: third sample taken.',
+    'Day 9: held for review.',
+    'Day 10: released.',
+  ].join('\n'),
 )
 </script>
 
@@ -35,7 +46,7 @@ const longNote = ref(
       <TextField model-value="Locked while the run is active" disabled />
     </label>
 
-    <code class="g-ex-state">{{ JSON.stringify({ label, note, longNote }) }}</code>
+    <code class="g-ex-state">{{ JSON.stringify({ label, note }) }} · long note: {{ longNote.split('\n').length }} lines</code>
   </div>
 </template>
 

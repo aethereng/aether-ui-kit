@@ -4,15 +4,8 @@ import { ref } from 'vue'
 import RadioGroup from '@aether/ui-kit/controls/radio-group'
 import type { RadioOption } from '@aether/ui-kit/controls/core'
 
-/* A VALUE: picking a unit changes what the numbers beside it mean. Nothing appears or disappears,
-   so there is no panel to announce. */
-const unit = ref('c')
-const units: RadioOption[] = [
-  { value: 'c', label: '°C' },
-  { value: 'f', label: '°F' },
-  { value: 'k', label: 'K' },
-]
-
+/* A VALUE: picking one changes what the curve beside it shows. Nothing appears or disappears, so
+   there is no panel to announce. */
 const smoothing = ref('raw')
 const smoothings: RadioOption[] = [
   { value: 'raw', label: 'Raw' },
@@ -29,17 +22,12 @@ const source = ref<'sensor' | 'manual'>('sensor')
 <template>
   <div class="g-ex">
     <div class="g-field">
-      <span class="g-variant">Units: a value</span>
-      <RadioGroup v-model="unit" :options="units" aria-label="Units" />
-    </div>
-
-    <div class="g-field">
-      <span class="g-variant">Smoothing: a value, one option unavailable</span>
+      <span class="g-variant">Smoothing: one option unavailable</span>
       <RadioGroup v-model="smoothing" :options="smoothings" aria-label="Smoothing" />
     </div>
 
     <div class="g-field">
-      <span class="g-variant">Source: the joined look</span>
+      <span class="g-variant">Source: joined</span>
       <RadioGroup
         v-model="source"
         variant="joined"
@@ -52,7 +40,7 @@ const source = ref<'sensor' | 'manual'>('sensor')
       <span class="g-rg-swap">{{ source === 'sensor' ? 'channel · sample rate' : 'value · recorded at' }}</span>
     </div>
 
-    <code class="g-ex-state">unit = {{ unit }} · smoothing = {{ smoothing }} · source = {{ source }}</code>
+    <code class="g-ex-state">smoothing = {{ smoothing }} · source = {{ source }}</code>
   </div>
 </template>
 

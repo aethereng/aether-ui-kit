@@ -4,12 +4,12 @@ import { ref } from 'vue'
 import Switch from '@aether/ui-kit/controls/switch'
 
 const gravity = ref(true)
-const edges = ref(false)
+const samples = ref(false)
 const locked = ref(true)
 
 /* A count beside the name, which is what a layer panel wants and what a schema-driven form has
    nowhere to put. Standalone, the label is ordinary markup and the caller decides its shape. */
-const solids = 4812
+const sampleCount = 4812
 </script>
 
 <template>
@@ -22,8 +22,8 @@ const solids = 4812
     </div>
 
     <div class="g-ex-row">
-      <Switch id="sw-samples" v-model="edges" />
-      <label for="sw-samples">Raw samples <span class="g-sw-n">{{ solids }}</span></label>
+      <Switch id="sw-samples" v-model="samples" />
+      <label for="sw-samples">Raw samples <span class="g-sw-n">{{ sampleCount }}</span></label>
     </div>
 
     <div class="g-ex-row">
@@ -31,7 +31,7 @@ const solids = 4812
       <label for="sw-locked">Locked while the run is active</label>
     </div>
 
-    <code class="g-ex-state">gravity = {{ gravity }} · edges = {{ edges }}</code>
+    <code class="g-ex-state">gravity = {{ gravity }} · raw samples = {{ samples }}</code>
   </div>
 </template>
 

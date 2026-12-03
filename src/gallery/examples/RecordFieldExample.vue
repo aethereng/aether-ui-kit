@@ -59,7 +59,7 @@ function refuse(name: string, words: string) {
 
 <template>
   <div class="g-ex g-ex--full g-rf">
-    <span class="g-variant">a number, typed in mm and kept in m: given on Enter or on leaving the box</span>
+    <span class="g-variant">a number, typed in mm and kept in m</span>
     <RecordField
       :field="fieldOf('depth')"
       :value="record.depth"
@@ -69,7 +69,7 @@ function refuse(name: string, words: string) {
       @invalid="refuse('depth', $event)"
     />
 
-    <span class="g-variant">three numbers, x, y and z, given together when the group is left</span>
+    <span class="g-variant">three numbers: x, y and z</span>
     <RecordField
       :field="fieldOf('start')"
       :value="record.start"
@@ -79,7 +79,7 @@ function refuse(name: string, words: string) {
       @invalid="refuse('start', $event)"
     />
 
-    <span class="g-variant">a choice from the schema's values, a flag, and a free text</span>
+    <span class="g-variant">a choice, a flag and a free text</span>
     <RecordField :field="fieldOf('grade')" :value="record.grade" @commit="commit('grade', $event)" />
     <RecordField :field="fieldOf('braced')" :value="record.braced" @commit="commit('braced', $event)" />
     <RecordField
@@ -89,7 +89,7 @@ function refuse(name: string, words: string) {
       @commit="commit('note', $event)"
     />
 
-    <span class="g-variant">read only: shown in its unit, and it gives nothing</span>
+    <span class="g-variant">read only</span>
     <RecordField :field="fieldOf('mass')" :value="record.mass" :units="UNITS" />
 
     <code class="g-ex-state">record = {{ JSON.stringify(record) }}</code>

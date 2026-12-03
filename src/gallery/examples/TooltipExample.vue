@@ -65,13 +65,13 @@ const open = ref(true)
          `popover` puts the surface in the top layer, which is outside every ancestor's overflow,
          clip and transform. Open the panel and hover the button: the tooltip crosses the panel
          edge. No Teleport is involved. -->
-    <Disclosure v-model:open="open" label="Coupling 14" meta="derived">
+    <Disclosure v-model:open="open" label="Load case 14" meta="wind">
       <div class="g-tt-inner">
         <Tooltip
           placement="left"
-          text="Suppress this coupling; it is derived again on the next run but deliberately not made, and the suppression is undoable."
+          text="Leave this load case out of the next run; it can be put back."
         >
-          <button type="button" class="g-tt-btn">Suppress</button>
+          <button type="button" class="g-tt-btn">Leave out</button>
         </Tooltip>
         <span class="g-tt-hint">hover the button; the tooltip leaves the panel</span>
       </div>

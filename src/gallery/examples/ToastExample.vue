@@ -17,18 +17,16 @@ function say(msg: string) {
 </script>
 
 <template>
-  <div class="g-ex g-ex--tile">
-    <span class="g-variant">clears itself after 1700ms</span>
-    <Button label="Copied" @click="say('Copied to clipboard')" />
+  <div class="g-ex g-ex--tile-wide">
+    <span class="g-variant">clears itself after 1.7 s; a new message replaces it</span>
+    <div class="g-ex-row">
+      <Button label="Copied" @click="say('Copied to clipboard')" />
+      <Button label="Saved" @click="say('Saved')" />
+    </div>
   </div>
 
   <div class="g-ex g-ex--tile">
-    <span class="g-variant">a second message replaces the first and restarts the timer</span>
-    <Button label="Saved" @click="say('Saved')" />
-  </div>
-
-  <div class="g-ex g-ex--tile">
-    <span class="g-variant">dismiss early by setting the model to ''</span>
+    <span class="g-variant">dismiss early: set it to ''</span>
     <Button label="Dismiss now" tone="danger" :disabled="!toast" @click="toast = ''" />
   </div>
 

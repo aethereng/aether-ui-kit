@@ -45,16 +45,11 @@ const channelGroups: SelectGroup[] = [
       <Select v-model="channel" :groups="channelGroups" />
     </label>
 
-    <!-- Same value in both, so the only difference on screen is `disabled`: dimmed as the kit's other
-         unavailable controls are, and it opens nothing. -->
-    <div class="g-ex-row g-sel-pair">
-      <label class="g-field"><span class="g-variant">Enabled</span>
-        <Select v-model="solvent" :options="solvents" />
-      </label>
-      <label class="g-field"><span class="g-variant">Disabled</span>
-        <Select v-model="solvent" :options="solvents" disabled />
-      </label>
-    </div>
+    <!-- The same value as the first, so the only difference on screen is `disabled`: dimmed as the
+         kit's other unavailable controls are, and it opens nothing. -->
+    <label class="g-field"><span class="g-variant">Disabled</span>
+      <Select v-model="solvent" :options="solvents" disabled />
+    </label>
 
     <code class="g-ex-state">solvent = {{ solvent }} · channel = {{ channel }}</code>
   </div>
@@ -64,13 +59,5 @@ const channelGroups: SelectGroup[] = [
 /* A width only: the spacing is the gallery's one rule. */
 .g-sel {
   max-width: 340px;
-}
-/* The pair shares the column evenly. */
-.g-sel-pair {
-  align-self: stretch;
-  flex-wrap: nowrap;
-}
-.g-sel-pair > * {
-  flex: 1 1 0;
 }
 </style>

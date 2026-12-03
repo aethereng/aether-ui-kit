@@ -86,7 +86,8 @@ function onFieldInput(key: string, value: unknown) {
 
 /* The number field's commit rule -- leave an in-progress keystroke alone, using `validity.badInput`
    to tell "mid-decimal" from "cleared" -- moved into NumberField with the control itself. It was
-   never form logic; it is what typing a number means. */
+   never form logic; it is what typing a number means. The editor takes each number as it is typed
+   (`commit="typing"`): it validates the form on every value, and a caller recomputes from it live. */
 
 /* The enum button group's roving tabindex and arrow handling moved to RadioGroup.vue with the
    control itself; this file composes it now, exactly as it composes Switch and Select, and keeps
@@ -134,6 +135,7 @@ defineExpose({ isValid: () => !hasErrors.value, getValues: () => engine.getValue
         :step="field.step"
         :precision="field.precision"
         :suffix="field.suffix"
+        commit="typing"
         @update:model-value="onFieldInput(field.key, $event)"
       />
 

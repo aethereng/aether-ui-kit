@@ -3,10 +3,12 @@
 import { ref } from 'vue'
 import NumberField from '@aether/ui-kit/controls/number-field'
 
-/* Type "0." into the flow rate and watch the read-out below: it does NOT become 0. That is why
-   this is a separate component and not a `type` on TextField: a field committing every keystroke
-   would rewrite the model mid-decimal and 0.5 would be unreachable. */
+/* Type into the flow rate and watch the read-out below: nothing moves until Enter or leaving the
+   box, and Escape puts the held number back. The live ratio takes each complete number as it is
+   typed (`commit="typing"`), and "0." still does NOT become 0 there: that is why this is a separate
+   component and not a `type` on TextField. */
 const flow = ref(2.5)
+const live = ref(0.5)
 const ratio = ref(1.0)
 const setpoint = ref<number | undefined>(65)
 </script>
@@ -15,6 +17,10 @@ const setpoint = ref<number | undefined>(65)
   <div class="g-nf">
     <label class="g-nf-row"><span>Flow rate</span>
       <NumberField v-model="flow" :min="0" :step="0.5" suffix="L/min" />
+    </label>
+
+    <label class="g-nf-row"><span>Live ratio: commit="typing"</span>
+      <NumberField v-model="live" :precision="2" commit="typing" />
     </label>
 
     <!-- `precision` derives the step when none is given: 2 → 0.01, so the spinner moves by a sane
@@ -33,7 +39,7 @@ const setpoint = ref<number | undefined>(65)
       <NumberField :model-value="65" suffix="°C" disabled />
     </label>
 
-    <code class="g-ex-state">flow ={{ flow }} · ratio = {{ ratio }} · setpoint = {{ setpoint === undefined ? 'undefined' : setpoint }}</code>
+    <code class="g-ex-state">flow = {{ flow }} · live = {{ live }} · ratio = {{ ratio }} · setpoint = {{ setpoint === undefined ? 'undefined' : setpoint }}</code>
   </div>
 </template>
 

@@ -9,6 +9,11 @@ type __VLS_Props = {
     suffix?: string;
     placeholder?: string;
     disabled?: boolean;
+    /** When the number typed is given. 'leave' (the default): on Enter or on leaving the box, once,
+     *  and only when it differs from the number held. 'typing': each complete number as it is typed,
+     *  for a parent that acts on the number before the box is left (a button the number enables, a
+     *  result drawn while it is typed). */
+    commit?: 'leave' | 'typing';
 };
 declare const _default: import("vue").DefineComponent<__VLS_Props, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
     "update:modelValue": (value: number | undefined) => any;
@@ -22,5 +27,6 @@ declare const _default: import("vue").DefineComponent<__VLS_Props, {}, {}, {}, {
     precision: number;
     placeholder: string;
     suffix: string;
+    commit: "leave" | "typing";
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;
 export default _default;

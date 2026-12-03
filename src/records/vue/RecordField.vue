@@ -23,6 +23,7 @@ import Switch from '../../controls/vue/Switch.vue'
 import Disclosure from '../../controls/vue/Disclosure.vue'
 import Button from '../../controls/vue/Button.vue'
 import Callout from '../../controls/vue/Callout.vue'
+import { holdsTyped as numberHoldsTyped, numberCommit, readNumber } from '../../controls/core/numberCommit'
 import type { Json } from '../../verbs'
 import { STORED, numberText, placeholderOf, shapeLine, type FieldView, type Units } from '../core'
 
@@ -49,10 +50,9 @@ const shown = (n: unknown, quantity = f.value.quantity): string =>
 
 /** A typed number as the record stores it, or the text when it is not a number, or null when it is blank. */
 function read(text: string, quantity = f.value.quantity): number | string | null {
-  const t = text.trim().replace(/−/g, '-')
-  if (t === '') return null
-  const n = Number(t)
-  if (!Number.isFinite(n)) return text
+  const n = readNumber(text)
+  if (n === undefined) return text
+  if (n === null) return null
   return quantity === undefined ? n : props.units.stored(n, quantity)
 }
 
@@ -106,11 +106,17 @@ function give(value: Json): void {
   emit('commit', value)
 }
 
+/** The number box as the commit rule reads it (controls/core/numberCommit), with the record's own reading of a typed number. */
+const numberBox = () => ({ text: text.value, shown: shown(props.value), held: props.value })
+const readStored = (t: string): number | null | undefined => {
+  const v = read(t)
+  return typeof v === 'string' ? undefined : v
+}
+
 function commitNumber(): void {
-  if (text.value === shown(props.value)) return
-  const v = read(text.value)
-  if (typeof v === 'string') return emit('invalid', (f.value.shape && shapeLine(f.value.shape, v)) || 'Write a number, such as 1')
-  give(v)
+  const c = numberCommit(numberBox(), readStored)
+  if (c.kind === 'refuse') return emit('invalid', (f.value.shape && shapeLine(f.value.shape, text.value)) || 'Write a number, such as 1')
+  if (c.kind === 'give') give(c.value)
 }
 
 function commitText(): void {
@@ -281,7 +287,7 @@ const editWords = computed(() => {
 /** Whether a control holds text other than the record's value. */
 function holdsTyped(): boolean {
   const k = f.value.kind
-  if (k === 'number') return text.value !== shown(props.value)
+  if (k === 'number') return numberHoldsTyped(numberBox())
   if (k === 'text') return text.value !== textOf(props.value)
   if (k === 'json' || k === 'summary') return text.value !== (props.value === undefined || props.value === null ? '' : JSON.stringify(props.value))
   if (k === 'vector') return parts.value.join('|') !== shownParts(props.value).join('|')

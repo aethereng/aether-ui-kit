@@ -2,6 +2,8 @@ export type { ChipOption, FilterGroup, ChipProps, ButtonProps, DisclosureProps, 
 export type { CheckboxProps } from './types';
 export type { MenuItem, MenuKeyResult } from './menu';
 export { focusableItems, firstItem, lastItem, menuKey, isTypeaheadKey } from './menu';
+export type { NumberBox, NumberCommit } from './numberCommit';
+export { holdsTyped, numberCommit, readNumber } from './numberCommit';
 export declare function isChipActive<V extends string>(value: V, active: V | Set<V>): boolean;
 export { DEFAULT_SPEEDS, cycleSpeed, isAtEnd, beginScrub, endScrub } from './player';
 export type { ScrubHandle } from './player';

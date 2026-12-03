@@ -160,12 +160,12 @@ describe('TextField', () => {
   })
 })
 
-describe('NumberField', () => {
+describe('NumberField, taking each number as it is typed', () => {
   it('does NOT commit a half-typed number', async () => {
     /* The reason it is its own component. "1." is unparseable, and a field that committed it would
      * write 1 and make 1.5 unreachable. jsdom does not set badInput itself, so it is forced here;
      * the branch under test is what the component does WITH that signal. */
-    const w = mount(NumberField, { props: { modelValue: 1 } })
+    const w = mount(NumberField, { props: { modelValue: 1, commit: 'typing' } })
     const el = w.get('input').element as HTMLInputElement
     Object.defineProperty(el, 'validity', { value: { badInput: true }, configurable: true })
     el.value = ''
@@ -177,7 +177,7 @@ describe('NumberField', () => {
   it('commits a genuinely emptied field as undefined', async () => {
     /* The other side of the same signal: an empty value with badInput false is a real clear, and a
      * caller needs to be able to tell "no value" from "mid-typing". */
-    const w = mount(NumberField, { props: { modelValue: 5 } })
+    const w = mount(NumberField, { props: { modelValue: 5, commit: 'typing' } })
     const el = w.get('input').element as HTMLInputElement
     Object.defineProperty(el, 'validity', { value: { badInput: false }, configurable: true })
     el.value = ''
@@ -187,7 +187,7 @@ describe('NumberField', () => {
   })
 
   it('commits a complete number', async () => {
-    const w = mount(NumberField, { props: { modelValue: 1 } })
+    const w = mount(NumberField, { props: { modelValue: 1, commit: 'typing' } })
     const el = w.get('input').element as HTMLInputElement
     Object.defineProperty(el, 'validity', { value: { badInput: false }, configurable: true })
     el.value = '1.5'

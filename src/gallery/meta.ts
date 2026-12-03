@@ -166,7 +166,7 @@ export const COMPONENTS: CompMeta[] = [
     core: '@aether/ui-kit/property-editor/core',
     blurb: 'A number, with its unit inside the box. Not a `type` on TextField.',
     detail:
-      'A number, with its unit inside the box. It commits only a complete value, so typing "1." leaves the model alone on the way to 1.5. Clearing emits `undefined`, which is distinct from 0. `precision` derives `step` when `step` is omitted.',
+      'A number, with its unit inside the box. It gives the number on Enter or on leaving the box, once, and Escape puts the held number back. With `commit="typing"` it gives each complete number as it is typed, so typing "1." leaves the model alone on the way to 1.5. Clearing emits `undefined`, which is distinct from 0. `precision` derives `step` when `step` is omitted. `id` and `aria-*` reach the input.',
     props: [
       { name: 'modelValue', type: 'number | undefined', note: 'undefined = empty, not zero' },
       { name: 'min / max / step', type: 'number?', note: 'straight to the native input' },
@@ -174,6 +174,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'suffix', type: 'string?', note: 'a unit the kit renders and never interprets' },
       { name: 'placeholder', type: 'string?' },
       { name: 'disabled', type: 'boolean?' },
+      { name: 'commit', type: "'leave' | 'typing'", note: "default 'leave': on Enter or leaving the box" },
     ],
     emits: [{ name: 'update:modelValue', type: '[value: number | undefined]' }],
   },

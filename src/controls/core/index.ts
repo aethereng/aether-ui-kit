@@ -29,6 +29,12 @@ export type { CheckboxProps } from './types'
 export type { MenuItem, MenuKeyResult } from './menu'
 export { focusableItems, firstItem, lastItem, menuKey, isTypeaheadKey } from './menu'
 
+/* The commit rule of a number box, which NumberField and RecordField's number field share: what Enter or
+   leaving the box gives, against the number held, and what Escape puts back. Public so a caller with a
+   number box of its own commits by the same rule. */
+export type { NumberBox, NumberCommit } from './numberCommit'
+export { holdsTyped, numberCommit, readNumber } from './numberCommit'
+
 /* Chip supports a single active value OR a Set of them (multi-select filters), and choosing
  * between those two shapes is the only real decision in this file; this is why this is the only
  * predicate left. Chip.vue calls it; a caller reproducing Chip's active-state logic should too.

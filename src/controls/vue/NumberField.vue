@@ -3,11 +3,13 @@
  *
  * WHY IT IS ITS OWN COMPONENT. Two reasons, both structural:
  *
- *   COMMIT SEMANTICS. A text field commits every keystroke. A number field that did would rewrite
- *   the model to 1 the moment you type "1.", and you could never reach 1.5. `coerceNumberInput`
- *   distinguishes mid-typing from genuinely cleared using `validity.badInput`, which is the only
- *   signal that tells them apart: an unparseable number input reports an EMPTY `.value`, so
- *   without it "1." and "" are indistinguishable.
+ *   COMMIT SEMANTICS. A text field commits every keystroke. A number field gives its number on
+ *   Enter or on leaving the box, by default (`commit`). One that takes each number as it is typed
+ *   (`commit="typing"`) gives only a COMPLETE one: giving 1 the moment you type "1." would rewrite
+ *   the box, and you could never reach 1.5. `coerceNumberInput` distinguishes mid-typing from
+ *   genuinely cleared using `validity.badInput`, which is the only signal that tells them apart: an
+ *   unparseable number input reports an EMPTY `.value`, so without it "1." and "" are
+ *   indistinguishable.
  *
  *   DOM. The border lives on a WRAPPER with a borderless input inside, so the unit sits inside the
  *   box. Doing it the other way (a bordered input with a sibling span) reads as two controls and
@@ -16,8 +18,19 @@
  * The framework a consumer is migrating off has no separate number component, so its number fields
  * are text fields wearing `type="number"`. That conflation is the framework's, not the domain's,
  * and it is not worth copying in. */
-import { nextTick } from 'vue'
+import { computed, nextTick, useAttrs } from 'vue'
 import { coerceNumberInput, numberStep } from '../../property-editor/core/PropertyEditorEngine'
+import { holdsTyped, numberCommit } from '../core/numberCommit'
+
+/* The input is the control, so the attributes that name and describe a control reach it: `id` (a
+   <label for> points at it) and every `aria-*`. The rest (a class, a style, data-* and listeners) stay
+   on the wrapper, which is the box a caller lays out. Both fell on the wrapper before, which left the
+   input unnamed. */
+defineOptions({ inheritAttrs: false })
+const attrs = useAttrs()
+const named = (key: string): boolean => key === 'id' || key.startsWith('aria-')
+const inputAttrs = computed(() => Object.fromEntries(Object.entries(attrs).filter(([k]) => named(k))))
+const rootAttrs = computed(() => Object.fromEntries(Object.entries(attrs).filter(([k]) => !named(k))))
 
 const props = withDefaults(
   defineProps<{
@@ -31,6 +44,11 @@ const props = withDefaults(
     suffix?: string
     placeholder?: string
     disabled?: boolean
+    /** When the number typed is given. 'leave' (the default): on Enter or on leaving the box, once,
+     *  and only when it differs from the number held. 'typing': each complete number as it is typed,
+     *  for a parent that acts on the number before the box is left (a button the number enables, a
+     *  result drawn while it is typed). */
+    commit?: 'leave' | 'typing'
   }>(),
   {
     min: undefined,
@@ -40,6 +58,7 @@ const props = withDefaults(
     suffix: undefined,
     placeholder: undefined,
     disabled: false,
+    commit: 'leave',
   },
 )
 
@@ -66,24 +85,42 @@ function shown(): string {
     const read = coerceNumberInput(text)
     if (read.commit && read.value === props.modelValue) return text
   }
-  return String(props.modelValue)
+  return heldText()
 }
 
-/* Commits only on a COMPLETE number, or on a genuinely emptied field. An in-progress keystroke is
-   left alone rather than written back. */
+/* The held number's own text. */
+function heldText(): string {
+  return props.modelValue === undefined ? '' : String(props.modelValue)
+}
+
+/* The box's reading of its own text: the grammar of a number input, a blank box as none. */
+function readBox(text: string): number | null | undefined {
+  const read = coerceNumberInput(text)
+  return read.commit ? (read.value ?? null) : undefined
+}
+const boxNow = (el: HTMLInputElement) => ({ text: el.value, shown: shown(), held: props.modelValue, bad: el.validity.badInput })
+
+/* WHILE TYPING, with `commit="typing"` only: a COMPLETE number, or a genuinely emptied field, is given.
+   An in-progress keystroke is left alone rather than written back. */
 function onInput(e: Event) {
+  if (props.commit !== 'typing') return
   const el = e.target as HTMLInputElement
   const result = coerceNumberInput(el.value, el.validity.badInput)
   if (result.commit) emit('update:modelValue', result.value)
 }
 
-/* ON COMMIT: ENTER, OR LEAVING THE FIELD. While the user types nothing moves under the caret, and an
- * unfinished "1." stays as typed. When the user commits, the box is set to what `shown` gives once the
- * parent has had its turn: a parent that accepted holds the number typed, so the text stays as typed;
- * one that refused, or answered with another value, leaves the box on a number the model does not hold,
- * and the box then draws the model's. A number left unfinished ("1.", "-") has no value to commit, so it
- * goes back to the model's too. */
-function settle(el: HTMLInputElement) {
+/* ON COMMIT: ENTER, OR LEAVING THE FIELD. With `commit="leave"` the number typed is given here, by the
+ * rule in controls/core/numberCommit: once, and only where it differs from the number held. While the
+ * user types nothing moves under the caret, and an unfinished "1." stays as typed. At the commit the box
+ * is set to what `shown` gives once the parent has had its turn: a parent that accepted holds the number
+ * typed, so the text stays as typed; one that refused, or answered with another value, leaves the box on
+ * a number the model does not hold, and the box then draws the model's. A number left unfinished ("1.",
+ * "-") has no value to commit, so it goes back to the model's too. */
+function commitBox(el: HTMLInputElement) {
+  if (props.commit === 'leave') {
+    const c = numberCommit(boxNow(el), readBox)
+    if (c.kind === 'give') emit('update:modelValue', c.value ?? undefined)
+  }
   nextTick(() => {
     const held = shown()
     if (el.value !== held || el.validity.badInput) el.value = held
@@ -91,17 +128,27 @@ function settle(el: HTMLInputElement) {
 }
 function onEnter(e: KeyboardEvent) {
   if (e.isComposing) return
-  settle(e.target as HTMLInputElement)
+  commitBox(e.target as HTMLInputElement)
 }
 function onBlur(e: FocusEvent) {
-  settle(e.target as HTMLInputElement)
+  commitBox(e.target as HTMLInputElement)
+}
+/* ESCAPE puts the held number back where the box holds anything else, and uses the key. With nothing
+   typed the key goes on, to the dialog or panel that holds the field. An input method composing keeps
+   its Escape. */
+function onEscape(e: KeyboardEvent) {
+  const el = e.target as HTMLInputElement
+  if (e.isComposing || !holdsTyped(boxNow(el))) return
+  e.preventDefault()
+  el.value = heldText()
 }
 </script>
 
 <template>
-  <div class="aether-numberfield" :class="{ 'aether-numberfield--disabled': disabled }">
+  <div class="aether-numberfield" :class="{ 'aether-numberfield--disabled': disabled }" v-bind="rootAttrs">
     <input
       :ref="holdBox"
+      v-bind="inputAttrs"
       type="number"
       :value="shown()"
       :min="min"
@@ -111,6 +158,7 @@ function onBlur(e: FocusEvent) {
       :disabled="disabled"
       @input="onInput"
       @keydown.enter="onEnter"
+      @keydown.escape="onEscape"
       @blur="onBlur"
     />
     <span v-if="suffix" class="aether-numberfield__suffix">{{ suffix }}</span>

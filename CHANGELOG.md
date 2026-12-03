@@ -32,6 +32,18 @@ name is kept as an alias.
 - Seg's `variant="pill"` is removed. A pill Seg moves to `variant="joined"` and draws as the strip.
 - RadioGroup's own look is `variant="separate"`, the default, unchanged.
 
+### One number commit
+
+- NumberField gives the number typed on Enter or on leaving the box, once, and only when it differs from the number held; it
+  gave each complete number as it was typed. `commit="typing"` keeps that, for a parent that acts on the number before the box
+  is left: a button the number enables, a result drawn while it is typed. PropertyEditor passes it, so its fields are unchanged.
+- Escape in a NumberField that holds anything but the held number puts that number back and uses the key; with nothing typed the
+  key goes on to what holds the field.
+- NumberField's `id` and `aria-*` attributes reach its input; they named the wrapper, so a `<label for>` and an `aria-label`
+  left the input unnamed. A class, a style and `data-*` stay on the wrapper.
+- The commit rule is one core, `numberCommit` (with `readNumber` and `holdsTyped`) in `controls/core`, which NumberField and
+  RecordField's number field both use.
+
 ## 0.30.0
 
 NumberField keeps the text typed while that text reads as the number its parent holds.

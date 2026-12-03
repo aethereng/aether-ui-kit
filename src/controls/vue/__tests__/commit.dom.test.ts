@@ -107,11 +107,11 @@ describe('TextField commits on Enter or on leaving the box', () => {
   })
 })
 
-describe('NumberField commits on Enter or on leaving the box', () => {
+describe('NumberField taking each number as it is typed settles on Enter or on leaving the box', () => {
   function mountNumber(modelValue: number | undefined) {
     const asked: Array<number | undefined> = []
     const w = mount(NumberField, {
-      props: { modelValue, 'onUpdate:modelValue': (v: number | undefined) => asked.push(v) },
+      props: { modelValue, commit: 'typing', 'onUpdate:modelValue': (v: number | undefined) => asked.push(v) },
       attachTo: document.body,
     })
     const el = w.get('input').element as HTMLInputElement
@@ -203,6 +203,7 @@ describe('NumberField keeps the text typed while it reads as the number held', (
     const w = mount(NumberField, {
       props: {
         modelValue,
+        commit: 'typing',
         'onUpdate:modelValue': (v: number | undefined) => {
           asked.push(v)
           void w.setProps({ modelValue: v })

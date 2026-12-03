@@ -63,6 +63,14 @@ name is kept as an alias.
   the tone of what it counts; the chip that opens the list under the row is a Button with `on` and the caller's
   `aria-expanded`.
 
+### Escape in a field inside a popover
+
+- `useDismiss` and `bindDismiss` let what a popover holds read an Escape pressed inside it first. A NumberField or a
+  RecordField that uses the key to put back a value typed and not given now keeps the popover open, and the next Escape
+  closes it; the popover closed on the first. The page under the popover still sees the key used. With `{ first: false }`,
+  an Escape from inside that something has used keeps the popover open.
+- A Dialog holding such a field already behaved so, through the browser's own Escape: measured in Chrome.
+
 ### Focus without CSS.escape
 
 - Menu, when it opens, and RadioGroup, on an arrow key, find the item to focus by comparing ids instead of through a selector

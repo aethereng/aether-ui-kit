@@ -58,13 +58,53 @@ describe('bindDismiss: Escape', () => {
     expect(document.activeElement).toBe(trigger)
   })
 
-  it('takes Escape first by default: a handler under the popover sees it used', () => {
+  it('takes Escape before the page by default: a handler on the page sees it used', () => {
     bind()
     const seen: string[] = []
-    inside.addEventListener('keydown', (e) => seen.push(`under, used ${e.defaultPrevented}, open ${open}`))
-    const e = key(inside, { key: 'Escape' })
-    expect(seen).toEqual(['under, used true, open false'])
-    expect(e.defaultPrevented).toBe(true)
+    const onPage = (e: KeyboardEvent): number => seen.push(`page, used ${e.defaultPrevented}, open ${open}`)
+    document.addEventListener('keydown', onPage)
+    for (const from of [inside, outside]) {
+      open = true
+      const e = key(from, { key: 'Escape' })
+      expect(e.defaultPrevented).toBe(true)
+    }
+    document.removeEventListener('keydown', onPage)
+    expect(seen).toEqual(['page, used true, open false', 'page, used true, open false'])
+  })
+
+  it('lets what the popover holds read Escape first: a key it uses keeps the popover open, and the next closes it', () => {
+    bind()
+    const seen: string[] = []
+    let typed = true
+    inside.addEventListener('keydown', (e) => {
+      seen.push(`inside, used ${e.defaultPrevented}, open ${open}`)
+      if (typed) e.preventDefault()
+      typed = false
+    })
+    inside.focus()
+    const used = key(inside, { key: 'Escape' })
+    expect(open).toBe(true)
+    expect(used.defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(inside)
+    const next = key(inside, { key: 'Escape' })
+    expect(open).toBe(false)
+    expect(next.defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(trigger)
+    expect(seen).toEqual(['inside, used false, open true', 'inside, used false, open true'])
+  })
+
+  it('leaves nothing waiting after an Escape stopped inside the popover', () => {
+    bind()
+    const stop = (e: KeyboardEvent): void => e.stopPropagation()
+    inside.addEventListener('keydown', stop)
+    key(inside, { key: 'Escape' })
+    expect(open, 'a key stopped inside never left the root').toBe(true)
+    inside.removeEventListener('keydown', stop)
+    // another key at the root is not the Escape it waited for
+    key(inside, { key: 'a' })
+    expect(open).toBe(true)
+    key(inside, { key: 'Escape' })
+    expect(open).toBe(false)
   })
 
   it('with first false, reads Escape after the page and leaves it unmarked', () => {
@@ -75,6 +115,19 @@ describe('bindDismiss: Escape', () => {
     expect(seen).toEqual(['under, used false, open true'])
     expect(open).toBe(false)
     expect(e.defaultPrevented).toBe(false)
+  })
+
+  it('with first false, an Escape used inside the popover keeps it open', () => {
+    bind({ first: false })
+    const once = (e: KeyboardEvent): void => {
+      e.preventDefault()
+      inside.removeEventListener('keydown', once)
+    }
+    inside.addEventListener('keydown', once)
+    key(inside, { key: 'Escape' })
+    expect(open).toBe(true)
+    key(inside, { key: 'Escape' })
+    expect(open).toBe(false)
   })
 
   it('leaves Escape to an input method composing text, by default', () => {

@@ -402,9 +402,10 @@ is shown, the counts) and what a change calls stay the app's. The table paints i
   shown it stays up at least `minVisibleMs`. Its core is `deferredFlag(onChange, options)`, which holds the defaults.
 - `useDismiss(open, root, trigger, options)` closes a popover the way a menu closes: on Escape, which hands focus back to
   `trigger`, or on a press outside `root`, which holds both the popover and its control. By default the popover takes
-  Escape first, in the capture phase, and marks it used, so a handler under it that reads `defaultPrevented` can skip the press;
-  and an input method composing text keeps its Escape. `{ first: false }` reads Escape after the page's own handlers,
-  unmarked; `{ keepComposition: false }` closes on a composing Escape too. Its core is `bindDismiss(window, target,
+  Escape before the page and marks it used, so a page handler that reads `defaultPrevented` can skip the press; an Escape
+  pressed inside the popover reaches what it holds first, so a field that uses it to put back a value keeps the popover open,
+  and the next Escape closes it; and an input method composing text keeps its Escape. `{ first: false }` reads Escape after
+  the page's own handlers, unmarked; `{ keepComposition: false }` closes on a composing Escape too. Its core is `bindDismiss(window, target,
   options)`, which gives back the call that unbinds it.
 
 `theme/core` puts an app's palette on the page. `createThemeController({ themes, dark, light, storageKey, prefix, paper })`

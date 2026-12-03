@@ -24,7 +24,8 @@ export function useDeferredFlag(source: WatchSource<boolean>, options?: Deferred
  * Closes the popover `open` names on Escape, handing focus back to `trigger`, or on a press outside
  * `root`, which holds both the popover and its control. Bound while the calling component is
  * mounted. `options` are `bindDismiss`'s (controls/core): by default the popover takes Escape
- * first and leaves it to an input method composing text.
+ * before the page and after what it holds, so a field in it that uses Escape keeps it open, and it
+ * leaves the key to an input method composing text.
  */
 export function useDismiss(
   open: Ref<boolean>,

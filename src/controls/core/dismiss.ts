@@ -25,9 +25,13 @@ export interface DismissTarget {
 
 export interface DismissOptions {
   /**
-   * The popover takes Escape before anything under it: the key is read in the capture phase and
-   * marked as used (`preventDefault`), so a handler that reads `defaultPrevented` can skip the same
-   * press. False reads it after the page's own handlers and leaves it unmarked.
+   * The popover takes Escape before the page under it: the key is marked as used
+   * (`preventDefault`), so a page handler that reads `defaultPrevented` can skip the same press.
+   * An Escape pressed outside the root is read in the window's capture phase. One pressed inside
+   * it goes first to what the popover holds, and is read as it leaves the root: a field that uses
+   * it (to put back a value typed and not given) keeps the popover open, and the next Escape
+   * closes it. False reads Escape after the page's own handlers and leaves it unmarked; an Escape
+   * from inside the root that something has used by then keeps the popover open.
    * Default true.
    */
   first?: boolean
@@ -40,12 +44,38 @@ export interface DismissOptions {
 
 export function bindDismiss(win: Window, target: DismissTarget, options: DismissOptions = {}): () => void {
   const { first = true, keepComposition = true } = options
-  const onKey = (e: KeyboardEvent): void => {
-    if (e.key !== 'Escape' || !target.isOpen()) return
-    if (keepComposition && e.isComposing) return
+  const take = (e: KeyboardEvent): void => {
     if (first) e.preventDefault()
     target.close()
     target.trigger()?.focus()
+  }
+  /* An Escape from inside the root, waiting to leave it; the root it waits at is where it is read. */
+  let held: { e: KeyboardEvent; root: Element } | null = null
+  const release = (): void => {
+    held?.root.removeEventListener('keydown', onLeave)
+    held = null
+  }
+  const onLeave = (e: Event): void => {
+    if (held === null || e !== held.e) return
+    const key = held.e
+    release()
+    if (!key.defaultPrevented && target.isOpen()) take(key)
+  }
+  const onKey = (e: KeyboardEvent): void => {
+    if (e.key !== 'Escape' || !target.isOpen()) return
+    if (keepComposition && e.isComposing) return
+    const root = target.root()
+    if (root && e.target instanceof Node && root.contains(e.target)) {
+      if (!first) {
+        if (!e.defaultPrevented) take(e)
+        return
+      }
+      release()
+      held = { e, root }
+      root.addEventListener('keydown', onLeave)
+      return
+    }
+    take(e)
   }
   const onDown = (e: PointerEvent): void => {
     if (!target.isOpen()) return
@@ -56,6 +86,7 @@ export function bindDismiss(win: Window, target: DismissTarget, options: Dismiss
   win.addEventListener('keydown', onKey, first)
   win.addEventListener('pointerdown', onDown, true)
   return () => {
+    release()
     win.removeEventListener('keydown', onKey, first)
     win.removeEventListener('pointerdown', onDown, true)
   }

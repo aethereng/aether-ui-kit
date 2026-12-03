@@ -10,9 +10,13 @@ export interface DismissTarget {
 }
 export interface DismissOptions {
     /**
-     * The popover takes Escape before anything under it: the key is read in the capture phase and
-     * marked as used (`preventDefault`), so a handler that reads `defaultPrevented` can skip the same
-     * press. False reads it after the page's own handlers and leaves it unmarked.
+     * The popover takes Escape before the page under it: the key is marked as used
+     * (`preventDefault`), so a page handler that reads `defaultPrevented` can skip the same press.
+     * An Escape pressed outside the root is read in the window's capture phase. One pressed inside
+     * it goes first to what the popover holds, and is read as it leaves the root: a field that uses
+     * it (to put back a value typed and not given) keeps the popover open, and the next Escape
+     * closes it. False reads Escape after the page's own handlers and leaves it unmarked; an Escape
+     * from inside the root that something has used by then keeps the popover open.
      * Default true.
      */
     first?: boolean;

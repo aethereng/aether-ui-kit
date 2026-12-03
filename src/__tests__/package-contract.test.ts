@@ -215,9 +215,108 @@ describe('components that set their own dimensions state their own box model', (
     }
   })
 
-  it('the shared text-input rule excludes the checkbox', () => {
-    // if this selector ever swallows [type=checkbox] again, the switch inherits padding
-    expect(shared.includes("input:not([type='checkbox'])")).toBe(true)
+  /* A rule in this sheet that sizes text inputs must not size the switch or the checkbox: the
+   * switch's knob is tuned to a 38x22 track, and a padding, a floor or a font size from a text
+   * rule stretches the track without the knob. Asked of the browser's own selector matching, on
+   * the parts as the kit renders them, alone and in the form and table that hold them, rather
+   * than of a selector's text: a narrowed rule passes and a widened one fails, whatever it says. */
+  const SIZES = /^(padding(-.+)?|min-height|min-block-size|font-size|font)$/
+  const STATES = /:(hover|focus-visible|focus-within|focus|active)\b/g
+
+  function sizingRules(css: string): { selector: string; props: string[] }[] {
+    const style = document.createElement('style')
+    style.textContent = css
+    document.head.append(style)
+    const out: { selector: string; props: string[] }[] = []
+    const walk = (rules: CSSRuleList) => {
+      for (const r of Array.from(rules)) {
+        if (r instanceof CSSStyleRule) {
+          const props = Array.from(r.style).filter((p) => SIZES.test(p))
+          if (props.length) out.push({ selector: r.selectorText, props })
+        } else if ('cssRules' in r) walk((r as CSSGroupingRule).cssRules)
+      }
+    }
+    walk(style.sheet!.cssRules)
+    style.remove()
+    return out
+  }
+
+  /** A selector list split at its own commas, never at one inside :is(), :not() or :has(). */
+  function topLevel(list: string): string[] {
+    const parts: string[] = []
+    let depth = 0
+    let from = 0
+    for (let i = 0; i < list.length; i++) {
+      if (list[i] === '(') depth++
+      else if (list[i] === ')') depth--
+      else if (list[i] === ',' && depth === 0) {
+        parts.push(list.slice(from, i))
+        from = i + 1
+      }
+    }
+    return [...parts, list.slice(from)]
+  }
+
+  /** Each sizing selector that reaches one of the elements; a selector this DOM cannot read fails. */
+  function reaching(css: string, elements: Element[]): string[] {
+    const hits: string[] = []
+    for (const { selector } of sizingRules(css)) {
+      for (const one of topLevel(selector)) {
+        // a pressed or focused switch is the same box: read the rule as if the state held
+        const plain = one.replace(STATES, '').replace(/::?[-\w]+(\([^)]*\))?$/, '').trim() || '*'
+        if (elements.some((el) => el.matches(plain))) hits.push(one.trim())
+      }
+    }
+    return hits
+  }
+
+  async function renderedParts() {
+    const { mount } = await import('@vue/test-utils')
+    const Switch = (await import('../controls/vue/Switch.vue')).default
+    const Checkbox = (await import('../controls/vue/Checkbox.vue')).default
+    const PropertyEditor = (await import('../property-editor/vue/PropertyEditor.vue')).default
+    const RecordTable = (await import('../records/vue/RecordTable.vue')).default
+    const { PARTS, UNITS, row } = await import('../records/core/__tests__/toy')
+    const mounted = [
+      mount(Switch, { props: { modelValue: false }, attachTo: document.body }),
+      mount(Checkbox, { props: { modelValue: false, label: 'Tick' }, attachTo: document.body }),
+      mount(PropertyEditor, {
+        props: { fields: [{ key: 'on', type: 'boolean', label: 'On' }], modelValue: { on: true } },
+        attachTo: document.body,
+      }),
+      mount(RecordTable, {
+        props: { kind: PARTS, rows: [row('p1', { size: 0.01 })], units: UNITS, run: () => null, optionsOf: () => [] },
+        attachTo: document.body,
+      }),
+    ]
+    const elements = Array.from(document.querySelectorAll('.aether-switch, .aether-checkbox'))
+    return { elements, unmount: () => mounted.forEach((w) => w.unmount()) }
+  }
+
+  it('no shared rule that sizes inputs reaches the switch or the checkbox', async () => {
+    const { elements, unmount } = await renderedParts()
+    try {
+      const kinds = elements.map((e) => e.className.split(' ')[0])
+      // the switch alone and in the form; the checkbox alone and in the table (row tick, head tick)
+      expect(kinds.filter((k) => k === 'aether-switch').length).toBeGreaterThanOrEqual(2)
+      expect(kinds.filter((k) => k === 'aether-checkbox').length).toBeGreaterThanOrEqual(3)
+      expect(sizingRules(shared).length, 'no sizing rule read: the sheet did not parse').toBeGreaterThan(10)
+      expect(reaching(shared, elements)).toEqual([])
+    } finally {
+      unmount()
+    }
+  })
+
+  it('a sizing rule on a bare input would be caught', async () => {
+    const { elements, unmount } = await renderedParts()
+    try {
+      expect(reaching(`${shared}\ninput { padding: 4px 8px; }`, elements)).toEqual(['input'])
+      expect(reaching(`${shared}\n.aether-property-editor__field input:focus { min-height: 44px; }`, elements)).toEqual([
+        '.aether-property-editor__field input:focus',
+      ])
+    } finally {
+      unmount()
+    }
   })
 })
 

@@ -14,7 +14,7 @@ const chipOptions: ChipOption[] = [
   /* `muted` dims an option without disabling it: a filter whose count is zero but which should
      still be visible and clickable. Contrast with `disabled` below. */
   { value: 'link', label: 'Links', count: 0, muted: true },
-  { value: 'lane', label: 'Colour-accented', count: 4, color: 'var(--aether-warm)' },
+  { value: 'urgent', label: 'Urgent', count: 4, color: 'var(--aether-warm)' },
   /* `swatch` takes a raw CSS declaration list rather than a colour, so a chip can carry the same
      encoding as the thing it filters; this is what lets a set of chips replace a legend
      instead of sitting beside one. */
@@ -66,17 +66,17 @@ function toggleRow(v: string) {
 
 <template>
   <div class="g-ex">
-    <span class="g-variant">default (pill): multi-select via a Set</span>
+    <span class="g-variant">pill: several on at once, in a Set</span>
     <Chip :options="chipOptions" :model-value="active" aria-label="Filter by kind" @toggle="toggle" />
   </div>
 
   <div class="g-ex">
-    <span class="g-variant">a single value instead of a Set: one active chip</span>
+    <span class="g-variant">one value: one on at a time</span>
     <Chip :options="singleOptions" :model-value="single" aria-label="Scope" @toggle="single = $event" />
   </div>
 
   <div class="g-ex" style="min-width: 210px">
-    <span class="g-variant">variant="row" (the sidebar form)</span>
+    <span class="g-variant">row: the sidebar form</span>
     <Chip variant="row" :options="rowOptions" :model-value="rows" aria-label="Status" @toggle="toggleRow" />
   </div>
 

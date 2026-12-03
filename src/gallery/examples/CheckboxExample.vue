@@ -31,6 +31,7 @@ const locked = ref(true)
     </div>
 
     <!-- Off, on and partly on. `label` names a key with no words beside it. -->
+    <span class="g-variant">no words: off, on, partly on</span>
     <div class="g-ex-row">
       <Checkbox :model-value="false" label="Off" />
       <Checkbox :model-value="true" label="On" />

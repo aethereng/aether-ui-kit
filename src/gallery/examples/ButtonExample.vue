@@ -9,7 +9,7 @@ import Button from '@aether/ui-kit/controls/button'
 import { mdiContentSave, mdiDelete } from '@mdi/js'
 
 const clicks = ref(0)
-const panelOn = ref(false)
+const barOpen = ref(false)
 const listOpen = ref(false)
 const picked = ref('')
 
@@ -29,7 +29,7 @@ const chips = [
 
 <template>
   <div class="g-ex g-ex--tile-wide" data-g-button-tones>
-    <span class="g-variant">tone: none (neutral), primary (the main action), warning, danger (destructive); then disabled</span>
+    <span class="g-variant">tone, then disabled</span>
     <div class="g-ex-row">
       <Button v-for="t in TONES" :key="t ?? 'none'" :label="t ?? 'neutral'" :tone="t" @click="clicks++" />
     </div>
@@ -39,7 +39,7 @@ const chips = [
   </div>
 
   <div class="g-ex g-ex--tile-wide" data-g-button-counts>
-    <span class="g-variant">count: a chip row; each selects what it counts, on while it is picked; a zero is drawn, and disabled</span>
+    <span class="g-variant">count: chips that select what they count</span>
     <div class="g-ex-row">
       <Button
         v-for="c in chips"
@@ -52,20 +52,10 @@ const chips = [
         @click="picked = picked === c.key ? '' : c.key"
       />
     </div>
-    <span class="g-variant">a count in each tone: at rest, on, and disabled</span>
-    <div class="g-ex-row">
-      <Button v-for="t in TONES" :key="t ?? 'none'" :label="t ?? 'neutral'" :count="3" :tone="t" @click="clicks++" />
-    </div>
-    <div class="g-ex-row">
-      <Button v-for="t in TONES" :key="t ?? 'none'" :label="t ?? 'neutral'" :count="3" :tone="t" on @click="clicks++" />
-    </div>
-    <div class="g-ex-row">
-      <Button v-for="t in TONES" :key="t ?? 'none'" :label="t ?? 'neutral'" :count="3" :tone="t" disabled />
-    </div>
   </div>
 
   <div class="g-ex g-ex--tile-wide" data-g-button-openers>
-    <span class="g-variant">an opener at a chip row's end, in each tone, and disabled: aria-expanded is the caller's</span>
+    <span class="g-variant">on: an opener, while what it opens is open</span>
     <div class="g-ex-row">
       <Button
         v-for="t in TONES"
@@ -81,20 +71,7 @@ const chips = [
   </div>
 
   <div class="g-ex g-ex--tile">
-    <!-- #icon is a SLOT, not an `icon` prop: a prop would imply an icon vocabulary, and zero
-         runtime dependencies is load-bearing for this kit. Bring your own SVG. -->
-    <span class="g-variant">#icon slot, with a label: a hand-written SVG</span>
-    <Button label="Fit view" @click="clicks++">
-      <template #icon>
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
-          <path d="M2 6V2h4M14 10v4h-4M14 6V2h-4M2 10v4h4" />
-        </svg>
-      </template>
-    </Button>
-  </div>
-
-  <div class="g-ex g-ex--tile">
-    <span class="g-variant">#trailing: an affordance after the label, not a second icon</span>
+    <span class="g-variant">#trailing: a caret after the label</span>
     <Button label="Sort" @click="clicks++">
       <template #trailing>
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
@@ -104,15 +81,9 @@ const chips = [
     </Button>
   </div>
 
-  <div class="g-ex g-ex--tile">
-    <span class="g-variant">on, as an opener: aria-expanded is the caller's</span>
-    <Button label="Diagram" :on="panelOn" :aria-expanded="panelOn" aria-controls="g-button-panel" @click="panelOn = !panelOn" />
-    <code id="g-button-panel" class="g-ex-state">{{ panelOn ? 'panel open' : 'panel closed' }}</code>
-  </div>
-
   <div class="g-ex g-ex--tile-wide">
-    <span class="g-variant">block, with rich content: a summary bar, the label as its name</span>
-    <Button label="Stress, von Mises, up to 120 MPa" block :aria-expanded="panelOn" @click="panelOn = !panelOn">
+    <span class="g-variant">block: a summary bar of rich content</span>
+    <Button label="Stress, von Mises, up to 120 MPa" block :aria-expanded="barOpen" @click="barOpen = !barOpen">
       <strong>Stress</strong>
       <span class="g-ramp" aria-hidden="true"></span>
       <span>up to 120 MPa</span>
@@ -124,14 +95,23 @@ const chips = [
     </Button>
   </div>
 
-  <!-- Two tiles wide: the two buttons below are a .g-ex-row and must stay side by side, which a
+  <!-- Two tiles wide: the buttons below are a .g-ex-row and must stay side by side, which a
        single-column tile is too narrow to allow. -->
   <div class="g-ex g-ex--tile-wide">
-    <!-- The same slot, fed from @mdi/js. mdi paths are drawn on a 24x24 grid, so the viewBox is
-         "0 0 24 24" and `fill="currentColor"` makes the glyph inherit the button's colour -- every
-         tone included, without the icon knowing which it is in. -->
-    <span class="g-variant">#icon slot, fed from @mdi/js: path strings, tree-shaken, no font</span>
+    <!-- #icon is a SLOT, not an `icon` prop: a prop would imply an icon vocabulary, and zero
+         runtime dependencies is load-bearing for this kit. Bring your own SVG: drawn by hand, as
+         on Fit view, or a path from @mdi/js, as on Save and Delete. mdi paths are drawn on a 24x24
+         grid, so the viewBox is "0 0 24 24", and `fill="currentColor"` makes the glyph take the
+         button's colour in every tone. -->
+    <span class="g-variant">#icon: an SVG of your own, or a path from @mdi/js</span>
     <div class="g-ex-row">
+      <Button label="Fit view" @click="clicks++">
+        <template #icon>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M2 6V2h4M14 10v4h-4M14 6V2h-4M2 10v4h4" />
+          </svg>
+        </template>
+      </Button>
       <Button label="Save" tone="primary" @click="clicks++">
         <template #icon>
           <svg viewBox="0 0 24 24" fill="currentColor"><path :d="mdiContentSave" /></svg>
@@ -148,7 +128,7 @@ const chips = [
   <div class="g-ex g-ex--tile">
     <!-- labelHidden keeps `label` as the ACCESSIBLE NAME via aria-label, so an icon-only button
          is never unlabelled to a screen reader. -->
-    <span class="g-variant">labelHidden: icon only, still named for screen readers</span>
+    <span class="g-variant">labelHidden: icon only, still named</span>
     <Button label="Zoom to selection" label-hidden title="Zoom to selection" @click="clicks++">
       <template #icon>
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">

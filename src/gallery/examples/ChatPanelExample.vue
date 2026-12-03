@@ -43,14 +43,14 @@ const index: Record<string, RefChipData> = {
     unit: 'm',
     source: { kind: 'run', id: 'r1', hash: '3b1f2c9d4e5a6b7c' },
     path: 'result.max',
-    provenance: 'Example provenance line.',
+    provenance: 'Largest deflection over every load case.',
   },
   'r1:result.mean': {
     value: '0.0041',
     unit: 'm',
     source: { kind: 'run', id: 'r1', hash: '3b1f2c9d4e5a6b7c' },
     path: 'result.mean',
-    provenance: 'Example provenance line.',
+    provenance: 'Mean deflection over every load case.',
     reduced: true,
   },
 }
@@ -70,12 +70,12 @@ type Entry = ChatMessage | Notice
 
 const richCompose = ref('')
 const richMessages = ref<Entry[]>([
-  { role: 'you', text: 'Example request: compare the two results.' },
+  { role: 'you', text: 'Compare the largest and the mean deflection.' },
   replyText(
     'The **maximum** is {{r1:result.max}} and the mean is {{r1:result.mean}}, and {{r9:result.missing}} ' +
       'has no answer. A rough figure of 12 units has no source.',
   ),
-  { kind: 'notice', title: 'Example notice', body: 'Drawn by the page through the entry slot.' },
+  { kind: 'notice', title: 'Model changed.', body: 'This line is the page’s own, drawn through the entry slot.' },
 ])
 const opened = ref('none yet')
 
@@ -115,11 +115,7 @@ onBeforeUnmount(() => clearInterval(timer))
 </script>
 
 <template>
-  <p class="g-hint">
-    Type a line, hit Queue, then Send; the count on the button clears and a system note lands in
-    the log. Apply reply hands back a canned response, the way a real host would after importing a
-    reply file.
-  </p>
+  <p class="g-hint">Type a line, press Queue, then Send. Apply reply adds a canned reply.</p>
 
   <div class="g-chat">
     <ChatPanel
@@ -141,9 +137,9 @@ onBeforeUnmount(() => clearInterval(timer))
   </code>
 
   <p class="g-hint">
-    <code>rich</code> reads a reply as markdown with reference chips and marked numerals. This page adds
-    the rest: a notice of its own through <code>#entry</code>, a line through <code>#above-compose</code>
-    while the reply streams, and Send and Stop through <code>#actions</code>.
+    With <code>rich</code>, a reply is markdown with reference chips and marked numerals, and Send
+    streams one. The page adds a notice through <code>#entry</code>, a busy line through
+    <code>#above-compose</code>, and Send and Stop through <code>#actions</code>.
   </p>
 
   <div class="g-chat g-chat--rich">

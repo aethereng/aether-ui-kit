@@ -11,14 +11,16 @@ const data: RefChipData = {
   unit: 'm',
   source: { kind: 'run', id: 'r1', hash: '3b1f2c9d4e5a6b7c' },
   path: 'result.max',
-  provenance: 'Example provenance line.',
+  provenance: 'Largest deflection over every load case.',
 }
 const opened = ref('none yet')
 </script>
 
 <template>
   <div class="g-ex">
+    <span class="g-variant">resolved</span>
     <ChatRefChip reference="r1:result.max" :data="data" @open="opened = $event" />
+    <span class="g-variant">not resolved: data is null</span>
     <ChatRefChip reference="r9:result.missing" :data="null" @open="opened = $event" />
   </div>
 

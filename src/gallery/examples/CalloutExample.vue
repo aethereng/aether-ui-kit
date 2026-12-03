@@ -25,15 +25,15 @@ const checks: { verdict: Verdict; title: string; note: string }[] = [
   },
   {
     verdict: 'fail',
-    title: 'Code family mismatch',
-    note: 'An EC3 check was evaluated on US forces. No verdict is returned rather than a wrong one.',
+    title: 'Bolt shear',
+    note: 'Utilisation 1.14. Over the limit.',
   },
 ]
 </script>
 
 <template>
   <div class="g-ex g-ex--full g-callout-rows">
-    <Callout>The four tones, at rest. This one is <code>info</code> (the default and the quiet one).</Callout>
+    <Callout>No title, and the default tone, <code>info</code>.</Callout>
 
     <!-- Domain -> tone, resolved by the caller. -->
     <Callout v-for="c in checks" :key="c.title" :tone="toneOf[c.verdict]" :title="c.title">
@@ -42,12 +42,9 @@ const checks: { verdict: Verdict; title: string; note: string }[] = [
 
     <!-- The reason this is not a Toast. It stays, it prints, and it holds a paragraph rather than a
          line of text. -->
-    <Callout tone="warning" title="Withheld from published coverage">
-      <p>
-        Composite checks are built and exercised, and are not part of what this release claims. A
-        check that has not been benchmarked is a check the firm does not claim.
-      </p>
-      <p>The registry is the ceiling; this note is the reason for it.</p>
+    <Callout tone="warning" title="Wind cases left out">
+      <p>The wind cases were not run, so the utilisations above cover gravity only.</p>
+      <p>Run them before this report is issued.</p>
     </Callout>
   </div>
 </template>
@@ -57,7 +54,11 @@ const checks: { verdict: Verdict; title: string; note: string }[] = [
 .g-callout-rows {
   align-items: stretch;
 }
+/* A paragraph inside a callout keeps the callout's own size: the gallery's rule for a bare <p> in a
+   demo is smaller, and drew the two-paragraph callout in smaller type than the others. */
 .g-callout-rows :deep(p) {
   margin: 0 0 8px;
+  font-size: inherit;
+  line-height: inherit;
 }
 </style>

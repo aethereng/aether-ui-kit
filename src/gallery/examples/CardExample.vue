@@ -2,8 +2,6 @@
 /* THIS FILE IS THE EXAMPLE: rendered as the demo and sliced for the Template/Script tabs. */
 import Card from '@aether/ui-kit/controls/card'
 import Badge from '@aether/ui-kit/controls/badge'
-
-const channels = 12
 </script>
 
 <template>
@@ -17,6 +15,8 @@ const channels = 12
       </div>
     </Card>
 
+    <!-- Static, deliberately: a clickable card differs in INTERACTION, not only in shape, and
+         would bring click, disabled, selected and a keyboard contract in behind it. -->
     <Card>
       <div class="g-card-cap">Run 214</div>
       <div class="g-card-row">
@@ -24,13 +24,6 @@ const channels = 12
         <Badge tone="warning">6 to review</Badge>
         <Badge tone="danger">1 failed</Badge>
       </div>
-    </Card>
-
-    <!-- Static, deliberately: a clickable card differs in INTERACTION, not only in shape, and
-         would bring click, disabled, selected and a keyboard contract in behind it. -->
-    <Card>
-      <div class="g-card-cap">Acquisition</div>
-      <div>{{ channels }} channels · 10 Hz · 4 h 12 m elapsed</div>
     </Card>
   </div>
 </template>

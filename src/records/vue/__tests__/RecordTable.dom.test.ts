@@ -7,6 +7,7 @@ import RecordTable from '../RecordTable.vue'
 import { tableColumns, type CellRefusal, type KindDecl, type Row, type RowValue, type TableColumn } from '../../core'
 import { FIXINGS, PARTS, SHELVES, STOCKS, UNITS, row } from '../../core/__tests__/toy'
 import type { Json } from '../../../verbs'
+import { declared, stylesOf } from '../../../__tests__/sfcRules'
 
 type Run = (field: string, values: readonly RowValue[]) => CellRefusal | null
 const parts = (): Row[] => [
@@ -764,5 +765,26 @@ describe('the row open', () => {
     expect([w.find('[data-table-row="p3"]').attributes('aria-current'), w.find('[data-table-row="p2"]').attributes('aria-current')]).toEqual(['true', undefined])
     expect(w.find('[data-table-row="p3"]').classes()).toContain('aether-record-table__row--open')
     expect(into.mock.contexts.map((el) => (el as HTMLElement).dataset.tableRow)).toEqual(['p3'])
+  })
+})
+
+describe('RecordTable: the rules jsdom does not apply', () => {
+  const sheet = stylesOf('records/vue/RecordTable.vue')
+
+  it('sets every body cell, and the part inside it, on the middle of its row', () => {
+    expect(declared(sheet, '.aether-record-table__table td')['vertical-align']).toBe('middle')
+    expect(declared(sheet, '.aether-record-table__table th')['vertical-align']).toBe('middle')
+    expect(declared(sheet, '.aether-record-table__table tbody td > *')['vertical-align']).toBe('middle')
+    expect(declared(sheet, '.aether-record-table__table tbody th > *')['vertical-align']).toBe('middle')
+  })
+
+  it('sets the head on its last line, above the rows', () => {
+    expect(declared(sheet, '.aether-record-table__table thead th')['vertical-align']).toBe('bottom')
+  })
+
+  it("puts a refusal's words beside the refused box, on the row's line", () => {
+    const words = declared(sheet, '.aether-record-table__issue')
+    expect(words.display).toBe('inline-block')
+    expect(words['margin-top']).toBe('0px')
   })
 })

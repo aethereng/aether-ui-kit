@@ -401,7 +401,14 @@ watch(() => props.openId, bringIn)
   padding: 3px 6px;
   border-bottom: 1px solid color-mix(in srgb, var(--aether-ink) 8%, transparent);
   text-align: left;
-  vertical-align: top;
+  /* A row's cells hold boxes of different heights (a field, a list, a switch, a tick, an id), and each
+     sits on the middle of the row. The parts inside are inline, so they are set on the middle of their
+     line too; left at the baseline, a tick or a switch, which holds no text, stands a few pixels high. */
+  vertical-align: middle;
+}
+.aether-record-table__table tbody td > *,
+.aether-record-table__table tbody th > * {
+  vertical-align: middle;
 }
 .aether-record-table__table thead th {
   position: sticky;
@@ -469,8 +476,12 @@ watch(() => props.openId, bringIn)
 .aether-record-table__cell--refused .aether-record-table__input {
   border-color: var(--aether-tone-danger);
 }
+/* A refusal's words stand beside the refused box, on the row's line. Under the box they made the row
+   taller, and a row whose cells sit on its middle then set every other cell half their height below
+   the box they belong with. */
 .aether-record-table__issue {
-  margin: 2px 0 0;
+  display: inline-block;
+  margin: 0 0 0 8px;
   max-width: 22em;
   white-space: normal;
   color: var(--aether-tone-danger);
@@ -480,7 +491,6 @@ watch(() => props.openId, bringIn)
   display: inline-block;
   overflow: hidden;
   text-overflow: ellipsis;
-  vertical-align: bottom;
 }
 .aether-record-table__unit {
   color: var(--aether-cool);

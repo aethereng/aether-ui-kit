@@ -467,7 +467,8 @@ The gallery is also the kit's own proof. It is a **host app**: it defines the `-
 npm test -- vitest src/__tests__/contrast.test.ts   # named test files, stopped at 10 minutes
 npm run test:full    # every test, no time limit: before a release tag
 npm run type-check   # vue-tsc
-npm run lint
+npm run lint:check   # eslint, reports only
+npm run lint         # eslint --fix: rewrites the files it can fix
 npm run build        # type-check + build the gallery
 ```
 

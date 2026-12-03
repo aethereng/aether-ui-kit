@@ -255,13 +255,7 @@ describe('the gallery only offers imports that are real', () => {
      subpath the exports map actually declares; so a typo or a new multi-component section cannot
      put an unusable line behind that button again. */
   const declared = new Set(Object.keys(pkg.exports as Record<string, unknown>))
-  const lines = COMPONENTS.flatMap((c) =>
-    (c.imports ?? [{ name: c.name, subpath: c.subpath }]).map((i) => ({
-      id: c.id,
-      line: `import ${i.name} from '${i.subpath}'`,
-      subpath: i.subpath,
-    })),
-  )
+  const lines = COMPONENTS.map((c) => ({ id: c.id, line: `import ${c.name} from '${c.subpath}'`, subpath: c.subpath }))
 
   it('finds import lines to check', () => {
     expect(lines.length).toBeGreaterThan(15)

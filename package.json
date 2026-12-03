@@ -208,6 +208,7 @@
     "test:unit": "node scripts/scoped-test.mjs vitest",
     "test:full": "node scripts/scoped-test.mjs --milestone",
     "lint": "eslint . --fix",
+    "lint:check": "eslint .",
     "format": "prettier --write src/",
     "check:exports": "node scripts/check-exports.mjs",
     "tag:check": "node scripts/check-tag-version.mjs"

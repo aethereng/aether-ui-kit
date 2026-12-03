@@ -77,7 +77,7 @@ function onChange(e: Event) {
   box-sizing: border-box;
   width: 100%;
   font: inherit;
-  font-size: 13.5px;
+  font-size: var(--aether-field-font-size);
   color: var(--aether-ink);
   background: var(--aether-surface);
   border: 1px solid var(--aether-line-strong);

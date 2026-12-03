@@ -196,7 +196,7 @@ function onEscape(e: KeyboardEvent) {
   min-width: 0;
   width: auto;
   font: inherit;
-  font-size: 13.5px;
+  font-size: var(--aether-field-font-size);
   color: var(--aether-ink);
   border: 0;
   background: transparent;

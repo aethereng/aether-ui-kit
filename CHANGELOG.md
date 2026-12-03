@@ -98,6 +98,9 @@ name is kept as an alias.
   NumberField or DateField kept its mouse height on touch; a NumberField or DateField in a PropertyEditor drew 56 to 60px.
 - RecordField's buttons, and a flag row beside a field, follow the token too: 32px with a mouse, 44px on touch.
 - Select sets the chosen option's words on the middle of its box.
+- Under a coarse pointer the text in every one of those fields is 16px, from the token `--aether-field-font-size` (13.5px with
+  a mouse). A Select, and a NumberField or DateField outside a PropertyEditor, kept 13.5px on touch, which made iOS zoom the
+  page when one took focus.
 
 ### Removed
 

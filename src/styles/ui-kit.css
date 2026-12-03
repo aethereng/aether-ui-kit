@@ -125,6 +125,8 @@
      becomes --aether-touch (the block at the end of this file), so a host sets the mouse figure
      here and the touch figure there. */
   --aether-field-height: 32px;
+  /* The text in those fields; 16px under a coarse pointer (the same block). */
+  --aether-field-font-size: 13.5px;
   /* NOTE: there is deliberately no --aether-color-scheme token. `color-scheme` decides how the
      native widgets the kit cannot draw -- the date picker popup, spinner arrows, in-field
      scrollbars -- are rendered, and it is an INHERITED property, so a host that declares it on
@@ -1135,9 +1137,11 @@
    does not.
 */
 @media (pointer: coarse) {
-  /* Every one-line field is the full touch floor tall, from the one value they all read. */
+  /* Every one-line field is the full touch floor tall, from the one value they all read, and its
+     text is 16px, below which iOS zooms the page on focus. */
   :root {
     --aether-field-height: var(--aether-touch);
+    --aether-field-font-size: 16px;
   }
 
   /* This rule sets the touch target for .aether-button, which is also every ChatPanel compose
@@ -1188,14 +1192,11 @@
     align-items: center;
   }
 
-  /* 16px is the iOS zoom threshold, exactly. Two things to keep in mind if this is edited:
-     `:not([type='checkbox'])` protects the switch below, and the FIRST selector is the only
-     one that reaches PropertyEditor's readonly reference/placement inputs: those <input>
-     elements carry no `type` attribute at all, so an `input[type='text']` selector does not
-     match them. Keep both. */
-  .aether-property-editor__field input:not([type='checkbox']),
-  .aether-property-editor__field textarea,
-  .aether-property-editor__field select,
+  /* 16px is the iOS zoom threshold, exactly. The kit's fields take it from
+     --aether-field-font-size above: a rule here loses to a part's own scoped rule, and this one
+     left Select and the number box at 13.5px. What is left is what draws its own text: the
+     form's read-only reference and placement inputs, the search box and the chat's compose box. */
+  .aether-property-editor__field > input[readonly],
   .aether-search input,
   .aether-chat__compose textarea {
     font-size: 16px;

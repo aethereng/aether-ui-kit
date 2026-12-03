@@ -131,7 +131,7 @@ function onBlur(e: FocusEvent) {
   box-sizing: border-box;
   width: 100%;
   font: inherit;
-  font-size: 13.5px;
+  font-size: var(--aether-field-font-size);
   /* `font: inherit` resets line-height along with everything else, and nothing below sets it
      back; so it falls through to the font's own "normal", whatever that resolves to. Most
      fonts distribute that leading unevenly above vs. below the glyphs, which is invisible on a

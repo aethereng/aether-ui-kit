@@ -43,11 +43,11 @@ function value(text: string, prop: string): string | undefined {
 }
 
 /* The box each field part draws, in its own sheet. */
-const PARTS: Record<string, { file: string; box: string; vertical: string }> = {
-  TextField: { file: 'controls/vue/TextField.vue', box: 'input.aether-textfield', vertical: 'padding-block' },
-  Select: { file: 'controls/vue/Select.vue', box: '.aether-select', vertical: 'padding' },
-  NumberField: { file: 'controls/vue/NumberField.vue', box: '.aether-numberfield', vertical: 'padding' },
-  DateField: { file: 'controls/vue/DateField.vue', box: '.aether-datefield', vertical: 'padding' },
+const PARTS: Record<string, { file: string; box: string; vertical: string; text: string }> = {
+  TextField: { file: 'controls/vue/TextField.vue', box: 'input.aether-textfield', vertical: 'padding-block', text: '.aether-textfield' },
+  Select: { file: 'controls/vue/Select.vue', box: '.aether-select', vertical: 'padding', text: '.aether-select' },
+  NumberField: { file: 'controls/vue/NumberField.vue', box: '.aether-numberfield', vertical: 'padding', text: ".aether-numberfield input[type='number']" },
+  DateField: { file: 'controls/vue/DateField.vue', box: '.aether-datefield', vertical: 'padding', text: '.aether-datefield__input' },
 }
 
 describe('one-line fields: one height, from one value', () => {
@@ -77,6 +77,17 @@ describe('one-line fields: one height, from one value', () => {
       const text = ruleText(stylesOf(part.file), part.box)
       expect(value(text, 'min-height')).toBe(TOKEN)
       expect(parseFloat(value(text, part.vertical)?.split(/\s+/)[0] ?? 'NaN')).toBe(0)
+    })
+  }
+
+  it('sets the fields’ text to 13.5px for a mouse and 16px under a coarse pointer, where iOS zooms below it', () => {
+    expect(value(ruleText(kitSheet(), ':root'), '--aether-field-font-size')).toBe('13.5px')
+    expect(value(ruleText(kitSheet(), ':root', '(pointer: coarse)'), '--aether-field-font-size')).toBe('16px')
+  })
+
+  for (const [name, part] of Object.entries(PARTS)) {
+    it(`${name} writes its text at the token`, () => {
+      expect(value(ruleText(stylesOf(part.file), part.text), 'font-size')).toBe('var(--aether-field-font-size)')
     })
   }
 

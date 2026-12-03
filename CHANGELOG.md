@@ -119,6 +119,9 @@ name is kept as an alias.
   the finger; the fields and Select show focus or open.
 - Switch and SearchField's clear button now set `color` to `--aether-surface`, the colour of the knob and of the cross they
   draw, which the pressed tint is drawn in.
+- The same parts, and Checkbox, take `user-select: none` and `-webkit-touch-callout: none`, so a long press on one neither
+  selects its words nor opens the browser's callout. Fields, tables, chat messages and running text stay selectable, and so does
+  RecordTable's id that opens a record, which names the record too and can be selected to copy.
 
 ### Hover
 

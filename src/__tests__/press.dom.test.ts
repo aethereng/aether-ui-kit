@@ -225,3 +225,68 @@ describe('a hover look', () => {
     ])
   })
 })
+
+/* A long press on a part a finger presses selects nothing and opens no callout; what holds words to
+ * read or copy stays selectable, and so does RecordTable's id, which names a record as well as
+ * opening it. */
+describe('a long press', () => {
+  const unselectable = () =>
+    styleRules().filter((r) => r.style.getPropertyValue('user-select') === 'none')
+
+  it('is one rule, which also stops the callout', () => {
+    expect(unselectable()).toHaveLength(1)
+    // jsdom's CSSOM drops the prefixed callout, so the rule's own text is read for it
+    const code = SHEET.replace(/\/\*[\s\S]*?\*\//g, '')
+    const at = code.indexOf('-webkit-touch-callout: none')
+    expect(code.match(/touch-callout/g)).toHaveLength(1)
+    expect(code.slice(code.lastIndexOf('{', at), at)).toMatch(/user-select: none/)
+  })
+
+  it('selects nothing on the pressable parts, and leaves a field and RecordTable’s id selectable', async () => {
+    const [rule] = unselectable()
+    const off = (el: Element) => el.matches(rule!.selectorText)
+    const opts = [
+      { value: 'a', label: 'A' },
+      { value: 'b', label: 'B' },
+    ]
+    const button = keep(mount(Button, { props: { label: 'Go' }, attachTo: document.body }))
+    const cb = keep(
+      mount(Checkbox, { props: { modelValue: false, label: 'Tick' }, attachTo: document.body }),
+    )
+    const sw = keep(mount(Switch, { props: { modelValue: false }, attachTo: document.body }))
+    const radio = keep(
+      mount(RadioGroup, {
+        props: { options: opts, modelValue: 'a', ariaLabel: 'Kind' },
+        attachTo: document.body,
+      }),
+    )
+    for (const el of [
+      button.element,
+      cb.element,
+      sw.element,
+      ...radio.findAll('button').map((b) => b.element),
+    ]) {
+      expect(off(el), el.outerHTML.slice(0, 80)).toBe(true)
+    }
+    const RecordTable = (await import('../records/vue/RecordTable.vue')).default
+    const { PARTS, UNITS, row } = await import('../records/core/__tests__/toy')
+    const table = keep(
+      mount(RecordTable, {
+        props: {
+          kind: PARTS,
+          rows: [row('p1', { size: 0.01 })],
+          units: UNITS,
+          run: () => null,
+          optionsOf: () => [],
+        },
+        attachTo: document.body,
+      }),
+    )
+    const id = table.find('.aether-record-table__open')
+    expect(id.exists(), 'precondition: the table draws an id that opens its record').toBe(true)
+    expect(off(id.element)).toBe(false)
+    const fields = table.findAll('input:not([type="checkbox"]), select')
+    expect(fields.length, 'precondition: the table draws fields').toBeGreaterThan(0)
+    for (const f of fields) expect(off(f.element)).toBe(false)
+  })
+})

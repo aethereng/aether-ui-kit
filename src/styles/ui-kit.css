@@ -1081,6 +1081,17 @@
   ):active:not(:disabled):not([aria-disabled='true']) {
   background-image: linear-gradient(var(--aether-press), var(--aether-press));
 }
+/* A long press on a part is a slow press, not a request to select its words or open the browser's
+   callout on it. Fields, tables, chat messages and running text stay selectable. RecordTable's id
+   is left out on purpose: it is a record's name as much as a way to open it, and a long press there
+   selects it to copy. */
+:is(button[class*='aether-'], .aether-radiogroup button, .aether-player button, input.aether-switch):not(
+    .aether-record-table__open
+  ) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
 
 /* No component sets an explicit placeholder colour anywhere in the kit, so every one of these
    fell back to the browser's own default -- which does not know about --aether-ink flipping

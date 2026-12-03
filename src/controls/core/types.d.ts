@@ -36,8 +36,10 @@ export interface StepControlProps<I extends string = string> {
     /** The count between the dots and Next, from the step's place (1 for the first) and the number of
      *  steps. Default "n of N". */
     countLabel?: (n: number, total: number) => string;
-    /** The dots' accessible name, as RadioGroup's `ariaLabel`. */
-    ariaLabel?: string;
+    /** The dots' accessible name, given to their radiogroup. Required, as the buttons' words are: the
+     *  kit has no words of its own to fall back on, and a group of radios with no name is read out as
+     *  a list of step names with nothing saying what they choose. */
+    ariaLabel: string;
     disabled?: boolean;
 }
 /** A value in a FigureLine: a number, drawn by the line's `format`; or a number with the text drawn

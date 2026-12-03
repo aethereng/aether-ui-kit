@@ -178,7 +178,8 @@ name is kept as an alias.
 - **StepControl** (`controls/step-control`): steps in order, one at a time. Back, a dot per step, the count and Next, built on
   RadioGroup's dots and on Button. Back is disabled on the first step and Next on the last; a press that disables its own
   button puts the focus on the chosen dot. `countLabel` words the count, "n of N" by default, and it is announced as it
-  changes. It takes no key outside its own focus. In a narrow holder the dots wrap onto further lines. Its types are
+  changes. `ariaLabel` names the dots and is required, as the buttons' words are, so the group is never nameless. It
+  takes no key outside its own focus. In a narrow holder the dots wrap onto further lines. Its types are
   `StepItem` and `StepControlProps` in `controls/core`.
 - **FigureLine** (`controls/figure-line`): a line of words with values in it. `template` names each value in braces where it
   goes ("Peak {t} °C after {s} s") and `values` holds them by name, as a number drawn by `format` or as `{ value, text }`.

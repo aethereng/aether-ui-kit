@@ -100,7 +100,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'backLabel', type: 'string', note: 'the words on Back' },
       { name: 'nextLabel', type: 'string', note: 'the words on Next' },
       { name: 'countLabel', type: '(n: number, total: number) => string?', note: 'the count; default "n of N"' },
-      { name: 'ariaLabel', type: 'string?', note: 'the dots\' accessible name' },
+      { name: 'ariaLabel', type: 'string', note: 'the dots\' accessible name; required, so the group always has one' },
       { name: 'disabled', type: 'boolean?', note: 'Back, the dots and Next' },
     ],
     emits: [{ name: 'update:modelValue', type: '[id: I]', note: 'v-model, and the only event it emits' }],

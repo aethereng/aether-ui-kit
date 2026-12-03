@@ -23,7 +23,6 @@ import type { RadioOption, StepControlProps } from '../core/types'
 
 const props = withDefaults(defineProps<StepControlProps<I>>(), {
   countLabel: (n: number, total: number) => `${n} of ${total}`,
-  ariaLabel: undefined,
   disabled: false,
 })
 

@@ -65,6 +65,14 @@ describe('StepControl is made of RadioGroup’s dots and two Buttons', () => {
     expect(count(w).text()).toBe('2 of 4')
   })
 
+  it('requires the dots’ name, as it requires the buttons’ words, so the group is never nameless', () => {
+    /* Read from the props as Vue compiled them: a prop with a default or an optional type is not
+     * required. RadioGroup's own `ariaLabel` is optional; here nothing else can name the group,
+     * since attributes on StepControl land on its wrapper. */
+    const compiled = (StepControl as { props?: Record<string, { required?: boolean }> }).props ?? {}
+    expect(['ariaLabel', 'backLabel', 'nextLabel'].map((k) => compiled[k]?.required)).toEqual([true, true, true])
+  })
+
   it('draws nothing of its own that its parts draw: no edge, fill, ring or corner in its sheet', () => {
     const sheet = stylesOf('controls/vue/StepControl.vue')
     const drawn = /^(border|background|outline|box-shadow|border-radius)/

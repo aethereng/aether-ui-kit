@@ -95,6 +95,7 @@ const neighbors = computed<Set<string> | null>(() => {
   return s
 })
 
+/* nodeDown fires on the press, so the press that starts a drag also toggles the selection. */
 function onNodeDown(id: string) {
   selected.value = selected.value === id ? null : id
 }
@@ -130,9 +131,9 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
 
 <template>
   <p class="g-hint">
-    Drag a node: its neighbours follow, and it stays where it is dropped. Press one to light its
-    neighbourhood, and again to clear it. Wheel or pinch to zoom, drag the background to pan; hover
-    a node for the card.
+    Press a node to light it and its neighbours, and press it again to clear them. A drag starts
+    with that press, and the node stays where you drop it. Wheel or pinch to zoom, drag the
+    background to pan, and hover a node for its card.
     <button class="g-mini" type="button" @click="rerun()">Re-run layout</button>
     <button class="g-mini" type="button" @click="graph?.zoomOut()">−</button>
     <button class="g-mini" type="button" @click="graph?.zoomIn()">+</button>

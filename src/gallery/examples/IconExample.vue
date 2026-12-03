@@ -8,19 +8,19 @@ import { mdiAlertCircleOutline, mdiContentSave, mdiMagnify } from '@mdi/js'
 
 <template>
   <div class="g-ex g-ex--tile">
-    <span class="g-variant">beside words: 1em, the size of the line, and no label, since the words name it</span>
+    <span class="g-variant">beside words: 1em, no label</span>
     <span class="g-icon-line"><Icon :path="mdiAlertCircleOutline" /> 3 checks to review</span>
   </div>
 
   <div class="g-ex g-ex--tile">
-    <span class="g-variant">in a Button's #icon slot: the button's size and colour</span>
+    <span class="g-variant">in a Button's #icon slot</span>
     <Button label="Save" tone="primary">
       <template #icon><Icon :path="mdiContentSave" /></template>
     </Button>
   </div>
 
   <div class="g-ex g-ex--tile">
-    <span class="g-variant">size: a number is pixels, here 24 and 32</span>
+    <span class="g-variant">size: 24 and 32 px</span>
     <div class="g-ex-row">
       <Icon :path="mdiMagnify" :size="24" />
       <Icon :path="mdiMagnify" :size="32" />
@@ -28,7 +28,7 @@ import { mdiAlertCircleOutline, mdiContentSave, mdiMagnify } from '@mdi/js'
   </div>
 
   <div class="g-ex g-ex--tile">
-    <span class="g-variant">label: an image with a name, where nothing beside it says what it is</span>
+    <span class="g-variant">label: named, with no words beside it</span>
     <Icon :path="mdiAlertCircleOutline" :size="24" label="Needs review" />
   </div>
 </template>

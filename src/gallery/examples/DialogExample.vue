@@ -31,7 +31,7 @@ const out = ref<FieldValues>({ ...values })
          (so nothing an ancestor clips can clip it), a real focus trap, `inert` on the page behind,
          Escape, ::backdrop, and focus returned to whatever opened it. The component adds a scroll
          lock and a backdrop click, which are the two the platform leaves out. -->
-    <Dialog v-model:open="open" title="Section calculator" :dismissible="!locked">
+    <Dialog v-model:open="open" title="Run settings" :dismissible="!locked">
       <PropertyEditor
         label-placement="inside"
         :fields="fields"

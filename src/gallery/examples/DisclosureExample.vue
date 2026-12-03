@@ -19,8 +19,7 @@ const diagnostics = ref(false)
 
 <template>
   <div class="g-ex g-ex--full">
-    <span class="g-variant">label + meta: the meta line says what is inside, so collapsing it does
-      not hide that it exists</span>
+    <span class="g-variant">label and meta</span>
     <Disclosure v-model:open="options" label="Advanced options" meta="4 set · 2 left at default">
       <p>
         Anything can go in the region: a form, a table, a chart. The panel measures nothing and
@@ -30,34 +29,25 @@ const diagnostics = ref(false)
   </div>
 
   <div class="g-ex g-ex--full">
-    <span class="g-variant">#aside: a header control that stays reachable while COLLAPSED, and is
-      its own tab stop rather than nested inside the toggle</span>
+    <span class="g-variant">#aside: a link that stays while it is shut</span>
     <Disclosure v-model:open="limits" label="Rate limits" meta="inherited from the parent policy">
       <template #aside>
         <a class="g-aside-link" href="#disclosure" @click.prevent>Docs ↗</a>
       </template>
-      <p>
-        Tab from the toggle and focus lands on the link, not past it. Shut the panel and the link is
-        still there; that is the whole reason this is a button and a region rather than a
-        &lt;details&gt;.
-      </p>
+      <p>Tab from the toggle reaches the link next, and the link stays while the panel is shut.</p>
     </Disclosure>
   </div>
 
   <div class="g-ex g-ex--full">
-    <span class="g-variant">disabled: the toggle emits nothing; `open` still says what the region
-      does</span>
+    <span class="g-variant">disabled</span>
     <Disclosure v-model:open="diagnostics" label="Diagnostics" meta="nothing to show yet" disabled>
       <p>Unreachable while disabled.</p>
     </Disclosure>
   </div>
 
-  <p class="g-hint">
-    Collapsed panels are hidden with <code>hidden="until-found"</code>, not
-    <code>display: none</code>; so the browser's find-in-page still reaches the text inside a
-    closed one and fires <code>beforematch</code>, which the component turns into
-    <code>update:open</code>. Try Ctrl+F for “measures” with the first panel shut.
-  </p>
+  <!-- A shut panel is hidden with hidden="until-found", so find-in-page still reaches its text and
+       fires beforematch, which the component turns into update:open. -->
+  <p class="g-hint">Find-in-page opens a shut panel: shut the first, then Ctrl+F for “measures”.</p>
 </template>
 
 <style scoped>

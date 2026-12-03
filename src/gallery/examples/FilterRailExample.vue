@@ -29,8 +29,20 @@ const groups = ref<FilterGroup[]>([
   },
 ])
 
-/* Shown as "N hidden" when non-zero; the rail reports what the filter is costing you. */
+/* The items the rail filters, so "N hidden" can count what the filter hides. The counts on the
+   chips above are these items, counted. */
+const notes = [
+  ...['open', 'open', 'done', 'done', 'done', 'done'].map((status) => ({ type: 'fact', status })),
+  ...['open', 'done', 'done'].map((status) => ({ type: 'idea', status })),
+  ...['open', 'done'].map((status) => ({ type: 'risk', status })),
+] as Record<string, string>[]
+
+/* Shown as "N hidden" when non-zero; the rail reports what the filter is costing you. A group
+   with nothing on hides nothing. */
 const hidden = ref(0)
+function countHidden() {
+  return notes.filter((n) => groups.value.some((g) => g.selected.size > 0 && !g.selected.has(n[g.key]!))).length
+}
 
 function onToggle(groupKey: string, value: string) {
   const g = groups.value.find((x) => x.key === groupKey)
@@ -39,7 +51,7 @@ function onToggle(groupKey: string, value: string) {
   if (next.has(value)) next.delete(value)
   else next.add(value)
   g.selected = next
-  hidden.value = groups.value.reduce((n, gg) => n + gg.selected.size, 0)
+  hidden.value = countHidden()
 }
 
 function onClear() {
@@ -50,12 +62,12 @@ function onClear() {
 
 <template>
   <div class="g-ex g-ex--full">
-    <span class="g-variant">orientation="vertical" (default): a filter sidebar</span>
+    <span class="g-variant">vertical: a sidebar</span>
     <FilterRail :groups="groups" :hidden-count="hidden" @toggle="onToggle" @clear="onClear" />
   </div>
 
   <div class="g-ex g-ex--full">
-    <span class="g-variant">orientation="horizontal": the same rail, same state, as a header bar</span>
+    <span class="g-variant">horizontal: a header bar, the same state</span>
     <FilterRail
       :groups="groups"
       :hidden-count="hidden"

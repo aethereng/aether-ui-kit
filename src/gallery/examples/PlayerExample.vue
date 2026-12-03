@@ -58,7 +58,7 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
 
 <template>
   <div class="g-ex g-ex--full">
-    <span class="g-variant">speed-mode="cycle" (default): one button steps through the speeds</span>
+    <span class="g-variant">cycle (default): one button steps the speed</span>
     <Player
       :current="current"
       :duration="duration"
@@ -80,7 +80,7 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
          button beside it stepped through DEFAULT_SPEEDS [0.25, 0.5, 1, 2, 4], which made the
          sentence above false: cycling to 0.25 or 4 highlighted nothing in this row, and clicking 0.2
          or 5 set a speed the button could not reach. Both now read the one ladder. -->
-    <span class="g-variant">speed-mode="presets": the whole ladder, laid out</span>
+    <span class="g-variant">presets: every speed shown</span>
     <Player
       :current="current"
       :duration="duration"
@@ -97,7 +97,7 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
 
   <div class="g-ex g-ex--full">
     <!-- phase="precompute" swaps the scrub for a progress bar: there is nothing to scrub yet. -->
-    <span class="g-variant">phase="precompute": building, not playing</span>
+    <span class="g-variant">precompute: building, not playing</span>
     <Player
       :current="0"
       :duration="duration"
@@ -110,29 +110,9 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
     />
   </div>
 
-  <div class="g-ex g-ex--full" data-g-player-narrow>
-    <!-- The dashed box is the holder: the bar's border and padding sit inside its width, so it never runs past it. -->
-    <span class="g-variant">in a holder 420px wide: the bar fills it and stops at its edge</span>
-    <div class="g-holder">
-      <Player :current="current" :duration="duration" :playing="playing" :speed="speed" />
-    </div>
-  </div>
 
   <code class="g-ex-state">
     current = {{ current.toFixed(2) }}s · playing = {{ playing }} · speed = {{ speed }}×
   </code>
 </template>
 
-<style scoped>
-.g-holder {
-  width: 420px;
-  max-width: 100%;
-  outline: 1px dashed var(--aether-faint);
-  outline-offset: 0;
-}
-/* This page sets every box border-box. The holder stands for a host that does not: the bar in it is content-box, the
-   browser's default, at one class's weight, which outranks this page's `*` rule and is outranked by any rule of the kit's. */
-:where(.g-holder) :deep(.aether-player) {
-  box-sizing: content-box;
-}
-</style>

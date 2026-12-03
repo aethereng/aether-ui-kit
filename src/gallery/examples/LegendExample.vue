@@ -10,12 +10,12 @@ const NO_VALUE = '#a33b52'
 <template>
   <div class="g-lg">
     <div class="g-field">
-      <span class="g-variant">a ramp, with the numbers the app has formatted</span>
+      <span class="g-variant">a ramp and its ticks</span>
       <Legend label="Elevation" unit="m" :stops="TERRAIN" :ticks="['0', '450', '900']" />
     </div>
 
     <div class="g-field">
-      <span class="g-variant">a ramp over a field with a few values it cannot place</span>
+      <span class="g-variant">a ramp, and values it cannot place</span>
       <Legend
         label="Rainfall"
         unit="mm"
@@ -28,12 +28,12 @@ const NO_VALUE = '#a33b52'
 
     <!-- No ramp from 0 to 0. The sentence is the app's, in its own words and its own language. -->
     <div class="g-field">
-      <span class="g-variant">state="zero", with the app's note</span>
+      <span class="g-variant">state="zero"</span>
       <Legend label="Snowfall" unit="mm" state="zero" :stops="TERRAIN" note="No snow fell on this map." />
     </div>
 
     <div class="g-field">
-      <span class="g-variant">state="nonfinite", with the app's note</span>
+      <span class="g-variant">state="nonfinite"</span>
       <Legend
         label="Humidity"
         unit="%"

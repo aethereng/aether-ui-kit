@@ -67,8 +67,8 @@ const values: FieldValues = {
   due: '2026-08-21',
   live: true,
   opacity: 0.65,
-  supports: true,
-  loads: false,
+  alarms: true,
+  setpoints: false,
 }
 
 /* Controlled: the editor never mutates what it is given, it emits a whole new value object. */

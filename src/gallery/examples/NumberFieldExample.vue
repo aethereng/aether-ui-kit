@@ -25,7 +25,7 @@ const setpoint = ref<number | undefined>(65)
 
     <!-- `precision` derives the step when none is given: 2 → 0.01, so the spinner moves by a sane
          amount for the decimals expected. It does not round what is stored or shown. -->
-    <label class="g-field"><span class="g-variant">Mixing ratio: precision 2, no explicit step</span>
+    <label class="g-field"><span class="g-variant">Mixing ratio: precision 2</span>
       <NumberField v-model="ratio" :precision="2" />
     </label>
 

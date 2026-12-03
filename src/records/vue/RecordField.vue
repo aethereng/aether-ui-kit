@@ -21,7 +21,7 @@ import TextField from '../../controls/vue/TextField.vue'
 import Select from '../../controls/vue/Select.vue'
 import Switch from '../../controls/vue/Switch.vue'
 import Disclosure from '../../controls/vue/Disclosure.vue'
-import Tool from '../../controls/vue/Tool.vue'
+import Button from '../../controls/vue/Button.vue'
 import Callout from '../../controls/vue/Callout.vue'
 import type { Json } from '../../verbs'
 import { STORED, numberText, placeholderOf, shapeLine, type FieldView, type Units } from '../core'
@@ -398,7 +398,7 @@ const refused = computed(() => (props.issue ? { 'aria-invalid': 'true' as const,
 
       <div v-else-if="field.kind === 'switches'" class="aether-record-field__switches" role="group" :aria-labelledby="`${id}-label`" v-bind="described">
         <div v-if="field.presets?.length" class="aether-record-field__presets">
-          <Tool v-for="p in field.presets" :key="p.label" :label="p.label" :disabled="locked" :data-preset="p.label" @click="give(p.value)" />
+          <Button v-for="p in field.presets" :key="p.label" :label="p.label" :disabled="locked" :data-preset="p.label" @click="give(p.value)" />
         </div>
         <label v-for="o in field.options" :key="o.value" class="aether-record-field__switch">
           <Switch
@@ -477,12 +477,12 @@ const refused = computed(() => (props.issue ? { 'aria-invalid': 'true' as const,
                 />
               </td>
               <td>
-                <Tool :label="`Remove row ${i + 1}`" :disabled="locked" class="aether-record-field__remove" @click="removeRow(i)" />
+                <Button :label="`Remove row ${i + 1}`" :disabled="locked" class="aether-record-field__remove" @click="removeRow(i)" />
               </td>
             </tr>
           </tbody>
         </table>
-        <Tool :label="`Add a row to ${field.label.toLowerCase()}`" :disabled="locked" class="aether-record-field__add" @click="addRow" />
+        <Button :label="`Add a row to ${field.label.toLowerCase()}`" :disabled="locked" class="aether-record-field__add" @click="addRow" />
       </div>
 
       <div v-else-if="field.kind === 'summary'" class="aether-record-field__summary">
@@ -686,7 +686,7 @@ const refused = computed(() => (props.issue ? { 'aria-invalid': 'true' as const,
   margin: 0;
   font-size: 13px;
 }
-.aether-record-field :deep(.aether-tool),
+.aether-record-field :deep(.aether-button),
 .aether-record-field :deep(.aether-select) {
   min-height: 44px;
 }

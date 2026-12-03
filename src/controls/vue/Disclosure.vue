@@ -21,7 +21,7 @@ const emit = defineEmits<{
   'update:open': [boolean]
 }>()
 
-/* Not assigned to a const, unlike Tool's: nothing here branches on whether a slot was passed:
+/* Not assigned to a const, unlike Button's: nothing here branches on whether a slot was passed:
  * an empty <slot name="aside" /> renders no element and a flex gap applies only between items. */
 defineSlots<{
   /** The collapsible content. */

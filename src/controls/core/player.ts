@@ -1,7 +1,7 @@
-// Framework-free transport helpers. Shared by every scrubbable-playback surface
+// Framework-free player helpers. Shared by every scrubbable-playback surface
 // (a simulation's time steps, a 3-D viewer's playback, and any timeline
-// scrubbed view). Pairs with controls/vue/Transport.vue. The component is controlled:
-// the caller owns current/duration/playing/speed; the transport only renders + emits.
+// scrubbed view). Pairs with controls/vue/Player.vue. The component is controlled:
+// the caller owns current/duration/playing/speed; the player only renders + emits.
 
 export const DEFAULT_SPEEDS = [0.25, 0.5, 1, 2, 4]
 
@@ -17,7 +17,7 @@ export function isAtEnd(current: number, duration: number, eps = 1e-6): boolean 
 
 // Scrub-while-playing puts two writers on one playhead (the drag and the rAF).
 // The caller pauses on scrub-start and resumes on scrub-end; this is the same
-// bargain both real transports make; centralised here so it's one decision, not two.
+// bargain both real players make; centralised here so it's one decision, not two.
 export interface ScrubHandle {
   resume: boolean
 }

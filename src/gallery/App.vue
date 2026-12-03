@@ -7,12 +7,12 @@
  * components re-theme with it because they read their colours from those tokens. */
 import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
 import GSection from './GSection.vue'
-/* The nav's two buttons are the kit's own Tool. This page is the kit's proof, so its chrome
- * should be built from it: a hand-rolled <button> here would mean a Tool regression could not
- * show up on the page that documents Tool. It also makes the two the same height on every
+/* The nav's two buttons are the kit's own Button. This page is the kit's proof, so its chrome
+ * should be built from it: a hand-rolled <button> here would mean a Button regression could not
+ * show up on the page that documents Button. It also makes the two the same height on every
  * pointer type by construction, including the 44px coarse floor. */
-import Tool from '@aether/ui-kit/controls/tool'
-/* Same rule as Tool above: the rail's groups are the kit's Disclosure, not a hand-rolled panel. */
+import Button from '@aether/ui-kit/controls/button'
+/* Same rule as Button above: the rail's groups are the kit's Disclosure, not a hand-rolled panel. */
 import Disclosure from '@aether/ui-kit/controls/disclosure'
 import { COMPONENTS, GROUPS, byGroup, type Group } from './meta'
 /* Examples live in their own files so the gallery can RENDER one and DISPLAY its source from the
@@ -53,8 +53,8 @@ import MenuExample from './examples/MenuExample.vue'
 import MenuExampleSrc from './examples/MenuExample.vue?raw'
 import DialogExample from './examples/DialogExample.vue'
 import DialogExampleSrc from './examples/DialogExample.vue?raw'
-import ToolExample from './examples/ToolExample.vue'
-import ToolExampleSrc from './examples/ToolExample.vue?raw'
+import ButtonExample from './examples/ButtonExample.vue'
+import ButtonExampleSrc from './examples/ButtonExample.vue?raw'
 import TreeExample from './examples/TreeExample.vue'
 import TreeExampleSrc from './examples/TreeExample.vue?raw'
 import DisclosureExample from './examples/DisclosureExample.vue'
@@ -69,18 +69,18 @@ import ChatRefChipExample from './examples/ChatRefChipExample.vue'
 import ChatRefChipExampleSrc from './examples/ChatRefChipExample.vue?raw'
 import ToastExample from './examples/ToastExample.vue'
 import ToastExampleSrc from './examples/ToastExample.vue?raw'
-import TransportExample from './examples/TransportExample.vue'
-import TransportExampleSrc from './examples/TransportExample.vue?raw'
+import PlayerExample from './examples/PlayerExample.vue'
+import PlayerExampleSrc from './examples/PlayerExample.vue?raw'
 import PropertyEditorExample from './examples/PropertyEditorExample.vue'
 import PropertyEditorExampleSrc from './examples/PropertyEditorExample.vue?raw'
-import Graph2DExample from './examples/Graph2DExample.vue'
-import Graph2DExampleSrc from './examples/Graph2DExample.vue?raw'
+import NetworkGraphExample from './examples/NetworkGraphExample.vue'
+import NetworkGraphExampleSrc from './examples/NetworkGraphExample.vue?raw'
 import GanttExample from './examples/GanttExample.vue'
 import GanttExampleSrc from './examples/GanttExample.vue?raw'
 import GalleryExample from './examples/GalleryExample.vue'
 import GalleryExampleSrc from './examples/GalleryExample.vue?raw'
-import OverlayExample from './examples/OverlayExample.vue'
-import OverlayExampleSrc from './examples/OverlayExample.vue?raw'
+import ProgressOverlayExample from './examples/ProgressOverlayExample.vue'
+import ProgressOverlayExampleSrc from './examples/ProgressOverlayExample.vue?raw'
 import LegendExample from './examples/LegendExample.vue'
 import LegendExampleSrc from './examples/LegendExample.vue?raw'
 
@@ -158,7 +158,7 @@ const groupAnchor = (g: Group) => g.toLowerCase()
    the fold on a laptop, so finding a component meant scrolling a list to find a list. The groups
    collapse now and the rail is four rows until asked for more.
 
-   Built from the kit's own Disclosure, for the same reason the nav's buttons are Tools: chrome this
+   Built from the kit's own Disclosure, for the same reason the nav's buttons are Buttons: chrome this
    page hand-rolls is chrome that cannot fail when the component it imitates regresses. It also puts
    Disclosure under a shape its own demo does not: four controlled instances sharing one state, and
    the `aside` slot carrying a real control rather than an illustrative one. */
@@ -191,13 +191,13 @@ function setGroup(g: Group, open: boolean) {
 
   <!-- The bar holds three things and only ever three: brand, the rail trigger, the theme
        switch. The component links used to live here too, and there is no width at which that
-       works -- 10 components already overflowed a 1265px desktop by 89px, clipping Graph2D
+       works -- 10 components already overflowed a 1265px desktop by 89px, clipping NetworkGraph
        and Gantt behind a deliberately hidden scrollbar, and the list grows with every
        component added. They live in the rail below now. -->
   <nav class="g-nav">
     <div class="g-nav__in">
       <a class="g-nav__brand" href="#top">@aether/ui-kit</a>
-      <Tool
+      <Button
         class="g-nav__railtoggle"
         :label="railOpen ? 'Close' : 'Components'"
         :aria-expanded="railOpen"
@@ -208,10 +208,10 @@ function setGroup(g: Group, open: boolean) {
       <!-- One button, not a two-option Seg. A theme switch has exactly one thing to say, and it
            is not "which of these two are you" -- it is "press this to change". The label names the
            theme you will GET, so the button is its own affordance.
-           Both nav buttons are the kit's Tool, so they are the same height on every pointer type
+           Both nav buttons are the kit's Button, so they are the same height on every pointer type
            by construction -- including the 44px coarse floor -- rather than by two numbers someone
            has to keep equal. -->
-      <Tool
+      <Button
         :label="theme === 'timber' ? 'Light' : 'Dark'"
         :title="theme === 'timber' ? 'Switch to the light theme' : 'Switch to the dark theme'"
         @click="applyTheme(theme === 'timber' ? 'paper' : 'timber')"
@@ -386,8 +386,8 @@ function setGroup(g: Group, open: boolean) {
           <DialogExample />
         </GSection>
 
-        <GSection v-else-if="c.id === 'tool'" :meta="c" :source="ToolExampleSrc">
-          <ToolExample />
+        <GSection v-else-if="c.id === 'button'" :meta="c" :source="ButtonExampleSrc">
+          <ButtonExample />
         </GSection>
 
         <GSection v-else-if="c.id === 'tree'" :meta="c" :source="TreeExampleSrc">
@@ -406,8 +406,8 @@ function setGroup(g: Group, open: boolean) {
           <SearchFieldExample />
         </GSection>
 
-        <GSection v-else-if="c.id === 'transport'" :meta="c" :source="TransportExampleSrc">
-          <TransportExample />
+        <GSection v-else-if="c.id === 'player'" :meta="c" :source="PlayerExampleSrc">
+          <PlayerExample />
         </GSection>
 
         <!-- Forms -->
@@ -416,8 +416,8 @@ function setGroup(g: Group, open: boolean) {
         </GSection>
 
         <!-- Visualization -->
-        <GSection v-else-if="c.id === 'graph2d'" :meta="c" :source="Graph2DExampleSrc">
-          <Graph2DExample />
+        <GSection v-else-if="c.id === 'network-graph'" :meta="c" :source="NetworkGraphExampleSrc">
+          <NetworkGraphExample />
         </GSection>
 
         <GSection v-else-if="c.id === 'gantt'" :meta="c" :source="GanttExampleSrc">
@@ -439,8 +439,8 @@ function setGroup(g: Group, open: boolean) {
           <GalleryExample />
         </GSection>
 
-        <GSection v-else-if="c.id === 'overlay'" :meta="c" :source="OverlayExampleSrc">
-          <OverlayExample />
+        <GSection v-else-if="c.id === 'progress-overlay'" :meta="c" :source="ProgressOverlayExampleSrc">
+          <ProgressOverlayExample />
         </GSection>
 
         <GSection v-else-if="c.id === 'legend'" :meta="c" :source="LegendExampleSrc">
@@ -505,14 +505,14 @@ html[data-theme='paper'],
   --aether-rose-wash: rgba(163, 59, 82, 0.12);
   --aether-font-mono: var(--g-mono);
   --aether-font-display: var(--g-display);
-  --aether-transport-bg: rgba(251, 248, 242, 0.82);
-  --aether-transport-backdrop: blur(8px) saturate(1.1);
-  --aether-transport-radius: 10px;
+  --aether-player-bg: rgba(251, 248, 242, 0.82);
+  --aether-player-backdrop: blur(8px) saturate(1.1);
+  --aether-player-radius: 10px;
   /* Declared explicitly, not left to the UA: `color-scheme` is what themes the native widgets
      the kit cannot draw -- the date picker popup, spinner arrows. The kit reads no token for it,
      because it is an inherited property and only the host knows which way its palette runs. */
   color-scheme: light;
-  --aether-transport-shadow: 0 4px 20px rgba(27, 30, 35, 0.14);
+  --aether-player-shadow: 0 4px 20px rgba(27, 30, 35, 0.14);
 
   /* gallery-own chrome: deliberately NOT --aether-*, so it is obvious which tokens
      belong to the kit's contract and which are this page's own furniture */
@@ -585,12 +585,12 @@ html[data-theme='timber'] {
   --aether-rose-wash: rgba(224, 143, 164, 0.16);
   --aether-font-mono: var(--g-mono);
   --aether-font-display: var(--g-display);
-  --aether-overlay-scrim: rgba(6, 12, 11, 0.55);
-  --aether-overlay-shadow: 0 18px 44px -14px rgba(0, 0, 0, 0.6), 0 3px 10px -4px rgba(0, 0, 0, 0.45);
-  --aether-transport-bg: rgba(19, 32, 31, 0.8);
-  --aether-transport-backdrop: blur(8px) saturate(1.1);
-  --aether-transport-radius: 10px;
-  --aether-transport-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+  --aether-progress-overlay-scrim: rgba(6, 12, 11, 0.55);
+  --aether-progress-overlay-shadow: 0 18px 44px -14px rgba(0, 0, 0, 0.6), 0 3px 10px -4px rgba(0, 0, 0, 0.45);
+  --aether-player-bg: rgba(19, 32, 31, 0.8);
+  --aether-player-backdrop: blur(8px) saturate(1.1);
+  --aether-player-radius: 10px;
+  --aether-player-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
 
   --g-page: #0e1b1a;
   --g-code: #182726;
@@ -986,7 +986,7 @@ body {
   flex-wrap: wrap;
 }
 /* The graph's hover card. Fixed, because it is positioned from the client coordinates
-   Graph2D hands over; this is host chrome, deliberately not part of the component. */
+   NetworkGraph hands over; this is host chrome, deliberately not part of the component. */
 .g-hovcard {
   position: fixed;
   z-index: 40;
@@ -1025,13 +1025,13 @@ body {
    measures 3.03:1 against the panel and so fails WCAG AA -- present in the DOM and invisible in
    practice, which is why two labelled FilterRail orientations read as one component rendered
    twice. --aether-ink-soft clears AA, and 11.5px is small without being decorative. */
-/* The nav's two Tools take the DENSE floor, not the full one. They are chrome in a top bar,
+/* The nav's two Buttons take the DENSE floor, not the full one. They are chrome in a top bar,
    where height is the scarcest thing on a phone: at 44px each the bar came to 64px before any
    content. 32px keeps them equal to each other, keeps them past WCAG 2.2 AA's 24px minimum, and
    returns 12px of the viewport. Higher specificity than the kit's own coarse rule, so order does
    not matter here. */
 @media (pointer: coarse) {
-  .g-nav .aether-tool {
+  .g-nav .aether-button {
     min-height: var(--aether-touch-dense);
   }
 }
@@ -1052,7 +1052,7 @@ body {
 .g-ex--full {
   flex-basis: 100%;
 }
-/* Variants whose CONTROL is far narrower than its caption. Tool's buttons measure 27-88px under
+/* Variants whose CONTROL is far narrower than its caption. Button's buttons measure 27-88px under
    captions of 129-493px, so the caption set the block width and consecutive buttons ended up
    separated by the length of the previous label -- read as gaps in a row of buttons, which is
    exactly what it was. A tile gives every block the same width, wraps the caption inside it, and
@@ -1184,7 +1184,7 @@ body {
    exactly what it did when it sat next to the other rail rules. */
 @media (min-width: 1180px) {
   /* Above this the rail is permanently docked, so the toggle has nothing to toggle. Targets
-     .g-nav__railtoggle, a class passed THROUGH Tool -- when this button stopped being a
+     .g-nav__railtoggle, a class passed THROUGH Button -- when this button stopped being a
      hand-rolled <button class="g-nav__trigger"> the old selector silently stopped matching and
      the button reappeared on desktop. */
   .g-nav__railtoggle {

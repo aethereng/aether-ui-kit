@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { DEFAULT_SPEEDS, cycleSpeed, isAtEnd, beginScrub, endScrub } from '../transport'
+import { DEFAULT_SPEEDS, cycleSpeed, isAtEnd, beginScrub, endScrub } from '../player'
 
-/* The transport core is the shared answer to two questions every scrubbable-playback
+/* The player core is the shared answer to two questions every scrubbable-playback
  * surface asks: "is the playhead parked at the end?" (which turns Play into Replay) and
  * "who owns the clock during a drag?". Both were previously answered twice, by hand, in
  * two different apps. These tests pin the semantics so a third consumer inherits them. */
@@ -48,7 +48,7 @@ describe('isAtEnd', () => {
   })
 
   it('is false for a zero duration', () => {
-    // nothing loaded yet: Play must not render as Replay on an empty transport
+    // nothing loaded yet: Play must not render as Replay on an empty player
     expect(isAtEnd(0, 0)).toBe(false)
   })
 
@@ -64,8 +64,8 @@ describe('scrub handoff', () => {
     expect(endScrub(h, false)).toBe(true)
   })
 
-  it('does not resume when the transport was already paused', () => {
-    // dragging a paused transport must leave it paused
+  it('does not resume when the player was already paused', () => {
+    // dragging a paused player must leave it paused
     const h = beginScrub(false)
     expect(endScrub(h, false)).toBe(false)
   })

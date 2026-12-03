@@ -1,4 +1,4 @@
-// Framework-free core for the shared control primitives (Seg, Chip, Tool).
+// Framework-free core for the shared control primitives (Seg, Chip, Button).
 // Per the packaging decision: zero Vue imports; the mechanical contract (which
 // option is active, what a click emits) lives here, domain semantics stay with the caller.
 //
@@ -15,7 +15,7 @@ export type {
   FilterGroup,
   SegProps,
   ChipProps,
-  ToolProps,
+  ButtonProps,
   DisclosureProps,
   SelectOption,
   SelectGroup,
@@ -49,12 +49,12 @@ export function isChipActive<V extends string>(value: V, active: V | Set<V>): bo
   return value === active
 }
 
-// The transport core is the other half of controls/. Re-exported here because the scrub
+// The player core is the other half of controls/. Re-exported here because the scrub
 // bargain in particular (beginScrub/endScrub) is a decision every playback host must make
 // identically; leaving it reachable only from inside the kit meant the one consumer that
 // needed it wrote its own copy, which is the duplication this package exists to end.
-export { DEFAULT_SPEEDS, cycleSpeed, isAtEnd, beginScrub, endScrub } from './transport'
-export type { ScrubHandle } from './transport'
+export { DEFAULT_SPEEDS, cycleSpeed, isAtEnd, beginScrub, endScrub } from './player'
+export type { ScrubHandle } from './player'
 
 // The ChatPanel core: the message union, the `{{scope:path}}` reference grammar and the bare-numeral
 // rule. Public because the app that fills a log in is the one that knows what a reference points at

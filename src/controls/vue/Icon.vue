@@ -5,7 +5,7 @@
  * set (and its version) stays the app's dependency, tree-shaken, with no icon font. Kit controls
  * still take icons through an `#icon` slot; this is what an app puts in it.
  *
- * Sized in `em` by default, so it follows the text it sits in: a Tool's slotted icon lands at the
+ * Sized in `em` by default, so it follows the text it sits in: a Button's slotted icon lands at the
  * button's size without either side knowing about the other. `size` sets another length; a number
  * is pixels.
  *

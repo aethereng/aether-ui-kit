@@ -17,7 +17,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
 /* Every stylesheet the package ships: the shared CSS plus each component's scoped <style>.
  * Scanning only ui-kit.css produced a false "unused token" for everything a .vue file reads,
- * which is most of Transport's surface. */
+ * which is most of Player's surface. */
 const shippedCss = (() => {
   const files = globSync('src/**/*.{css,vue}', { cwd: root, nodir: true }) as string[]
   return files
@@ -159,7 +159,7 @@ describe('token contract', () => {
   })
 
   it('has no bare hex colours outside the fallback palette block', () => {
-    // a hardcoded colour cannot be themed: this is how .aether-tool.hot ended up
+    // a hardcoded colour cannot be themed: this is how .aether-button--primary ended up
     // unreadable on a dark host
     const shared = readFileSync(resolve(root, 'src/styles/ui-kit.css'), 'utf8')
     const body = shared.slice(shared.indexOf('}', shared.indexOf(':root')))
@@ -225,14 +225,14 @@ describe('interactive controls give feedback before they are clicked', () => {
   const shared = readFileSync(resolve(root, 'src/styles/ui-kit.css'), 'utf8')
 
   it.each([
-    ['.aether-tool', '.aether-tool:hover'],
+    ['.aether-button', '.aether-button:hover'],
     ['.aether-chip', '.aether-chip:hover'],
     ['.aether-seg button', '.aether-seg button:hover'],
   ])('%s has a hover state', (_name, selector) => {
     expect(shared.includes(selector), `${selector} missing`).toBe(true)
   })
 
-  it.each(['.aether-tool:disabled', '.aether-chip:disabled', '.aether-seg button:disabled'])(
+  it.each(['.aether-button:disabled', '.aether-chip:disabled', '.aether-seg button:disabled'])(
     '%s has a disabled state',
     (selector) => {
       // Seg and Chip both expose a `disabled` prop; without a rule it renders identically
@@ -357,9 +357,9 @@ describe('the small parts are worded for any app', () => {
     'src/controls/vue/composables.d.ts',
     'src/controls/core/deferred.ts',
     'src/controls/core/dismiss.ts',
-    'src/controls/core/transport.ts',
+    'src/controls/core/player.ts',
     'src/controls/vue/Badge.vue',
-    'src/controls/vue/Overlay.vue',
+    'src/controls/vue/ProgressOverlay.vue',
     'src/controls/vue/Gallery.vue',
     'src/controls/core/gallery.ts',
     'src/viz/vue/Legend.vue',
@@ -397,7 +397,7 @@ describe('no tracked file names an app the kit is used by', () => {
   }
 
   it('sees a word that is there', () => {
-    expect(tracked('aether-overlay__scrim')).toContain('src/controls/vue/Overlay.vue')
+    expect(tracked('aether-progress-overlay__scrim')).toContain('src/controls/vue/ProgressOverlay.vue')
   })
 
   it('returns nothing for a word that is nowhere', () => {

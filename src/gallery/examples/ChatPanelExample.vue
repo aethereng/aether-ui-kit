@@ -2,7 +2,7 @@
 /* THIS FILE IS THE EXAMPLE: rendered as the demo and sliced for the Template/Script tabs. */
 import { onBeforeUnmount, ref } from 'vue'
 import ChatPanel from '@aether/ui-kit/controls/chat-panel'
-import Tool from '@aether/ui-kit/controls/tool'
+import Button from '@aether/ui-kit/controls/button'
 import { findBareNumerals } from '@aether/ui-kit/controls/core'
 import type { ChatMessage, RefChipData } from '@aether/ui-kit/controls/core'
 
@@ -164,8 +164,8 @@ onBeforeUnmount(() => clearInterval(timer))
         <p v-if="busy" class="g-chat-busy">A reply is arriving.</p>
       </template>
       <template #actions>
-        <Tool label="Send" hot :disabled="busy" @click="onRichSend" />
-        <Tool v-if="busy" label="Stop" @click="finish" />
+        <Button label="Send" primary :disabled="busy" @click="onRichSend" />
+        <Button v-if="busy" label="Stop" @click="finish" />
       </template>
     </ChatPanel>
   </div>

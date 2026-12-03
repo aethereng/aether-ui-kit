@@ -31,7 +31,7 @@
   /* The affirmative tone, and the only one the palette was missing: warm, rose and cool cover
      caution, failure and accent, and nothing said "passed". Deliberately NOT --aether-cool, which
      is what --aether-selected resolves to; a success marker rendered in the selection colour makes
-     "this passed" and "this is selected" the same pixels, which is the bug that made Transport
+     "this passed" and "this is selected" the same pixels, which is the bug that made Player
      stop telling two host apps apart. */
   --aether-ok: #3f6b3a;
   /* SEMANTIC TONES: what a colour MEANS, as opposed to which colour it is.
@@ -67,7 +67,7 @@
   --aether-cool-soft: #5fa4a0;
   --aether-cool-wash: rgba(95, 164, 160, 0.15);
   /* The SELECTED state, split out from --aether-cool.
-     One token used to drive both a component's accent (Transport's scrub and focus ring) and the
+     One token used to drive both a component's accent (Player's scrub and focus ring) and the
      active state of Seg/Chip. A host that wants those to differ (an accent on one brand colour and
      selection on another) could not express it, because setting the accent moved the selection with
      it. These default to the cool accent, so a host that does not care sees no change at all; a host
@@ -130,28 +130,28 @@
   /* The monospace face. A host with a brand mono points
      this at it; the default keeps the kit dependency-free. */
   --aether-font-mono: ui-monospace, monospace;
-  /* Transport surface. Both real consumers float it over a live 3-D canvas, where an
+  /* Player surface. Both real consumers float it over a live 3-D canvas, where an
      opaque background is wrong; they need a transparent, blurred bar. These are tokens
      precisely so a host can make that swap without forking the component's CSS. */
-  --aether-transport-bg: var(--aether-surface);
-  --aether-transport-backdrop: none;
-  --aether-transport-radius: 999px;
-  --aether-transport-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
-  /* Inverse of the graph's current zoom. Graph2D writes it inline on every scale change so
+  --aether-player-bg: var(--aether-surface);
+  --aether-player-backdrop: none;
+  --aether-player-radius: 999px;
+  --aether-player-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+  /* Inverse of the graph's current zoom. NetworkGraph writes it inline on every scale change so
      type inside the transformed group can divide the scale back out and hold its size; the
      value here is the identity fallback for an unzoomed graph. */
-  --aether-graph-label-scale: 1;
-  /* A busy overlay's tints, which a theme sets beside its palette: the scrim over what it covers, the
+  --aether-network-graph-label-scale: 1;
+  /* A progress overlay's tints, which a theme sets beside its palette: the scrim over what it covers, the
      card's shadow, the glow of the sweeping bar, and the filter its mark breathes between. `none` is a
      mark that does not glow. The other two are the space at the card's foot and above its stop button. */
-  --aether-overlay-scrim: rgba(27, 30, 35, 0.28);
-  --aether-overlay-scrim-filter: blur(6px) saturate(105%);
-  --aether-overlay-shadow: 0 18px 44px -14px rgba(27, 30, 35, 0.22), 0 3px 10px -4px rgba(27, 30, 35, 0.16);
-  --aether-overlay-comet-glow: 0 0 6px color-mix(in srgb, var(--aether-cool-soft) 35%, transparent);
-  --aether-overlay-mark-glow-low: none;
-  --aether-overlay-mark-glow-high: none;
-  --aether-overlay-card-end: 26px;
-  --aether-overlay-stop-gap: 18px;
+  --aether-progress-overlay-scrim: rgba(27, 30, 35, 0.28);
+  --aether-progress-overlay-scrim-filter: blur(6px) saturate(105%);
+  --aether-progress-overlay-shadow: 0 18px 44px -14px rgba(27, 30, 35, 0.22), 0 3px 10px -4px rgba(27, 30, 35, 0.16);
+  --aether-progress-overlay-comet-glow: 0 0 6px color-mix(in srgb, var(--aether-cool-soft) 35%, transparent);
+  --aether-progress-overlay-mark-glow-low: none;
+  --aether-progress-overlay-mark-glow-high: none;
+  --aether-progress-overlay-card-end: 26px;
+  --aether-progress-overlay-stop-gap: 18px;
   /* The colour a gallery's picture stands on: the ground it was taken on. */
   --aether-gallery-ground: var(--aether-panel);
   /* The colour a record table sits on, which it paints its fixed head and first columns in so that the rows scrolled
@@ -287,32 +287,32 @@
 /* ---- Button group (controls) ---- */
 /* A joined row of ACTIONS -- zoom out / in / fit, export / import / copy. It looks like a Seg
    and is repeatedly mistaken for one, but nothing in it is ever "active": every child is a
-   stateless command. That is why this is a layout class over real .aether-tool buttons rather
+   stateless command. That is why this is a layout class over real .aether-button buttons rather
    than a variant of Seg -- Seg's whole contract is modelValue + one selected option, and
    bending it to hold three unrelated commands would make it lie about what it is.
-   Composing Tool is the point: hover, cursor and disabled come from Tool, once. */
+   Composing Button is the point: hover, cursor and disabled come from Button, once. */
 .aether-button-group {
   display: inline-flex;
   flex: none;
 }
-.aether-button-group > .aether-tool {
+.aether-button-group > .aether-button {
   border-radius: 0;
   box-shadow: none;
   /* collapse the shared border between neighbours so the row reads as one control */
   margin-left: -1px;
 }
-.aether-button-group > .aether-tool:first-child {
+.aether-button-group > .aether-button:first-child {
   border-top-left-radius: var(--aether-radius);
   border-bottom-left-radius: var(--aether-radius);
   margin-left: 0;
 }
-.aether-button-group > .aether-tool:last-child {
+.aether-button-group > .aether-button:last-child {
   border-top-right-radius: var(--aether-radius);
   border-bottom-right-radius: var(--aether-radius);
 }
 /* a hovered/focused button must paint its full outline over its neighbour's */
-.aether-button-group > .aether-tool:hover:not(:disabled),
-.aether-button-group > .aether-tool:focus-visible {
+.aether-button-group > .aether-button:hover:not(:disabled),
+.aether-button-group > .aether-button:focus-visible {
   position: relative;
   z-index: 1;
 }
@@ -669,8 +669,8 @@
   flex: 1 1 auto;
 }
 
-/* ---- Tool (controls) ---- */
-.aether-tool {
+/* ---- Button (controls) ---- */
+.aether-button {
   border: 1px solid var(--aether-line-strong);
   background: var(--aether-surface);
   color: var(--aether-ink-soft);
@@ -682,20 +682,20 @@
   box-shadow: var(--aether-shadow);
   font-family: inherit;
 }
-.aether-tool:hover:not(:disabled) {
+.aether-button:hover:not(:disabled) {
   border-color: var(--aether-ink-soft);
   color: var(--aether-ink);
 }
-/* Only applied when a #icon slot is actually supplied, so a plain Tool keeps its existing box
-   model untouched -- inline-flex on every Tool would have changed the layout of every existing
+/* Only applied when a #icon slot is actually supplied, so a plain Button keeps its existing box
+   model untouched -- inline-flex on every Button would have changed the layout of every existing
    consumer for the benefit of the ones using an icon. */
-.aether-tool--icon,
-.aether-tool--trailing {
+.aether-button--icon,
+.aether-button--trailing {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
-.aether-tool__icon {
+.aether-button__icon {
   display: inline-flex;
   flex: none;
   /* Sizes the caller's SVG without dictating its markup: an <svg> with width/height of its own
@@ -710,8 +710,8 @@
    tried. An icon COMPONENT renders a wrapper element (Vuetify's <v-icon> is an <i>), so its svg is a
    grandchild and the rule missed it completely, leaving every icon at the library's default 24px
    inside a ~28px button. The gallery demo passing was not evidence the contract worked. */
-.aether-tool__icon svg,
-.aether-tool__trailing svg {
+.aether-button__icon svg,
+.aether-button__trailing svg {
   width: 1em;
   height: 1em;
   display: block;
@@ -723,7 +723,7 @@
 /* The trailing slot mirrors __icon, and shares its svg sizing rule below rather than repeating it.
    Its own inset is tightened: a caret sits closer to the word it belongs to than a leading icon
    does, and the 11px right padding was drawn for a label ending the button. */
-.aether-tool__trailing {
+.aether-button__trailing {
   display: inline-flex;
   flex: none;
   line-height: 0;
@@ -732,44 +732,44 @@
   opacity: 0.75;
 }
 /* Icon-only: square it up so a lone glyph is not sitting in a label-shaped box. */
-.aether-tool--icon-only {
+.aether-button--icon-only {
   padding: 6px;
   justify-content: center;
 }
-.aether-tool.hot {
+.aether-button--primary {
   background: var(--aether-warm);
   border-color: var(--aether-warm);
   color: var(--aether-warm-ink);
 }
-.aether-tool.hot:hover:not(:disabled) {
+.aether-button--primary:hover:not(:disabled) {
   background: var(--aether-warm-soft);
   border-color: var(--aether-warm-soft);
   color: var(--aether-warm-ink);
 }
-.aether-tool.danger {
+.aether-button.danger {
   color: var(--aether-rose);
   border-color: var(--aether-rose);
 }
-.aether-tool.danger:hover:not(:disabled) {
+.aether-button.danger:hover:not(:disabled) {
   background: var(--aether-rose-wash);
   color: var(--aether-rose);
   border-color: var(--aether-rose);
 }
-/* The filled destructive variant. Off by default -- see Tool's `fill` prop for why outline is the
+/* The filled destructive variant. Off by default -- see Button's `fill` prop for why outline is the
    default and when to override it. --aether-warm-ink is the token for "text on a saturated fill";
-   it already exists for the hot variant and inverts correctly in a dark theme, which a hardcoded
+   it already exists for the primary variant and inverts correctly in a dark theme, which a hardcoded
    white would not. */
-.aether-tool--fill.danger {
+.aether-button--fill.danger {
   background: var(--aether-rose);
   border-color: var(--aether-rose);
   color: var(--aether-warm-ink);
 }
-.aether-tool--fill.danger:hover:not(:disabled) {
+.aether-button--fill.danger:hover:not(:disabled) {
   background: var(--aether-rose);
   border-color: var(--aether-ink-soft);
   color: var(--aether-warm-ink);
 }
-.aether-tool:disabled {
+.aether-button:disabled {
   opacity: 0.5;
   cursor: default;
 }
@@ -981,7 +981,7 @@
 
 /* ---- Focus ring ----
    One ring for every control the kit ships. Until this existed the kit defined focus styling for
-   text inputs only, so keyboard focus on a Seg, Chip, Tool or enum button fell through to the
+   text inputs only, so keyboard focus on a Seg, Chip, Button or enum button fell through to the
    USER AGENT's own ring -- which Chrome draws blue, off-palette in every theme the kit supports
    and the same class of leak as an unthemed date picker.
 
@@ -992,7 +992,7 @@
    to clip its children's corners, so a ring drawn OUTSIDE a segment is clipped away to nothing --
    it must be inset. Standalone controls have nothing clipping them and read better with the ring
    just outside their edge. Same rule for `.aether-chip--row`, which sits in a rail that scrolls. */
-.aether-tool:focus-visible,
+.aether-button:focus-visible,
 .aether-chip:focus-visible,
 .aether-search__clear:focus-visible {
   outline: 2px solid var(--aether-cool);
@@ -1112,19 +1112,19 @@
    does not.
 */
 @media (pointer: coarse) {
-  /* This rule sets the touch target for .aether-tool, which is also every ChatPanel compose
-     button (ChatPanel renders three <Tool>s and carries no button CSS of its own) and every
-     .aether-button-group child; .hot and .danger change colour only, so they take it too.
+  /* This rule sets the touch target for .aether-button, which is also every ChatPanel compose
+     button (ChatPanel renders three <Button>s and carries no button CSS of its own) and every
+     .aether-button-group child; --primary and .danger change colour only, so they take it too.
      The tap area is 44px and the drawn box keeps its content height: a ::before reaches
-     past the border by half of whatever the button lacks, so a toolbar of tools stays as tall as
+     past the border by half of whatever the button lacks, so a toolbar of buttons stays as tall as
      it is on a mouse. `100%` in an inset is the box's own height, so `(100% - 44px) / 2` is
      negative exactly when the button is shorter than the floor; min() with 0 leaves a taller
-     button alone. Block axis only, as the floor was. Two tools closer than 16px vertically share
+     button alone. Block axis only, as the floor was. Two buttons closer than 16px vertically share
      the strip between them, and the one later in the document takes a tap there. */
-  .aether-tool {
+  .aether-button {
     position: relative;
   }
-  .aether-tool::before {
+  .aether-button::before {
     content: '';
     position: absolute;
     inset-inline: 0;
@@ -1142,11 +1142,11 @@
   }
 
   /* A .aether-button-group is a joined row of repeated commands -- zoom out / in / fit -- so it
-     is dense by the same test as a Seg, even though its children are .aether-tool. This has to
-     come AFTER the .aether-tool rule above at equal specificity to win; the child combinator
-     does not raise specificity enough to matter here, source order does the work. A tool
+     is dense by the same test as a Seg, even though its children are .aether-button. This has to
+     come AFTER the .aether-button rule above at equal specificity to win; the child combinator
+     does not raise specificity enough to matter here, source order does the work. A button
      standing on its own keeps the full floor. */
-  .aether-button-group > .aether-tool {
+  .aether-button-group > .aether-button {
     min-height: var(--aether-touch-dense);
     display: inline-flex;
     align-items: center;
@@ -1200,14 +1200,14 @@
        and absolutely placed inside JS-computed bands (LANE_ROW = 34 in viz/core/gantt.ts), and
        a bar can be as narrow as one ppd -- two 44px handles do not fit inside it. Needs the
        layout maths, not a media query.
-     - Graph2D's nodes are SVG <circle>; min-width/min-height do not apply to them at all.
+     - NetworkGraph's nodes are SVG <circle>; min-width/min-height do not apply to them at all.
        Their size is the `r` geometry attribute, so it is a props/render change.
-     - Transport's .at-* buttons are not fixed here, and the reason is specificity rather than
+     - Player's .at-* buttons are not fixed here, and the reason is specificity rather than
        reach: a global sheet CAN match a scoped component's elements by class -- scoping only
        raises the specificity of the component's OWN rules -- so `.at-btn { min-height: 44px }`
-       here would match and then lose to `.at-btn[data-v-hash] { height: 28px }` in Transport.vue.
+       here would match and then lose to `.at-btn[data-v-hash] { height: 28px }` in Player.vue.
        Growing those targets requires an edit inside that component; no global rule can do it.
-       Worth knowing because a consumer may render Transport and nothing else here, and a
-       transport bar floating over a live 3-D canvas is precisely the tablet case this block does
-       not improve. (Transport got its own coarse block in 0.5.0, so this is now closed there.) */
+       Worth knowing because a consumer may render Player and nothing else here, and a
+       player bar floating over a live 3-D canvas is precisely the tablet case this block does
+       not improve. (Player got its own coarse block in 0.5.0, so this is now closed there.) */
 }

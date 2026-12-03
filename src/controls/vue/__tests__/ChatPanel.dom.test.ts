@@ -150,12 +150,12 @@ describe('ChatPanel emits: buttons and the queue shortcut', () => {
     expect(w.emitted('apply-reply')?.length).toBe(1)
   })
 
-  it('the Queue button carries the hot styling, the other two do not', () => {
+  it('the Queue button carries the primary styling, the other two do not', () => {
     const w = mountPanel()
     const buttons = w.findAll('button')
-    expect(buttons[0]!.classes()).toContain('hot')
-    expect(buttons[1]!.classes()).not.toContain('hot')
-    expect(buttons[2]!.classes()).not.toContain('hot')
+    expect(buttons[0]!.classes()).toContain('aether-button--primary')
+    expect(buttons[1]!.classes()).not.toContain('aether-button--primary')
+    expect(buttons[2]!.classes()).not.toContain('aether-button--primary')
   })
 
   it.each([

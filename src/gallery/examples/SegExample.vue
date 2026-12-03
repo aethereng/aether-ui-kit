@@ -6,7 +6,7 @@
  * copy-pasteable AND makes it a live check that the package's own exports map resolves. */
 import { computed, ref } from 'vue'
 import Seg from '@aether/ui-kit/controls/seg'
-import Tool from '@aether/ui-kit/controls/tool'
+import Button from '@aether/ui-kit/controls/button'
 import type { SegOption } from '@aether/ui-kit/controls/core'
 
 /* ONE option set, rendered in both variants, because that is the only way to show what `variant`
@@ -87,7 +87,7 @@ const matched = computed<Preset | null>(() => {
         @update:model-value="width = PRESET_PX[$event]"
       />
       <output class="g-ex-readout">{{ width }}px</output>
-      <Tool label="Nudge +1" @click="width += 1" />
+      <Button label="Nudge +1" @click="width += 1" />
     </div>
   </div>
 

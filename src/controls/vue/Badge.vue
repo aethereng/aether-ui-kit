@@ -38,7 +38,7 @@ withDefaults(
    on what the badge is sitting on. That is also the answer to the same badge shipping into two host
    palettes with different surfaces: there is nothing left for the surface to break.
 
-   `--aether-warm-ink` rather than a literal white for the same reason it exists on the filled Tool:
+   `--aether-warm-ink` rather than a literal white for the same reason it exists on the filled Button:
    a host inverting these tones for a dark theme moves the foreground with them. */
 .aether-badge {
   display: inline-flex;

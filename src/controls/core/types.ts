@@ -87,10 +87,23 @@ export interface ChipProps<V extends string = string> {
   variant?: 'pill' | 'row'
 }
 
-export interface ToolProps {
+export interface ButtonProps {
   label: string
-  hot?: boolean
+  /** The main action on a surface. Loses to `danger` when both are passed. */
+  primary?: boolean
+  /** A destructive action: delete, discard. */
+  danger?: boolean
   disabled?: boolean
+  title?: string
+  /** Render only the `#icon` slot, keeping `label` as the accessible name. Without an icon
+   *  slot this would produce an empty button, so it is ignored unless one is supplied. */
+  labelHidden?: boolean
+  /** FILLED rather than outline. Only meaningful with `danger`, and deliberately not a general
+   *  "make it solid" switch: the kit's destructive button is outline by default because a filled
+   *  red button repeated across a dense toolbar stops reading as a warning. Raise this for the
+   *  destructive action whose consequence is genuinely worse than its neighbours': deleting model
+   *  geometry rather than clearing a filter. If everything on a surface is filled, nothing is. */
+  fill?: boolean
 }
 
 /* One choice in a list, on or off, or a group some of whose members are on. The caller owns the value
@@ -108,7 +121,7 @@ export interface CheckboxProps {
 
 /* A collapsible panel: a header row that stays visible, and a region below it that does not.
  *
- * CONTROLLED, like Graph2D/Gantt/Transport -- the caller owns `open` and the component emits
+ * CONTROLLED, like NetworkGraph/Gantt/Player -- the caller owns `open` and the component emits
  * `update:open`, so `v-model:open` works. It never toggles itself. Deliberate: both app consumers
  * key open-state by row (a filename, a group id), which a self-managing panel cannot express.
  *

@@ -15,7 +15,7 @@
 
 ---
 
-Built at [Aether Engineering](https://aethereng.com) for our own tools, and, `Checkbox` apart, **extracted from them** rather than designed in advance. It is open because the problems it solves are not proprietary: a Gantt that emits day indices instead of dates, a transport that refuses to let two writers touch one playhead, a filter rail whose grouping is data.
+Built at [Aether Engineering](https://aethereng.com) for our own tools, and, `Checkbox` apart, **extracted from them** rather than designed in advance. It is open because the problems it solves are not proprietary: a Gantt that emits day indices instead of dates, a player that refuses to let two writers touch one playhead, a filter rail whose grouping is data.
 
 **Status: `0.x`.** Every component here but `Checkbox` ships in a working application. The API still moves, and this has not been through an external review. Pin a tag.
 
@@ -36,19 +36,19 @@ The core knows how to stack overlapping bars into lanes. It does not know what a
 
 | | framework-free core | in the Vue wrapper |
 |---|---|---|
-| **Gantt**, **Graph2D** | real algorithms: lane packing, span/point classification, force layout, projections | rendering, pointer handling, CSS |
-| **PropertyEditor**, **Transport** | field coercion and validation; the scrub handoff and speed ladder | rendering |
-| **Seg**, **Chip**, **Tool**, **FilterRail** | types and a couple of predicates | essentially all of it |
+| **Gantt**, **NetworkGraph** | real algorithms: lane packing, span/point classification, force layout, projections | rendering, pointer handling, CSS |
+| **PropertyEditor**, **Player** | field coercion and validation; the scrub handoff and speed ladder | rendering |
+| **Seg**, **Chip**, **Button**, **FilterRail** | types and a couple of predicates | essentially all of it |
 | **SearchField**, **Toast** | none | all of it, because the logic *is* a watcher and a timer |
 | **ChatPanel** | `chat.ts`: the message union, the `{{scope:path}}` reference grammar, the bare-numeral rule | rendering, the live region and the scroll rules |
 
-So for `Gantt` and `Graph2D`, a wrapper for another framework genuinely would be a new file importing the same core; that claim is load-bearing, and the gallery already drives `ForceLayout` directly, without the component, to prove the core stands alone. For the small controls it would be a rewrite: there is just not much to rewrite.
+So for `Gantt` and `NetworkGraph`, a wrapper for another framework genuinely would be a new file importing the same core; that claim is load-bearing, and the gallery already drives `ForceLayout` directly, without the component, to prove the core stands alone. For the small controls it would be a rewrite: there is just not much to rewrite.
 
 Two things travel further than the components do. The cores are **exported separately** (listed under [Components](#components)), so the maths is usable from React, Svelte or nothing at all without pulling Vue in. And **`ui-kit.css` is framework-agnostic**: every `.aether-*` class and the whole token contract below is plain CSS.
 
 Today, Vue is the only wrapper that exists.
 
-The same discipline runs through the props. Components are **controlled**: the caller owns the state, the component renders it and emits what changed. `Gantt` never mutates an item. `Transport` never advances the clock. `Graph2D` never decides where a node lives. `Toast` does not own its own message.
+The same discipline runs through the props. Components are **controlled**: the caller owns the state, the component renders it and emits what changed. `Gantt` never mutates an item. `Player` never advances the clock. `NetworkGraph` never decides where a node lives. `Toast` does not own its own message.
 
 **Zero runtime dependencies.** Vue is a peer dependency; nothing else is a runtime dependency.
 
@@ -171,7 +171,7 @@ is one file behind a single `@aether/ui-kit/styles` entry, so it cannot be tree-
 importing one component today pays for every rule in it, including components it will never render.
 Scoped CSS travels with the component and disappears when the component is not imported.
 
-Transport, Disclosure, DateField and Tree follow this. Seg, Chip, Tool and PropertyEditor predate it
+Player, Disclosure, DateField and Tree follow this. Seg, Chip, Button and PropertyEditor predate it
 and still live in the global sheet; they are not worth moving, but nothing new should join them.
 
 The exception is genuinely shared machinery (the tokens themselves, the coarse-pointer floor, the
@@ -183,7 +183,7 @@ focus ring), which every component needs and no component owns.
 |---|---|---|
 | **Seg** | `controls/seg` | One-active segmented selector. `variant="pill"` for the rounded, uppercase form. |
 | **Chip** | `controls/chip` | Toggle chips with counts and colour dots. Multi-select via a `Set`. |
-| **Tool** | `controls/tool` | Header action button: neutral, primary, destructive. A closed variant set, not a style hook. |
+| **Button** | `controls/button` | Header action button: neutral, primary, destructive. A closed variant set, not a style hook. |
 | **Tree** | `controls/tree` | A keyboard-complete tree: roving focus, typeahead, and both asymmetric arrows: Right expands a closed node but steps into an open one, Left closes an open one but steps out of a closed one. Flat-rendered with aria-level/setsize/posinset. |
 | **Disclosure** | `controls/disclosure` | A collapsible panel whose header row can hold its own controls: a link or badge stays reachable while the panel is shut. Brings its own picker-free chrome; not a <details>, because a <summary> hides everything after it when closed. |
 | **FilterRail** | `controls/filter-rail` | Groups of toggle chips with clear-all and a hidden-count readout. Vertical sidebar or horizontal bar. |
@@ -192,7 +192,7 @@ focus ring), which every component needs and no component owns.
 | **RadioGroup** | `controls/radio-group` | One choice out of a few, as buttons. A `role="radiogroup"` for a VALUE; if choosing swaps a panel it is a `Seg`. Arrows wrap and select; one tab stop. |
 | **Card** | `controls/card` | A panel surface: bordered, padded, holds content. Static: a clickable card is a different component. Padding and radius match `Disclosure`, which consumers stack it beside. |
 | **Legend** | `viz/legend` | What the colour on a drawing means for one field: a ramp from `stops` with the `ticks` the app has formatted, or the app's own sentence for a field that is zero or has no finite range. |
-| **Overlay** | `controls/overlay` | A full-page card for work the app must wait on, shown through the deferred flag: a title, what is being worked on, a bar that sweeps or fills to `progress`, a line of detail, and a stop button. `aside` takes it away at once. |
+| **ProgressOverlay** | `controls/progress-overlay` | A full-page card for work the app must wait on, shown through the deferred flag: a title, what is being worked on, a bar that sweeps or fills to `progress`, a line of detail, and a stop button. `aside` takes it away at once. |
 | **Gallery** | `controls/gallery` | Sample cards in one section per family: a picture, a title, a line, a foot and a note. Emits `open` with the item's id. The page around it stays the app's. |
 | **Spinner** | `controls/spinner` | Indeterminate busy indicator. `label` names it for a screen reader; omit it when text beside it already says what is happening. |
 | **Icon** | `controls/icon` | An icon from an SVG path string on a 24 by 24 grid, the form `@mdi/js` exports; the app keeps the icon set. 1em unless `size` says otherwise; `label` names it, and without one it is hidden from a screen reader. |
@@ -204,7 +204,7 @@ focus ring), which every component needs and no component owns.
 | **ChatPanel** | `controls/chat-panel` | Message log + compose box. Owns the log; you own what Send *does*. Plain text with Queue, Send and Apply reply by default. `rich` reads a reply as markdown with `{{scope:path}}` reference chips, draws marks, and follows and announces a message that is still arriving; `refScopes` sets the scopes the chips read. Slots add the rest: `entry` for entries of your own kind, `message-extra`, `above-compose`, and `actions` with `shortcut` for your own buttons. |
 | **ChatRefChip** | `controls/chat-ref-chip` | One reference as a chip: the value, its unit and where it came from. A reference that could not be resolved says so. |
 | **Toast** | `controls/toast` | Transient status pill that fades itself out. Controlled: you own the message. |
-| **Transport** | `controls/transport` | Playback transport: play/pause/replay, scrub, speed, precompute progress. Unit-agnostic: drives simulation seconds or calendar days. |
+| **Player** | `controls/player` | Playback bar: play/pause/replay, scrub, speed, precompute progress. Unit-agnostic: drives simulation seconds or calendar days. |
 | **Switch** | `controls/switch` | Boolean toggle as a pill switch. One bare input; you own the label. |
 | **Checkbox** | `controls/checkbox` | One choice in a list, drawn as a small key: a well when off; when on it stands up and lights, with a dot; a group partly on is dimmed, with a bar. Down to 16px in a row. A `role="checkbox"` button holding its label, so it takes no part in a form's submission. Whatever is interactive in the label keeps its own keys and clicks. A button may not hold interactive content, so write "I accept the terms" with a link as a `Checkbox` and a `<label for>` beside it, with the link in the label. No application uses it. |
 | **TextField** | `controls/text-field` | Free text, single- or multi-line via `multiline`. `autogrow` tracks content instead of a fixed row count, live. |
@@ -214,14 +214,14 @@ focus ring), which every component needs and no component owns.
 | **PropertyEditor** | `property-editor` | Schema-driven form. Bind a `FieldDescriptor[]`, get an editor. Composes the standalone controls. |
 | **RecordField** | `records/field` | One field of a record, in the control its `FieldView` takes (`records/core`). Gives its value when it is left or Enter is pressed. |
 | **RecordTable** | `records/table` | The records of one kind as a table, a column per field (`records/core`). A cell's value goes to its row, or to every row ticked, when it is left or Enter is pressed; lines pasted go one to a row. |
-| **Graph2D** | `viz/graph` | Force-directed graph over SVG. Opt-in zoom/pan/pinch, hover reporting, edge-pan while dragging. Positions are `number[]`, so the core is dimension-agnostic. |
+| **NetworkGraph** | `viz/network-graph` | Force-directed graph over SVG. Opt-in zoom/pan/pinch, hover reporting, edge-pan while dragging. Positions are `number[]`, so the core is dimension-agnostic. |
 | **Gantt** | `viz/gantt` | Lanes, spans, points and anchors in day-index space. Drag to move, edges to resize. |
 
 All under `@aether/ui-kit/…`. Framework-free cores, importable on their own: `controls/core`, `property-editor/core`, `viz/core`, `viz/core/gantt`, `records/core`, `theme/core`.
 
 `verbs` is framework-free too, and has no Vue part at all: see [Verbs](#verbs-the-edit-layer-under-an-editor) below.
 
-There is also one plain CSS class, `.aether-button-group`, for a joined row of `Tool`s. It is not a component because nothing in it is ever *active*: a row of commands only looks like a `Seg`, and bending `Seg`'s `modelValue` contract to hold three unrelated actions would make it lie about what it is.
+There is also one plain CSS class, `.aether-button-group`, for a joined row of `Button`s. It is not a component because nothing in it is ever *active*: a row of commands only looks like a `Seg`, and bending `Seg`'s `modelValue` contract to hold three unrelated actions would make it lie about what it is.
 
 ### PropertyEditor: where the labels sit
 
@@ -424,18 +424,18 @@ hot reload. `theme/refs` gives a Vue app the same state as refs: `themeRefs(cont
 ## A legend, a busy overlay, a gallery of samples
 
 Each takes plain data, and the app says how it looks where its look differs from the default. Each part's inner elements carry
-`aether-legend__*`, `aether-overlay__*` or `aether-gallery__*` classes, which an app's own rule can name under a class of its own.
+`aether-legend__*`, `aether-progress-overlay__*` or `aether-gallery__*` classes, which an app's own rule can name under a class of its own.
 
 - `viz/legend` is one field. `stops` is the colour list the drawing itself colours from, and `ticks` are text the app has
   formatted, so a value reads on the bar as it reads elsewhere. `state` is `ramp`, `zero` or `nonfinite`: the last two draw no bar,
   since neither has a range to show, and `note` is the sentence in its place, in the app's words. `noValueColor` and `noValueKey`
   explain a colour the ramp cannot place. A panel around it, and the words for a field still on its way, stay the app's.
-- `controls/overlay` shows through `useDeferredFlag`, so `open` is the raw flag. `aside` takes it away at once, for the moment what
+- `controls/progress-overlay` shows through `useDeferredFlag`, so `open` is the raw flag. `aside` takes it away at once, for the moment what
   it covers becomes the thing to watch. `progress` is a fraction from 0 to 1, for work that can report one; without it the bar sweeps.
   `stoppable`, `stopLabel` and `stopDanger` set the button, and the `mark` slot takes one decorative figure, such as a logo or a
-  `Spinner`. A theme sets `--aether-overlay-scrim`, `--aether-overlay-scrim-filter`, `--aether-overlay-shadow`,
-  `--aether-overlay-comet-glow` and `--aether-overlay-mark-glow-low` and `-high`; `--aether-overlay-card-end` and
-  `--aether-overlay-stop-gap` are its two spaces, and `--aether-font-display` is the title's face.
+  `Spinner`. A theme sets `--aether-progress-overlay-scrim`, `--aether-progress-overlay-scrim-filter`, `--aether-progress-overlay-shadow`,
+  `--aether-progress-overlay-comet-glow` and `--aether-progress-overlay-mark-glow-low` and `-high`; `--aether-progress-overlay-card-end` and
+  `--aether-progress-overlay-stop-gap` are its two spaces, and `--aether-font-display` is the title's face.
   It is not a modal: Tab still reaches the page behind it, and there is no focus trap, scroll lock or Escape, so an app that must
   block its page makes its own content inert while this shows. It is `position: fixed` and outside the top layer, so it goes where
   no ancestor sets a transform, a filter or `contain`.
@@ -489,7 +489,7 @@ The tests are in three layers that exist for different reasons:
 
 ### What earns a place here
 
-A component is extracted when it has **two real consumers**, not two that look alike. `Checkbox` is the one exception: it has none. Before extracting, we check the candidates share a render paradigm, a data shape, *and* an interaction contract. Where two consumers genuinely differ along one axis, that axis becomes a prop (`FilterRail`'s `orientation`, `Transport`'s `speedMode`, `Seg`'s `variant`, `ChatPanel`'s `actions`), not a second component and not an open style hook.
+A component is extracted when it has **two real consumers**, not two that look alike. `Checkbox` is the one exception: it has none. Before extracting, we check the candidates share a render paradigm, a data shape, *and* an interaction contract. Where two consumers genuinely differ along one axis, that axis becomes a prop (`FilterRail`'s `orientation`, `Player`'s `speedMode`, `Seg`'s `variant`, `ChatPanel`'s `actions`), not a second component and not an open style hook.
 
 ---
 

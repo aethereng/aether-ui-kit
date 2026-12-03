@@ -38,25 +38,25 @@ function declaresFloor(text: string): boolean {
   return /(^|[\s{;])min-height\s*:/.test(text)
 }
 
-describe('Tool: a 44px tap area on a box that keeps its height', () => {
+describe('Button: a 44px tap area on a box that keeps its height', () => {
   const sheet = sharedSheet()
 
   it('states no floor on the box', () => {
-    expect(declaresFloor(coarseText(sheet, '.aether-tool'))).toBe(false)
+    expect(declaresFloor(coarseText(sheet, '.aether-button'))).toBe(false)
   })
 
   it('positions the box, so the tap area has something to hang from', () => {
-    expect(declared(sheet, '.aether-tool', COARSE)['position']).toBe('relative')
+    expect(declared(sheet, '.aether-button', COARSE)['position']).toBe('relative')
   })
 
   it('reaches the floor with a ::before that grows only when the box is shorter than it', () => {
-    const text = coarseText(sheet, '.aether-tool::before')
+    const text = coarseText(sheet, '.aether-button::before')
     expect(text).toContain('position: absolute')
     expect(text).toMatch(/min\(0px,\s*calc\(\(100% - var\(--aether-touch\)\) \/ 2\)\)/)
   })
 
   it('leaves the grouped buttons at the dense floor, which their group clips to', () => {
-    expect(declared(sheet, '.aether-button-group > .aether-tool', COARSE)['min-height']).toBe('var(--aether-touch-dense)')
+    expect(declared(sheet, '.aether-button-group > .aether-button', COARSE)['min-height']).toBe('var(--aether-touch-dense)')
   })
 })
 
@@ -129,8 +129,8 @@ describe('FilterRail: the clear button is one line, with a 44px area past it', (
   })
 })
 
-describe('Transport: 28px buttons with a 44px area, and a scrub that does not add height', () => {
-  const sheet = stylesOf('controls/vue/Transport.vue')
+describe('Player: 28px buttons with a 44px area, and a scrub that does not add height', () => {
+  const sheet = stylesOf('controls/vue/Player.vue')
 
   it('states no height floor on a button, and keeps the drawn 28px', () => {
     expect(declaresFloor(coarseText(sheet, '.at-btn'))).toBe(false)
@@ -145,7 +145,7 @@ describe('Transport: 28px buttons with a 44px area, and a scrub that does not ad
   })
 
   it('keeps wrapped rows 18px apart, which is the 9px each of two tap areas reach', () => {
-    expect(declared(sheet, '.aether-transport', COARSE)['row-gap']).toBe('18px')
+    expect(declared(sheet, '.aether-player', COARSE)['row-gap']).toBe('18px')
   })
 
   it('cancels the scrub’s 44px box with a margin, so it adds none to the row', () => {

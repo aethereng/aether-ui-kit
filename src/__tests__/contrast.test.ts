@@ -121,7 +121,7 @@ describe('Badge tones clear WCAG AA', () => {
 
   it('success is NOT the selection accent', () => {
     /* --aether-selected resolves to --aether-cool. A success badge in that colour would make
-     * "this passed" and "this is selected" the same pixels: the failure that made Transport stop
+     * "this passed" and "this is selected" the same pixels: the failure that made Player stop
      * distinguishing two host apps, one level worse because these sit side by side in a row. */
     expect(t('--aether-ok')).not.toBe(t('--aether-cool'))
     expect(tokens['--aether-ok']).not.toContain('cool')
@@ -270,8 +270,8 @@ describe('the tokens a host is expected to remap', () => {
 
   it('text on a filled destructive button uses the inverting token, not a literal', () => {
     // A hardcoded white here is unreadable the moment a host inverts --aether-rose for a dark theme.
-    expect(css).toContain('.aether-tool--fill.danger')
-    const block = css.slice(css.indexOf('.aether-tool--fill.danger'))
+    expect(css).toContain('.aether-button--fill.danger')
+    const block = css.slice(css.indexOf('.aether-button--fill.danger'))
     expect(block.slice(0, 200)).toContain('var(--aether-warm-ink)')
   })
 })

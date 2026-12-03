@@ -8,7 +8,7 @@
  * a node can work, because in running mode the component's internal layout owns the positions and
  * a caller's write is ignored. */
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
-import Graph2D from '@aether/ui-kit/viz/graph'
+import NetworkGraph from '@aether/ui-kit/viz/network-graph'
 import { ForceLayout } from '@aether/ui-kit/viz/core'
 import type { GNode, GEdge } from '@aether/ui-kit/viz/core'
 
@@ -115,7 +115,7 @@ function onDragEnd(id: string) {
 type GraphApi = { zoomIn: () => void; zoomOut: () => void; zoomFit: (pad?: number) => void }
 const graph = ref<GraphApi | null>(null)
 
-/* The hover card is the host's, not the kit's; Graph2D emits which node and where the pointer is,
+/* The hover card is the host's, not the kit's; NetworkGraph emits which node and where the pointer is,
    and only the host knows what a node means. */
 const hover = ref<{ id: string; x: number; y: number } | null>(null)
 const hoverNode = computed(() => nodes.value.find((n) => n.id === hover.value?.id) ?? null)
@@ -142,7 +142,7 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
     <button class="g-mini" type="button" @click="graph?.zoomFit()">Fit</button>
   </p>
 
-  <Graph2D
+  <NetworkGraph
     :ref="(el) => (graph = el as unknown as GraphApi | null)"
     :nodes="nodes"
     :edges="edges"

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { fitToViewport, unproject, ortho2d } from '../project'
 
-/* The fit and its inverse are the contract a controlled Graph2D consumer depends on: `drag`
+/* The fit and its inverse are the contract a controlled NetworkGraph consumer depends on: `drag`
  * hands back viewport coordinates, and writing them into a node without inverting the fit is
  * what made a 7px drag teleport a node 100px. */
 

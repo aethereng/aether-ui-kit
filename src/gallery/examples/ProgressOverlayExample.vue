@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /* THIS FILE IS THE EXAMPLE: rendered as the demo and sliced for the Template/Script tabs. */
 import { onBeforeUnmount, ref } from 'vue'
-import Overlay from '@aether/ui-kit/controls/overlay'
+import ProgressOverlay from '@aether/ui-kit/controls/progress-overlay'
 import Spinner from '@aether/ui-kit/controls/spinner'
-import Tool from '@aether/ui-kit/controls/tool'
+import Button from '@aether/ui-kit/controls/button'
 
 /* `open` is the raw flag, true for as long as the work runs. The card decides when to show from it:
    not for work that ends inside its delay, and once shown for long enough to read. */
@@ -37,22 +37,22 @@ onBeforeUnmount(stop)
 <template>
   <div class="g-ex g-ex--tile">
     <span class="g-variant">work that cannot say how far along it is</span>
-    <Tool label="Run 3 s" hot @click="run(3000, false)" />
+    <Button label="Run 3 s" primary @click="run(3000, false)" />
   </div>
 
   <div class="g-ex g-ex--tile">
     <span class="g-variant">work that reports a fraction</span>
-    <Tool label="Run 3 s" hot @click="run(3000, true)" />
+    <Button label="Run 3 s" primary @click="run(3000, true)" />
   </div>
 
   <div class="g-ex g-ex--tile">
     <span class="g-variant">work inside the delay: the card never shows</span>
-    <Tool label="Run 0.1 s" @click="run(100, false)" />
+    <Button label="Run 0.1 s" @click="run(100, false)" />
   </div>
 
   <!-- Not a modal: Tab still reaches the page behind it, and an app that must block its page makes
        its own content inert. The mark takes one decorative figure, here the kit's own Spinner. -->
-  <Overlay
+  <ProgressOverlay
     :open="open"
     :progress="progress"
     label="Reading"
@@ -62,7 +62,7 @@ onBeforeUnmount(stop)
     @stop="stop"
   >
     <template #mark><Spinner :size="28" /></template>
-  </Overlay>
+  </ProgressOverlay>
 
   <code class="g-ex-state">open = {{ open }}, progress = {{ progress === null ? 'null (the bar sweeps)' : progress.toFixed(2) }}</code>
 </template>

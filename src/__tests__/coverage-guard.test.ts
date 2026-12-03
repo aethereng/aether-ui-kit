@@ -10,11 +10,11 @@ import { COMPONENTS } from '../gallery/meta'
  * suite still passes, with one fewer file in it. That happened three times: Chip shipped with no
  * test file at all and an accessibility defect that survived months in the control behind every
  * filter rail in both apps; DateField lost its coverage moving out of property-editor/; and
- * Transport was skipped knowingly, with `package-contract.test.ts` noting the gap in a comment
+ * Player was skipped knowingly, with `package-contract.test.ts` noting the gap in a comment
  * rather than failing on it.
  *
  * And meta.ts hand-transcribes each component's props, emits and slots. Its own header says what
- * happens when it drifts ("the gallery is lying") and nothing checked. Adding Tool's `#trailing`
+ * happens when it drifts ("the gallery is lying") and nothing checked. Adding Button's `#trailing`
  * slot required remembering to update it by hand, which is exactly the shape of thing nobody
  * remembers twice. */
 
@@ -41,7 +41,7 @@ const components = all
 
 describe('every component is exercised by the suite', () => {
   it.each(components)('%s is mounted by at least one test', (name) => {
-    /* Mounted, not merely mentioned: a component named only in a comment is how Transport looked
+    /* Mounted, not merely mentioned: a component named only in a comment is how Player looked
      * covered. `mount(X` is the shape every suite here uses. */
     expect(testText).toContain(`mount(${name}`)
   })

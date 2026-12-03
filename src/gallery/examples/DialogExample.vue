@@ -2,7 +2,7 @@
 /* THIS FILE IS THE EXAMPLE: rendered as the demo and sliced for the Template/Script tabs. */
 import { ref } from 'vue'
 import Dialog from '@aether/ui-kit/controls/dialog'
-import Tool from '@aether/ui-kit/controls/tool'
+import Button from '@aether/ui-kit/controls/button'
 import PropertyEditor from '@aether/ui-kit/property-editor'
 import type { FieldDescriptor, FieldValues } from '@aether/ui-kit/property-editor/core'
 
@@ -24,8 +24,8 @@ const out = ref<FieldValues>({ ...values })
 
 <template>
   <div class="g-dlg">
-    <Tool label="Open dialog" hot @click="open = true" />
-    <Tool :label="locked ? 'Dismissible: off' : 'Dismissible: on'" @click="locked = !locked" />
+    <Button label="Open dialog" primary @click="open = true" />
+    <Button :label="locked ? 'Dismissible: off' : 'Dismissible: on'" @click="locked = !locked" />
 
     <!-- <dialog> carries the parts that are usually hand-rolled and usually wrong: the top layer
          (so nothing an ancestor clips can clip it), a real focus trap, `inert` on the page behind,
@@ -39,8 +39,8 @@ const out = ref<FieldValues>({ ...values })
         @update:model-value="out = $event"
       />
       <template #footer>
-        <Tool label="Cancel" @click="open = false" />
-        <Tool label="Apply" hot @click="open = false" />
+        <Button label="Cancel" @click="open = false" />
+        <Button label="Apply" primary @click="open = false" />
       </template>
     </Dialog>
 

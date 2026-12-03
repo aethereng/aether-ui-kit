@@ -29,7 +29,7 @@ export const iso3d: Projection = {
 
 /* Fitting projected points into a viewport, and getting back out again.
  *
- * Graph2D scales world coordinates to fill its box: cx = pad + (x - minX) * s. A caller
+ * NetworkGraph scales world coordinates to fill its box: cx = pad + (x - minX) * s. A caller
  * handling `drag` receives VIEWPORT coordinates and, in controlled mode, has to write world
  * coordinates back; so it needs the inverse. Leaving that arithmetic for each consumer to
  * rediscover produced exactly the bug you would expect: a fixed offset instead of the real

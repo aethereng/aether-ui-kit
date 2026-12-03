@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { h, nextTick } from 'vue'
-import Overlay from '../Overlay.vue'
+import ProgressOverlay from '../ProgressOverlay.vue'
 import Spinner from '../Spinner.vue'
 import { declared, stylesOf } from '../../../__tests__/sfcRules'
 
@@ -19,9 +19,9 @@ const base = { open: false, label: 'Reading' }
 const SHOW_DELAY = 180
 const MIN_VISIBLE = 420
 
-describe('Overlay: when it shows', () => {
+describe('ProgressOverlay: when it shows', () => {
   it('stays hidden and inert until the work has run past the delay', async () => {
-    const w = mount(Overlay, { props: { ...base, open: true } })
+    const w = mount(ProgressOverlay, { props: { ...base, open: true } })
     expect(w.classes()).not.toContain('is-visible')
     expect(w.attributes('inert')).toBeDefined()
     vi.advanceTimersByTime(SHOW_DELAY)
@@ -31,7 +31,7 @@ describe('Overlay: when it shows', () => {
   })
 
   it('never shows for work that ends inside the delay', async () => {
-    const w = mount(Overlay, { props: { ...base, open: true } })
+    const w = mount(ProgressOverlay, { props: { ...base, open: true } })
     vi.advanceTimersByTime(SHOW_DELAY - 1)
     await w.setProps({ open: false })
     vi.advanceTimersByTime(1000)
@@ -40,7 +40,7 @@ describe('Overlay: when it shows', () => {
   })
 
   it('holds for its minimum once shown, after the work ends', async () => {
-    const w = mount(Overlay, { props: { ...base, open: true } })
+    const w = mount(ProgressOverlay, { props: { ...base, open: true } })
     vi.advanceTimersByTime(SHOW_DELAY)
     await w.setProps({ open: false })
     vi.advanceTimersByTime(MIN_VISIBLE - 1)
@@ -52,7 +52,7 @@ describe('Overlay: when it shows', () => {
   })
 
   it('goes at once when set aside, inside its minimum, and comes back while the flag holds', async () => {
-    const w = mount(Overlay, { props: { ...base, open: true } })
+    const w = mount(ProgressOverlay, { props: { ...base, open: true } })
     vi.advanceTimersByTime(SHOW_DELAY)
     await nextTick()
     expect(w.classes(), 'precondition: it is showing').toContain('is-visible')
@@ -64,62 +64,62 @@ describe('Overlay: when it shows', () => {
   })
 })
 
-describe('Overlay: what it says', () => {
+describe('ProgressOverlay: what it says', () => {
   it('titles the card and names the bar from one label', () => {
-    const w = mount(Overlay, { props: base })
-    expect(w.find('.aether-overlay__title').text()).toBe('Reading')
+    const w = mount(ProgressOverlay, { props: base })
+    expect(w.find('.aether-progress-overlay__title').text()).toBe('Reading')
     expect(w.find('[role="progressbar"]').attributes('aria-label')).toBe('Reading')
   })
 
   it('draws the subject and the detail when given, the empty text included', () => {
-    const w = mount(Overlay, { props: { ...base, subject: 'tower', detail: 'parsing' } })
-    expect(w.find('.aether-overlay__subject').text()).toBe('tower')
-    expect(w.find('.aether-overlay__detail').text()).toBe('parsing')
-    const empty = mount(Overlay, { props: { ...base, subject: '', detail: '' } })
-    expect(empty.find('.aether-overlay__subject').exists()).toBe(true)
-    expect(empty.find('.aether-overlay__detail').exists()).toBe(true)
-    const none = mount(Overlay, { props: base })
-    expect(none.find('.aether-overlay__subject').exists()).toBe(false)
-    expect(none.find('.aether-overlay__detail').exists()).toBe(false)
+    const w = mount(ProgressOverlay, { props: { ...base, subject: 'tower', detail: 'parsing' } })
+    expect(w.find('.aether-progress-overlay__subject').text()).toBe('tower')
+    expect(w.find('.aether-progress-overlay__detail').text()).toBe('parsing')
+    const empty = mount(ProgressOverlay, { props: { ...base, subject: '', detail: '' } })
+    expect(empty.find('.aether-progress-overlay__subject').exists()).toBe(true)
+    expect(empty.find('.aether-progress-overlay__detail').exists()).toBe(true)
+    const none = mount(ProgressOverlay, { props: base })
+    expect(none.find('.aether-progress-overlay__subject').exists()).toBe(false)
+    expect(none.find('.aether-progress-overlay__detail').exists()).toBe(false)
   })
 
   it('announces itself politely', () => {
-    const card = mount(Overlay, { props: base }).find('.aether-overlay__card')
+    const card = mount(ProgressOverlay, { props: base }).find('.aether-progress-overlay__card')
     expect(card.attributes('role')).toBe('status')
     expect(card.attributes('aria-live')).toBe('polite')
   })
 
   it('draws the mark only when it is given one, hidden from a screen reader', () => {
-    expect(mount(Overlay, { props: base }).find('.aether-overlay__mark').exists()).toBe(false)
-    const mark = mount(Overlay, { props: base, slots: { mark: '<svg class="m" />' } }).find('.aether-overlay__mark')
+    expect(mount(ProgressOverlay, { props: base }).find('.aether-progress-overlay__mark').exists()).toBe(false)
+    const mark = mount(ProgressOverlay, { props: base, slots: { mark: '<svg class="m" />' } }).find('.aether-progress-overlay__mark')
     expect(mark.find('.m').exists()).toBe(true)
     expect(mark.attributes('aria-hidden')).toBe('true')
   })
 
   it('takes any figure in the mark, such as the spinner from this kit', () => {
-    const mark = mount(Overlay, { props: base, slots: { mark: () => h(Spinner, { size: 28 }) } }).find('.aether-overlay__mark')
+    const mark = mount(ProgressOverlay, { props: base, slots: { mark: () => h(Spinner, { size: 28 }) } }).find('.aether-progress-overlay__mark')
     expect(mark.findComponent(Spinner).exists()).toBe(true)
     expect(mark.attributes('aria-hidden')).toBe('true')
   })
 
   it('hides the moving dots from a screen reader', () => {
-    expect(mount(Overlay, { props: base }).find('.aether-overlay__dots').attributes('aria-hidden')).toBe('true')
+    expect(mount(ProgressOverlay, { props: base }).find('.aether-progress-overlay__dots').attributes('aria-hidden')).toBe('true')
   })
 })
 
-describe('Overlay: the bar', () => {
+describe('ProgressOverlay: the bar', () => {
   it('sweeps and claims no value without a progress', () => {
-    const bar = mount(Overlay, { props: base }).find('[role="progressbar"]')
-    expect(bar.find('.aether-overlay__comet').exists()).toBe(true)
-    expect(bar.find('.aether-overlay__fill').exists()).toBe(false)
+    const bar = mount(ProgressOverlay, { props: base }).find('[role="progressbar"]')
+    expect(bar.find('.aether-progress-overlay__comet').exists()).toBe(true)
+    expect(bar.find('.aether-progress-overlay__fill').exists()).toBe(false)
     expect(bar.attributes('aria-busy')).toBe('true')
     for (const a of ['aria-valuenow', 'aria-valuemin', 'aria-valuemax']) expect(bar.attributes(a), a).toBeUndefined()
   })
 
   it('fills to the fraction and states it', () => {
-    const bar = mount(Overlay, { props: { ...base, progress: 0.256 } }).find('[role="progressbar"]')
-    expect(bar.find('.aether-overlay__comet').exists()).toBe(false)
-    expect((bar.find('.aether-overlay__fill').element as HTMLElement).style.transform).toBe('scaleX(0.256)')
+    const bar = mount(ProgressOverlay, { props: { ...base, progress: 0.256 } }).find('[role="progressbar"]')
+    expect(bar.find('.aether-progress-overlay__comet').exists()).toBe(false)
+    expect((bar.find('.aether-progress-overlay__fill').element as HTMLElement).style.transform).toBe('scaleX(0.256)')
     expect(bar.attributes('aria-busy')).toBe('false')
     expect(bar.attributes('aria-valuenow')).toBe('26')
     expect(bar.attributes('aria-valuemin')).toBe('0')
@@ -127,24 +127,24 @@ describe('Overlay: the bar', () => {
   })
 
   it('treats a progress of 0 as a measure, and holds a fraction past either end', () => {
-    const bar = (progress: number) => mount(Overlay, { props: { ...base, progress } }).find('[role="progressbar"]')
+    const bar = (progress: number) => mount(ProgressOverlay, { props: { ...base, progress } }).find('[role="progressbar"]')
     expect(bar(0).attributes('aria-valuenow')).toBe('0')
-    expect(bar(0).find('.aether-overlay__fill').exists()).toBe(true)
+    expect(bar(0).find('.aether-progress-overlay__fill').exists()).toBe(true)
     expect(bar(1.5).attributes('aria-valuenow')).toBe('100')
     expect(bar(-1).attributes('aria-valuenow')).toBe('0')
   })
 })
 
-describe('Overlay: the rules jsdom does not apply', () => {
-  const sheet = stylesOf('controls/vue/Overlay.vue')
+describe('ProgressOverlay: the rules jsdom does not apply', () => {
+  const sheet = stylesOf('controls/vue/ProgressOverlay.vue')
   const REDUCED = '(prefers-reduced-motion: reduce)'
 
   it('lets every click through while hidden, and takes them once shown', async () => {
-    const hidden = mount(Overlay, { props: base, attachTo: document.body })
+    const hidden = mount(ProgressOverlay, { props: base, attachTo: document.body })
     expect(getComputedStyle(hidden.element).pointerEvents).toBe('none')
     expect(getComputedStyle(hidden.element).opacity).toBe('0')
     hidden.unmount()
-    const w = mount(Overlay, { props: { ...base, open: true }, attachTo: document.body })
+    const w = mount(ProgressOverlay, { props: { ...base, open: true }, attachTo: document.body })
     vi.advanceTimersByTime(SHOW_DELAY)
     await nextTick()
     expect(w.classes(), 'precondition: it is showing').toContain('is-visible')
@@ -154,15 +154,15 @@ describe('Overlay: the rules jsdom does not apply', () => {
   })
 
   it('covers the page, above what an app sets its floating chrome under', () => {
-    expect(declared(sheet, '.aether-overlay')).toMatchObject({ position: 'fixed', inset: '0px', 'z-index': '2400' })
+    expect(declared(sheet, '.aether-progress-overlay')).toMatchObject({ position: 'fixed', inset: '0px', 'z-index': '2400' })
   })
 
-  it.each(['.aether-overlay__mark', '.aether-overlay__comet', '.aether-overlay__dots::after'])('pauses %s while hidden', (part) => {
-    expect(declared(sheet, `.aether-overlay:not(.is-visible) ${part}`)['animation-play-state']).toBe('paused')
+  it.each(['.aether-progress-overlay__mark', '.aether-progress-overlay__comet', '.aether-progress-overlay__dots::after'])('pauses %s while hidden', (part) => {
+    expect(declared(sheet, `.aether-progress-overlay:not(.is-visible) ${part}`)['animation-play-state']).toBe('paused')
   })
 
   it('keeps a filled bar under reduced motion, so the card still reads as busy', () => {
-    const comet = declared(sheet, '.aether-overlay__comet', REDUCED)
+    const comet = declared(sheet, '.aether-progress-overlay__comet', REDUCED)
     expect(comet).toMatchObject({ position: 'static', display: 'block', width: '100%', height: '100%', animation: 'none' })
     expect(Number(comet.opacity)).toBeGreaterThan(0)
   })
@@ -170,13 +170,13 @@ describe('Overlay: the rules jsdom does not apply', () => {
   /* Without `in srgb`, the color-mix stops move the whole sweep to Oklab, which only a picture of the
    * page shows. */
   it('states the space the sweep blends in', () => {
-    expect(declared(sheet, '.aether-overlay__comet').background).toContain('90deg in srgb,')
+    expect(declared(sheet, '.aether-progress-overlay__comet').background).toContain('90deg in srgb,')
   })
 })
 
-describe('Overlay: not a modal', () => {
+describe('ProgressOverlay: not a modal', () => {
   it('claims no dialog, moves no focus, locks no scroll and takes no Escape', async () => {
-    const w = mount(Overlay, { props: { ...base, open: true, stoppable: true }, attachTo: document.body })
+    const w = mount(ProgressOverlay, { props: { ...base, open: true, stoppable: true }, attachTo: document.body })
     vi.advanceTimersByTime(SHOW_DELAY)
     await nextTick()
     expect(w.classes(), 'precondition: it is showing').toContain('is-visible')
@@ -190,14 +190,14 @@ describe('Overlay: not a modal', () => {
   })
 })
 
-describe('Overlay: stopping', () => {
+describe('ProgressOverlay: stopping', () => {
   it('has no button unless it is stoppable', () => {
-    expect(mount(Overlay, { props: base }).find('button').exists()).toBe(false)
+    expect(mount(ProgressOverlay, { props: base }).find('button').exists()).toBe(false)
   })
 
   it('tells the app when the button is pressed, in the words and tone it was given', async () => {
-    const w = mount(Overlay, { props: { ...base, stoppable: true, stopLabel: 'Abort', stopDanger: true } })
-    const button = w.find('.aether-overlay__stop button')
+    const w = mount(ProgressOverlay, { props: { ...base, stoppable: true, stopLabel: 'Abort', stopDanger: true } })
+    const button = w.find('.aether-progress-overlay__stop button')
     expect(button.text()).toBe('Abort')
     expect(button.classes().join(' ')).toContain('danger')
     await button.trigger('click')
@@ -205,15 +205,15 @@ describe('Overlay: stopping', () => {
   })
 
   it('reads Stop in the plain tone by default', () => {
-    const button = mount(Overlay, { props: { ...base, stoppable: true } }).find('.aether-overlay__stop button')
+    const button = mount(ProgressOverlay, { props: { ...base, stoppable: true } }).find('.aether-progress-overlay__stop button')
     expect(button.text()).toBe('Stop')
     expect(button.classes().join(' ')).not.toContain('danger')
   })
 })
 
-describe('Overlay: after it is gone', () => {
+describe('ProgressOverlay: after it is gone', () => {
   it('leaves no timer running', () => {
-    const w = mount(Overlay, { props: { ...base, open: true } })
+    const w = mount(ProgressOverlay, { props: { ...base, open: true } })
     w.unmount()
     expect(vi.getTimerCount()).toBe(0)
   })

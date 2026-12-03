@@ -17,7 +17,7 @@ const props = defineProps<{
    * OUT OF IT, so the code on screen is literally the file that rendered the demo above it and
    * the two cannot drift.
    *
-   * They did drift, which is why this exists: Seg's demo grew two pill instances and Transport's a
+   * They did drift, which is why this exists: Seg's demo grew two pill instances and Player's a
    * second bar while both Templates still showed one, and Chip's Script listed five options while
    * the demo rendered seven. Any pair of hand-maintained twins ends up here eventually.
    *

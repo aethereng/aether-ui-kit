@@ -102,9 +102,9 @@
       "types": "./src/controls/vue/SearchField.vue.d.ts",
       "import": "./src/controls/vue/SearchField.vue"
     },
-    "./controls/tool": {
-      "types": "./src/controls/vue/Tool.vue.d.ts",
-      "import": "./src/controls/vue/Tool.vue"
+    "./controls/button": {
+      "types": "./src/controls/vue/Button.vue.d.ts",
+      "import": "./src/controls/vue/Button.vue"
     },
     "./controls/tree": {
       "types": "./src/controls/vue/Tree.vue.d.ts",
@@ -126,13 +126,13 @@
       "types": "./src/controls/vue/Toast.vue.d.ts",
       "import": "./src/controls/vue/Toast.vue"
     },
-    "./controls/transport": {
-      "types": "./src/controls/vue/Transport.vue.d.ts",
-      "import": "./src/controls/vue/Transport.vue"
+    "./controls/player": {
+      "types": "./src/controls/vue/Player.vue.d.ts",
+      "import": "./src/controls/vue/Player.vue"
     },
-    "./controls/overlay": {
-      "types": "./src/controls/vue/Overlay.vue.d.ts",
-      "import": "./src/controls/vue/Overlay.vue"
+    "./controls/progress-overlay": {
+      "types": "./src/controls/vue/ProgressOverlay.vue.d.ts",
+      "import": "./src/controls/vue/ProgressOverlay.vue"
     },
     "./controls/gallery": {
       "types": "./src/controls/vue/Gallery.vue.d.ts",
@@ -174,9 +174,9 @@
       "types": "./src/records/vue/RecordTable.vue.d.ts",
       "import": "./src/records/vue/RecordTable.vue"
     },
-    "./viz/graph": {
-      "types": "./src/viz/vue/Graph2D.vue.d.ts",
-      "import": "./src/viz/vue/Graph2D.vue"
+    "./viz/network-graph": {
+      "types": "./src/viz/vue/NetworkGraph.vue.d.ts",
+      "import": "./src/viz/vue/NetworkGraph.vue"
     },
     "./viz/gantt": {
       "types": "./src/viz/vue/Gantt.vue.d.ts",

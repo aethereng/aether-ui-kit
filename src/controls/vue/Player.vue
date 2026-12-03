@@ -1,11 +1,11 @@
 <script setup lang="ts">
-/* Thin, neutral transport control. Controlled (like Graph2D/Gantt): the caller owns
- * current/duration/playing/speed; Transport renders + emits deltas. Replaces the two
- * duplicated Vuetify transports (DiagnosticTransport.vue, DynamicsPlayer.vue) with one
- * shared, framework-free component. Uses a native range input: no Vuetify dependency.
+/* Thin, neutral playback control. Controlled (like NetworkGraph/Gantt): the caller owns
+ * current/duration/playing/speed; Player renders + emits deltas. Replaces two duplicated
+ * Vuetify playback bars with one shared, framework-free component. Uses a native range input:
+ * no Vuetify dependency.
  *
  * It does NOT position or size itself. Both real consumers float it over a 3-D canvas at
- * their own width and offset, so the host owns the wrapper; the transport fills it.
+ * their own width and offset, so the host owns the wrapper; the player fills it.
  *
  * Emits:
  *   toggle: play/pause (or replay when at end)
@@ -15,7 +15,7 @@
  *   scrub-start / scrub-end: caller pauses on start, resumes on end (one playhead rule)
  */
 import { computed, onBeforeUnmount } from 'vue'
-import { DEFAULT_SPEEDS, cycleSpeed, isAtEnd } from '../core/transport'
+import { DEFAULT_SPEEDS, cycleSpeed, isAtEnd } from '../core/player'
 
 const props = withDefaults(
   defineProps<{
@@ -93,7 +93,7 @@ function onSpeed() {
 
 /* The scrub handshake has to survive the pointer leaving the slider. A release outside the
  * input never fires pointerup on it, so binding scrub-end to the element alone strands the
- * caller in the paused state it entered on scrub-start; the transport looks alive but the
+ * caller in the paused state it entered on scrub-start; the player looks alive but the
  * clock never restarts. Listen on the window for the release instead. */
 let scrubbing = false
 function endScrub() {
@@ -118,7 +118,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="aether-transport" :class="{ compute: phase === 'precompute', 'aether-transport--disabled': disabled }">
+  <div class="aether-player" :class="{ compute: phase === 'precompute', 'aether-player--disabled': disabled }">
     <template v-if="phase === 'precompute'">
       <span class="at-label">{{ computeLabel }}</span>
       <div class="at-progress">
@@ -201,20 +201,20 @@ onBeforeUnmount(() => {
 /* Every surface value here is a token, because both real consumers float this over a 3-D
  * canvas: they need a transparent, blurred bar, which an opaque hardcoded background makes
  * impossible. The kit's own palette supplies the defaults. */
-.aether-transport {
+.aether-player {
   display: flex;
   align-items: center;
   gap: 8px;
   width: 100%;
   padding: 6px 12px 6px 8px;
-  border-radius: var(--aether-transport-radius);
-  background: var(--aether-transport-bg);
-  backdrop-filter: var(--aether-transport-backdrop);
-  -webkit-backdrop-filter: var(--aether-transport-backdrop);
+  border-radius: var(--aether-player-radius);
+  background: var(--aether-player-bg);
+  backdrop-filter: var(--aether-player-backdrop);
+  -webkit-backdrop-filter: var(--aether-player-backdrop);
   border: 1px solid var(--aether-line-strong);
   color: var(--aether-ink);
   font: 13px/1.4 var(--aether-font-mono);
-  box-shadow: var(--aether-transport-shadow);
+  box-shadow: var(--aether-player-shadow);
 }
 .at-btn {
   flex: none;
@@ -233,7 +233,7 @@ onBeforeUnmount(() => {
 }
 /* The bar is the visible thing, so it dims as a whole: Switch's, Checkbox's, Slider's and RadioGroup's
    dimming, applied once to the bar and to no button in it. */
-.aether-transport--disabled {
+.aether-player--disabled {
   opacity: 0.55;
 }
 .at-btn:disabled {
@@ -242,7 +242,7 @@ onBeforeUnmount(() => {
 /* Focus ring, here rather than in ui-kit.css for the same reason the touch targets are: these
    elements are only reachable from this component's own scoped CSS at a specificity a global rule
    cannot beat. Without it, the shared stylesheet's ring covered every control EXCEPT the one a
-   Transport-only consumer actually tabs through, and keyboard focus fell back to the browser's
+   Player-only consumer actually tabs through, and keyboard focus fell back to the browser's
    blue -- the exact leak the ring exists to stop. */
 .at-btn:focus-visible,
 .at-scrub:focus-visible {
@@ -304,7 +304,7 @@ onBeforeUnmount(() => {
 }
 /* ---- touch targets ---- */
 /* Every control in this bar is ~30px, under the 44px touch minimum, and this is the kit
-   component most likely to be used on a tablet: a transport bar floating over a live canvas.
+   component most likely to be used on a tablet: a player bar floating over a live canvas.
    It could not be fixed from ui-kit.css -- not because a global sheet cannot reach a scoped
    component (it can, by class), but because it would lose to these rules on specificity, since
    scoping adds an attribute selector to them. So the fix belongs here.
@@ -315,7 +315,7 @@ onBeforeUnmount(() => {
   /* Load-bearing, not cosmetic. The bar's declared minimums already exceed a 390px viewport
      before any of this, so growing every child without letting the row wrap would make the
      overflow worse rather than better. Wrapping is what makes the rest of this safe. */
-  .aether-transport {
+  .aether-player {
     flex-wrap: wrap;
     row-gap: 18px;
   }

@@ -375,16 +375,16 @@ export const COMPONENTS: CompMeta[] = [
     ],
   },
   {
-    id: 'tool',
-    name: 'Tool',
-    subpath: '@aether/ui-kit/controls/tool',
+    id: 'button',
+    name: 'Button',
+    subpath: '@aether/ui-kit/controls/button',
     group: 'Controls',
     blurb: 'Header action button, in three variants: neutral, primary, destructive.',
     detail:
-      'A compact toolbar button. `hot` marks the active one. On a coarse pointer the tap area is 44px and the drawn button keeps the height it has on a mouse.',
+      'A compact toolbar button. `primary` marks the main action. On a coarse pointer the tap area is 44px and the drawn button keeps the height it has on a mouse.',
     props: [
       { name: 'label', type: 'string', note: 'also the accessible name when the label is hidden' },
-      { name: 'hot', type: 'boolean?', note: 'the primary action on a surface' },
+      { name: 'primary', type: 'boolean?', note: 'the primary action on a surface' },
       { name: 'danger', type: 'boolean?', note: 'destructive: delete, discard' },
       { name: 'disabled', type: 'boolean?' },
       { name: 'title', type: 'string?', note: 'native tooltip' },
@@ -505,13 +505,13 @@ export const COMPONENTS: CompMeta[] = [
     ],
   },
   {
-    id: 'transport',
-    name: 'Transport',
-    subpath: '@aether/ui-kit/controls/transport',
+    id: 'player',
+    name: 'Player',
+    subpath: '@aether/ui-kit/controls/player',
     group: 'Controls',
     core: '@aether/ui-kit/controls/core',
     blurb:
-      'Controlled playback transport: play/pause/replay, scrub, speed presets, position readout.',
+      'Controlled playback bar: play/pause/replay, scrub, speed presets, position readout.',
     detail:
       'Playback controls: play and pause, a scrub bar, a speed cycle and a time read-out. Unit-agnostic: the same bar drives simulation seconds or calendar days. Scrubbing pauses and resumes around the drag, so a drag and a running clock never both write the playhead.',
     props: [
@@ -574,9 +574,9 @@ export const COMPONENTS: CompMeta[] = [
     ],
   },
   {
-    id: 'graph2d',
-    name: 'Graph2D',
-    subpath: '@aether/ui-kit/viz/graph',
+    id: 'network-graph',
+    name: 'NetworkGraph',
+    subpath: '@aether/ui-kit/viz/network-graph',
     group: 'Visualization',
     core: '@aether/ui-kit/viz/core',
     blurb: 'Force-directed graph over an SVG renderer.',
@@ -778,9 +778,9 @@ export const COMPONENTS: CompMeta[] = [
     emits: [{ name: 'open', type: '[id: string]', note: 'the id of the item whose card was pressed' }],
   },
   {
-    id: 'overlay',
-    name: 'Overlay',
-    subpath: '@aether/ui-kit/controls/overlay',
+    id: 'progress-overlay',
+    name: 'ProgressOverlay',
+    subpath: '@aether/ui-kit/controls/progress-overlay',
     group: 'Overlays',
     core: '@aether/ui-kit/controls/core',
     blurb: 'A full-page card for work the app must wait on, shown through the deferred flag.',
@@ -828,7 +828,7 @@ export const GROUPS: Group[] = ['Controls', 'Overlays', 'Forms', 'Visualization'
  * drift, because both render this one function.
  *
  * Sorted by `name`, the label a reader actually scans, NOT by `id`. The two disagree wherever a
- * name is multi-word: `radio-group`/`RadioGroup`, `search-field`/`SearchField`, `graph2d`/`Graph2D`;
+ * name is multi-word: `radio-group`/`RadioGroup`, `search-field`/`SearchField`, `network-graph`/`NetworkGraph`;
  * and sorting by id would put `chat-panel` before `chip` while showing `Chip` before `ChatPanel`,
  * which reads as no order at all.
  *

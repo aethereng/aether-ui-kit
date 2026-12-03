@@ -2,7 +2,7 @@
 /* Thin Vue wrapper over viz/core. Two modes:
  *  - running (default, e.g. gallery): owns the force sim, steps it each frame.
  *  - controlled (running=false): the caller owns nodes[].pos
- *    (store-backed positions, pinning, layout modes); Graph2D only renders and
+ *    (store-backed positions, pinning, layout modes); NetworkGraph only renders and
  *    emits interaction. Same core, same projection; only who drives pos differs.
  * A future GraphGL.vue reuses the same core and only swaps the draw call. */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -234,8 +234,8 @@ const nodeDragging = ref(false)
 /* True for either kind of drag, node or background pan. A node keeps its own `cursor:pointer`
  * rule, which normally wins over an ancestor's cursor because it is a rule on the element
  * itself, not an inherited value -- so panning is not enough by itself to show "grabbing"
- * while the pointer happens to cross a node mid-drag. `.dragging .aether-graph__node` below
- * is written to be MORE specific than `.aether-graph__node` alone so it wins without `!important`. */
+ * while the pointer happens to cross a node mid-drag. `.dragging .aether-network-graph__node` below
+ * is written to be MORE specific than `.aether-network-graph__node` alone so it wins without `!important`. */
 const dragging = computed(() => panning.value || nodeDragging.value)
 /* Client coords -> viewBox coords. */
 function toBox(clientX: number, clientY: number): { x: number; y: number } {
@@ -318,7 +318,7 @@ function onNodeMove(e: PointerEvent) {
   if (firstMove) checkDragApplied(dragId, v.x, v.y)
 }
 
-/* Dev-only sanity check for the failure mode controlled mode invites: Graph2D only redraws
+/* Dev-only sanity check for the failure mode controlled mode invites: NetworkGraph only redraws
  * when Vue sees `nodes` change, so a host that stores positions outside Vue's reactivity (a
  * plain object, for the same performance reason this kit's own gallery demo does it) has to
  * remember to trigger a re-render itself after every mutation. Forget, and the failure is
@@ -327,7 +327,7 @@ function onNodeMove(e: PointerEvent) {
  * that first move already proves either way; every move after it would just repeat the same
  * answer. Scoped to running=false + mapping='direct', the only combination where nodes[].pos
  * is even comparable to the emitted (x,y) -- under 'fit' the two live in unrelated coordinate
- * spaces, and in running mode Graph2D owns positions itself, so there is nothing to check. */
+ * spaces, and in running mode NetworkGraph owns positions itself, so there is nothing to check. */
 async function checkDragApplied(id: string, expectedX: number, expectedY: number) {
   if (!import.meta.env.DEV || props.running || props.mapping !== 'direct') return
   await nextTick()
@@ -337,8 +337,8 @@ async function checkDragApplied(id: string, expectedX: number, expectedY: number
   const [x = 0, y = 0] = n.pos
   if (Math.abs(x - expectedX) > 0.5 || Math.abs(y - expectedY) > 0.5) {
     console.warn(
-      `[Graph2D] dragged "${id}" to (${expectedX.toFixed(1)}, ${expectedY.toFixed(1)}), but nodes[] still reports ` +
-      `(${x.toFixed(1)}, ${y.toFixed(1)}) after the next tick. In controlled mode Graph2D only redraws when Vue ` +
+      `[NetworkGraph] dragged "${id}" to (${expectedX.toFixed(1)}, ${expectedY.toFixed(1)}), but nodes[] still reports ` +
+      `(${x.toFixed(1)}, ${y.toFixed(1)}) after the next tick. In controlled mode NetworkGraph only redraws when Vue ` +
       `sees the "nodes" prop change -- if positions live in a plain (non-reactive) store, something has to ` +
       `explicitly trigger a re-render after every drag (bumping a counter the nodes computed reads, for example).`,
     )
@@ -449,11 +449,11 @@ function onSurfaceLeave() {
   <svg
     ref="svgRef"
     :viewBox="`0 0 ${W} ${H}`"
-    class="aether-graph"
+    class="aether-network-graph"
     :class="{ zoomable, dragging }"
     :width="W"
     :height="H"
-    :style="{ '--aether-graph-label-scale': (1 / zk).toFixed(3) }"
+    :style="{ '--aether-network-graph-label-scale': (1 / zk).toFixed(3) }"
     @pointerdown="onSurfaceDown"
     @pointermove="onSurfaceHover"
     @pointerleave="onSurfaceLeave"
@@ -467,13 +467,13 @@ function onSurfaceLeave() {
         :y1="posById.get(e.a)!.cy"
         :x2="posById.get(e.b)!.cx"
         :y2="posById.get(e.b)!.cy"
-        class="aether-graph__edge"
+        class="aether-network-graph__edge"
         :class="{ lit: edgeLit(e) }"
       />
       <g
         v-for="n in screen"
         :key="n.id"
-        class="aether-graph__node"
+        class="aether-network-graph__node"
         :class="{ dim: n.dim, sel: n.id === selection }"
         :transform="`translate(${n.cx},${n.cy})`"
         :data-id="n.id"
@@ -488,61 +488,61 @@ function onSurfaceLeave() {
         />
         <!-- the gap is in SCREEN px, so it divides the scale out the same way the type size
              does; a flat world-space offset walked the label away from its node as you zoomed -->
-        <text v-if="n.label" :dy="n.r + 11 / zk" class="aether-graph__label">{{ n.label }}</text>
+        <text v-if="n.label" :dy="n.r + 11 / zk" class="aether-network-graph__label">{{ n.label }}</text>
       </g>
     </g>
   </svg>
 </template>
 
 <style scoped>
-.aether-graph {
+.aether-network-graph {
   display: block;
   background: var(--aether-surface);
   border: 1px solid var(--aether-line-strong);
   border-radius: 10px;
   touch-action: none;
 }
-.aether-graph__edge {
+.aether-network-graph__edge {
   stroke: var(--aether-line-strong);
   stroke-width: 1;
 }
-.aether-graph__edge.lit {
+.aether-network-graph__edge.lit {
   stroke: var(--aether-cool-soft);
   stroke-width: 1.7;
 }
-.aether-graph__node {
+.aether-network-graph__node {
   cursor: pointer;
 }
-.aether-graph__node.dim {
+.aether-network-graph__node.dim {
   opacity: 0.12;
 }
-.aether-graph__node.sel circle {
+.aether-network-graph__node.sel circle {
   stroke: var(--aether-cool);
   stroke-width: 3;
 }
 /* Three states, consistently: grab over the canvas (it can be panned), pointer over a node
  * (it can be clicked or dragged), grabbing the moment either turns into an actual drag.
- * The last rule is written MORE specific than `.aether-graph__node { cursor: pointer }` above
+ * The last rule is written MORE specific than `.aether-network-graph__node { cursor: pointer }` above
  * -- two classes beats one -- so it wins outright without `!important`, even while the
  * pointer is directly over a node mid-pan or over a different node mid-node-drag. */
-.aether-graph.zoomable {
+.aether-network-graph.zoomable {
   cursor: grab;
 }
-.aether-graph.dragging {
+.aether-network-graph.dragging {
   cursor: grabbing;
 }
-.aether-graph.dragging .aether-graph__node {
+.aether-network-graph.dragging .aether-network-graph__node {
   cursor: grabbing;
 }
-.aether-graph__label {
+.aether-network-graph__label {
   fill: var(--aether-ink-soft);
   /* the scale is divided back out so labels stay legible instead of ballooning with the zoom */
-  font-size: calc(10px * var(--aether-graph-label-scale, 1));
+  font-size: calc(10px * var(--aether-network-graph-label-scale, 1));
   font-family: var(--aether-font-mono, ui-monospace, monospace);
   font-weight: 600;
   text-anchor: middle;
 }
-.aether-graph__label.dim {
+.aether-network-graph__label.dim {
   opacity: 0.12;
 }
 </style>

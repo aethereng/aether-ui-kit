@@ -3,7 +3,7 @@
 import { ref } from 'vue'
 import Disclosure from '@aether/ui-kit/controls/disclosure'
 
-/* Controlled, like Graph2D/Gantt/Transport: the caller owns `open`, and `v-model:open` is the
+/* Controlled, like NetworkGraph/Gantt/Player: the caller owns `open`, and `v-model:open` is the
    binding. One ref per panel here rather than none, because a real consumer usually keys open-state
    by row (an id, a filename) and often persists it, which a self-managing panel cannot express.
 

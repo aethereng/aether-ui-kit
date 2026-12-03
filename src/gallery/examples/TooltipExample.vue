@@ -3,7 +3,7 @@
 import { ref } from 'vue'
 import Tooltip from '@aether/ui-kit/controls/tooltip'
 import Disclosure from '@aether/ui-kit/controls/disclosure'
-import Tool from '@aether/ui-kit/controls/tool'
+import Button from '@aether/ui-kit/controls/button'
 
 const open = ref(true)
 </script>
@@ -14,7 +14,7 @@ const open = ref(true)
          NO aria-describedby, because the accessible name already says it and a screen reader would
          read the same words twice; an explanatory sentence does. The component decides by comparing
          the two, so a caller does not have to think about it. -->
-    <!-- Inline SVG, the same idiom ToolExample uses: a 16x16 viewBox, `fill="none"`, and
+    <!-- Inline SVG, the same idiom ButtonExample uses: a 16x16 viewBox, `fill="none"`, and
          `stroke="currentColor"` so each mark takes the button's own colour. These were Unicode
          arrow glyphs (⤢ ⤡ ↧) until it turned out none of them came from the kit's typeface at all:
          measured identical widths in Inter, monospace and serif, which means every family was
@@ -29,32 +29,32 @@ const open = ref(true)
 
     <div class="g-tt-row">
       <Tooltip text="Fit view" placement="bottom">
-        <Tool label="Fit view" label-hidden>
+        <Button label="Fit view" label-hidden>
           <template #icon>
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
               <path d="M2 6V2h4M14 10v4h-4M14 6V2h-4M2 10v4h4" />
             </svg>
           </template>
-        </Tool>
+        </Button>
       </Tooltip>
       <Tooltip text="Zoom to selection" placement="bottom">
-        <Tool label="Zoom to selection" label-hidden>
+        <Button label="Zoom to selection" label-hidden>
           <template #icon>
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
               <circle cx="6.8" cy="6.8" r="4.3" />
               <path d="M10 10 13.8 13.8" />
             </svg>
           </template>
-        </Tool>
+        </Button>
       </Tooltip>
       <Tooltip text="Export PNG" placement="bottom">
-        <Tool label="Export PNG" label-hidden>
+        <Button label="Export PNG" label-hidden>
           <template #icon>
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
               <path d="M8 2.2v6.6M5.3 6.2 8 8.9l2.7-2.7M3 11.3v2.1h10v-2.1" />
             </svg>
           </template>
-        </Tool>
+        </Button>
       </Tooltip>
     </div>
 

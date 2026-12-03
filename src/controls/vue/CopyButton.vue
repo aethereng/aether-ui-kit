@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /* An icon that puts words on the clipboard and says how that went.
  *
- * Icon only, so it can end a line of text without taking a column: a Tool with its label hidden, and
+ * Icon only, so it can end a line of text without taking a column: a Button with its label hidden, and
  * the label standing in a Tooltip on hover and keyboard focus. `label` says what is copied ("Copy the
  * findings"). After a press the label becomes the outcome, for 1.5 s:
  *   Copied       the icon turns to a check
@@ -14,7 +14,7 @@
  * On a coarse pointer the tap area is a 44 px square about the icon, drawn as a transparent
  * pseudo-element: the icon keeps its size and the square takes no room in the line it ends. */
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
-import Tool from './Tool.vue'
+import Button from './Button.vue'
 import Tooltip from './Tooltip.vue'
 
 defineOptions({ inheritAttrs: false })
@@ -79,7 +79,7 @@ onBeforeUnmount(() => {
 
 <template>
   <Tooltip ref="tip" :text="said" placement="top">
-    <Tool
+    <Button
       v-bind="$attrs"
       :label="said"
       label-hidden
@@ -100,7 +100,7 @@ onBeforeUnmount(() => {
           <path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6.5a1 1 0 0 0-1 1v6.5a1 1 0 0 0 1 1h.5" />
         </svg>
       </template>
-    </Tool>
+    </Button>
   </Tooltip>
   <span class="aether-copy-status" role="status">{{ state === 'rest' ? '' : said }}</span>
 </template>
@@ -115,7 +115,7 @@ onBeforeUnmount(() => {
   background: transparent;
   box-shadow: none;
   font-size: 14px;
-  /* A Tool grows to the touch floor on a coarse pointer; this one keeps the icon's size and gets its
+  /* A Button grows to the touch floor on a coarse pointer; this one keeps the icon's size and gets its
      tap area from the pseudo-element below. */
   min-height: 0;
 }

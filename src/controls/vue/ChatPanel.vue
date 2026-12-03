@@ -25,7 +25,7 @@ import { markdownBlocks, type MdBlock, type MdInline } from '../core/markdown'
 import { DEFAULT_REFERENCE_SCOPES, type ReferenceScopes } from '../core/refs'
 import type { ChatEntry, ChatMessage, ChatSegment, RefChipData } from '../core/chat'
 import ChatRefChip from './ChatRefChip.vue'
-import Tool from './Tool.vue'
+import Button from './Button.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -348,9 +348,9 @@ defineExpose({ focus: () => textareaEl.value?.focus(), announce })
       ></textarea>
       <div class="aether-chat__actions">
         <slot name="actions">
-          <Tool :label="queueLabel" hot :disabled="disabled" @click="emit('queue')" />
-          <Tool :label="sendLabel" :disabled="disabled" @click="emit('send')" />
-          <Tool :label="applyLabel" :disabled="disabled" @click="emit('apply-reply')" />
+          <Button :label="queueLabel" primary :disabled="disabled" @click="emit('queue')" />
+          <Button :label="sendLabel" :disabled="disabled" @click="emit('send')" />
+          <Button :label="applyLabel" :disabled="disabled" @click="emit('apply-reply')" />
           <span class="aether-chat__hint">{{ pending ? pending + ' queued' : 'nothing queued' }}</span>
         </slot>
       </div>
@@ -371,7 +371,7 @@ defineExpose({ focus: () => textareaEl.value?.focus(), announce })
 
 /* ---- disabled ---- */
 /* The box is dimmed as Switch, Checkbox, Slider and RadioGroup are. The three buttons are not dimmed
-   here: Tool dims itself when disabled, and a second dimming on the compose area would apply twice. */
+   here: Button dims itself when disabled, and a second dimming on the compose area would apply twice. */
 .aether-chat__compose textarea:disabled {
   opacity: 0.55;
   cursor: default;

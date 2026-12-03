@@ -26,7 +26,7 @@ const DIMMERS: Array<[string, string]> = [
   ['controls/vue/RadioGroup.vue', '.aether-radiogroup button:disabled'],
   ['controls/vue/DateField.vue', '.aether-datefield--disabled'],
   ['controls/vue/SearchField.vue', '.aether-search--disabled'],
-  ['controls/vue/Transport.vue', '.aether-transport--disabled'],
+  ['controls/vue/Player.vue', '.aether-player--disabled'],
   ['controls/vue/ChatPanel.vue', '.aether-chat__compose textarea:disabled'],
 ]
 

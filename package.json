@@ -70,6 +70,10 @@
       "types": "./src/controls/vue/StepControl.vue.d.ts",
       "import": "./src/controls/vue/StepControl.vue"
     },
+    "./controls/figure-line": {
+      "types": "./src/controls/vue/FigureLine.vue.d.ts",
+      "import": "./src/controls/vue/FigureLine.vue"
+    },
     "./controls/card": {
       "types": "./src/controls/vue/Card.vue.d.ts",
       "import": "./src/controls/vue/Card.vue"

@@ -40,6 +40,24 @@ export interface StepControlProps<I extends string = string> {
     ariaLabel?: string;
     disabled?: boolean;
 }
+/** A value in a FigureLine: a number, drawn by the line's `format`; or a number with the text drawn
+ *  for it, which `format` leaves alone. */
+export type FigureValue = number | {
+    value: number;
+    text: string;
+};
+export interface FigureLineProps {
+    /** The line's words, each value named in braces where it goes: "Peak {t} °C after {s} s". A name
+     *  is a letter or underscore followed by letters, digits or underscores. */
+    template: string;
+    /** The values by name. A name the template uses and this does not hold shows `pending`; a value
+     *  the template does not name draws nothing. */
+    values: Record<string, FigureValue>;
+    /** Turns a plain number into its text. Default `String(value)`. */
+    format?: (value: number) => string;
+    /** What a value not there yet shows. Default an ellipsis. */
+    pending?: string;
+}
 export type ChipOption<V extends string = string> = {
     value: V;
     label: string;

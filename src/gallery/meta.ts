@@ -106,6 +106,22 @@ export const COMPONENTS: CompMeta[] = [
     emits: [{ name: 'update:modelValue', type: '[id: I]', note: 'v-model, and the only event it emits' }],
   },
   {
+    id: 'figure-line',
+    name: 'FigureLine',
+    subpath: '@aether/ui-kit/controls/figure-line',
+    group: 'Controls',
+    core: '@aether/ui-kit/controls/core',
+    blurb: 'A line of words with values in it, each value named in braces where it goes.',
+    detail:
+      'A line of words with values in it: `template` names each value in braces, `values` holds them by name. Each value is a `<data>` element with its number in `value`, in figures of one width. A name with no value yet shows `pending`; a value the template does not name draws nothing. One inline element, so a screen reader reads it as one sentence. No colour of its own.',
+    props: [
+      { name: 'template', type: 'string', note: 'the words, a value named in braces where it goes: "Peak {t} °C"' },
+      { name: 'values', type: 'Record<string, FigureValue>', note: 'a number, or { value, text } with the text drawn for it' },
+      { name: 'format', type: '(value: number) => string?', note: 'the text of a plain number; default String(value)' },
+      { name: 'pending', type: 'string?', note: 'what a value not there yet shows; default an ellipsis' },
+    ],
+  },
+  {
     id: 'chip',
     name: 'Chip',
     subpath: '@aether/ui-kit/controls/chip',

@@ -155,6 +155,11 @@ name is kept as an alias.
   button puts the focus on the chosen dot. `countLabel` words the count, "n of N" by default, and it is announced as it
   changes. It takes no key outside its own focus. In a narrow holder the dots wrap onto further lines. Its types are
   `StepItem` and `StepControlProps` in `controls/core`.
+- **FigureLine** (`controls/figure-line`): a line of words with values in it. `template` names each value in braces where it
+  goes ("Peak {t} °C after {s} s") and `values` holds them by name, as a number drawn by `format` or as `{ value, text }`.
+  Each value is a `<data>` element with its number in `value`, in figures of one width. A name with no value shows `pending`,
+  an ellipsis by default; a value the template does not name draws nothing. It is one inline element and sets no colour.
+  Its types are `FigureValue` and `FigureLineProps` in `controls/core`.
 
 ### Removed
 

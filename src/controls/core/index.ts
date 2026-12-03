@@ -22,6 +22,8 @@ export type {
   RadioGroupProps,
   StepItem,
   StepControlProps,
+  FigureValue,
+  FigureLineProps,
 } from './types'
 export type { CheckboxProps } from './types'
 

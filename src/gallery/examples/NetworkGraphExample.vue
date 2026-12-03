@@ -48,11 +48,13 @@ for (let i = 1; i < nodes.value.length; i++) {
 }
 
 /* The sim owns its own node copies and we publish a fresh array each frame; REPLACING the objects
-   rather than mutating pos in place is what actually makes Vue re-render. */
+   rather than mutating pos in place is what actually makes Vue re-render. Centring pulls toward
+   `center`, the origin unless given; drawn 1:1 the origin is the stage's top left corner, so the
+   stage's middle is passed. */
 const layout = new ForceLayout(
   nodes.value.map((n) => ({ ...n, pos: [...n.pos] })),
   edges,
-  { dims: 3, bounds: BOUNDS },
+  { dims: 3, bounds: BOUNDS, center: [W / 2, H / 2, 0] },
 )
 const publish = () => {
   nodes.value = layout.nodes.map((n) => ({ ...n, pos: [...n.pos] }))

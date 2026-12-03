@@ -7,6 +7,7 @@ import ProgressOverlayExample from '../gallery/examples/ProgressOverlayExample.v
 import IconExample from '../gallery/examples/IconExample.vue'
 import RecordFieldExample from '../gallery/examples/RecordFieldExample.vue'
 import RecordTableExample from '../gallery/examples/RecordTableExample.vue'
+import NetworkGraphExample from '../gallery/examples/NetworkGraphExample.vue'
 import Spinner from '../controls/vue/Spinner.vue'
 
 /* The site's newest examples, mounted through the imports a reader copies. Each is also the source its
@@ -143,6 +144,34 @@ describe('the record table on the site', () => {
     ;(cell.element as HTMLInputElement).value = '0'
     await cell.trigger('change')
     expect(cell.element.closest('td')!.querySelector('[data-cell-issue]')?.textContent).toContain('A depth is more than 0')
+    w.unmount()
+  })
+})
+
+describe('the network graph on the site', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
+  it('settles its nodes around the middle of the stage it draws them on one to one', async () => {
+    // The example seeds its nodes with Math.random: a fixed sequence makes the run the same each time.
+    let seed = 7
+    vi.spyOn(Math, 'random').mockImplementation(() => (seed = (seed * 16807) % 2147483647) / 2147483647)
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] })
+    const w = mount(NetworkGraphExample)
+    for (let i = 0; i < 3000 && !w.text().includes('layout = settled'); i++) {
+      vi.advanceTimersToNextFrame()
+      if (i % 50 === 0) await nextTick()
+    }
+    await nextTick()
+    expect(w.text(), 'precondition: the layout settled').toContain('layout = settled')
+    const at = w.findAll('.aether-network-graph__node').map((g) => g.attributes('transform')!.match(/translate\(([-\d.e]+),([-\d.e]+)\)/)!.slice(1).map(Number))
+    expect(at).toHaveLength(18)
+    const mean = (k: number) => at.reduce((s, p) => s + p[k]!, 0) / at.length
+    // The stage is 560 by 360. Pulled toward the origin, its top left corner, the nodes settled about (131, 118).
+    expect(Math.abs(mean(0) - 280)).toBeLessThan(40)
+    expect(Math.abs(mean(1) - 180)).toBeLessThan(40)
     w.unmount()
   })
 })

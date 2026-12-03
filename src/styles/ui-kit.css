@@ -68,7 +68,7 @@
   --aether-cool-wash: rgba(95, 164, 160, 0.15);
   /* The SELECTED state, split out from --aether-cool.
      One token used to drive both a component's accent (Player's scrub and focus ring) and the
-     active state of Seg/Chip. A host that wants those to differ (an accent on one brand colour and
+     active state of RadioGroup/Chip. A host that wants those to differ (an accent on one brand colour and
      selection on another) could not express it, because setting the accent moved the selection with
      it. These default to the cool accent, so a host that does not care sees no change at all; a host
      that does maps them separately. */
@@ -76,7 +76,7 @@
   --aether-selected-wash: var(--aether-cool-wash);
   /* The scrollbar thumb, split out for the same reason --aether-selected was: it defaults to the
      cool accent so a host that does not care sees no change, but a host whose UI already reads
-     teal everywhere else (focus rings, selection, Seg's pill-on state) can point this at a second
+     teal everywhere else (focus rings, selection) can point this at a second
      accent instead, so the scrollbar does not blend into "this is also a selection" visually. */
   --aether-scrollbar: var(--aether-cool);
   /* The two ends of the gradient Checkbox lights in: a host's mark, where it has one. They default to
@@ -212,8 +212,10 @@
   font-size: 12px;
 }
 
-/* ---- Seg (controls) ---- */
-.aether-seg {
+/* ---- RadioGroup, the joined look (controls) ---- */
+/* `variant="joined"`: the options drawn as one bordered strip, the chosen one in the panel grey. The
+   separate look is RadioGroup's own scoped style. */
+.aether-radiogroup--joined {
   display: flex;
   /* A segmented control is as wide as its segments. Without this it is a BLOCK-level flex container,
      so it stretches to fill whatever contains it: in a narrow drawer column it painted a bordered
@@ -232,7 +234,7 @@
   overflow: hidden;
   box-shadow: var(--aether-shadow);
 }
-.aether-seg button {
+.aether-radiogroup--joined button {
   border: 0;
   background: var(--aether-surface);
   color: var(--aether-ink-soft);
@@ -242,53 +244,29 @@
   font-family: inherit;
   border-right: 1px solid var(--aether-line);
 }
-.aether-seg button:last-child {
+.aether-radiogroup--joined button:last-child {
   border-right: 0;
 }
 /* both reference surfaces give a non-active segment a hover; the port had none, so a
    segmented control was inert until clicked */
-.aether-seg button:hover:not(.on):not(:disabled) {
+.aether-radiogroup--joined button:hover:not(.on):not(:disabled) {
   color: var(--aether-ink);
 }
-.aether-seg button:disabled {
-  opacity: 0.5;
+.aether-radiogroup--joined button:disabled {
+  opacity: 0.55;
   cursor: default;
 }
-.aether-seg button.on {
+.aether-radiogroup--joined button.on {
   background: var(--aether-panel);
   color: var(--aether-ink);
   font-weight: 600;
 }
 
-/* ---- Seg: pill variant ---- */
-/* The knowledge-graph header's look: a fully rounded capsule of uppercase mono labels with an
-   accent-wash active segment. Shipped hand-rolled in a consumer before it was a variant here,
-   which is why it is a variant and not a style hook -- same bar Chip's `variant` cleared. */
-.aether-seg--pill {
-  border-radius: 999px;
-  box-shadow: none;
-}
-.aether-seg--pill button {
-  background: transparent;
-  border-right: 0;
-  padding: 7px 14px;
-  font-family: var(--aether-font-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.aether-seg--pill button.on {
-  background: var(--aether-cool-wash);
-  color: var(--aether-cool);
-}
-
 /* ---- Button group (controls) ---- */
-/* A joined row of ACTIONS -- zoom out / in / fit, export / import / copy. It looks like a Seg
-   and is repeatedly mistaken for one, but nothing in it is ever "active": every child is a
+/* A joined row of ACTIONS -- zoom out / in / fit, export / import / copy. It looks like a joined
+   RadioGroup and is repeatedly mistaken for one, but nothing in it is ever "active": every child is a
    stateless command. That is why this is a layout class over real .aether-button buttons rather
-   than a variant of Seg -- Seg's whole contract is modelValue + one selected option, and
+   than a variant of RadioGroup -- RadioGroup's whole contract is modelValue + one selected option, and
    bending it to hold three unrelated commands would make it lie about what it is.
    Composing Button is the point: hover, cursor and disabled come from Button, once. */
 .aether-button-group {
@@ -981,14 +959,14 @@
 
 /* ---- Focus ring ----
    One ring for every control the kit ships. Until this existed the kit defined focus styling for
-   text inputs only, so keyboard focus on a Seg, Chip, Button or enum button fell through to the
+   text inputs only, so keyboard focus on a RadioGroup option, Chip, Button or enum button fell through to the
    USER AGENT's own ring -- which Chrome draws blue, off-palette in every theme the kit supports
    and the same class of leak as an unthemed date picker.
 
    `:focus-visible`, not `:focus`: a mouse click on a button should not leave a ring behind, and
    `:focus` does exactly that.
 
-   Two offsets, not one, and the difference is load-bearing. `.aether-seg` sets `overflow: hidden`
+   Two offsets, not one, and the difference is load-bearing. The joined RadioGroup sets `overflow: hidden`
    to clip its children's corners, so a ring drawn OUTSIDE a segment is clipped away to nothing --
    it must be inset. Standalone controls have nothing clipping them and read better with the ring
    just outside their edge. Same rule for `.aether-chip--row`, which sits in a rail that scrolls. */
@@ -998,8 +976,7 @@
   outline: 2px solid var(--aether-cool);
   outline-offset: 2px;
 }
-.aether-seg button:focus-visible,
-.aether-seg--pill button:focus-visible,
+.aether-radiogroup--joined button:focus-visible,
 .aether-chip--row:focus-visible {
   outline: 2px solid var(--aether-cool);
   outline-offset: -2px;
@@ -1135,14 +1112,13 @@
      is ten chips, a rail is a column of them. At 44px each, a 10-chip bar became 94px of header
      and every surface lost about a third of its chrome budget. 32px still clears the 24px that
      WCAG 2.2 AA actually asks for. */
-  .aether-seg button,
-  .aether-seg--pill button,
+  .aether-radiogroup--joined button,
   .aether-property-editor__buttons button {
     min-height: var(--aether-touch-dense);
   }
 
   /* A .aether-button-group is a joined row of repeated commands -- zoom out / in / fit -- so it
-     is dense by the same test as a Seg, even though its children are .aether-button. This has to
+     is dense by the same test as a joined RadioGroup, even though its children are .aether-button. This has to
      come AFTER the .aether-button rule above at equal specificity to win; the child combinator
      does not raise specificity enough to matter here, source order does the work. A button
      standing on its own keeps the full floor. */

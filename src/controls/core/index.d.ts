@@ -1,4 +1,4 @@
-export type { SegOption, ChipOption, FilterGroup, SegProps, ChipProps, ButtonProps, DisclosureProps, SelectOption, SelectGroup, SliderTick, RadioOption, RadioGroupProps, } from './types';
+export type { ChipOption, FilterGroup, ChipProps, ButtonProps, DisclosureProps, SelectOption, SelectGroup, SliderTick, RadioOption, RadioGroupProps, } from './types';
 export type { CheckboxProps } from './types';
 export type { MenuItem, MenuKeyResult } from './menu';
 export { focusableItems, firstItem, lastItem, menuKey, isTypeaheadKey } from './menu';

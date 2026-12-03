@@ -3,11 +3,11 @@
  * tabbed source/API panel. Every section has the same shape so the gallery reads as one
  * document rather than eight ad-hoc pages.
  *
- * The tabs are the kit's own Seg component. The gallery is built out of the thing it
- * documents on purpose; if Seg broke, this page would visibly break with it. */
+ * The tabs are the kit's own RadioGroup, joined. The gallery is built out of the thing it
+ * documents on purpose; if RadioGroup broke, this page would visibly break with it. */
 import { computed, ref } from 'vue'
-import Seg from '@/controls/vue/Seg.vue'
-import type { SegOption } from '@/controls/core/types'
+import RadioGroup from '@/controls/vue/RadioGroup.vue'
+import type { RadioOption } from '@/controls/core/types'
 import type { CompMeta } from './meta'
 import { highlight } from './highlight'
 
@@ -17,7 +17,7 @@ const props = defineProps<{
    * OUT OF IT, so the code on screen is literally the file that rendered the demo above it and
    * the two cannot drift.
    *
-   * They did drift, which is why this exists: Seg's demo grew two pill instances and Player's a
+   * They did drift, which is why this exists: a selector's demo grew two pill instances and Player's a
    * second bar while both Templates still showed one, and Chip's Script listed five options while
    * the demo rendered seven. Any pair of hand-maintained twins ends up here eventually.
    *
@@ -113,8 +113,8 @@ async function copy(key: string, text: string) {
 
 type Tab = 'template' | 'script' | 'props' | 'emits' | 'slots' | 'exposed'
 const tab = ref<Tab>('template')
-const tabs = computed<SegOption<Tab>[]>(() => {
-  const t: SegOption<Tab>[] = [
+const tabs = computed<RadioOption<Tab>[]>(() => {
+  const t: RadioOption<Tab>[] = [
     { value: 'template', label: 'Template' },
     { value: 'script', label: 'Script' },
     { value: 'props', label: `Props ${props.meta.props.length}` },
@@ -177,7 +177,8 @@ const tabs = computed<SegOption<Tab>[]>(() => {
       </summary>
 
       <div class="g-panel__bar">
-        <Seg
+        <RadioGroup
+          variant="joined"
           :options="tabs"
           :model-value="tab"
           aria-label="Source and API"

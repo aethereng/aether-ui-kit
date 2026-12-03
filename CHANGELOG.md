@@ -3,6 +3,35 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
+## Unreleased
+
+Four parts take plainer names, and Seg is merged into RadioGroup. Every import of the renamed parts and of Seg changes; no old
+name is kept as an alias.
+
+### Names
+
+- **Tool** is **Button** (`controls/button`), **Transport** is **Player** (`controls/player`, its core
+  `controls/core/player.ts`), **Overlay** is **ProgressOverlay** (`controls/progress-overlay`), **Graph2D** is **NetworkGraph**
+  (`viz/network-graph`). Types follow: `ToolProps` is `ButtonProps`.
+- Button's `hot` is `primary`, drawn as the class `aether-button--primary` where `hot` was a bare class.
+- Classes and custom properties move with their part: `.aether-tool*` is `.aether-button*`; `.aether-transport*` and
+  `--aether-transport-*` are `.aether-player*` and `--aether-player-*`; `.aether-overlay*`, `--aether-overlay-*` and its keyframes
+  are `.aether-progress-overlay*` and `--aether-progress-overlay-*`; `.aether-graph*` and `--aether-graph-label-scale` are
+  `.aether-network-graph*` and `--aether-network-graph-label-scale`.
+- `ButtonProps` now lists all seven props; it named three, so state typed against it could not pass `danger`, `title`,
+  `labelHidden` or `fill`.
+
+### Seg is RadioGroup
+
+- `controls/seg`, `SegOption` and `SegProps` are gone. A Seg is a `RadioGroup` with `variant="joined"`, which draws Seg's strip
+  (`.aether-radiogroup--joined`); a disabled option dims to the kit's one disabled opacity, where Seg's was a little fainter.
+  `RadioOption` replaces `SegOption`.
+- RadioGroup's `modelValue` may be `null`, as Seg's was: nothing is drawn or announced as chosen.
+- The group is `role="radiogroup"` with `role="radio"` options, where Seg was a `tablist` of `tab`s; its tabs named no panel. It
+  is one tab stop with arrow keys, Home and End, which Seg did not have.
+- Seg's `variant="pill"` is removed. A pill Seg moves to `variant="joined"` and draws as the strip.
+- RadioGroup's own look is `variant="separate"`, the default, unchanged.
+
 ## 0.30.0
 
 NumberField keeps the text typed while that text reads as the number its parent holds.

@@ -9,13 +9,13 @@
  * left behind because this one had no standalone shape yet. PropertyEditor now composes it, as it
  * composes Switch, Select, Slider, TextField and NumberField.
  *
- * DELIBERATELY NOT Seg, which looks identical and is a different statement. Seg is role="tablist"
- * with role="tab" children: it announces tabs, and it belongs where choosing swaps a panel. This
- * is role="radiogroup" with role="radio" children, for a VALUE: a unit, a mode, a grade. Same
- * pixels, different thing to say, and a screen reader says whichever one you picked.
+ * ONE PART FOR ONE CHOICE OUT OF A FEW. The kit had a second, Seg: the same set of options of
+ * which one is chosen, drawn as a joined strip and announced as tabs. Its tabs never named a
+ * panel and took no arrow keys, so it was a radio group in every way but its role. It is now
+ * `variant="joined"` here, with this part's keyboard and roles; `null` came with it, for a group
+ * where nothing is chosen.
  *
- * ONE EMIT. v-model is the contract, and nothing else is offered. Seg shipped a second `change`
- * alongside it for a while and has since dropped it; the whole kit is one emit now.
+ * ONE EMIT. v-model is the contract, and nothing else is offered.
  *
  * The keyboard model lives in this file rather than controls/core, and that is proportionate
  * rather than inconsistent: menuKey and treeKey are in core because a caller building its own menu
@@ -24,7 +24,7 @@
 import { nextTick, useTemplateRef } from 'vue'
 import type { RadioOption, RadioGroupProps } from '../core/types'
 
-const props = withDefaults(defineProps<RadioGroupProps<V>>(), { ariaLabel: undefined })
+const props = withDefaults(defineProps<RadioGroupProps<V>>(), { ariaLabel: undefined, variant: 'separate' })
 
 const emit = defineEmits<{ 'update:modelValue': [value: V] }>()
 
@@ -73,14 +73,14 @@ function onKey(e: KeyboardEvent) {
      the page, so two groups sharing an option value would steal each other's focus: the kind of
      bug that survives a demo. */
   nextTick(() => {
-    const held = props.options.some((o) => o.value === props.modelValue) ? props.modelValue : value
+    const held = props.options.find((o) => o.value === props.modelValue)?.value ?? value
     root.value?.querySelector<HTMLElement>(`[data-rv="${CSS.escape(held)}"]`)?.focus()
   })
 }
 </script>
 
 <template>
-  <div ref="root" class="aether-radiogroup" role="radiogroup" :aria-label="ariaLabel" @keydown="onKey">
+  <div ref="root" :class="['aether-radiogroup', `aether-radiogroup--${variant}`]" role="radiogroup" :aria-label="ariaLabel" @keydown="onKey">
     <button
       v-for="opt in options"
       :key="opt.value"
@@ -99,31 +99,31 @@ function onKey(e: KeyboardEvent) {
 </template>
 
 <style scoped>
-/* CHIP'S LANGUAGE, NOT SEG'S; and that is the whole point of the control existing.
+/* THE SEPARATE LOOK SPEAKS CHIP'S LANGUAGE. The joined look is in ui-kit.css.
  *
  * ui-kit.css carried two unconditional `.aether-property-editor__buttons` blocks, added in the
  * same commit, and the later won on source order. Lining them up against the rest of the kit shows
  * what the collision actually cost: the losing block was Chip's look (`--aether-radius`, a
- * selected-wash fill, accent text) and the winning one was Seg's (`--aether-panel` fill,
+ * selected-wash fill, accent text) and the winning one was the tab strip's (`--aether-panel` fill,
  * `--aether-ink` text, weight 600). So an enum group has been rendering as a visual twin of the
  * tab strip it is not: the exact confusion this component was extracted to end, made worse by
  * being invisible in the source.
  *
  * The active state therefore matches Chip, which is the kit's other single-value toggle: a value
- * is CHOSEN, and chosen reads as the accent wash everywhere else in this kit. Seg keeps
- * panel/ink for the tab it is.
+ * is CHOSEN, and chosen reads as the accent wash everywhere else in this kit. The joined look keeps
+ * panel/ink, the strip's own.
  *
  * `--aether-selected*` rather than `--aether-cool*`, which is where this departs from the dead
  * block's literal text: the two resolve to the same colour (the kit defines --aether-selected as
  * var(--aether-cool)) but only one of them says WHY it is that colour. Chip uses the selected
  * tokens; a radio's active option is the same idea and should move with them if a host ever
  * separates selection from the cool accent. */
-.aether-radiogroup {
+.aether-radiogroup--separate {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
 }
-.aether-radiogroup button {
+.aether-radiogroup--separate button {
   border: 1px solid var(--aether-line-strong);
   background: var(--aether-surface);
   color: var(--aether-ink-soft);
@@ -133,7 +133,7 @@ function onKey(e: KeyboardEvent) {
   font-family: inherit;
   cursor: pointer;
 }
-.aether-radiogroup button.on {
+.aether-radiogroup--separate button.on {
   background: var(--aether-selected-wash);
   color: var(--aether-selected);
   /* currentColor, as Chip does: the active border follows the text colour rather than being a
@@ -144,16 +144,16 @@ function onKey(e: KeyboardEvent) {
      print, a high-contrast mode, or an option whose own colour is close to the ink. */
   font-weight: 600;
 }
-.aether-radiogroup button:disabled {
+.aether-radiogroup--separate button:disabled {
   cursor: default;
   opacity: 0.55;
 }
 /* The kit's ring, carried over unchanged. It was already there: ui-kit.css named
    `.aether-property-editor__buttons button:focus-visible` in the shared block; so this is the
    same declaration under the new selector, at the OUTSIDE offset that block gives standalone
-   controls. The inset variant beside it exists only for `.aether-seg`, which clips its children's
+   controls. The inset variant beside it exists only for the joined look, which clips its children's
    corners with `overflow: hidden`; nothing clips this group, so outside is right. */
-.aether-radiogroup button:focus-visible {
+.aether-radiogroup--separate button:focus-visible {
   outline: 2px solid var(--aether-cool);
   outline-offset: 2px;
 }

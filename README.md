@@ -38,7 +38,7 @@ The core knows how to stack overlapping bars into lanes. It does not know what a
 |---|---|---|
 | **Gantt**, **NetworkGraph** | real algorithms: lane packing, span/point classification, force layout, projections | rendering, pointer handling, CSS |
 | **PropertyEditor**, **Player** | field coercion and validation; the scrub handoff and speed ladder | rendering |
-| **Seg**, **Chip**, **Button**, **FilterRail** | types and a couple of predicates | essentially all of it |
+| **RadioGroup**, **Chip**, **Button**, **FilterRail** | types and a couple of predicates | essentially all of it |
 | **SearchField**, **Toast** | none | all of it, because the logic *is* a watcher and a timer |
 | **ChatPanel** | `chat.ts`: the message union, the `{{scope:path}}` reference grammar, the bare-numeral rule | rendering, the live region and the scroll rules |
 
@@ -121,7 +121,7 @@ These tokens exist so a host can express something the kit could not otherwise s
 | token | default | why it exists |
 |---|---|---|
 | `--aether-radius-surface` | `8px` | the SURFACE radius: `Card`, `Disclosure`. Split from `--aether-radius`, which is the CONTROL radius for chips, buttons and fields: a host retuning its controls should not silently reshape its panels. Both were a literal `8px` in two components before this existed, so they agreed by luck and neither could be tuned. |
-| `--aether-selected` | `var(--aether-cool)` | the SELECTED state, split from the accent. One token used to drive both a component's accent and the active state of Seg/Chip, so a host wanting those on different brand colours could not express it. Defaults to the accent, so ignoring it changes nothing. |
+| `--aether-selected` | `var(--aether-cool)` | the SELECTED state, split from the accent. One token used to drive both a component's accent and the active state of RadioGroup/Chip, so a host wanting those on different brand colours could not express it. Defaults to the accent, so ignoring it changes nothing. |
 | `--aether-selected-wash` | `var(--aether-cool-wash)` | the tinted form of the above |
 | `--aether-control-font-size` | `12.5px` | control typography. Hardcoded until a host on a 14px type scale found its kit controls sitting visibly smaller beside its own lists, fixable only by overriding the class. |
 | `--aether-ok` | `#3f6b3a` | the affirmative tone. Not `--aether-cool`, which is what `--aether-selected` derives from: a success marker in the selection colour makes "this passed" and "this is selected" the same pixels. |
@@ -171,7 +171,7 @@ is one file behind a single `@aether/ui-kit/styles` entry, so it cannot be tree-
 importing one component today pays for every rule in it, including components it will never render.
 Scoped CSS travels with the component and disappears when the component is not imported.
 
-Player, Disclosure, DateField and Tree follow this. Seg, Chip, Button and PropertyEditor predate it
+Player, Disclosure, DateField and Tree follow this. Chip, Button, the joined RadioGroup and PropertyEditor predate it
 and still live in the global sheet; they are not worth moving, but nothing new should join them.
 
 The exception is genuinely shared machinery (the tokens themselves, the coarse-pointer floor, the
@@ -181,7 +181,6 @@ focus ring), which every component needs and no component owns.
 
 | | Import | What it is |
 |---|---|---|
-| **Seg** | `controls/seg` | One-active segmented selector. `variant="pill"` for the rounded, uppercase form. |
 | **Chip** | `controls/chip` | Toggle chips with counts and colour dots. Multi-select via a `Set`. |
 | **Button** | `controls/button` | Header action button: neutral, primary, destructive. A closed variant set, not a style hook. |
 | **Tree** | `controls/tree` | A keyboard-complete tree: roving focus, typeahead, and both asymmetric arrows: Right expands a closed node but steps into an open one, Left closes an open one but steps out of a closed one. Flat-rendered with aria-level/setsize/posinset. |
@@ -189,7 +188,7 @@ focus ring), which every component needs and no component owns.
 | **FilterRail** | `controls/filter-rail` | Groups of toggle chips with clear-all and a hidden-count readout. Vertical sidebar or horizontal bar. |
 | **Badge** | `controls/badge` | Static status marker in four tones. A `<span>`; if it is clickable it is a `Chip`. |
 | **DateField** | `controls/date-field` | A date input with the kit's own picker. Keeps the native input for typing and the OS wheel on touch; replaces only the desktop popup, which cannot be themed. |
-| **RadioGroup** | `controls/radio-group` | One choice out of a few, as buttons. A `role="radiogroup"` for a VALUE; if choosing swaps a panel it is a `Seg`. Arrows wrap and select; one tab stop. |
+| **RadioGroup** | `controls/radio-group` | One choice out of a few, as separate buttons or, with `variant="joined"`, one strip. A `role="radiogroup"`; `null` when nothing is chosen. Arrows wrap and select; one tab stop. |
 | **Card** | `controls/card` | A panel surface: bordered, padded, holds content. Static: a clickable card is a different component. Padding and radius match `Disclosure`, which consumers stack it beside. |
 | **Legend** | `viz/legend` | What the colour on a drawing means for one field: a ramp from `stops` with the `ticks` the app has formatted, or the app's own sentence for a field that is zero or has no finite range. |
 | **ProgressOverlay** | `controls/progress-overlay` | A full-page card for work the app must wait on, shown through the deferred flag: a title, what is being worked on, a bar that sweeps or fills to `progress`, a line of detail, and a stop button. `aside` takes it away at once. |
@@ -221,7 +220,7 @@ All under `@aether/ui-kit/…`. Framework-free cores, importable on their own: `
 
 `verbs` is framework-free too, and has no Vue part at all: see [Verbs](#verbs-the-edit-layer-under-an-editor) below.
 
-There is also one plain CSS class, `.aether-button-group`, for a joined row of `Button`s. It is not a component because nothing in it is ever *active*: a row of commands only looks like a `Seg`, and bending `Seg`'s `modelValue` contract to hold three unrelated actions would make it lie about what it is.
+There is also one plain CSS class, `.aether-button-group`, for a joined row of `Button`s. It is not a component because nothing in it is ever *active*: a row of commands only looks like a joined `RadioGroup`, and bending its `modelValue` contract to hold three unrelated actions would make it lie about what it is.
 
 ### PropertyEditor: where the labels sit
 
@@ -489,7 +488,7 @@ The tests are in three layers that exist for different reasons:
 
 ### What earns a place here
 
-A component is extracted when it has **two real consumers**, not two that look alike. `Checkbox` is the one exception: it has none. Before extracting, we check the candidates share a render paradigm, a data shape, *and* an interaction contract. Where two consumers genuinely differ along one axis, that axis becomes a prop (`FilterRail`'s `orientation`, `Player`'s `speedMode`, `Seg`'s `variant`, `ChatPanel`'s `actions`), not a second component and not an open style hook.
+A component is extracted when it has **two real consumers**, not two that look alike. `Checkbox` is the one exception: it has none. Before extracting, we check the candidates share a render paradigm, a data shape, *and* an interaction contract. Where two consumers genuinely differ along one axis, that axis becomes a prop (`FilterRail`'s `orientation`, `Player`'s `speedMode`, `RadioGroup`'s `variant`, `ChatPanel`'s `actions`), not a second component and not an open style hook.
 
 ---
 

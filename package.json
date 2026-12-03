@@ -22,10 +22,6 @@
       "types": "./src/property-editor/core/index.d.ts",
       "import": "./src/property-editor/core/index.ts"
     },
-    "./controls/seg": {
-      "types": "./src/controls/vue/Seg.vue.d.ts",
-      "import": "./src/controls/vue/Seg.vue"
-    },
     "./controls/callout": {
       "types": "./src/controls/vue/Callout.vue.d.ts",
       "import": "./src/controls/vue/Callout.vue"

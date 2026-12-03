@@ -192,9 +192,8 @@ defineExpose({ isValid: () => !hasErrors.value, getValues: () => engine.getValue
            announced three unrelated buttons, never that one of three was chosen nor which, and a
            keyboard user got three tab stops instead of one control to arrow inside.
 
-           Deliberately NOT Seg, which looks identical. Seg is role="tablist" with role="tab"
-           children: it announces tabs, and a form field is not a tab strip. Same pixels, different
-           thing to say.
+           The separate look, not the joined one: a form field reads as a set of buttons. The
+           group is role="radiogroup" with role="radio" children either way.
 
            Arrows MOVE AND SELECT here, which is the radio pattern and differs from the menu's:
            in a radiogroup the focused option is the chosen one, so there is no separate commit. -->

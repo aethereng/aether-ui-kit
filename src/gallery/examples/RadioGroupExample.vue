@@ -2,11 +2,10 @@
 /* THIS FILE IS THE EXAMPLE: rendered as the demo and sliced for the Template/Script tabs. */
 import { ref } from 'vue'
 import RadioGroup from '@aether/ui-kit/controls/radio-group'
-import Seg from '@aether/ui-kit/controls/seg'
 import type { RadioOption } from '@aether/ui-kit/controls/core'
 
 /* A VALUE: picking a unit changes what the numbers beside it mean. Nothing appears or disappears,
-   so there is no panel to announce; this is what makes this a radiogroup and not a tab strip. */
+   so there is no panel to announce. */
 const unit = ref('c')
 const units: RadioOption[] = [
   { value: 'c', label: '°C' },
@@ -40,9 +39,10 @@ const source = ref<'sensor' | 'manual'>('sensor')
     </div>
 
     <div class="g-rg-row">
-      <span class="g-rg-cap">Source: a tab strip, so Seg</span>
-      <Seg
+      <span class="g-rg-cap">Source: the joined look</span>
+      <RadioGroup
         v-model="source"
+        variant="joined"
         :options="[
           { value: 'sensor', label: 'Sensor' },
           { value: 'manual', label: 'Manual' },

@@ -102,7 +102,7 @@ describe('token contract', () => {
   /* THE BUG THIS EXISTS FOR, and it shipped: ui-kit.css carried two unconditional
      `.aether-property-editor__buttons button` blocks, added in the same commit. The later won on
      source order, so the first block's radius, padding and its whole active state never rendered;
-     and the enum group spent months looking like Seg, the one control it must not be confused
+     and the enum group spent months looking like the tab strip it was not, the one control it must not be confused
      with. Nothing caught it: both blocks were valid CSS, both were right there in the file, and
      every test passed.
 
@@ -227,15 +227,15 @@ describe('interactive controls give feedback before they are clicked', () => {
   it.each([
     ['.aether-button', '.aether-button:hover'],
     ['.aether-chip', '.aether-chip:hover'],
-    ['.aether-seg button', '.aether-seg button:hover'],
+    ['.aether-radiogroup--joined button', '.aether-radiogroup--joined button:hover'],
   ])('%s has a hover state', (_name, selector) => {
     expect(shared.includes(selector), `${selector} missing`).toBe(true)
   })
 
-  it.each(['.aether-button:disabled', '.aether-chip:disabled', '.aether-seg button:disabled'])(
+  it.each(['.aether-button:disabled', '.aether-chip:disabled', '.aether-radiogroup--joined button:disabled'])(
     '%s has a disabled state',
     (selector) => {
-      // Seg and Chip both expose a `disabled` prop; without a rule it renders identically
+      // RadioGroup and Chip both take disabled options; without a rule it renders identically
       // to an enabled control, which is an API with no affordance behind it
       expect(shared.includes(selector), `${selector} missing`).toBe(true)
     },

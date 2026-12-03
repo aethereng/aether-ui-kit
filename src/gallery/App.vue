@@ -17,8 +17,6 @@ import Disclosure from '@aether/ui-kit/controls/disclosure'
 import { COMPONENTS, GROUPS, byGroup, type Group } from './meta'
 /* Examples live in their own files so the gallery can RENDER one and DISPLAY its source from the
  * same bytes -- see GSection's `source` prop. `?raw` is Vite giving us the file as a string. */
-import SegExample from './examples/SegExample.vue'
-import SegExampleSrc from './examples/SegExample.vue?raw'
 import ChipExample from './examples/ChipExample.vue'
 import ChipExampleSrc from './examples/ChipExample.vue?raw'
 import BadgeExample from './examples/BadgeExample.vue'
@@ -205,7 +203,7 @@ function setGroup(g: Group, open: boolean) {
         @click="railOpen = !railOpen"
       />
       <span class="g-nav__spacer" />
-      <!-- One button, not a two-option Seg. A theme switch has exactly one thing to say, and it
+      <!-- One button, not a two-option RadioGroup. A theme switch has exactly one thing to say, and it
            is not "which of these two are you" -- it is "press this to change". The label names the
            theme you will GET, so the button is its own affordance.
            Both nav buttons are the kit's Button, so they are the same height on every pointer type
@@ -314,11 +312,8 @@ function setGroup(g: Group, open: boolean) {
 
       <template v-for="c in byGroup(g)" :key="c.id">
         <!-- Controls -->
-        <GSection v-if="c.id === 'seg'" :meta="c" :source="SegExampleSrc">
-          <SegExample />
-        </GSection>
 
-        <GSection v-else-if="c.id === 'chip'" :meta="c" :source="ChipExampleSrc">
+        <GSection v-if="c.id === 'chip'" :meta="c" :source="ChipExampleSrc">
           <ChipExample />
         </GSection>
 
@@ -456,7 +451,7 @@ import '@aether/ui-kit/styles'
 import './your-tokens.css'   // after the kit (see the token contract above)
 
 // then, per component
-import Seg from '@aether/ui-kit/controls/seg'</code></pre>
+import RadioGroup from '@aether/ui-kit/controls/radio-group'</code></pre>
       <p>
         Each component exposes its own subpath, so a consumer pulls only what it uses. Components
         with a <span class="g-badge-inline">core</span> badge have a plain-TypeScript module
@@ -1048,7 +1043,7 @@ body {
 }
 /* Full-width, so a caption cannot be misread as belonging to the block beside it. .g-demo is a
    wrapping flex row, so by default several labelled examples sit shoulder to shoulder and the
-   labels stop being attributable -- which is exactly how the Seg section became unreadable. */
+   labels stop being attributable -- which is exactly how one section became unreadable. */
 .g-ex--full {
   flex-basis: 100%;
 }

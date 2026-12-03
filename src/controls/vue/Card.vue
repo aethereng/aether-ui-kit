@@ -15,7 +15,7 @@
  * WHICH IS WHY PADDING IS NOT A PROP. There is one padding here and it matches Disclosure's body
  * exactly (12px 14px), because a Card and a Disclosure are the same surface family and consumers
  * stack them in one column: mismatched insets show up as content edges that do not line up. A
- * caller wanting a roomier or denser box sets padding at the call site, the same way Seg's
+ * caller wanting a roomier or denser box sets padding at the call site, the same way the joined RadioGroup's
  * `width: fit-content` leaves stretching to the host. A prop can arrive when a second consumer
  * actually needs a second value, rather than in anticipation of one.
  *

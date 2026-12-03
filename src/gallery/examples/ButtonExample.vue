@@ -15,7 +15,7 @@ const clicks = ref(0)
    component decides rather than leaving it to declaration order.
 
    There is deliberately NO active/pressed state: Button is a stateless command, which is the line
-   between it and Seg. A row where several things can be on at once is Chip's contract. */
+   between it and RadioGroup. A row where several things can be on at once is Chip's contract. */
 </script>
 
 <template>

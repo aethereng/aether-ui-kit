@@ -12,7 +12,7 @@
  * worse failure.
  *
  * There is deliberately NO active/pressed state. Button is a STATELESS COMMAND, and that is the
- * line between it and Seg (one selected option) -- `.aether-button-group` exists in ui-kit.css
+ * line between it and RadioGroup (one chosen option) -- `.aether-button-group` exists in ui-kit.css
  * precisely because a joined row of commands is not a segmented control, and the touch-target
  * block leans on that same split. A control where several things can be simultaneously on is
  * Chip's contract already (`modelValue: V | Set<V>`, `toggle`), not this one.

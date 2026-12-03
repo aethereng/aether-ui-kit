@@ -1,4 +1,4 @@
-// Framework-free core for the shared control primitives (Seg, Chip, Button).
+// Framework-free core for the shared control primitives (RadioGroup, Chip, Button).
 // Per the packaging decision: zero Vue imports; the mechanical contract (which
 // option is active, what a click emits) lives here, domain semantics stay with the caller.
 //
@@ -10,10 +10,8 @@
 // omitting it made the component unusable from outside without reaching past the
 // exports map into ./types directly.
 export type {
-  SegOption,
   ChipOption,
   FilterGroup,
-  SegProps,
   ChipProps,
   ButtonProps,
   DisclosureProps,

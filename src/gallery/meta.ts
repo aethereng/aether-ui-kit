@@ -52,24 +52,6 @@ export interface CompMeta {
 
 export const COMPONENTS: CompMeta[] = [
   {
-    id: 'seg',
-    name: 'Seg',
-    subpath: '@aether/ui-kit/controls/seg',
-    group: 'Controls',
-    blurb: 'One-active segmented selector.',
-    detail:
-      'A row of segments where exactly one is active. `modelValue` may be null for "nothing matches", which a preset picker over continuous state needs. `variant: \'pill\'` is a rounder, uppercase form. It announces as a tablist, so reach for it where choosing switches a view.',
-    props: [
-      { name: 'options', type: 'SegOption<V>[]', note: '{ value, label, disabled? }' },
-      { name: 'modelValue', type: 'V | null', note: 'null = nothing matches; no option is active' },
-      { name: 'ariaLabel', type: 'string?', note: 'labels the group for screen readers' },
-      { name: 'variant', type: "'default' | 'pill'?", note: 'toolbar control vs mono capsule header' },
-    ],
-    emits: [
-      { name: 'update:modelValue', type: '[value: V]', note: 'v-model' },
-    ],
-  },
-  {
     id: 'date-field',
     name: 'DateField',
     subpath: '@aether/ui-kit/controls/date-field',
@@ -90,13 +72,14 @@ export const COMPONENTS: CompMeta[] = [
     subpath: '@aether/ui-kit/controls/radio-group',
     group: 'Forms',
     core: '@aether/ui-kit/controls/core',
-    blurb: 'One choice out of a few, as buttons. A value (not a tab strip).',
+    blurb: 'One choice out of a few, as separate buttons or a joined strip.',
     detail:
-      'One choice out of a few, drawn as buttons. A `radiogroup`: one tab stop, arrows that move and select, disabled options skipped. Use it for a value: if choosing swaps a panel, that is a Seg.',
+      'One choice out of a few, drawn as buttons. A `radiogroup`: one tab stop, arrows that move and select, disabled options skipped. `modelValue` may be null for "nothing matches", which a preset picker over continuous state needs. `variant: \'joined\'` draws the options as one strip.',
     props: [
       { name: 'options', type: 'RadioOption<V>[]', note: '{ value, label, disabled? }' },
-      { name: 'modelValue', type: 'V', note: 'controlled; v-model' },
+      { name: 'modelValue', type: 'V | null', note: 'controlled; v-model; null = nothing chosen' },
       { name: 'ariaLabel', type: 'string?', note: 'the group\'s accessible name' },
+      { name: 'variant', type: "'separate' | 'joined'?", note: 'separate buttons (default) or one strip' },
     ],
     emits: [
       { name: 'update:modelValue', type: '[value: V]', note: 'v-model, and the only event it emits' },

@@ -88,7 +88,7 @@ function onChange(e: Event) {
 }
 
 /* The kit's focus ring, which this control never had. ui-kit.css declares one ring "for every
-   control the kit ships" and lists Button, Chip, Seg, the enum buttons and SearchField's clear:
+   control the kit ships" and lists Button, Chip, RadioGroup, the enum buttons and SearchField's clear:
    the switch was missed, so keyboard focus fell through to the user agent's own ring. That is the
    off-palette blue leak the whole block exists to stop. Same 2px cool ring, offset outward: this
    is a standalone control with nothing clipping it. */

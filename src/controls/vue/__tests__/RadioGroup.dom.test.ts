@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import RadioGroup from '../RadioGroup.vue'
 import PropertyEditor from '../../../property-editor/vue/PropertyEditor.vue'
 import type { RadioOption } from '../../core/types'
@@ -256,12 +259,82 @@ describe('RadioGroup is controlled, and emits once', () => {
 
   it('emits ONE event', async () => {
     /* Pinned so a second, redundant emit cannot be added back for symmetry with something else.
-     * Seg carried one for a while and it was removed; this is the shape the kit settled on. */
+     * A second part for the same job carried one for a while; this is the shape the kit settled on. */
     const w = mountGroup()
     await w.trigger('keydown', { key: 'End' })
     expect(w.emitted('update:modelValue')).toHaveLength(1)
     expect(w.emitted('change')).toBeUndefined()
     w.unmount()
+  })
+})
+
+describe('RadioGroup with nothing chosen', () => {
+  /* A preset picker over continuous state shows "none of these" as null. Nothing may be drawn or
+   * announced as chosen then, and a choice made from there is a real value. */
+  const mountNone = () =>
+    mount(RadioGroup, { props: { options, modelValue: null, ariaLabel: 'Kind' }, attachTo: document.body })
+
+  it('marks no option chosen, in the class and in what it announces', () => {
+    const w = mountNone()
+    expect(w.findAll('button.on')).toHaveLength(0)
+    expect(w.findAll('[aria-checked="true"]')).toHaveLength(0)
+    expect(w.findAll('button')).toHaveLength(3)
+    w.unmount()
+  })
+
+  it('a click from nothing chosen emits that option, never null', async () => {
+    const w = mountNone()
+    await w.findAll('button')[2]!.trigger('click')
+    expect(w.emitted('update:modelValue')).toEqual([['risk']])
+    w.unmount()
+  })
+
+  it('an arrow from nothing chosen lands on the first option', async () => {
+    const w = mountNone()
+    await w.trigger('keydown', { key: 'ArrowRight' })
+    expect(w.emitted('update:modelValue')).toEqual([['fact']])
+    w.unmount()
+  })
+})
+
+describe('RadioGroup looks', () => {
+  it('draws the separate look unless asked for another', () => {
+    const w = mountGroup()
+    expect(w.classes()).toContain('aether-radiogroup--separate')
+    expect(w.classes()).not.toContain('aether-radiogroup--joined')
+    w.unmount()
+  })
+
+  it('draws the joined look with the same roles, keys and single tab stop', async () => {
+    const w = mount(RadioGroup, {
+      props: { options, modelValue: 'idea', ariaLabel: 'Kind', variant: 'joined' },
+      attachTo: document.body,
+    })
+    expect(w.classes()).toContain('aether-radiogroup--joined')
+    expect(w.classes()).not.toContain('aether-radiogroup--separate')
+    expect(w.attributes('role')).toBe('radiogroup')
+    expect(w.findAll('[role="radio"]')).toHaveLength(3)
+    expect(w.findAll('[tabindex="0"]')).toHaveLength(1)
+    await w.trigger('keydown', { key: 'ArrowRight' })
+    expect(w.emitted('update:modelValue')).toEqual([['risk']])
+    w.unmount()
+  })
+
+  it('the joined look is in the shared sheet, with an inset focus ring', () => {
+    const css = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../../styles/ui-kit.css'), 'utf8')
+    expect(css).toContain('.aether-radiogroup--joined button.on {')
+    expect(css).toMatch(/\.aether-radiogroup--joined button:focus-visible,[^{]*\{[^}]*outline-offset: -2px/)
+  })
+
+  it('dims a disabled option in the joined look as the separate look does', () => {
+    const here = dirname(fileURLToPath(import.meta.url))
+    const css = readFileSync(resolve(here, '../../../styles/ui-kit.css'), 'utf8')
+    const own = readFileSync(resolve(here, '../RadioGroup.vue'), 'utf8')
+    const opacityIn = (text: string, selector: string) =>
+      text.slice(text.indexOf(selector + ' {')).match(/opacity: ([0-9.]+)/)?.[1]
+    const separate = opacityIn(own, '.aether-radiogroup--separate button:disabled')
+    expect(separate).toBeDefined()
+    expect(opacityIn(css, '.aether-radiogroup--joined button:disabled')).toBe(separate)
   })
 })
 

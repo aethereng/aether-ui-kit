@@ -1,22 +1,3 @@
-export type SegOption<V extends string = string> = {
-    value: V;
-    label: string;
-    disabled?: boolean;
-};
-export interface SegProps<V extends string = string> {
-    options: SegOption<V>[];
-    /** `null` means NO option is selected, which any preset selector over continuous or derived
-     *  state needs: "the current value matches none of these". The alternative -- a synthetic
-     *  "Custom" option standing in for nothing-selected -- lies about the option set AND becomes
-     *  selectable, so it needs its own guard against being chosen. This does not. */
-    modelValue: V | null;
-    ariaLabel?: string;
-    /** 'default':  square-cornered, panel-grey active segment.
-     *  'pill':     fully rounded, uppercase mono, accent-wash active segment. A second real look
-     *              that already shipped in a consumer's header, not a style hook: the same
-     *              precedent Chip's `variant` set. */
-    variant?: 'default' | 'pill';
-}
 export type RadioOption<V extends string = string> = {
     value: V;
     label: string;
@@ -24,9 +5,16 @@ export type RadioOption<V extends string = string> = {
 };
 export interface RadioGroupProps<V extends string = string> {
     options: RadioOption<V>[];
-    modelValue: V;
+    /** `null` means NO option is chosen, which a preset selector over continuous or derived state
+     *  needs: "the current value matches none of these". The alternative, a synthetic "Custom"
+     *  option standing in for nothing chosen, lies about the option set AND becomes choosable, so
+     *  it needs its own guard against being chosen. This does not. */
+    modelValue: V | null;
     /** The group's accessible name. A radiogroup with no name announces only its options. */
     ariaLabel?: string;
+    /** 'separate': each option its own bordered button, the chosen one in the selection wash.
+     *  'joined':   the options as one bordered strip, the chosen one in the panel grey. */
+    variant?: 'separate' | 'joined';
 }
 export type ChipOption<V extends string = string> = {
     value: V;
@@ -69,7 +57,7 @@ export interface ChipProps<V extends string = string> {
      *
      *  Declared HERE and not only on the component: index.ts tells consumers to type their own state
      *  against this interface, so a prop the component accepts and the interface omits is a prop they
-     *  cannot pass without an error. Seg shipped exactly this defect, with the same prop name, and
+     *  cannot pass without an error. A part since merged into RadioGroup shipped exactly this defect, and
      *  the fix there was the same: take props from the exported type rather than an inline literal. */
     variant?: 'pill' | 'row';
 }

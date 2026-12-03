@@ -17,7 +17,7 @@
  * It FILTERS OUT the negation patterns: `!src/**\/__tests__` and `!src/**\/*.test.ts` are the only
  * two globs in `files` that can exclude anything; and then reduces each survivor to its first path
  * segment, so the test reduces to `rel.startsWith('src')`. Measured: it returns true for
- * `src/controls/vue/__tests__/Seg.dom.test.ts`, for `src/anything.test.ts`, and for
+ * `src/controls/vue/__tests__/RadioGroup.dom.test.ts`, for `src/anything.test.ts`, and for
  * `srcXYZ/not-even-a-real-dir.ts`. The assertion cannot fail. A gate that matches everything and a
  * gate that matches nothing are the same defect wearing opposite signs.
  *
@@ -220,7 +220,7 @@ async function main() {
         'only restate it')
     } else {
       // A REAL CONSUMER INSTALL, not an alias. Aliasing the package name to the extract would
-      // bypass the exports map entirely and resolve `@aether/ui-kit/controls/seg` as a directory
+      // bypass the exports map entirely and resolve `@aether/ui-kit/controls/radio-group` as a directory
       // path -- which is not what a consumer does, and the exports map is the thing under test.
       // The tarball goes into node_modules where npm would put it, so Vite's resolver reads the
       // package's own exports field.

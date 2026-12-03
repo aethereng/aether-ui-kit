@@ -17,7 +17,7 @@
 
 Built at [Aether Engineering](https://aethereng.com) for our own tools, and, `Checkbox` apart, **extracted from them** rather than designed in advance. It is open because the problems it solves are not proprietary: a Gantt that emits day indices instead of dates, a player that refuses to let two writers touch one playhead, a filter rail whose grouping is data.
 
-**Status: `0.x`.** Every component here but `Checkbox` ships in a working application. The API still moves, and this has not been through an external review. Pin a tag.
+**Status: `0.x`.** The API still moves, and this has not been through an external review. Pin a tag.
 
 ---
 
@@ -42,7 +42,7 @@ The core knows how to stack overlapping bars into lanes. It does not know what a
 | **SearchField**, **Toast** | none | all of it, because the logic *is* a watcher and a timer |
 | **ChatPanel** | `chat.ts`: the message union, the `{{scope:path}}` reference grammar, the bare-numeral rule | rendering, the live region and the scroll rules |
 
-So for `Gantt` and `NetworkGraph`, a wrapper for another framework genuinely would be a new file importing the same core; that claim is load-bearing, and the gallery already drives `ForceLayout` directly, without the component, to prove the core stands alone. For the small controls it would be a rewrite: there is just not much to rewrite.
+So for `Gantt` and `NetworkGraph`, a wrapper for another framework genuinely would be a new file importing the same core; that claim is load-bearing, and the gallery's NetworkGraph example runs `ForceLayout` itself, outside the component, which only draws the positions it is given. For the small controls it would be a rewrite: there is just not much to rewrite.
 
 Two things travel further than the components do. The cores are **exported separately** (listed under [Components](#components)), so the maths is usable from React, Svelte or nothing at all without pulling Vue in. And **`ui-kit.css` is framework-agnostic**: every `.aether-*` class and the whole token contract below is plain CSS.
 
@@ -171,11 +171,11 @@ is one file behind a single `@aether/ui-kit/styles` entry, so it cannot be tree-
 importing one component today pays for every rule in it, including components it will never render.
 Scoped CSS travels with the component and disappears when the component is not imported.
 
-Player, Disclosure and DateField follow this. Chip, Button, the joined RadioGroup and PropertyEditor predate it
-and still live in the global sheet; they are not worth moving, but nothing new should join them.
+Player, Disclosure and DateField follow this. Chip, Button, SearchField, Toast, ChatPanel, the joined RadioGroup and
+PropertyEditor predate it and still live in the global sheet; they are not worth moving, but nothing new should join them.
 
 The exception is genuinely shared machinery (the tokens themselves, the coarse-pointer floor, the
-focus ring), which every component needs and no component owns.
+focus ring, the pressed look), which every component needs and no component owns.
 
 ## Components
 
@@ -186,6 +186,7 @@ focus ring), which every component needs and no component owns.
 | **Disclosure** | `controls/disclosure` | A collapsible panel whose header row can hold its own controls: a link or a badge stays reachable while the panel is shut. Not a `<details>`, because everything after a `<summary>` is hidden while it is closed. |
 | **FilterRail** | `controls/filter-rail` | Groups of toggle chips with clear-all and a hidden-count readout. Vertical sidebar or horizontal bar. |
 | **Badge** | `controls/badge` | Static status marker in four tones. A `<span>`; if it is clickable it is a `Chip`. |
+| **Callout** | `controls/callout` | A block of running text that stays in the page, in one of four tones (`info`, `success`, `warning`, `danger`), with an optional `title`. A screen reader hears the tone as a word before the text. `live` announces it, for a callout that appears in answer to something. |
 | **DateField** | `controls/date-field` | A date input with the kit's own picker. Keeps the native input for typing and the OS wheel on touch; replaces only the desktop popup, which cannot be themed. |
 | **RadioGroup** | `controls/radio-group` | One choice out of a few, as separate buttons or, with `variant="joined"`, one strip. A `role="radiogroup"`; `null` when nothing is chosen. Arrows wrap and select; one tab stop. |
 | **Card** | `controls/card` | A panel surface: bordered, padded, holds content. Static: a clickable card is a different component. Padding and radius match `Disclosure`. |
@@ -456,7 +457,7 @@ npm install
 npm run dev
 ```
 
-The gallery is also the kit's own proof. It is a **host app**: it defines the `--aether-*` tokens itself and flips them at runtime, so if theming were broken the page would show it. It drives `ForceLayout` directly, without the Vue component, to demonstrate that the cores stand alone.
+The gallery is also the kit's own proof. It is a **host app**: it defines the `--aether-*` tokens itself and flips them at runtime, so if theming were broken the page would show it. Its NetworkGraph example runs the layout core, `ForceLayout`, itself and gives the Vue component only the positions to draw.
 
 ---
 
@@ -466,6 +467,8 @@ The gallery is also the kit's own proof. It is a **host app**: it defines the `-
 npm test -- vitest src/__tests__/contrast.test.ts   # named test files, stopped at 10 minutes
 npm run test:full    # every test, no time limit: before a release tag
 npm run type-check   # vue-tsc
+npm run types:check  # regenerates the committed .d.ts files and fails if they differ
+npm run check:exports  # packs the package and builds every exports subpath from the tarball
 npm run lint:check   # eslint, reports only
 npm run lint         # eslint --fix: rewrites the files it can fix
 npm run build        # type-check + build the gallery
@@ -482,12 +485,12 @@ consumers on a Node they do not need.
 The tests are in three layers that exist for different reasons:
 
 - **Cores**: lane packing, span-vs-point classification, force-layout convergence, the scrub handoff, speed cycling, field coercion, and the verb store's batches, undo, proposals and replay. No DOM. This is where the logic lives, so this is where most tests live.
-- **The package contract**: that every `exports` subpath resolves to a file that exists *and* is inside the published `files` globs; that runtime dependencies stay at zero; that the token contract holds. Both classes of bug here have shipped once: an entry point that 404s for anyone installing normally, and CSS reading tokens no palette defined.
+- **The package contract**: that every `exports` subpath resolves to a file that exists; that runtime dependencies stay at zero; that the token contract holds. Whether each subpath reaches the published package is `npm run check:exports`, which packs the package and builds every subpath from the tarball: too slow for a unit test. Both classes of bug here have shipped once: an entry point that 404s for anyone installing normally, and CSS reading tokens no palette defined.
 - **Wrapper / pointer layer**: real `pointerdown`/`move`/`up` sequences against rendered DOM. This layer exists because that is where these components have actually broken: an extraction renamed a class, every hit-test selector silently stopped matching, and drag, resize and create were all dead while everything still compiled and type-checked.
 
 ### What earns a place here
 
-A component is extracted when it has **two real consumers**, not two that look alike. `Checkbox` is the one exception: it has none. Before extracting, we check the candidates share a render paradigm, a data shape, *and* an interaction contract. Where two consumers genuinely differ along one axis, that axis becomes a prop (`FilterRail`'s `orientation`, `Player`'s `speedMode`, `RadioGroup`'s `variant`, `ChatPanel`'s `actions`), not a second component and not an open style hook.
+A component is extracted when it has **two real consumers**, not two that look alike. `Checkbox` is the one exception: it was designed here rather than extracted. Before extracting, we check the candidates share a render paradigm, a data shape, *and* an interaction contract. Where two consumers genuinely differ along one axis, that axis becomes a prop (`FilterRail`'s `orientation`, `Player`'s `speedMode`, `RadioGroup`'s `variant`) or a slot (`ChatPanel`'s `actions`), not a second component and not an open style hook.
 
 ---
 

@@ -97,9 +97,12 @@ function refuse(name: string, words: string) {
 </template>
 
 <style scoped>
-/* A width only: the spacing is the gallery's one rule. */
+/* A width only, on what it shows: the read-out takes the example's whole width, so it does not wrap
+   in a narrow column. The spacing is the gallery's one rule. */
 .g-rf {
-  max-width: 380px;
   align-items: stretch;
+}
+.g-rf > :not(.g-ex-state) {
+  max-width: 380px;
 }
 </style>

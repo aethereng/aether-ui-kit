@@ -309,11 +309,15 @@ const tabs = computed<RadioOption<Tab>[]>(() => {
   color: var(--aether-ink-soft);
   max-width: 68ch;
 }
-.g-sec__blurb code,
-.g-sec__detail code {
+/* A code span stays on one line: a token name broken at its hyphens reads as two words. `:deep`
+   because Words draws the spans with a render function, which gives them no scope attribute: without
+   it this rule reached none of them, and they took the browser's default monospace. */
+.g-sec__blurb :deep(code),
+.g-sec__detail :deep(code) {
   font-family: var(--g-mono);
   font-size: 0.9em;
   color: var(--aether-ink);
+  white-space: nowrap;
 }
 
 .g-import {
@@ -371,7 +375,9 @@ const tabs = computed<RadioOption<Tab>[]>(() => {
   background: var(--aether-surface);
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  /* Every example starts at the top of its row, so captions side by side sit on one line. Centred,
+     a short example beside a tall one stood lower than its neighbour. */
+  align-items: flex-start;
   overflow-x: auto;
 }
 .g-state {

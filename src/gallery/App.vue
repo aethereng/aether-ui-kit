@@ -1100,6 +1100,12 @@ body {
 .g-ex > .g-field + * {
   margin-top: var(--g-pair);
 }
+/* A part with no frame whose first line is a label of its own (FilterRail's group label, a property
+   sheet's first field label): at a caption's distance the two lines of words read as one heading, so
+   the caption sits a row away from it. */
+.g-ex > .g-variant + :is(.aether-rail--vertical, :has(> .aether-property-editor:not(.aether-property-editor--inside))) {
+  margin-top: var(--g-row);
+}
 /* A caption and the one field it labels, as a <label>: the caption is the field's name, and a field
    takes the width of its example, as a form field does. */
 .g-field {
@@ -1171,11 +1177,14 @@ body {
   min-width: 56px;
   text-align: right;
 }
+/* A read-out takes the width of its example. JSON holds no spaces, so it may break anywhere rather
+   than run past a narrow demo. */
 .g-ex-state {
   flex-basis: 100%;
   font-family: var(--g-mono);
   font-size: 11.5px;
   color: var(--aether-ink-soft);
+  overflow-wrap: anywhere;
 }
 
 /* A caption. Its distance from what it names is the spacing rule's, not its own. */

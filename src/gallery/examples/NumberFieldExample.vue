@@ -44,8 +44,9 @@ const setpoint = ref<number | undefined>(65)
 </template>
 
 <style scoped>
-/* A width only: the spacing is the gallery's one rule. */
-.g-nf {
+/* A width only, on the fields: the read-out under them takes the example's whole width, so it does
+   not wrap in a narrow column. The spacing is the gallery's one rule. */
+.g-nf > .g-field {
   max-width: 340px;
 }
 </style>

@@ -127,6 +127,8 @@
   --aether-field-height: 32px;
   /* The text in those fields; 16px under a coarse pointer (the same block). */
   --aether-field-font-size: 13.5px;
+  /* The corner of those fields' boxes. SearchField keeps --aether-radius: it is a filled box. */
+  --aether-field-radius: 7px;
   /* NOTE: there is deliberately no --aether-color-scheme token. `color-scheme` decides how the
      native widgets the kit does not draw are rendered: the system's date picker on touch, and a
      Select's list in a browser without `appearance: base-select`. (NumberField draws its own

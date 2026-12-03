@@ -101,6 +101,9 @@ name is kept as an alias.
 - Under a coarse pointer the text in every one of those fields is 16px, from the token `--aether-field-font-size` (13.5px with
   a mouse). A Select, and a NumberField or DateField outside a PropertyEditor, kept 13.5px on touch, which made iOS zoom the
   page when one took focus.
+- The fields' boxes share one corner, the new token `--aether-field-radius` (7px, as they had). RecordField's box had square
+  corners and now has that corner; its border on focus is `--aether-ink-soft`, as the other fields' are, where it was
+  `--aether-ink`.
 
 ### NumberField's arrows
 

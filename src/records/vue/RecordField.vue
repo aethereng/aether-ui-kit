@@ -566,10 +566,12 @@ const refused = computed(() => (props.issue ? { 'aria-invalid': 'true' as const,
   align-items: center;
   min-width: 0;
   border: 1px solid var(--aether-line-strong);
+  border-radius: var(--aether-field-radius);
   background: var(--aether-surface);
 }
+/* As NumberField's and DateField's boxes show focus. */
 .aether-record-field__box:focus-within {
-  border-color: var(--aether-ink);
+  border-color: var(--aether-ink-soft);
 }
 .aether-record-field__box :deep(.aether-textfield) {
   border: 0;

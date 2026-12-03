@@ -220,7 +220,7 @@ onBeforeUnmount(stopRepeat)
   box-sizing: border-box;
   background: var(--aether-surface);
   border: 1px solid var(--aether-line-strong);
-  border-radius: 7px;
+  border-radius: var(--aether-field-radius);
   /* The kit's field height (ui-kit.css); the input sits on its middle. */
   min-height: var(--aether-field-height);
   padding: 0 9px;

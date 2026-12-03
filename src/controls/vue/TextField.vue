@@ -141,7 +141,7 @@ function onBlur(e: FocusEvent) {
   color: var(--aether-ink);
   background: var(--aether-surface);
   border: 1px solid var(--aether-line-strong);
-  border-radius: 7px;
+  border-radius: var(--aether-field-radius);
   padding: 7px 9px;
   accent-color: var(--aether-cool);
 }

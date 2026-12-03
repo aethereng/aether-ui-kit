@@ -43,8 +43,15 @@ function value(text: string, prop: string): string | undefined {
 }
 
 /* The box each field part draws, in its own sheet. */
-const PARTS: Record<string, { file: string; box: string; vertical: string; text: string }> = {
-  TextField: { file: 'controls/vue/TextField.vue', box: 'input.aether-textfield', vertical: 'padding-block', text: '.aether-textfield' },
+const PARTS: Record<string, { file: string; box: string; vertical: string; text: string; edge?: string }> = {
+  TextField: {
+    file: 'controls/vue/TextField.vue',
+    box: 'input.aether-textfield',
+    vertical: 'padding-block',
+    text: '.aether-textfield',
+    // the corner and line are on the rule the one-line field shares with the multi-line one
+    edge: '.aether-textfield',
+  },
   Select: { file: 'controls/vue/Select.vue', box: '.aether-select', vertical: 'padding', text: '.aether-select' },
   NumberField: { file: 'controls/vue/NumberField.vue', box: '.aether-numberfield', vertical: 'padding', text: ".aether-numberfield input[type='number']" },
   DateField: { file: 'controls/vue/DateField.vue', box: '.aether-datefield', vertical: 'padding', text: '.aether-datefield__input' },
@@ -91,6 +98,18 @@ describe('one-line fields: one height, from one value', () => {
     })
   }
 
+  it('sets the fields’ corner to 7px', () => {
+    expect(value(ruleText(kitSheet(), ':root'), '--aether-field-radius')).toBe('7px')
+  })
+
+  for (const [name, part] of Object.entries(PARTS)) {
+    it(`${name} rounds its box at the corner token, inside the strong line`, () => {
+      const text = ruleText(stylesOf(part.file), part.edge ?? part.box)
+      expect(value(text, 'border-radius')).toBe('var(--aether-field-radius)')
+      expect(value(text, 'border')).toBe('1px solid var(--aether-line-strong)')
+    })
+  }
+
   it('SearchField draws its box at the token (its sheet is ui-kit.css)', () => {
     const text = ruleText(kitSheet(), '.aether-search input')
     expect(value(text, 'min-height')).toBe(TOKEN)
@@ -128,6 +147,13 @@ describe('the record parts draw their boxes at the same token', () => {
 
   it('RecordField: the input inside a bordered box is the token less that border', () => {
     expect(value(body('.aether-record-field__box :deep(.aether-textfield)'), 'min-height')).toBe('calc(var(--aether-field-height) - 2px)')
+  })
+
+  it('RecordField: its box has the fields’ corner and line, and shows focus as they do', () => {
+    const box = body('.aether-record-field__box')
+    expect(value(box, 'border-radius')).toBe('var(--aether-field-radius)')
+    expect(value(box, 'border')).toBe('1px solid var(--aether-line-strong)')
+    expect(value(body('.aether-record-field__box:focus-within'), 'border-color')).toBe('var(--aether-ink-soft)')
   })
 
   it('RecordField: its lists and buttons, and a flag beside a field, stand at the token', () => {

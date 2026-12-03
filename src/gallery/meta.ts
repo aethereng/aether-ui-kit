@@ -682,7 +682,7 @@ export const COMPONENTS: CompMeta[] = [
     group: 'Controls',
     blurb: 'Transient status pill that fades itself out.',
     detail:
-      'A transient message. It dismisses itself on a timer that pauses while the pointer is over it, and the caller owns the message it shows.',
+      'A transient message. It clears itself 1700 ms after it is shown, a new message restarting the timer, and the caller owns the message it shows.',
     props: [
       { name: 'modelValue', type: 'string', note: 'the message; empty string = hidden' },
     ],

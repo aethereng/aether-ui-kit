@@ -93,7 +93,7 @@ describe('Disclosure: the aside is not inside the button', () => {
   it('renders #aside as a sibling of the toggle', () => {
     /* THE load-bearing test. This component's whole reason to exist over <details> is that a header
      * control can stay reachable when collapsed. Nested inside the button it would be flattened in
-     * the accessibility tree -- the exact defect found in Review Desk, where a link sat inside the
+     * the accessibility tree -- the exact defect found in an app, where a link sat inside the
      * click target and needed an inline stopPropagation to work at all. */
     const w = mountD({}, { aside: '<a class="aside-link" href="/x">Read packet</a>' })
     const link = w.get('.aside-link')

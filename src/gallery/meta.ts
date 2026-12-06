@@ -784,6 +784,17 @@ export const COMPONENTS: CompMeta[] = [
     slots: [{ name: 'mark', type: 'no props', note: 'one decorative figure above the title, hidden from a screen reader' }],
   },
   {
+    id: 'scrim',
+    name: 'Scrim',
+    subpath: '@aether/ui-kit/controls/scrim',
+    group: 'Overlays',
+    blurb: 'A dimmed layer behind a floating panel that closes the panel when pressed.',
+    detail:
+      'A click-away layer for a panel that floats over the page: a button named by `label`, which asks to close on a press. It traps no focus and makes nothing inert, so Tab still reaches the page; a panel that must block its page is a Dialog. The caller renders it with the panel, handles Escape, and places it with `--aether-scrim-inset` (default 0) and `--aether-scrim-layer` (default auto). The tint is `--aether-scrim`, set by the theme.',
+    props: [{ name: 'label', type: 'string', note: 'the accessible name: what a press closes' }],
+    emits: [{ name: 'close', type: '[]', note: "a press asks to close; closing the panel is the caller's" }],
+  },
+  {
     id: 'legend',
     name: 'Legend',
     subpath: '@aether/ui-kit/viz/legend',

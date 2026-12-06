@@ -134,6 +134,10 @@
       "types": "./src/controls/vue/ProgressOverlay.vue.d.ts",
       "import": "./src/controls/vue/ProgressOverlay.vue"
     },
+    "./controls/scrim": {
+      "types": "./src/controls/vue/Scrim.vue.d.ts",
+      "import": "./src/controls/vue/Scrim.vue"
+    },
     "./controls/gallery": {
       "types": "./src/controls/vue/Gallery.vue.d.ts",
       "import": "./src/controls/vue/Gallery.vue"

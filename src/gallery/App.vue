@@ -77,6 +77,8 @@ import GalleryExample from './examples/GalleryExample.vue'
 import GalleryExampleSrc from './examples/GalleryExample.vue?raw'
 import ProgressOverlayExample from './examples/ProgressOverlayExample.vue'
 import ProgressOverlayExampleSrc from './examples/ProgressOverlayExample.vue?raw'
+import ScrimExample from './examples/ScrimExample.vue'
+import ScrimExampleSrc from './examples/ScrimExample.vue?raw'
 import LegendExample from './examples/LegendExample.vue'
 import LegendExampleSrc from './examples/LegendExample.vue?raw'
 import LinePlotExample from './examples/LinePlotExample.vue'
@@ -442,6 +444,9 @@ function setGroup(g: Group, open: boolean) {
         <GSection v-else-if="c.id === 'progress-overlay'" :meta="c" :source="ProgressOverlayExampleSrc">
           <ProgressOverlayExample />
         </GSection>
+        <GSection v-else-if="c.id === 'scrim'" :meta="c" :source="ScrimExampleSrc">
+          <ScrimExample />
+        </GSection>
 
         <GSection v-else-if="c.id === 'legend'" :meta="c" :source="LegendExampleSrc">
           <LegendExample />
@@ -608,6 +613,7 @@ html[data-theme='timber'] {
   --aether-rose-wash: rgba(224, 143, 164, 0.16);
   --aether-font-mono: var(--g-mono);
   --aether-font-display: var(--g-display);
+  --aether-scrim: rgba(3, 7, 7, 0.55);
   --aether-progress-overlay-scrim: rgba(6, 12, 11, 0.55);
   --aether-progress-overlay-shadow: 0 18px 44px -14px rgba(0, 0, 0, 0.6), 0 3px 10px -4px rgba(0, 0, 0, 0.45);
   --aether-player-bg: rgba(19, 32, 31, 0.8);

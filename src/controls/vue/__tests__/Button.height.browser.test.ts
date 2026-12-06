@@ -4,7 +4,7 @@
 // renders the parts with Vue's server renderer and reads their boxes in a headless Chrome over the DevTools protocol. With no Chrome
 // the test fails: a height it did not read is not a pass.
 import { spawn } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -17,6 +17,8 @@ import Menu from '../Menu.vue'
 import RadioGroup from '../RadioGroup.vue'
 
 const CSS = readFileSync(fileURLToPath(new URL('../../../styles/ui-kit.css', import.meta.url)), 'utf8')
+/** The prefix of the Chrome profile folder each run makes in the system's temp folder. */
+const PROFILE_PREFIX = 'kit-button-height-'
 const CHROME = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => p && existsSync(p))
 
 const ICON = () => h('svg', { viewBox: '0 0 16 16' }, [h('path', { d: 'M2 8h12' })])
@@ -63,7 +65,8 @@ async function page(): Promise<string> {
 async function heights(html: string): Promise<Record<string, number>> {
   if (!CHROME) throw new Error('no Chrome found; set CHROME to its path')
   const port = 9300 + Math.floor(Math.random() * 600)
-  const profile = mkdtempSync(join(tmpdir(), 'kit-button-height-'))
+  removeLeftProfiles()
+  const profile = mkdtempSync(join(tmpdir(), PROFILE_PREFIX))
   const proc = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' })
   try {
     let target: { webSocketDebuggerUrl: string } | undefined
@@ -107,15 +110,34 @@ async function heights(html: string): Promise<Record<string, number>> {
 
 /** Removes a folder, trying again while another process still holds a file in it, for 20 seconds at
  *  most. rmSync's own maxRetries does not wait here: on Windows it throws EPERM at once for a file
- *  that another process holds open. */
+ *  that another process holds open. On a loaded machine a file in the profile has stayed held past
+ *  the 20 seconds after Chrome exited; the heights are read by then, so the folder is named and left,
+ *  and the next run removes it (removeLeftProfiles). */
 async function removeWhenFree(dir: string): Promise<void> {
   for (let waited = 0; ; waited += 250) {
     try {
       rmSync(dir, { recursive: true, force: true })
       return
     } catch (e) {
-      if (waited >= 20_000) throw e
+      if (waited >= 20_000) {
+        console.warn(`left ${dir}, still held after 20 s: ${(e as Error).message}`)
+        return
+      }
       await new Promise((r) => setTimeout(r, 250))
+    }
+  }
+}
+
+/** Removes the profiles an earlier run of this test left, by their prefix, once they are an hour old,
+ *  so a run going at the same time keeps its own. */
+function removeLeftProfiles(): void {
+  for (const name of readdirSync(tmpdir())) {
+    if (!name.startsWith(PROFILE_PREFIX)) continue
+    const dir = join(tmpdir(), name)
+    try {
+      if (Date.now() - statSync(dir).mtimeMs > 3_600_000) rmSync(dir, { recursive: true, force: true })
+    } catch {
+      // still held: the next run tries again
     }
   }
 }

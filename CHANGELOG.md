@@ -12,11 +12,11 @@ them.
 
 - **Scrim** (`controls/scrim`): a dimmed layer behind a floating panel, a button named by `label` that emits `close` when
   pressed. It traps no focus; the caller places it with `--aether-scrim-inset` and `--aether-scrim-layer` and handles
-  Escape. Its tint is the new `--aether-scrim` token. Serves Quintus's scrim behind the results panel (App.vue).
+  Escape. Its tint is the new `--aether-scrim` token. For a results panel that floats over the page on a narrow screen.
 - **Chip** options take `hint`, words shown in the kit's Tooltip on a resting pointer or keyboard focus, and the group takes
-  `hintPlacement`. Serves Etere's finding chips (FindingsChips.vue) and connection kind rows (ConnectionsPanel.vue).
+  `hintPlacement`. For rows of chips whose short labels need a line of explanation, such as the kinds of a finding.
 - **RadioGroup** options take `hint` and the group `hintPlacement`, and the separate look takes `columns`, a grid of equal
-  columns in the options' order. Serves Etere's cardinal point picker (CardinalPicker.vue).
+  columns in the options' order. For a picker whose options have places, such as a section's nine cardinal points.
 
 ### Changed
 

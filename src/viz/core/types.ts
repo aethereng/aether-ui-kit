@@ -62,7 +62,7 @@ export interface LayoutOptions {
   center?: number[]
   /** Terminal velocity: max distance one node may travel per step at full alpha. Repulsion is
    *  k/d², so a pair that seeds a few px apart produces an enormous force; on a dense graph
-   *  that reads as an explosion rather than a layout settling, and flings nodes far enough
+   *  that reads as an explosion, and flings nodes far enough
    *  that alpha decays before centering can recover them. Capping SPEED leaves the equilibrium
    *  untouched; it only bounds the transient. Default Infinity (uncapped). */
   maxSpeed?: number

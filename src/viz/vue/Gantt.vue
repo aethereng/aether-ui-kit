@@ -215,11 +215,11 @@ const anchors = computed(() =>
       <!-- A direct-manipulation surface: pointer drag pans, and a double-click on empty lane space
            emits `newAt`. It cannot become a button, and a keydown bound to a pan surface is not the
            keyboard path a user needs.
-           The rule is pointing at something real all the same, and this comment is the record rather
-           than a dismissal: `newAt` has NO keyboard equivalent, so a keyboard-only user cannot
-           create an item by this route. Closing that means an affordance decision: a host-provided
-           "add" control, or a focusable lane with its own key handling; that changes this
-           component's API and is not a lint fix. Left open deliberately, not overlooked. -->
+           The rule is pointing at something real all the same, and this comment records it:
+           `newAt` has NO keyboard equivalent, so a keyboard-only user cannot create an item by
+           this route. Closing that means an affordance decision: a host-provided "add" control,
+           or a focusable lane with its own key handling; that changes this component's API and
+           is not a lint fix. Left open deliberately. -->
       <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
       <div
         class="ag-inner"
@@ -512,7 +512,7 @@ const anchors = computed(() =>
   top: 4px;
   font-weight: 700;
 }
-/* Ported from the reference: a solid warm hairline, not a dashed cool one. Today is the
+/* Ported from the reference: a solid warm hairline. Today is the
    one thing on the chart the reader is orienting against -- it gets the accent colour and
    sits above the bars. */
 .ag-today {
@@ -548,8 +548,8 @@ const anchors = computed(() =>
 /* Ported from the reference: the anchor hangs from the BOTTOM of the band -- a short
    hairline stem, the diamond above it, and the label above that. Children are absolutely
    placed against a zero-width anchor sitting on its day, so a long title can never shift the
-   diamond off the date. Left-aligned rather than centred, which is also why an anchor on
-   day 0 has never needed edge handling: its label runs rightwards into the chart. */
+   diamond off the date. The label is centred on the anchor and wraps; the comment on
+   `.ag-canchor .atxt` says why. */
 /* week numbers down the middle of the band, as the original has them */
 .ag-wkno {
   position: absolute;
@@ -611,8 +611,8 @@ const anchors = computed(() =>
   color: currentColor;
   letter-spacing: 0.3px;
 }
-/* Its own line under the title, not trailing it. --aether-faint is too dim to read at 10px on
-   a dark surface, and the date is information rather than chrome. */
+/* Its own line under the title. --aether-faint is too dim to read at 10px on a dark surface,
+   and a reader needs the date. */
 .ag-canchor .atxt .tm {
   display: block;
   color: var(--aether-ink-soft);
@@ -685,10 +685,10 @@ const anchors = computed(() =>
 /* Done recedes, but its label stays readable.
  *
  * This was `opacity: 0.45` on the whole bar, which put the label at 2.1:1 on the dark theme and
- * 1.7 on the light one. Raising the value does not fix it and that was measured rather than
- * assumed: a group opacity blends the text AND the fill toward the same surface, and a bar's label
- * is the lane colour sitting on a wash of that same colour, so both sides move together; at 0.8,
- * still only 3.8 and 2.8. The lever was never the amount of dimming.
+ * 1.7 on the light one. Raising the value does not fix it: a group opacity blends the text AND
+ * the fill toward the same surface, and a bar's label is the lane colour sitting on a wash of that
+ * same colour, so both sides move together; measured at 0.8, still only 3.8 and 2.8. The lever
+ * was never the amount of dimming.
  *
  * A `::before` veil got the contrast right (0.8 opacity floods the wash, label sits above it) but
  * cost a stacking context of its own (`position: relative` + a z-index bump on the label) for

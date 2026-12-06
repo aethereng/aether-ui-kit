@@ -207,7 +207,7 @@ function phraseSpans(text: string, phrases: readonly string[]): BareNumeralSpan[
  *  and `J12's's` all compare as `J12`. The comparison is exact and case-sensitive. A backtick, an
  *  asterisk and an underscore strip like the rest, so `` `J12` ``, `**J12**`, `_J12_` and `(`J12`)` all
  *  compare as `J12`: the markup stays in the text, and a violation's span covers the stripped core, so
- *  `J13` in backticks spans `J13`, not the backticks around it.
+ *  `J13` in backticks spans only `J13`.
  *  An admitted identifier wrapped in that markup or punctuation passes by design, because the comparison
  *  is made on the stripped core.
  *

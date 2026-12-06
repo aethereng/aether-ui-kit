@@ -76,7 +76,7 @@ export class PropertyEditorEngine {
   /* The one mutation path. Every value change -- whatever widget it came from -- goes through
      here, so "what changed and to what" is always observable the same way, regardless of field
      type. A caller building an undo stack (as the timeline surfaces do -- the
-     snapshot()/undo()) hooks in here, once, rather than once per field type. */
+     snapshot()/undo()) hooks in here, once, for every field type. */
   setValue(key: string, value: unknown): void {
     const field = this.getField(key)
     if (!field) {
@@ -95,10 +95,9 @@ export class PropertyEditorEngine {
   }
 
   /* Deliberately minimal: required-ness, enum-membership, and number range only -- all three are
-     STRUCTURAL (shape the descriptor already declares), not domain knowledge. Anything
-     domain-specific (an IFC entity's real constraints, a date range) is the caller's validation
-     layered on top -- this engine does not know enough about any one domain to validate more
-     than its own contract. */
+     STRUCTURAL (shape the descriptor already declares). Anything domain-specific (an IFC
+     entity's real constraints, a date range) is the caller's validation layered on top -- this
+     engine does not know enough about any one domain to validate more than its own contract. */
   validate(): ValidationError[] {
     const errors: ValidationError[] = []
     for (const field of this.fields) {

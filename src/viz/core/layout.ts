@@ -1,5 +1,5 @@
 // Dimension-agnostic force layout. Operates on number[] positions so it is blind
-// to 2D vs 3D vs 4D: adding axes is data, not code. O(n^2) repulsion; fine to
+// to 2D vs 3D vs 4D: adding an axis needs no code change. O(n^2) repulsion; fine to
 // ~1k nodes. The GL/3D+ path later swaps the *renderer*, not this engine.
 import type { GNode, GEdge, LayoutOptions } from './types'
 
@@ -29,7 +29,7 @@ export class ForceLayout {
   constructor(nodes: GNode[], edges: GEdge[], opts: LayoutOptions) {
     this.nodes = nodes
     this.edges = edges
-    /* Defaults are the reference implementation's, measured rather than guessed. The port had
+    /* Defaults are the reference implementation's measured values. The port had
      * drifted to repulsion 9000 / spring 0.03 / rest 120 with one sub-step, no range cutoff
      * and no centring: roughly 3.5x the effective repulsion with nothing holding the cloud
      * together, which settles looser and, with disconnected nodes, never settles at all. */

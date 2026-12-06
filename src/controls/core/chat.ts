@@ -22,8 +22,8 @@ export interface ChatMark {
 
 // A message in a ChatPanel log. `role` picks the bubble style and the printed label
 // ('you', the panel's `replyLabel` for a reply, 'note' for sys); `queued` marks a request not yet
-// sent, which both real consumers style as dashed + dimmed. `refs` is always an array: a caller with
-// a single reference passes a one-element array rather than the panel juggling two shapes.
+// sent, which both real consumers style as dashed + dimmed. `refs` is always an array, so the panel
+// handles one shape: a caller with a single reference passes a one-element array.
 //
 // This is the `text` kind of the union below, and `kind` may be left out. `streaming` and `marks`
 // are read only in a `rich` log.

@@ -14,9 +14,9 @@ export interface FieldDescriptor {
     label: string;
     required?: boolean;
     /** A raw CSS declaration list for a swatch rendered beside the label, e.g. 'background:#c33'
-     *  or 'border:1.5px dashed #c33'. Deliberately the SAME shape as ChipOption.swatch rather than
-     *  a new one -- and for the same reason: a control that toggles a coloured layer should carry
-     *  the encoding of the thing it controls, so the panel reads as its own legend instead of
+     *  or 'border:1.5px dashed #c33'. Deliberately the SAME shape as ChipOption.swatch -- and for
+     *  the same reason: a control that toggles a coloured layer should carry the encoding of
+     *  the thing it controls, so the panel reads as its own legend instead of
      *  needing one beside it. The kit renders the declaration; it never parses or interprets it. */
     swatch?: string;
     options?: EnumOption[];

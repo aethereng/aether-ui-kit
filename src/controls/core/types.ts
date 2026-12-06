@@ -80,8 +80,8 @@ export type ChipOption<V extends string = string> = {
   /** A raw CSS declaration list for the leading swatch, e.g. 'background:#c33' or
    *  'border:1.5px dashed #c33'. Where dotColor gives an 8px colour dot, this gives a wider
    *  block that can carry the SAME encoding as the thing being filtered: a dashed border for
-   *  "planned", a faded fill for "done". That is what lets a set of chips replace a legend
-   *  rather than sit beside one. Takes precedence over dotColor. */
+   *  "planned", a faded fill for "done". That is what lets a set of chips replace a legend.
+   *  Takes precedence over dotColor. */
   swatch?: string
   /** Accent for the chip's own text and active border. Distinct from dotColor because
    *  the two encode different things and surfaces use them independently: a rail may
@@ -95,11 +95,11 @@ export type ChipOption<V extends string = string> = {
   disabled?: boolean
   /** Per-option explanatory text, rendered as the native `title` attribute.
    *
-   *  KNOWN TRADEOFF, not an oversight: native `title` has no touch equivalent. On a phone or
+   *  KNOWN TRADEOFF: native `title` has no touch equivalent. On a phone or
    *  tablet this text is simply unreachable, and nothing errors -- it fails silently. Fine for a
    *  label restatement or a hint; NOT fine if the text is load-bearing content a user needs to
-   *  make the choice. A chip carrying real explanatory content needs a different affordance
-   *  (visible helper text, or a disclosure), not a tooltip. */
+   *  make the choice. A chip carrying real explanatory content needs a different affordance:
+   *  visible helper text, or a disclosure. */
   title?: string
 }
 
@@ -111,7 +111,7 @@ export interface ChipProps<V extends string = string> {
    *  row of a sidebar rail, with its count aligned right. Both exist in the surfaces this came
    *  from, and a rail rendered as wrapping pills reads as the wrong control.
    *
-   *  Declared HERE and not only on the component: index.ts tells consumers to type their own state
+   *  Declared HERE as well as on the component: index.ts tells consumers to type their own state
    *  against this interface, so a prop the component accepts and the interface omits is a prop they
    *  cannot pass without an error. A part since merged into RadioGroup shipped exactly this defect, and
    *  the fix there was the same: take props from the exported type rather than an inline literal. */
@@ -162,8 +162,8 @@ export interface CheckboxProps {
  * key open-state by row (a filename, a group id), which a self-managing panel cannot express.
  *
  * Why this is NOT a <details>/<summary>, which would give the whole keyboard and screen-reader
- * contract for free: everything after a <summary> is hidden while the panel is closed -- verified,
- * not assumed (`checkVisibility()` returns false and the element does not hit-test) -- so a header
+ * contract for free: everything after a <summary> is hidden while the panel is closed -- verified:
+ * `checkVisibility()` returns false and the element does not hit-test -- so a header
  * control that must stay reachable when collapsed cannot live there. Putting it INSIDE the summary
  * instead flattens it in the accessibility tree: the exact defect a consuming app shipped, where a
  * link inside the click target needed an inline stopPropagation to work at all, and the header took
@@ -186,7 +186,7 @@ export interface DisclosureProps {
 
 /* One row in a Select. `subtitle` is a quieter second line: a consumer's ULS combination carries
    its factored formula there ("1.35·G + 1.5·Q"), which is what makes two similarly-named rows
-   distinguishable rather than decorative. */
+   distinguishable. */
 export interface SelectOption {
   value: string
   label: string
@@ -194,7 +194,7 @@ export interface SelectOption {
   disabled?: boolean
 }
 
-/* A labelled group of Select rows, rendered as an <optgroup>. Grouping is structure, not styling:
+/* A labelled group of Select rows, rendered as an <optgroup>. Grouping is structure:
    a picker listing load cases AND combinations flattened into one list loses the distinction
    between two kinds of thing, which in a structural model is a correctness problem. */
 export interface SelectGroup {

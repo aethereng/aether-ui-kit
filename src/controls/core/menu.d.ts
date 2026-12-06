@@ -12,7 +12,7 @@ export interface MenuKeyResult {
     kind: 'move' | 'activate' | 'close' | 'none';
     id?: string;
 }
-/** Items a cursor may actually land on. A separator or a disabled row is rendered, not reachable. */
+/** Items a cursor may actually land on. A separator or a disabled row is still rendered. */
 export declare function focusableItems(items: readonly MenuItem[]): MenuItem[];
 export declare function firstItem(items: readonly MenuItem[]): string | null;
 export declare function lastItem(items: readonly MenuItem[]): string | null;

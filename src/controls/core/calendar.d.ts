@@ -11,7 +11,7 @@ export declare function toISO(v: YMD): string;
  *  date input reports `''`, and 2026-02-30 is not a date however well-formed it looks. */
 export declare function parseISO(s: string): YMD | null;
 /** Day 0 of month `m` is the last day of month `m-1`; with Date's 0-based months, passing `m`
- *  directly lands on the last day of `m`. Leap years come out of the calendar rather than a rule. */
+ *  directly lands on the last day of `m`. Leap years come out of Date's own calendar. */
 export declare function daysInMonth(y: number, m: number): number;
 /** 0 = Monday. Weeks start Monday here; a locale-aware first day would need locale data the kit
  *  deliberately does not carry. */

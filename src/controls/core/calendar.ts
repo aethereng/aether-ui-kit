@@ -1,14 +1,13 @@
 /* Calendar arithmetic for the date field's own picker.
  *
- * @internal; and that tag is load-bearing, not decoration: the package-contract test treats every
- * other module in a `core/` folder as public and fails the build if the barrel does not re-export
- * it. This is the one marker that says "private on purpose" rather than "someone forgot".
+ * @internal; and that tag is load-bearing: the package-contract test treats every other module in
+ * a `core/` folder as public and fails the build if the barrel does not re-export it. This is the
+ * one marker that tells that test a module is private on purpose.
  *
- * Not in the exports map and not re-exported from ./index, because the picker is an
- * implementation detail of the date field, not a component in its own right; if a second consumer
- * ever needs a bare month grid, it gets extracted then, under the kit's two-consumer rule. It lives
- * in core/ rather than inside the .vue only so it can be unit-tested, which is the whole reason to
- * keep the arithmetic out of the component.
+ * Left out of the exports map and of ./index's re-exports, because the picker is an implementation
+ * detail of the date field; if a second consumer ever needs a bare month grid, it gets extracted
+ * then, under the kit's two-consumer rule. It lives in core/ only so it can be unit-tested, which
+ * is the whole reason to keep the arithmetic out of the component.
  *
  * Everything works on plain integers, and the ONE Date constructed is UTC and used only to ask which
  * weekday a day-number falls on. That is not fussiness: `new Date('2026-08-21')` parses as UTC
@@ -46,7 +45,7 @@ export function parseISO(s: string): YMD | null {
 }
 
 /** Day 0 of month `m` is the last day of month `m-1`; with Date's 0-based months, passing `m`
- *  directly lands on the last day of `m`. Leap years come out of the calendar rather than a rule. */
+ *  directly lands on the last day of `m`. Leap years come out of Date's own calendar. */
 export function daysInMonth(y: number, m: number): number {
   return new Date(Date.UTC(y, m, 0)).getUTCDate()
 }

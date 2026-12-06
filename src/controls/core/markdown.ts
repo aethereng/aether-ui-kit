@@ -300,7 +300,7 @@ function inlineRange(ctx: Ctx, from: number, to: number, literal: boolean): MdIn
   return out
 }
 
-/** The length of the run of `c` that starts at `from`, not reading past `to`. */
+/** The length of the run of `c` that starts at `from`, stopping at `to`. */
 function runLength(text: string, from: number, to: number, c: string): number {
   let k = from
   while (k < to && text[k] === c) k++

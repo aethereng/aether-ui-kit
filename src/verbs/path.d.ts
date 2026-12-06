@@ -14,7 +14,7 @@ export declare function parsePath(text: string): Step[] | null;
 /** The value at the path, or undefined where the value holds nothing there. */
 export declare function resolvePath(root: Json, steps: readonly Step[]): Json | undefined;
 /**
- * Whether text may be the id of a new entity: it is not empty, holds no reserved character but the dot and no whitespace,
+ * Whether text may be the id of a new entity: it is not empty, holds no whitespace and no reserved character except the dot,
  * does not start with `#`, and is not the key `__proto__`, which stored content cannot hold (see PROTO_KEY), so an id never
  * sets the prototype of an object that is keyed by it. An id may hold a dot, as v1.2 does: a path reads it inside brackets.
  */

@@ -27,8 +27,8 @@ export type {
 } from './types'
 export type { CheckboxProps } from './types'
 
-/* Menu's keyboard model, exported so a caller building its own menu surface can reuse the model
-   rather than re-derive which keys wrap and which items are skipped. */
+/* Menu's keyboard model, exported so a caller building its own menu surface can reuse its rules
+   for which keys wrap and which items are skipped. */
 export type { MenuItem, MenuKeyResult } from './menu'
 export { focusableItems, firstItem, lastItem, menuKey, isTypeaheadKey, typeahead } from './menu'
 
@@ -52,8 +52,8 @@ export { valueSet, nearestIndex, neighbour } from './valueSet'
  *   comparison. It encoded nothing a caller could not write, and once Seg's modelValue widened to
  *   `V | null` its own signature could no longer express the contract it was named for.
  *   hasVisibleOptions was `options.some(o => (o.count ?? 0) > 0)`, also with zero callers, and
- *   "is a zero-count option worth showing" is a caller's policy, not this kit's mechanics; the
- *   `muted` flag exists precisely so a host can keep such an option visible.
+ *   "is a zero-count option worth showing" is a caller's policy; the `muted` flag exists precisely
+ *   so a host can keep such an option visible.
  * Neither was used by any component, so their presence claimed a core-logic split that Seg did
  * not actually have. */
 export function isChipActive<V extends string>(value: V, active: V | Set<V>): boolean {

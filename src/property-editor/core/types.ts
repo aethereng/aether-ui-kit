@@ -1,14 +1,13 @@
 /* The shared contract. Every consumer -- a drawer's fixed handful of fields, or an
  * schema-derived IFC entity fields -- describes what it needs with FieldDescriptor[]. Nothing here
  * knows what an IFC entity is, or what a timeline event is: that is the whole point. The
- * static-list-vs-schema-derived axis lives entirely in how the CALLER builds this array, not in
- * this file. */
+ * static-list-vs-schema-derived axis lives entirely in how the CALLER builds this array. */
 
 export type FieldType =
   | 'text'
   | 'textarea'
   | 'number'
-  /* A number the user drags rather than types. NOT a `variant` of 'number', unlike enum's two
+  /* A number the user drags. NOT a `variant` of 'number', unlike enum's two
      display forms: it is a different control with a different interaction, and the value it is
      good for is one where the SCALE matters more than the digits -- an opacity, a cutting plane.
      Reuses min/max/step/suffix, so nothing about the data changes. */
@@ -38,17 +37,16 @@ export interface PlacementValue {
 }
 
 /* One entry per field. `key` addresses the value in the bound object -- dot-paths are NOT
-   supported in v1 (flat objects only); nested objects are a real, deferred need, not silently
-   half-supported. */
+   supported in v1 (flat objects only); nested objects are a real, deferred need. */
 export interface FieldDescriptor {
   key: string
   type: FieldType
   label: string
   required?: boolean
   /** A raw CSS declaration list for a swatch rendered beside the label, e.g. 'background:#c33'
-   *  or 'border:1.5px dashed #c33'. Deliberately the SAME shape as ChipOption.swatch rather than
-   *  a new one -- and for the same reason: a control that toggles a coloured layer should carry
-   *  the encoding of the thing it controls, so the panel reads as its own legend instead of
+   *  or 'border:1.5px dashed #c33'. Deliberately the SAME shape as ChipOption.swatch -- and for
+   *  the same reason: a control that toggles a coloured layer should carry the encoding of
+   *  the thing it controls, so the panel reads as its own legend instead of
    *  needing one beside it. The kit renders the declaration; it never parses or interprets it. */
   swatch?: string
   options?: EnumOption[] // required when type === 'enum'

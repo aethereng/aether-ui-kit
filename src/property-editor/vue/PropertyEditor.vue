@@ -7,8 +7,8 @@ import { computed, onScopeDispose, reactive, watch } from 'vue'
 import { numberStep, PropertyEditorEngine } from '../core/PropertyEditorEngine'
 import type { FieldDescriptor, FieldValues } from '../core/types'
 import DateField from '../../controls/vue/DateField.vue'
-/* This component composes the kit's standalone controls rather than hand-rolling raw inputs. It
-   used to render `<input>`/`<select>`/`<textarea>` directly with the styling keyed to
+/* This component composes the kit's standalone controls. It used to render
+   `<input>`/`<select>`/`<textarea>` directly with the styling keyed to
    `.aether-property-editor__field`, which meant the controls existed only inside a form: a
    consumer with one standalone toggle could not reach them. The engine below is what this
    component is actually for; the widgets are now shared. */
@@ -26,7 +26,7 @@ const props = defineProps<{
      left, values down the right, and a long list scans well. 'inside' puts a small permanent label
      in the control's own box for FORM surfaces -- a dialog that already scrolls, where each field
      should read as one object and two lines per field is a real cost.
-     Whole-component on purpose, not per field: a form should be internally consistent. Only the
+     Set for the whole component on purpose: a form should be internally consistent. Only the
      five boxed types can carry it; see ui-kit.css for which and why. */
   labelPlacement?: 'above' | 'inside'
 }>()
@@ -65,7 +65,7 @@ function revalidate() {
 revalidate()
 
 /* Incoming modelValue changes (e.g. selecting a different entity) re-seed the engine rather than
-   mutate it in place -- a new selection is a new editing session, not a diff of the old one.
+   mutate it in place -- a new selection is a new editing session.
    This previously evaluated a bare expression and did nothing at all, so a host that swapped
    the bound object kept editing the previous one's values indefinitely. */
 watch(
@@ -175,10 +175,10 @@ defineExpose({ isValid: () => !hasErrors.value, getValues: () => engine.getValue
         @update:model-value="onFieldInput(field.key, $event)"
       />
 
-      <!-- The switch is a standalone component now rather than a raw input styled by this form's
-           class. Same element underneath -- `input[type=checkbox]`, one extra class -- so a host
-           override written against `.aether-property-editor__field input[type='checkbox']` still
-           matches. That is pinned by a test. -->
+      <!-- The switch is a standalone component now; it used to be a raw input styled by this
+           form's class. Same element underneath -- `input[type=checkbox]`, one extra class -- so a
+           host override written against `.aether-property-editor__field input[type='checkbox']`
+           still matches. That is pinned by a test. -->
       <Switch
         v-else-if="field.type === 'boolean'"
         :id="`pe-${field.key}`"
@@ -189,12 +189,12 @@ defineExpose({ isValid: () => !hasErrors.value, getValues: () => engine.getValue
       <!-- enum: two variants of the SAME underlying value, per Decision 4's field-type table --
            a button group vs a dropdown, same descriptor, caller picks the display.
 
-           A RADIOGROUP, not a row of buttons. It rendered as a bare <div> of <button>s with an
+           A RADIOGROUP. It used to render as a bare <div> of <button>s with an
            `on` class, which is a single-choice control that never says so: a screen reader
            announced three unrelated buttons, never that one of three was chosen nor which, and a
            keyboard user got three tab stops instead of one control to arrow inside.
 
-           The separate look, not the joined one: a form field reads as a set of buttons. The
+           The separate look, RadioGroup's default: a form field reads as a set of buttons. The
            group is role="radiogroup" with role="radio" children either way.
 
            Arrows MOVE AND SELECT here, which is the radio pattern and differs from the menu's:
@@ -215,8 +215,7 @@ defineExpose({ isValid: () => !hasErrors.value, getValues: () => engine.getValue
       />
 
       <!-- reference / placement: the raw value, read only. Only the caller knows how to pick a
-           referenced entity or edit a 3D placement, so this component shows the value rather than
-           guessing at that UI. -->
+           referenced entity or edit a 3D placement, so this component just shows the value. -->
       <input v-else-if="field.type === 'reference'" readonly :value="String(view[field.key] ?? '')" />
       <input v-else-if="field.type === 'placement'" readonly :value="JSON.stringify(view[field.key] ?? null)" />
 

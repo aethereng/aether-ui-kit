@@ -22,7 +22,7 @@ export interface MenuKeyResult {
   id?: string
 }
 
-/** Items a cursor may actually land on. A separator or a disabled row is rendered, not reachable. */
+/** Items a cursor may actually land on. A separator or a disabled row is still rendered. */
 export function focusableItems(items: readonly MenuItem[]): MenuItem[] {
   return items.filter((i) => !i.separator && !i.disabled)
 }
@@ -50,8 +50,8 @@ export function lastItem(items: readonly MenuItem[]): string | null {
  *
  * Tab returns 'close' rather than 'none': a menu that stays open while focus walks out from under
  * it leaves an orphaned surface floating over the page, which is the failure people notice and
- * cannot explain. Letting the browser then move focus normally is the component's job, not this
- * one's; this is why 'close' says nothing about preventing the default. */
+ * cannot explain. Letting the browser then move focus normally is the component's job, which is
+ * why 'close' says nothing about preventing the default. */
 export function menuKey(
   items: readonly MenuItem[],
   key: string,

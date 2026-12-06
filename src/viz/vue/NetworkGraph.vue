@@ -56,7 +56,7 @@ const emit = defineEmits<{
   nodeLeave: []
 }>()
 
-/* Reactive, not snapshotted. These were read once at setup, so a stage that resized -- or a
+/* Reactive. These were read once at setup, so a stage that resized -- or a
  * host that measured its container after mount, which is the normal case -- kept the viewBox
  * it happened to have at first render and the graph never filled its space. */
 const W = computed(() => props.width)
@@ -260,9 +260,8 @@ let edgePanRaf: number | null = null
  * shifting the CONTENT toward positive screen-X (zx grows) so the unseen low side scrolls
  * in. Near the high edge: the opposite, zx shrinks. Getting this backwards doesn't just pan
  * the wrong way -- clampPan sees the main cluster sliding toward the OPPOSITE edge and pulls
- * it back, so the two fight every frame and net to a standstill near zero, not a wrong-but-
- * visible pan. That is exactly what a naive sign flip looks like when you test it: nothing
- * moves, rather than moving backwards. */
+ * it back, so the two fight every frame and net to a standstill near zero. That is exactly what
+ * a naive sign flip looks like when you test it: nothing moves, rather than moving backwards. */
 function edgePanDelta(pos: number, size: number): number {
   if (pos < EDGE_MARGIN) return EDGE_MAX_SPEED * (1 - pos / EDGE_MARGIN)
   if (pos > size - EDGE_MARGIN) return -EDGE_MAX_SPEED * (1 - (size - pos) / EDGE_MARGIN)
@@ -418,7 +417,7 @@ function onWheel(e: WheelEvent) {
 // ---- hover ----
 let hoverId: string | null = null
 function onSurfaceHover(e: PointerEvent) {
-  // a card that follows you around mid-drag is noise, not information
+  // a card that follows you around mid-drag is noise
   if (dragId || pan) { onSurfaceLeave(); return }
   const el = (e.target as Element)?.closest?.('[data-id]')
   const id = el?.getAttribute('data-id') || null

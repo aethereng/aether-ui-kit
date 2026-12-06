@@ -60,7 +60,8 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
   right: 0;
   bottom: 0;
   z-index: 2301;
-  width: min(360px, 100vw);
+  /* A strip of the scrim stays beside the panel on a phone, wide enough for a finger to press. */
+  width: min(360px, calc(100vw - 48px));
   padding: 16px;
   background: var(--aether-surface);
   color: var(--aether-ink);

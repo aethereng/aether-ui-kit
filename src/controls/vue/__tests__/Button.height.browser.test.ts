@@ -99,9 +99,24 @@ async function heights(html: string): Promise<Record<string, number>> {
   } finally {
     // Chrome holds its profile folder until it has exited, which on a loaded machine takes seconds.
     const exited = new Promise((r) => (proc.exitCode !== null ? r(null) : proc.once('exit', r)))
-    await Promise.race([exited, new Promise((r) => setTimeout(r, 5000))])
+    await Promise.race([exited, new Promise((r) => setTimeout(r, 10_000))])
     proc.kill()
-    rmSync(profile, { recursive: true, force: true, maxRetries: 40, retryDelay: 250 })
+    await removeWhenFree(profile)
+  }
+}
+
+/** Removes a folder, trying again while another process still holds a file in it, for 20 seconds at
+ *  most. rmSync's own maxRetries does not wait here: on Windows it throws EPERM at once for a file
+ *  that another process holds open. */
+async function removeWhenFree(dir: string): Promise<void> {
+  for (let waited = 0; ; waited += 250) {
+    try {
+      rmSync(dir, { recursive: true, force: true })
+      return
+    } catch (e) {
+      if (waited >= 20_000) throw e
+      await new Promise((r) => setTimeout(r, 250))
+    }
   }
 }
 
@@ -111,7 +126,7 @@ describe('the height of a Button, and of the parts beside one in a toolbar, draw
   const cases = (kinds: string[]) => Object.entries(read).filter(([label]) => kinds.some((k) => label.startsWith(`${k} in the `)))
   beforeAll(async () => {
     read = await heights(await page())
-  }, 30_000)
+  }, 60_000)
 
   it('draws every case', () => {
     expect(Object.keys(read)).toHaveLength(Object.keys(FONTS).length * Object.keys(PARTS).length)

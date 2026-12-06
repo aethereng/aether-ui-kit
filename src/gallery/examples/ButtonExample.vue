@@ -155,15 +155,18 @@ const chips = [
   <div class="g-ex g-ex--tile">
     <!-- labelHidden keeps `label` as the ACCESSIBLE NAME via aria-label, so an icon-only button
          is never unlabelled to a screen reader. -->
-    <span class="g-variant">labelHidden: icon only, still named</span>
-    <Button label="Zoom to selection" label-hidden title="Zoom to selection" @click="clicks++">
-      <template #icon>
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
-          <circle cx="7" cy="7" r="4.5" />
-          <path d="M10.5 10.5 14 14" />
-        </svg>
-      </template>
-    </Button>
+    <span class="g-variant">labelHidden: icon only, still named, as tall as a labelled one beside it</span>
+    <div class="g-ex-row">
+      <Button label="Zoom to selection" label-hidden title="Zoom to selection" @click="clicks++">
+        <template #icon>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="7" cy="7" r="4.5" />
+            <path d="M10.5 10.5 14 14" />
+          </svg>
+        </template>
+      </Button>
+      <Button label="Fit" @click="clicks++" />
+    </div>
   </div>
 
   <code class="g-ex-state">clicks = {{ clicks }}</code>

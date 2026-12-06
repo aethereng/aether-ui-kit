@@ -5,10 +5,11 @@ described by their tag messages (`git tag -n`).
 
 ## 0.32.0 (2026-12-06)
 
-New parts and options for controls the apps still drew themselves, and six fixes. A caller that passes none of the new
+New parts and options for controls the apps still drew themselves, and eight fixes. A caller that passes none of the new
 options sees only the fixes: Button's trailing slot at full ink, the attributes a caller gives NumberField and SearchField
 reaching their inputs, a Tooltip with no room beside its anchor going below it, RadioGroup's separate buttons taking the
-dense touch floor, and a host's warning tone reaching Button and Badge.
+dense touch floor, a host's warning and danger tones reaching Button and Badge, and PropertyEditor's error line in the danger
+tone.
 
 ### Added
 
@@ -49,6 +50,12 @@ dense touch floor, and a host's warning tone reaching Button and Badge.
 - Button's and Badge's warning tones are drawn in `--aether-tone-warning`, and `--aether-tone-warning-wash` is mixed from it.
   They read `--aether-warm`, the primary action's colour, so a host that set the warning tone apart from its warm still drew
   its warnings in its warm. The default is unchanged: `--aether-tone-warning` is `var(--aether-warm)`.
+- Button's and Badge's danger looks are drawn in `--aether-tone-danger`, and Button's hover in `--aether-tone-danger-wash`.
+  They read `--aether-rose` and `--aether-rose-wash`, so a host that set the danger tone apart from its rose still drew them
+  in its rose, where Callout, CopyButton and RecordTable drew the tone. The default is unchanged: the tone is the rose.
+- PropertyEditor's error line is drawn in `--aether-tone-danger`. It was drawn in `--aether-warm`, the primary action's
+  colour. This changes the default look on purpose: the line turns from the warm to the rose, at 5.99:1 on the kit's light
+  ground where the warm measured 4.79:1, and 4.79:1 on its panel where the warm measured 3.83:1.
 - Button's `#trailing` slot draws in the button's own ink. It was drawn at three quarters of it, which put a word in the
   slot under the 4.5:1 text needs: 4.11:1 on the kit's light ground, now 7.78:1, and 6.58:1 on the gallery's dark theme,
   now 10.70:1.

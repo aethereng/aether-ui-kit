@@ -258,7 +258,7 @@
    did not exist outside a `FieldDescriptor[]`. */
 
 .aether-property-editor__error {
-  color: var(--aether-warm);
+  color: var(--aether-tone-danger);
   font-size: 12px;
 }
 
@@ -833,14 +833,14 @@
   }
 }
 .aether-button--danger {
-  color: var(--aether-rose);
-  border-color: var(--aether-rose);
+  color: var(--aether-tone-danger);
+  border-color: var(--aether-tone-danger);
 }
 @media (hover: hover) {
   .aether-button--danger:hover:not(:disabled) {
-    background: var(--aether-rose-wash);
-    color: var(--aether-rose);
-    border-color: var(--aether-rose);
+    background: var(--aether-tone-danger-wash);
+    color: var(--aether-tone-danger);
+    border-color: var(--aether-tone-danger);
   }
 }
 /* ON: what the button opens or names is on. The accent edge and a wash of it, so it reads as on in a
@@ -856,7 +856,7 @@
   border-color: var(--aether-tone-warning);
 }
 .aether-button--on.aether-button--danger {
-  border-color: var(--aether-rose);
+  border-color: var(--aether-tone-danger);
 }
 /* A bar: the full width it is given, its content laid from the start edge, a trailing chevron at the
    end. */

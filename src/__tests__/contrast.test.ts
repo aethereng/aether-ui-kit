@@ -224,6 +224,35 @@ describe('every host theme draws its text at 4.5:1 or more', () => {
   }
 })
 
+/* PropertyEditor's error line is 12px text, on whichever ground a host sets the form: the surface or
+ * the panel. Its colour is read from its rule and resolved through the theme, so the check follows the
+ * rule. The line was drawn in `--aether-warm`, 3.83:1 on the light panel. */
+function sheetOf(text: string): CSSStyleSheet {
+  const el = document.createElement('style')
+  el.textContent = text
+  document.head.append(el)
+  return el.sheet!
+}
+function resolveColour(value: string, map: Record<string, string>): string {
+  let v = value.trim()
+  for (let hop = 0; hop < 4 && v.startsWith('var('); hop++) v = map[v.slice(4, -1).trim()]!.trim()
+  return v
+}
+
+describe('PropertyEditor’s error line draws at 4.5:1 or more on surface and panel', () => {
+  const colour = declared(sheetOf(css), '.aether-property-editor__error')['color']!
+  const maps: [string, Record<string, string>][] = [
+    ['kit', tokens],
+    ...Object.entries(THEMES).map(([name, theme]): [string, Record<string, string>] => [name, resolveTheme(theme)]),
+  ]
+  for (const [name, map] of maps)
+    it(`${name}: ${colour}`, () => {
+      const fg = resolveColour(colour, map)
+      const rows = GROUNDS.map((bg) => `${fg} on ${bg} ${ratio(fg, map[bg]!).toFixed(2)}`)
+      expect(GROUNDS.filter((bg) => ratio(fg, map[bg]!) < 4.5), rows.join(' · ')).toEqual([])
+    })
+})
+
 /* MUTATION FIXTURES: tests of the tests.
  *
  * Everything above is green, which proves the palette is currently fine and proves NOTHING about

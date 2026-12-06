@@ -532,7 +532,9 @@ html[data-theme='paper'],
      the kit's light fallbacks for the others -- which is precisely how a near-white
      --aether-warm-ink ended up on Timber's light amber at 2.02:1. A host defines the whole
      set or it does not really have a theme. */
-  --aether-faint: #8a857a;
+  /* The kit's own faint. This theme kept the one the kit raised it from, under 4.5:1 on every
+     ground here; contrast.test.ts now reads this block's text tokens as it reads the kit's. */
+  --aether-faint: #666250;
   --aether-warm-soft: #c8742e;
   --aether-warm-ink: #fbf8f2;
   --aether-rose-wash: rgba(163, 59, 82, 0.12);

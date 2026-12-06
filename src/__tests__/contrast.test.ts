@@ -201,6 +201,29 @@ describe('every host theme carries the tone tokens it overrides', () => {
   }
 })
 
+/* The text ladder again, in each host theme. The block at the top reads ui-kit.css alone, and a host
+ * restates the ladder: the gallery's paper theme kept a faint the kit had raised, under 4.5:1 on both
+ * grounds, while the kit's own test stayed green. Faint draws words a reader needs, such as a
+ * calendar's weekdays and the days it borrows from the months beside it, so it takes the text floor. */
+describe('every host theme draws its text at 4.5:1 or more', () => {
+  for (const [name, theme] of Object.entries(THEMES)) {
+    const resolved = resolveTheme(theme)
+
+    it(`${name}: ink, ink-soft and faint on surface and panel`, () => {
+      const rows = TEXT.flatMap((fg) =>
+        GROUNDS.map((bg) => `${fg} on ${bg} ${ratio(resolved[fg]!, resolved[bg]!).toFixed(2)}`),
+      )
+      expect(textFailures(resolved), `${name}: ${rows.join(' · ')}`).toEqual([])
+    })
+
+    it(`${name}: the ladder runs ink, ink-soft, faint on the panel`, () => {
+      const [ink, soft, faint] = TEXT.map((fg) => ratio(resolved[fg]!, resolved['--aether-panel']!))
+      expect(ink).toBeGreaterThan(soft!)
+      expect(soft).toBeGreaterThan(faint!)
+    })
+  }
+})
+
 /* MUTATION FIXTURES: tests of the tests.
  *
  * Everything above is green, which proves the palette is currently fine and proves NOTHING about
@@ -515,7 +538,11 @@ describe("LinePlot's series colours clear 3:1 as lines", () => {
   }
 
   it('sees a colour that fails, and a colour that is not a token', () => {
-    const light = palettes['gallery light']!
+    /* The failing colour is set here, the faint the kit shipped before it was raised, so the arm does
+     * not lean on a theme that is still wrong: it leaned on the gallery's paper theme until that was
+     * raised too. */
+    const light = { ...palettes['gallery light']!, '--aether-faint': '#8A857A' }
+    expect(ratio(light['--aether-faint'], light['--aether-surface']!), 'precondition: it passes on the surface').toBeGreaterThanOrEqual(3)
     expect(lineFailures(['var(--aether-faint)'], light)).toEqual([
       `--aether-faint on --aether-panel ${ratio(light['--aether-faint']!, light['--aether-panel']!).toFixed(2)}`,
     ])

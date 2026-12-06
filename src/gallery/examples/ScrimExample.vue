@@ -10,8 +10,9 @@ const open = ref(false)
 const panel = ref<HTMLElement | null>(null)
 let opener: HTMLElement | null = null
 
-function show(e: MouseEvent) {
-  opener = e.currentTarget instanceof HTMLElement ? e.currentTarget : null
+function show() {
+  // Button emits no event, so the opener is the focused element: the button just pressed.
+  opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
   open.value = true
 }
 function close() {

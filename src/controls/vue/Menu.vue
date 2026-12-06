@@ -259,9 +259,15 @@ watch(() => props.items, () => {
     position-area: top span-left;
   }
 }
+/* The trigger stands in a toolbar beside Buttons, so it draws at their height, whatever the font
+   around it: the token is its least height and its line height is set from the kit's font size, as
+   Button's is. */
 .aether-menu__trigger {
+  box-sizing: border-box;
+  min-height: var(--aether-button-height);
   font: inherit;
   font-size: var(--aether-control-font-size);
+  line-height: 1.2;
   color: var(--aether-ink);
   background: var(--aether-surface);
   border: 1px solid var(--aether-line-strong);

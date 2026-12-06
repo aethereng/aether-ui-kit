@@ -1,40 +1,65 @@
 // @vitest-environment node
-// The drawn height of a Button, read in a browser: labelled, icon-only and with a count, each inside the page's font, a larger
-// one and a smaller one in other families. jsdom lays nothing out, so this renders the part with Vue's server renderer and
-// reads its box in a headless Chrome over the DevTools protocol. With no Chrome the test fails: a height it did not read is not a pass.
+// The drawn height of a Button and of the parts that stand beside one in a toolbar (Menu's trigger, a joined RadioGroup's strip),
+// read in a browser, each inside the page's font, a larger one and a smaller one in other families. jsdom lays nothing out, so this
+// renders the parts with Vue's server renderer and reads their boxes in a headless Chrome over the DevTools protocol. With no Chrome
+// the test fails: a height it did not read is not a pass.
 import { spawn } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
-import { createSSRApp, h } from 'vue'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { createSSRApp, h, type VNode } from 'vue'
+import { compileStyle, parse } from 'vue/compiler-sfc'
 import { renderToString } from 'vue/server-renderer'
 import Button from '../Button.vue'
+import Menu from '../Menu.vue'
+import RadioGroup from '../RadioGroup.vue'
 
 const CSS = readFileSync(fileURLToPath(new URL('../../../styles/ui-kit.css', import.meta.url)), 'utf8')
 const CHROME = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => p && existsSync(p))
 
 const ICON = () => h('svg', { viewBox: '0 0 16 16' }, [h('path', { d: 'M2 8h12' })])
-const BUTTONS = {
-  labelled: () => h(Button, { label: 'Fit' }),
-  'icon-only': () => h(Button, { label: 'Undo', labelHidden: true }, { icon: ICON }),
-  count: () => h(Button, { label: 'warnings', count: 3, tone: 'warning' }),
+/** Each part, what it draws and the element whose height is read. */
+const PARTS: Record<string, { draw: () => VNode; read: string; file?: string }> = {
+  labelled: { draw: () => h(Button, { label: 'Fit' }), read: 'button' },
+  'icon-only': { draw: () => h(Button, { label: 'Undo', labelHidden: true }, { icon: ICON }), read: 'button' },
+  count: { draw: () => h(Button, { label: 'warnings', count: 3, tone: 'warning' }), read: 'button' },
+  'Menu trigger': { draw: () => h(Menu, { items: [{ id: 'save', label: 'Save' }], label: 'File' }), read: '.aether-menu__trigger', file: '../Menu.vue' },
+  'joined RadioGroup': {
+    draw: () => h(RadioGroup, { variant: 'joined', options: [{ value: 'plan', label: 'Plan' }, { value: '3d', label: '3D' }], modelValue: 'plan', ariaLabel: 'View' }),
+    read: '.aether-radiogroup--joined',
+    file: '../RadioGroup.vue',
+  },
 }
-/** The fonts around the button: the page's own, a larger serif and a smaller monospace, each with its own line height. */
+const BUTTONS = ['labelled', 'icon-only', 'count']
+/** The fonts around the part: the page's own, a larger serif and a smaller monospace, each with its own line height. */
 const FONTS = { page: '', larger: 'font: 20px/2 Georgia, serif', smaller: 'font: 9px/1 monospace' }
+
+/** A part's own scoped style, compiled for the scope id its server-rendered markup carries. */
+function scopedStyle(file: string, html: string): string {
+  const id = /\bdata-v-[0-9a-f]+/.exec(html)?.[0]
+  if (!id) throw new Error(`${file} rendered no scope id`)
+  const path = fileURLToPath(new URL(file, import.meta.url))
+  return parse(readFileSync(path, 'utf8'))
+    .descriptor.styles.map((s) => compileStyle({ source: s.content, filename: path, id, scoped: s.scoped }).code)
+    .join('\n')
+}
 
 async function page(): Promise<string> {
   const rows: string[] = []
+  const styles = new Map<string, string>()
   for (const [font, style] of Object.entries(FONTS)) {
-    for (const [kind, draw] of Object.entries(BUTTONS)) {
-      rows.push(`<div style="${style}" data-case="${kind} in the ${font} font">${await renderToString(createSSRApp({ render: draw }))}</div>`)
+    for (const [kind, part] of Object.entries(PARTS)) {
+      const html = await renderToString(createSSRApp({ render: part.draw }))
+      if (part.file && !styles.has(part.file)) styles.set(part.file, scopedStyle(part.file, html))
+      rows.push(`<div style="${style}" data-case="${kind} in the ${font} font" data-read="${part.read}">${html}</div>`)
     }
   }
-  return `<!doctype html><html><head><style>${CSS}</style></head><body>${rows.join('')}</body></html>`
+  return `<!doctype html><html><head><style>${CSS}</style><style>${[...styles.values()].join('\n')}</style></head><body>${rows.join('')}</body></html>`
 }
 
-/** Opens the page in a headless Chrome and returns each case's drawn button height. */
+/** Opens the page in a headless Chrome and returns each case's drawn height. */
 async function heights(html: string): Promise<Record<string, number>> {
   if (!CHROME) throw new Error('no Chrome found; set CHROME to its path')
   const port = 9300 + Math.floor(Math.random() * 600)
@@ -67,7 +92,7 @@ async function heights(html: string): Promise<Record<string, number>> {
       })
     await evaluate(`document.open(); document.write(${JSON.stringify(html)}); document.close(); document.fonts.ready.then(() => true)`)
     const read = (await evaluate(
-      `Object.fromEntries([...document.querySelectorAll('[data-case]')].map((d) => [d.dataset.case, d.querySelector('button').getBoundingClientRect().height]))`,
+      `Object.fromEntries([...document.querySelectorAll('[data-case]')].map((d) => [d.dataset.case, d.querySelector(d.dataset.read).getBoundingClientRect().height]))`,
     )) as Record<string, number>
     ws.send(JSON.stringify({ id: ++id, method: 'Browser.close' }))
     return read
@@ -80,12 +105,27 @@ async function heights(html: string): Promise<Record<string, number>> {
   }
 }
 
-describe('the height of a Button, drawn', () => {
-  it('is the kit height for a labelled, an icon-only and a counting button, in the page font, a larger one and a smaller one', async () => {
-    const read = await heights(await page())
-    expect(Object.keys(read), 'every case drawn').toHaveLength(Object.keys(FONTS).length * Object.keys(BUTTONS).length)
-    const kit = Number(/--aether-button-height:\s*(\d+(?:\.\d+)?)px/.exec(CSS)?.[1])
-    expect(kit, 'the token is read from the stylesheet').toBeGreaterThan(0)
-    for (const [label, height] of Object.entries(read)) expect(height, label).toBeCloseTo(kit, 1)
+describe('the height of a Button, and of the parts beside one in a toolbar, drawn', () => {
+  let read: Record<string, number>
+  const kit = Number(/--aether-button-height:\s*(\d+(?:\.\d+)?)px/.exec(CSS)?.[1])
+  const cases = (kinds: string[]) => Object.entries(read).filter(([label]) => kinds.some((k) => label.startsWith(`${k} in the `)))
+  beforeAll(async () => {
+    read = await heights(await page())
   }, 30_000)
+
+  it('draws every case', () => {
+    expect(Object.keys(read)).toHaveLength(Object.keys(FONTS).length * Object.keys(PARTS).length)
+    expect(kit, 'the token is read from the stylesheet').toBeGreaterThan(0)
+  })
+
+  it('is the kit height for a labelled, an icon-only and a counting button, in the page font, a larger one and a smaller one', () => {
+    expect(cases(BUTTONS)).toHaveLength(Object.keys(FONTS).length * BUTTONS.length)
+    for (const [label, height] of cases(BUTTONS)) expect(height, label).toBeCloseTo(kit, 1)
+  })
+
+  it("is the kit height for Menu's trigger and a joined RadioGroup's strip, border included, in each font", () => {
+    const kinds = ['Menu trigger', 'joined RadioGroup']
+    expect(cases(kinds)).toHaveLength(Object.keys(FONTS).length * kinds.length)
+    for (const [label, height] of cases(kinds)) expect(height, label).toBeCloseTo(kit, 1)
+  })
 })

@@ -78,7 +78,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'options', type: 'RadioOption<V>[]', note: '{ value, label, disabled? }' },
       { name: 'modelValue', type: 'V | null', note: 'controlled; v-model; null = nothing chosen' },
       { name: 'ariaLabel', type: 'string?', note: 'the group\'s accessible name' },
-      { name: 'variant', type: "'separate' | 'joined' | 'dots'?", note: 'separate buttons (default), one strip, or a dot per option' },
+      { name: 'variant', type: "'separate' | 'joined' | 'dots'?", note: 'separate buttons (default), one strip at the button height, or a dot per option' },
       { name: 'wrap', type: 'boolean?', note: 'default true: an arrow past the last goes to the first' },
     ],
     emits: [
@@ -361,7 +361,7 @@ export const COMPONENTS: CompMeta[] = [
     core: '@aether/ui-kit/controls/core',
     blurb: 'Dropdown menu with the full APG keyboard model.',
     detail:
-      'A popup list of actions. Arrows move, typing jumps, Escape closes and returns focus. Items are data (separators and disabled entries included) and the caller handles what a pick does.',
+      'A popup list of actions. Arrows move, typing jumps, Escape closes and returns focus. Items are data (separators and disabled entries included) and the caller handles what a pick does. The trigger draws at the kit\'s button height, so it lines up with Buttons in a toolbar.',
     props: [
       { name: 'items', type: 'MenuItem[]', note: '{ id, label, disabled?, separator?, data? }' },
       { name: 'label', type: 'string?', note: 'trigger text; #trigger replaces the button' },

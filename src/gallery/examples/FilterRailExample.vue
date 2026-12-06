@@ -6,7 +6,7 @@ import type { FilterGroup } from '@aether/ui-kit/controls/core'
 
 /* Grouping and selection are pure data; the rail renders one Chip row per group and wires
    toggle/clear mechanically. Both orientations below share ONE state object, which is why
-   toggling either updates both; they are two views of the same filter, not two filters. */
+   toggling either updates both; they are two views of the same filter. */
 const groups = ref<FilterGroup[]>([
   {
     key: 'type',

@@ -40,8 +40,7 @@ const checks: { verdict: Verdict; title: string; note: string }[] = [
       {{ c.note }}
     </Callout>
 
-    <!-- The reason this is not a Toast. It stays, it prints, and it holds a paragraph rather than a
-         line of text. -->
+    <!-- The reason this is not a Toast. It stays, it prints, and it holds paragraphs. -->
     <Callout tone="warning" title="Wind cases left out">
       <p>The wind cases were not run, so the utilisations above cover gravity only.</p>
       <p>Run them before this report is issued.</p>

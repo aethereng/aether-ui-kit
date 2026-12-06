@@ -21,9 +21,9 @@ const items = ref<GanttItem[]>([
 
 /* THREE HUES, each a token, and the washes DERIVED from them with color-mix rather than written as
    literal rgba. The two literals here before could not follow a theme: a wash mixed for a paper
-   ground stays that colour on a dark one, where it wants to be lighter than its surface rather
-   than darker. Mixing against `transparent` keeps a wash at a fixed alpha of whatever the hue
-   currently is, so both themes get it right from one line. */
+   ground stays that colour on a dark one, where it wants to be lighter than its surface. Mixing
+   against `transparent` keeps a wash at a fixed alpha of whatever the hue currently is, so both
+   themes get it right from one line. */
 const wash = (token: string) => `color-mix(in srgb, var(${token}) 18%, transparent)`
 /* A lane's `color` is TEXT (the lane name and every bar label); so it has to clear a contrast
    floor, which a soft accent does not. `--aether-cool-soft` measured 2.7:1 on the light surface
@@ -36,8 +36,8 @@ const lanes: GanttLane[] = [
 ]
 
 const DAYS = 60
-/* A fixed day index, not a real date: the component works in day indices, and a demo whose marker
-   wanders with the calendar is a demo nobody can screenshot. */
+/* A fixed day index: the component works in day indices, and a demo whose marker wanders with the
+   calendar is a demo nobody can screenshot. */
 const TODAY = 18
 
 /* Week furniture is the CALLER's: the component knows only day indices, which is what keeps Gantt
@@ -58,8 +58,7 @@ const expanded = ref('∅')
 
 /* Zoom to fit. Pinned at 26px/day, 60 days always came to 1560px and always scrolled, even on a
    wide desktop with room to spare. computePPD divides the width we actually have by the days we
-   actually show, with a floor so a narrow screen gets a legible chart behind a scroller rather
-   than an illegible one that fits. */
+   actually show, with a floor so a narrow screen gets a legible chart behind a scroller. */
 const host = ref<HTMLElement | null>(null)
 const ppd = ref(26)
 let ro: ResizeObserver | null = null

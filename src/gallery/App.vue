@@ -10,9 +10,9 @@ import GSection from './GSection.vue'
 /* The nav's two buttons are the kit's own Button. This page is the kit's proof, so its chrome
  * should be built from it: a hand-rolled <button> here would mean a Button regression could not
  * show up on the page that documents Button. It also makes the two the same height on every
- * pointer type by construction, including the 44px coarse floor. */
+ * pointer type by construction, including the dense coarse floor `.g-nav .aether-button` sets. */
 import Button from '@aether/ui-kit/controls/button'
-/* Same rule as Button above: the rail's groups are the kit's Disclosure, not a hand-rolled panel. */
+/* Same rule as Button above: the rail's groups are the kit's Disclosure. */
 import Disclosure from '@aether/ui-kit/controls/disclosure'
 import { COMPONENTS, GROUPS, byGroup, type Group } from './meta'
 /* Examples live in their own files so the gallery can RENDER one and DISPLAY its source from the
@@ -94,7 +94,7 @@ import FigureLineExampleSrc from './examples/FigureLineExample.vue?raw'
 
 
 
-/* ── page theme: the kit's token contract, demonstrated rather than described ── */
+/* ── page theme: the kit's token contract, demonstrated ── */
 const THEME_KEY = 'aether-theme'
 
 function saved(): 'paper' | 'timber' {
@@ -105,7 +105,7 @@ function saved(): 'paper' | 'timber' {
   }
 }
 
-/* APPLIED AT SETUP, NOT onMounted, and that is a bug fix rather than a tidy-up.
+/* APPLIED AT SETUP, NOT onMounted, and that is a bug fix.
  *
  * Applied after mount, the page painted once in the light palette and then had the dark one
  * swapped underneath it; this starts a transition on every element whose background is a token.
@@ -169,7 +169,7 @@ const groupAnchor = (g: Group) => g.toLowerCase()
    Built from the kit's own Disclosure, for the same reason the nav's buttons are Buttons: chrome this
    page hand-rolls is chrome that cannot fail when the component it imitates regresses. It also puts
    Disclosure under a shape its own demo does not: four controlled instances sharing one state, and
-   the `aside` slot carrying a real control rather than an illustrative one. */
+   the `aside` slot carrying a real control. */
 const openGroups = ref(new Set<Group>())
 
 /** The group holding whatever the URL points at: a component id (#slider) or a group anchor
@@ -217,8 +217,7 @@ function setGroup(g: Group, open: boolean) {
            is not "which of these two are you" -- it is "press this to change". The label names the
            theme you will GET, so the button is its own affordance.
            Both nav buttons are the kit's Button, so they are the same height on every pointer type
-           by construction -- including the 44px coarse floor -- rather than by two numbers someone
-           has to keep equal. -->
+           by construction -- including the dense coarse floor `.g-nav .aether-button` sets. -->
       <Button
         :label="theme === 'timber' ? 'Light' : 'Dark'"
         :title="theme === 'timber' ? 'Switch to the light theme' : 'Switch to the dark theme'"
@@ -266,8 +265,7 @@ function setGroup(g: Group, open: boolean) {
   <!-- A scrim is a mouse convenience, and it cannot carry the keyboard path the rule asks for: it
        is not focusable, so a keydown bound here would never fire. The keyboard equivalent already
        exists elsewhere and is what makes this dismissible without a pointer; `onRailKey` closes on
-       Escape, and the toggle carries aria-expanded. Disabled with that as the reason, not to quiet
-       the rule. -->
+       Escape, and the toggle carries aria-expanded. The rule is disabled for that reason. -->
   <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
   <div v-if="railOpen" class="g-rail__scrim" @click="railOpen = false"></div>
 
@@ -495,14 +493,13 @@ import RadioGroup from '@aether/ui-kit/controls/radio-group'</code></pre>
 <style>
 /* ── the gallery acting as a host app: it owns the --aether-* tokens ──
    Values are a real application's light and dark palettes, so what you see here is what the
-   kit looks like in the app it was extracted from: not a gallery-only fiction. */
+   kit looks like in the app it was extracted from. */
 /* This is `paper`, the light theme -- named the same as `applyTheme('paper')` and
-   `html[data-theme='timber']` below, and selected the same way, so the two themes are equally
-   real in this file rather than one being an explicit block and the other "whatever :root
-   happens to resolve to when data-theme isn't set to something else". `:root` stays alongside
-   the explicit selector rather than being replaced by it: `data-theme` is set by JS on mount, so
-   there is a brief window before that where nothing has `[data-theme='paper']` yet, and the
-   bare `:root` is what keeps that window themed correctly instead of unstyled. */
+   `html[data-theme='timber']` below, and selected the same way, so both themes are explicit
+   blocks in this file. `:root` stays alongside the explicit selector rather than being replaced
+   by it: `data-theme` is set by JS at setup, so there is a brief window before that where nothing
+   has `[data-theme='paper']` yet, and the bare `:root` is what keeps that window themed correctly
+   instead of unstyled. */
 html[data-theme='paper'],
 :root {
   --aether-surface: #fbf8f2;
@@ -534,9 +531,9 @@ html[data-theme='paper'],
   --aether-player-bg: rgba(251, 248, 242, 0.82);
   --aether-player-backdrop: blur(8px) saturate(1.1);
   --aether-player-radius: 10px;
-  /* Declared explicitly, not left to the UA: `color-scheme` is what themes the native widgets
-     the kit cannot draw -- the date picker popup, spinner arrows. The kit reads no token for it,
-     because it is an inherited property and only the host knows which way its palette runs. */
+  /* Declared explicitly: `color-scheme` is what themes the native widgets the kit cannot draw --
+     the date picker popup, spinner arrows. The kit reads no token for it, because it is an
+     inherited property and only the host knows which way its palette runs. */
   color-scheme: light;
   --aether-player-shadow: 0 4px 20px rgba(27, 30, 35, 0.14);
 
@@ -545,23 +542,23 @@ html[data-theme='paper'],
   --g-page: #f4f0e8;
   --g-code: #efe9dd;
   /* Syntax palette.
-     Ratios are WCAG against --g-code, computed on the rendered page rather than estimated: an
-     early pass here was eyeballed and three of the ten sat under 4.5 while the comments beside
-     them claimed otherwise. Comment and punct were the worst, and they are the two that carry the
-     most characters: quiet is a colour choice, unreadable is not.
+     Ratios are WCAG against --g-code, computed on the rendered page: an early pass here was
+     eyeballed and three of the ten sat under 4.5 while the comments beside them claimed otherwise.
+     Comment and punct were the worst, and they are the two that carry the most characters: quiet
+     is a colour choice, unreadable is not.
 
      REBALANCED: this set used to be "warm against the paper ground, so a code block reads as part
-     of the page rather than a screenshot of an editor dropped onto it". That intent was right and
-     was taken too far: six of the ten landed in a 23-49° hue band and comment, attr and punct sat
-     at 10-15% saturation, which is grey. Since comments are most of the characters in these files,
-     the whole block read brown-on-cream: monochrome, accurately. Mean saturation was 38%.
+     of the page". That intent was right and was taken too far: six of the ten landed in a 23-49°
+     hue band and comment, attr and punct sat at 10-15% saturation, which is grey. Since comments
+     are most of the characters in these files, the whole block read brown-on-cream: monochrome,
+     accurately. Mean saturation was 38%.
 
-     The rule now is by ROLE rather than uniformly warm. The quiet tokens that carry bulk text
-     (attr, punct) stay warm-neutral so the block still belongs to the page; the tokens that
-     actually distinguish one thing from another (keyword, string, tag, fn, directive, interp) get
-     real chroma; and comment moves to sage, off the warm axis entirely, so the most common token is
-     no longer a slightly different brown from its neighbours. That also makes the two themes agree
-     on meaning: timber's comment is already sage, its tag teal, its fn blue.
+     The rule now is by ROLE. The quiet tokens that carry bulk text (attr, punct) stay warm-neutral
+     so the block still belongs to the page; the tokens that actually distinguish one thing from
+     another (keyword, string, tag, fn, directive, interp) get real chroma; and comment moves to
+     sage, off the warm axis entirely, so the most common token is no longer a slightly different
+     brown from its neighbours. That also makes the two themes agree on meaning: timber's comment
+     is already sage, its tag teal, its fn blue.
      Mean saturation 57%, hues spread from six-in-a-band to 16/28/45/49/57/135/145/173/216/326. */
   --g-tok-comment: #5a6b61; /* 4.68: sage, off the warm axis so bulk comment text separates */
   --g-tok-string: #7a5e0c; /* 5.06 */
@@ -782,8 +779,8 @@ body {
   padding: 7px 10px;
   border-radius: 7px;
 }
-/* The whole head lights up, not just the label: at this size the toggle and its jump link read as
-   one row, and hovering half a row is a worse signal than hovering none. */
+/* The whole head lights up: at this size the toggle and its jump link read as one row, and hovering
+   half a row is a worse signal than hovering none. */
 @media (hover: hover) {
   #g-rail .aether-disclosure__head:hover {
     background: var(--aether-panel);
@@ -1147,8 +1144,8 @@ body {
    separated by the length of the previous label -- read as gaps in a row of buttons, which is
    exactly what it was. A tile gives every block the same width, wraps the caption inside it, and
    lets the controls pack left on a grid instead of drifting with the caption.
-   A tile is framed and padded, so where one variant ends and the next begins is drawn rather than
-   inferred from white space. It reads top down: its caption, then the control right under it.
+   A tile is framed and padded, so the frame draws where one variant ends and the next begins. It
+   reads top down: its caption, then the control right under it.
    GIVEN UP: tiles used to push every caption's slack above it, so the controls of one tile row sat
    on a common bottom line; the price was a caption up to 200px above the control it named. A
    caption beside its control is the thing this page cannot do without, and the line is not.
@@ -1156,9 +1153,9 @@ body {
    the row, a short tile beside a tall one was a frame mostly empty. */
 .g-ex--tile,
 .g-ex--tile-wide {
-  /* 146px of content, measured rather than picked: the narrowest width that keeps every caption in
-     these sections to two or three lines. The padding and the frame are added to it, so the
-     caption's measure does not shrink when the padding changes. */
+  /* 146px of content, measured: the narrowest width that keeps every caption in these sections to
+     two or three lines. The padding and the frame are added to it, so the caption's measure does
+     not shrink when the padding changes. */
   --g-tile: calc(146px + 2 * var(--g-tile-pad) + 2px);
   flex: 0 0 auto;
   align-self: flex-start;
@@ -1177,9 +1174,9 @@ body {
 .g-ex--tile-wide {
   width: calc(var(--g-tile) * 2 + 20px);
 }
-/* siblings that belong side by side rather than stacked -- e.g. two pill capsules that share a
-   header in real use, where stacking them would misrepresent the pattern. A row that wraps keeps
-   the row-to-row distance between its lines. */
+/* siblings that belong side by side -- e.g. two pill capsules that share a header in real use,
+   where stacking them would misrepresent the pattern. A row that wraps keeps the row-to-row
+   distance between its lines. */
 .g-ex-row {
   display: flex;
   flex-wrap: wrap;
@@ -1187,7 +1184,7 @@ body {
   align-items: center;
 }
 /* the live state readout, when it belongs to the example rather than the section shell */
-/* a read-out, not a field: monospace so digits do not reflow, and visibly not editable */
+/* a read-out: monospace so digits do not reflow, and visibly not editable */
 .g-ex-readout {
   font-family: var(--g-mono);
   font-size: 12.5px;
@@ -1198,8 +1195,8 @@ body {
   min-width: 56px;
   text-align: right;
 }
-/* A read-out takes the width of its example. JSON holds no spaces, so it may break anywhere rather
-   than run past a narrow demo. */
+/* A read-out takes the width of its example. JSON holds no spaces, so it may break anywhere to fit
+   a narrow demo. */
 .g-ex-state {
   flex-basis: 100%;
   font-family: var(--g-mono);
@@ -1208,7 +1205,7 @@ body {
   overflow-wrap: anywhere;
 }
 
-/* A caption. Its distance from what it names is the spacing rule's, not its own. */
+/* A caption. Its distance from what it names is set by the spacing rule. */
 .g-variant {
   display: block;
   font-family: var(--g-mono);
@@ -1219,7 +1216,7 @@ body {
 
 /* Text inside a demo. Nothing styled a bare <p> here, so it fell all the way to the UA default --
    16px with `line-height: normal` and 1em margins -- on a page whose largest body text is 14px. The
-   unset line-height is what made it read as a different TYPEFACE rather than merely a larger one.
+   unset line-height is what made it read as a different TYPEFACE.
    `:not([class])` deliberately: `.g-hint` is also a <p> inside .g-demo and sets its own smaller
    size, and a bare `.g-demo p` would be (0,1,1) and quietly outrank it. A scoped example's
    `data-v-*` is an attribute, not a class, so a scoped example's paragraphs still match.
@@ -1273,7 +1270,7 @@ body {
 
 /* ── rail: docked ──
    1180px is where a 980px column and a 260px rail both fit without overlapping; below it the
-   rail stays a sheet rather than squeezing either.
+   rail stays a sheet, so neither is squeezed.
    Deliberately the LAST block in this stylesheet: `.gallery` and `.g-nav__in` both set the
    `margin` SHORTHAND (`0 auto`), which resets margin-left wholesale. Declared any earlier,
    this loses at equal specificity and the content renders underneath the rail -- which is

@@ -2,10 +2,10 @@
 /* THIS FILE IS THE EXAMPLE: rendered as the demo and sliced for the Template/Script tabs. */
 import { ref } from 'vue'
 import Button from '@aether/ui-kit/controls/button'
-/* Material Design Icons as PATH STRINGS, not a font and not a component library. `@mdi/js` is
-   tree-shaken, so only the icons named here are bundled, and each one drops straight into the
-   #icon slot as an inline <svg>. That is how you keep a familiar icon set without the kit gaining
-   an icon dependency -- the kit never learns what mdi is. */
+/* Material Design Icons as PATH STRINGS. `@mdi/js` is tree-shaken, so only the icons named here
+   are bundled, and each one drops straight into the #icon slot as an inline <svg>. That is how you
+   keep a familiar icon set without the kit gaining an icon dependency -- the kit never learns what
+   mdi is. */
 import { mdiContentSave, mdiDelete } from '@mdi/js'
 
 const clicks = ref(0)
@@ -19,7 +19,7 @@ const openRecord = ref('M12')
 const listOpen = ref(false)
 const picked = ref('')
 
-/* A closed tone set rather than an open style hook: one `tone`, so two cannot be asked for at once.
+/* A closed tone set: one `tone`, so two cannot be asked for at once.
 
    There is deliberately NO active/pressed state: Button is a stateless command, which is the line
    between it and RadioGroup. A row where several things can be on at once is Chip's contract. */

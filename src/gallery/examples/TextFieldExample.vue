@@ -36,8 +36,8 @@ const longNote = ref(
     <!-- autogrow: height tracks content instead of the fixed `rows` above, growing and
          shrinking live as it's typed; and resize switches off, since auto-grow already IS
          the resize. Seeded past its 8-row ceiling on purpose, so the demo shows the
-         capped-and-scrolling state at rest, not just the open-ended growth. Try adding or
-         deleting lines (including past the point where it starts scrolling instead of growing). -->
+         capped-and-scrolling state at rest. Try adding or deleting lines (including past the
+         point where it starts scrolling instead of growing). -->
     <label class="g-field"><span class="g-variant">Note: autogrow (capped at 8 rows)</span>
       <TextField v-model="longNote" multiline autogrow placeholder="Grows as you type…" />
     </label>

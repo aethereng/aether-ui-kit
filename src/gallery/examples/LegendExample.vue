@@ -44,7 +44,7 @@ const NO_VALUE = '#a33b52'
       />
     </div>
 
-    <!-- Lines, not a ramp: each sample is drawn as LinePlot draws a line of that style. -->
+    <!-- A key of lines: each sample is drawn as LinePlot draws a line of that style. -->
     <div class="g-field">
       <span class="g-variant">rows, and no stops</span>
       <Legend

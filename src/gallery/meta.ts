@@ -3,7 +3,7 @@
  *
  * Every prop and emit below is transcribed from the component's own defineProps/defineEmits.
  * If a signature changes and this file does not, the gallery is lying; so treat this as part
- * of the component contract, not documentation about it.
+ * of the component contract.
  *
  * This file holds NO example code. Each section's Template and Script tabs are sliced at runtime
  * out of the example file that renders its demo (src/gallery/examples/), so what is on screen is
@@ -30,8 +30,7 @@ export interface CompMeta {
      `imports` list here for sections documenting several at once; because those emitted
      `import A · B from 'x · y'`, which is not code, into a block with a copy button. The list
      fixed the symptom; one section per component removes the cause, and a reader looking for
-     Select now finds a section called Select rather than a batch named after the commit that
-     happened to extract four controls together. */
+     Select now finds a section called Select. */
   subpath: string
   group: Group
   /** One line: what it is. Shown under the heading. */
@@ -236,7 +235,7 @@ export const COMPONENTS: CompMeta[] = [
     subpath: '@aether/ui-kit/controls/slider',
     group: 'Forms',
     core: '@aether/ui-kit/controls/core',
-    blurb: 'A number you drag rather than type, with a read-out beside it.',
+    blurb: 'A number you drag, with a read-out beside it.',
     detail:
       'A number you drag, with a read-out beside it. `format` maps the stored value to what is shown and to `aria-valuetext`, so a 0–100 position can display as the quantity it means. `ticks` marks values on the track. It never writes a step-corrected value back. `values` gives a set it moves through, unevenly spaced if need be, one member per step of the thumb. `box` puts a NumberField where the read-out is, sharing the set, named by the labels that name the range.',
     props: [
@@ -283,7 +282,7 @@ export const COMPONENTS: CompMeta[] = [
     name: 'Badge',
     subpath: '@aether/ui-kit/controls/badge',
     group: 'Controls',
-    blurb: 'Static status marker in four tones. A span, not a control.',
+    blurb: 'Static status marker in four tones.',
     detail:
       'A static status marker in four tones. A `<span>`, not a control: if it should be clickable, that is a Chip. The kit maps a tone to pixels; deciding which tone a domain state deserves stays with the caller.',
     props: [

@@ -43,7 +43,7 @@ function onSeek(t: number) {
 }
 
 /* Scrubbing pauses and then restores; the bar reports the gesture boundaries so the caller can
-   decide that, rather than the component guessing. */
+   decide that. */
 let wasPlaying = false
 function onScrubStart() {
   wasPlaying = playing.value
@@ -97,7 +97,7 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
 
   <div class="g-ex g-ex--full">
     <!-- phase="precompute" swaps the scrub for a progress bar: there is nothing to scrub yet. -->
-    <span class="g-variant">precompute: building, not playing</span>
+    <span class="g-variant">precompute: still building</span>
     <Player
       :current="0"
       :duration="duration"

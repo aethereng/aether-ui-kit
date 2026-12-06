@@ -6,7 +6,7 @@ import Spinner from '@aether/ui-kit/controls/spinner'
 import Button from '@aether/ui-kit/controls/button'
 
 /* `open` is the raw flag, true for as long as the work runs. The card decides when to show from it:
-   not for work that ends inside its delay, and once shown for long enough to read. */
+   it skips work that ends inside its delay, and once shown it stays long enough to read. */
 const open = ref(false)
 const progress = ref<number | null>(null)
 let timer: ReturnType<typeof setInterval> | undefined

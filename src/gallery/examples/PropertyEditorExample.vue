@@ -4,8 +4,8 @@ import { ref } from 'vue'
 import PropertyEditor from '@aether/ui-kit/property-editor'
 import type { FieldDescriptor, FieldValues } from '@aether/ui-kit/property-editor/core'
 
-/* The form is DATA, not markup: a descriptor list in, values out. That is the point of the
-   component; a host that gains a field adds a row here rather than editing a template. */
+/* The form is DATA: a descriptor list in, values out. That is the point of the component; a host
+   that gains a field adds a row here rather than editing a template. */
 const fields: FieldDescriptor[] = [
   { key: 'title', label: 'Title', type: 'text', placeholder: 'Untitled' },
   /* autogrow: height tracks content instead of a fixed row count, live (see TextFieldExample
@@ -50,8 +50,8 @@ const fields: FieldDescriptor[] = [
   { key: 'due', label: 'Due', type: 'date' },
   /* boolean renders as a switch rather than a checkbox: 38x22 with its own knob geometry.
      `swatch` takes a raw CSS declaration list, exactly as ChipOption.swatch does: a toggle for a
-     coloured layer carries that layer's own encoding, so the panel reads as its own legend rather
-     than needing one beside it. The kit renders the declaration and interprets none of it. */
+     coloured layer carries that layer's own encoding, so the panel reads as its own legend. The
+     kit renders the declaration and interprets none of it. */
   { key: 'live', label: 'Live', type: 'boolean' },
   { key: 'alarms', label: 'Alarms', type: 'boolean', swatch: 'background:var(--aether-rose)' },
   { key: 'setpoints', label: 'Setpoints', type: 'boolean', swatch: 'border:1.5px dashed var(--aether-cool)' },
@@ -81,8 +81,7 @@ const out = ref<FieldValues>({ ...values })
        only where the label sits, so a host's overrides keep matching either way.
 
        Note which fields do NOT move: the range, the button group and the three switches have no
-       border to sit inside, so they keep their label above in both columns. That is the rule, not
-       an omission. -->
+       border to sit inside, so they keep their label above in both columns. That is the rule. -->
   <div class="g-pe-pair">
     <div class="g-ex">
       <span class="g-variant">labelPlacement="above", the default: a property sheet</span>

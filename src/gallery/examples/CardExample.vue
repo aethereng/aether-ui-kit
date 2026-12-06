@@ -15,8 +15,9 @@ import Badge from '@aether/ui-kit/controls/badge'
       </div>
     </Card>
 
-    <!-- Static, deliberately: a clickable card differs in INTERACTION, not only in shape, and
-         would bring click, disabled, selected and a keyboard contract in behind it. -->
+    <!-- Static, deliberately: a clickable card differs in INTERACTION, so in this kit it would be a
+         separate component, and would bring click, disabled, selected and a keyboard contract in
+         behind it. -->
     <Card>
       <div class="g-card-cap">Run 214</div>
       <div class="g-card-row">
@@ -62,7 +63,7 @@ import Badge from '@aether/ui-kit/controls/badge'
   gap: 6px;
   flex-wrap: wrap;
 }
-/* Tabular figures so three readings line up as a row of numbers rather than three phrases. */
+/* Tabular figures so three readings line up as a row of numbers. */
 .g-card-figs {
   display: flex;
   gap: 14px;

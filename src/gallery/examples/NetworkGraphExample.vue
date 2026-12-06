@@ -12,8 +12,8 @@ import NetworkGraph from '@aether/ui-kit/viz/network-graph'
 import { ForceLayout } from '@aether/ui-kit/viz/core'
 import type { GNode, GEdge } from '@aether/ui-kit/viz/core'
 
-/* Five hues rather than three, and every one a token so the graph re-themes with the page. Two of
-   the three before were both cool, so a cloud of 18 nodes read as two colours and the categories
+/* Five hues, and every one a token so the graph re-themes with the page. There were three before,
+   and two of them were both cool, so a cloud of 18 nodes read as two colours and the categories
    they stand for were not tellable apart at a glance. */
 const palette = [
   'var(--aether-cool)',
@@ -114,8 +114,8 @@ function onDrag(id: string, x: number, y: number) {
 type GraphApi = { zoomIn: () => void; zoomOut: () => void; zoomFit: (pad?: number) => void }
 const graph = ref<GraphApi | null>(null)
 
-/* The hover card is the host's, not the kit's; NetworkGraph emits which node and where the pointer is,
-   and only the host knows what a node means. */
+/* The hover card is the host's: NetworkGraph emits which node and where the pointer is, and only
+   the host knows what a node means. */
 const hover = ref<{ id: string; x: number; y: number } | null>(null)
 const hoverNode = computed(() => nodes.value.find((n) => n.id === hover.value?.id) ?? null)
 const hoverDegree = computed(() =>

@@ -14,9 +14,9 @@ const solvents = [
   { value: 'dcm', label: 'Dichloromethane', disabled: true },
 ]
 
-/* Groups are structure, not decoration. Flattened into one list, a channel that is MEASURED and one
-   that is COMPUTED from other channels become indistinguishable; and `subtitle` is what lets two
-   similarly named rows tell themselves apart. */
+/* Groups are structure: flattened into one list, a channel that is MEASURED and one that is
+   COMPUTED from other channels become indistinguishable; and `subtitle` is what lets two similarly
+   named rows tell themselves apart. */
 const channelGroups: SelectGroup[] = [
   {
     label: 'Measured',

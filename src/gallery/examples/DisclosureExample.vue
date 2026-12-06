@@ -4,8 +4,8 @@ import { ref } from 'vue'
 import Disclosure from '@aether/ui-kit/controls/disclosure'
 
 /* Controlled, like NetworkGraph/Gantt/Player: the caller owns `open`, and `v-model:open` is the
-   binding. One ref per panel here rather than none, because a real consumer usually keys open-state
-   by row (an id, a filename) and often persists it, which a self-managing panel cannot express.
+   binding. One ref per panel here, because a real consumer usually keys open-state by row (an id,
+   a filename) and often persists it, which a self-managing panel cannot express.
 
    Why this is not a <details>/<summary>, which would have given the keyboard and screen-reader
    contract for free: everything after a <summary> is hidden while the panel is CLOSED, so a header

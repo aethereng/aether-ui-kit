@@ -1,7 +1,6 @@
 <script setup lang="ts">
 /* Section shell for one component: heading, import line, live demo, state readout, and a
- * tabbed source/API panel. Every section has the same shape so the gallery reads as one
- * document rather than eight ad-hoc pages.
+ * tabbed source/API panel. Every section has the same shape so the gallery reads as one document.
  *
  * The tabs are the kit's own RadioGroup, joined. The gallery is built out of the thing it
  * documents on purpose; if RadioGroup broke, this page would visibly break with it. */
@@ -338,9 +337,9 @@ const tabs = computed<RadioOption<Tab>[]>(() => [
   white-space: pre;
   margin: 0;
   /* `normal` gave 16px at 12px type: a 1.33 ratio, which is fine for the single line this block
-     used to be and cramped the moment it became several. Code needs more leading than body text, not
-     less: the eye tracks a line by its indentation, and stacked import paths are near-identical
-     strings that have to be told apart at a glance. */
+     used to be and cramped the moment it became several. Code needs more leading than body text:
+     the eye tracks a line by its indentation, and stacked import paths are near-identical strings
+     that have to be told apart at a glance. */
   line-height: 1.7;
 }
 .g-copy {

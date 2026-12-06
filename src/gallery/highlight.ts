@@ -1,11 +1,10 @@
 /* A small syntax highlighter for the gallery's Template and Script panels.
  *
- * @internal: gallery furniture, not part of the kit's contract.
+ * @internal: gallery furniture.
  *
  * HAND-ROLLED because the package declares zero runtime dependencies and a test enforces it. The
  * input is also not arbitrary: it is this repo's own example files, so the tokenizer only has to
- * survive the subset they use, and a highlighter that mis-colours an edge case is a cosmetic bug
- * rather than a broken page.
+ * survive the subset they use, and a highlighter that mis-colours an edge case is a cosmetic bug.
  *
  * ONE PASS, ORDERED ALTERNATION. Comments and strings come first in the pattern so a keyword
  * inside a comment, or an angle bracket inside a string, is never re-tokenized: the classic way
@@ -37,8 +36,8 @@ const TS = new RegExp(
 )
 
 /* Vue template: comments, interpolation, then tags and their attributes. Directives get their own
-   class rather than sharing with plain attributes: `v-model`, `:prop` and `@event` are where the
-   behaviour is, and colouring them apart is most of the value of highlighting a template at all. */
+   class: `v-model`, `:prop` and `@event` are where the behaviour is, and colouring them apart from
+   plain attributes is most of the value of highlighting a template at all. */
 const VUE = new RegExp(
   [
     /(?<comment><!--[\s\S]*?-->)/.source,

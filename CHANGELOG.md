@@ -3,10 +3,11 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
-## Unreleased
+## 0.32.0 (2026-12-06)
 
-New parts and options for controls the apps still drew themselves. Nothing existing changes for a caller that passes none of
-them.
+New parts and options for controls the apps still drew themselves, and two fixes. A caller that passes none of the new
+options sees only the fixes: Button's trailing slot at full ink, and NumberField's input taking `inputmode` and the
+attributes beside it.
 
 ### Added
 
@@ -20,7 +21,8 @@ them.
 - **Listbox** (`controls/listbox`): one choice out of a long list that stays open, its rows Select's `options` and `groups`
   under sticky headings, `rows` tall before it scrolls. The arrows, Home, End and typed letters move the focus without
   choosing; Enter, Space or a click chooses, and the chosen row is ticked. The filter is the caller's, and `focus()` takes the
-  focus into the list. For a filtered catalogue of hundreds of sections in families.
+  focus into the list. Its props are `ListboxProps` in `controls/core`. For a filtered catalogue of hundreds of sections in
+  families.
 - **LinePlot** takes `playhead`, a place along one series counted in points, as a v-model (`v-model:playhead`), and
   `playheadSeries`. A click or a mouse drag puts it on the nearest point of its series, a finger by a tap or a scrub along
   the line, and the arrow keys, Home and End step it; each emits `update:playhead`. With a playhead the plot is a

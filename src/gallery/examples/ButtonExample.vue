@@ -10,6 +10,12 @@ import { mdiContentSave, mdiDelete } from '@mdi/js'
 
 const clicks = ref(0)
 const barOpen = ref(false)
+const records = [
+  { id: 'M12', summary: 'beam, IPE 300, 6.0 m', refused: false },
+  { id: 'M13', summary: 'column, HEB 240, 3.5 m', refused: true },
+  { id: 'M14', summary: 'brace, CHS 114.3, 4.2 m', refused: false },
+]
+const openRecord = ref('M12')
 const listOpen = ref(false)
 const picked = ref('')
 
@@ -95,6 +101,27 @@ const chips = [
     </Button>
   </div>
 
+  <!-- A list of records is a column of block buttons: the open one is `on` and carries aria-current,
+       and a refused record says so in its content and its name. -->
+  <div class="g-ex g-ex--tile-wide">
+    <span class="g-variant">block and on: a list of records, the open one current</span>
+    <ul class="g-records">
+      <li v-for="r in records" :key="r.id">
+        <Button
+          :label="`${r.id}, ${r.summary}${r.refused ? ', refused' : ''}`"
+          block
+          :on="r.id === openRecord"
+          :aria-current="r.id === openRecord ? 'true' : undefined"
+          @click="openRecord = r.id"
+        >
+          <span class="g-record-id">{{ r.id }}</span>
+          <span class="g-record-summary">{{ r.summary }}</span>
+          <span v-if="r.refused" class="g-record-refused">refused</span>
+        </Button>
+      </li>
+    </ul>
+  </div>
+
   <!-- Two tiles wide: the buttons below are a .g-ex-row and must stay side by side, which a
        single-column tile is too narrow to allow. -->
   <div class="g-ex g-ex--tile-wide">
@@ -143,6 +170,30 @@ const chips = [
 </template>
 
 <style scoped>
+/* The list is the caller's: no bullets, the rows touching, the id in a column of one width so the summaries line up. */
+.g-records {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.g-record-id {
+  flex: none;
+  width: 4ch;
+  font-weight: var(--aether-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+.g-record-summary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.g-record-refused {
+  color: var(--aether-tone-danger);
+  font-size: 11px;
+}
 /* A colour ramp, as a field legend draws one beside its name. */
 .g-ramp {
   display: inline-block;

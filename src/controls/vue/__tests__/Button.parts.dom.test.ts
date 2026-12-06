@@ -3,6 +3,38 @@ import { mount } from '@vue/test-utils'
 import { h } from 'vue'
 import Button from '../Button.vue'
 
+describe('a list of records as block buttons', () => {
+  it('draws each row as one named button, the current one on and aria-current, a refused one saying so', async () => {
+    const rows = [
+      { id: 'M12', summary: 'beam', refused: false },
+      { id: 'M13', summary: 'column', refused: true },
+    ]
+    const opened: string[] = []
+    const w = mount({
+      render: () =>
+        h(
+          'ul',
+          rows.map((r) =>
+            h('li', [
+              h(
+                Button,
+                { label: `${r.id}, ${r.summary}${r.refused ? ', refused' : ''}`, block: true, on: r.id === 'M12', 'aria-current': r.id === 'M12' ? 'true' : undefined, onClick: () => opened.push(r.id) },
+                () => [h('span', { class: 'id' }, r.id), h('span', { class: 'summary' }, r.summary), r.refused ? h('span', { class: 'flag' }, 'refused') : null],
+              ),
+            ]),
+          ),
+        ),
+    })
+    const buttons = w.findAll('button')
+    expect(buttons.map((b) => b.attributes('aria-label'))).toEqual(['M12, beam', 'M13, column, refused'])
+    expect(buttons.map((b) => b.attributes('aria-current'))).toEqual(['true', undefined])
+    expect(buttons.map((b) => b.classes().includes('aether-button--on'))).toEqual([true, false])
+    expect(buttons.map((b) => b.findAll('.id, .summary, .flag').length)).toEqual([2, 3])
+    await buttons[1]!.trigger('click')
+    expect(opened).toEqual(['M13'])
+  })
+})
+
 describe('Button type', () => {
   it('is a plain button by default, and a form default with type submit', () => {
     expect(mount(Button, { props: { label: 'Open' } }).attributes('type')).toBe('button')

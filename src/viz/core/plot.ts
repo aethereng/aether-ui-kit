@@ -183,8 +183,15 @@ export interface LinePlotProps {
   height?: number
   /** Width over height, where no `height` is given. Default 1.6. */
   aspect?: number
-  /** The point the marker stands on, held by the app: a playhead. `null` or none draws no marker. */
+  /** The point the marker stands on, held by the app, which a person cannot move. `null` or none draws no marker. */
   at?: PlotPlace | null
+  /** The playhead a person seeks, as a v-model (`v-model:playhead`): its place along the `playheadSeries`, counted in points,
+   *  so 0 is the first point and 2.5 is halfway from the third to the fourth. A click or a drag puts it on the point nearest
+   *  the pointer, and the arrow keys, Home and End step it from point to point; each emits the place, a whole number. With a
+   *  playhead the plot is a slider. `null` or none: no playhead. */
+  playhead?: number | null
+  /** The id of the series the playhead runs along. Default the first series. */
+  playheadSeries?: string
   /** The name of the plot, read first: the caption of its table too. Default "<y label> against <x label>". */
   ariaLabel?: string
   /** What the table says for a number that is not one. Default "no value". */
@@ -204,4 +211,32 @@ export function nearestPoint(x: number, y: number, at: readonly PlotPoint[]): nu
     }
   })
   return best
+}
+
+/** Where a playhead at `position` stands on a line through `points`: on point `position` where it is a whole number, and
+ *  otherwise that far along the segment between the two points either side. Null where the position is not a number, or
+ *  where a point it stands on or between is not one, as the line is broken there. Positions past either end stand on it. */
+export function playheadPoint(position: number, points: readonly PlotPoint[]): PlotPoint | null {
+  if (points.length === 0 || !Number.isFinite(position)) return null
+  const p = Math.max(0, Math.min(points.length - 1, position))
+  const i = Math.floor(p)
+  const a = points[i]!
+  const s = p - i
+  if (!drawable(a)) return null
+  // on a point, the point after it has no say
+  if (s === 0) return { x: a.x, y: a.y }
+  const b = points[i + 1]!
+  if (!drawable(b)) return null
+  return { x: a.x + (b.x - a.x) * s, y: a.y + (b.y - a.y) * s }
+}
+
+/** The place one key step takes a playhead at `position` to, among the points it may stand on (`stops`, in increasing
+ *  order): the next stop past it for `1`, the one before it for `-1`, the first for `'first'` and the last for `'last'`.
+ *  A position between two stops steps to the one on the side asked for. At an end it stays; null where there is no stop. */
+export function playheadStep(position: number, stops: readonly number[], to: 1 | -1 | 'first' | 'last'): number | null {
+  if (stops.length === 0) return null
+  if (to === 'first') return stops[0]!
+  if (to === 'last') return stops[stops.length - 1]!
+  if (to === 1) return stops.find((k) => k > position) ?? stops[stops.length - 1]!
+  return [...stops].reverse().find((k) => k < position) ?? stops[0]!
 }

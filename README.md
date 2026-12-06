@@ -219,7 +219,7 @@ focus ring, the pressed look), which every component needs and no component owns
 | **RecordTable** | `records/table` | The records of one kind as a table, a column per field (`records/core`). A cell's value goes to its row, or to every row ticked, when it is left or Enter is pressed; lines pasted go one to a row. |
 | **NetworkGraph** | `viz/network-graph` | Force-directed graph over SVG. Opt-in zoom/pan/pinch, hover reporting, edge-pan while dragging. `nodeDown` reports the press on a node, so the press that starts a drag reports too. Positions are `number[]`, so the core is dimension-agnostic. |
 | **Gantt** | `viz/gantt` | Lanes, spans, points and anchors in day-index space. Drag to move, edges to resize. |
-| **LinePlot** | `viz/line-plot` | Lines of points against two axes that hold the data and 0 on clean ticks (`viz/core/plot`), broken where a point is not a number. Read by mouse, finger scrub and arrow keys; `read` and `pick` say which point, and the marker at `at` is the app's. Fills its holder's width; a screen reader gets the points as a table. |
+| **LinePlot** | `viz/line-plot` | Lines of points against two axes that hold the data and 0 on clean ticks (`viz/core/plot`), broken where a point is not a number. Read by mouse, finger scrub and arrow keys; `read` and `pick` say which point, and the marker at `at` is the app's. `v-model:playhead` draws a playhead a person seeks along one series by click, drag, tap or keys; the plot is then a slider. Fills its holder's width; a screen reader gets the points as a table. |
 
 All under `@aether/ui-kit/…`. Framework-free cores, importable on their own: `controls/core`, `property-editor/core`, `viz/core`, `viz/core/gantt`, `viz/core/plot`, `records/core`, `theme/core`.
 

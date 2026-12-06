@@ -13,12 +13,20 @@
  * Enter or Space picks. `read` says what is read, or null; `pick` says what was picked. The marker
  * at `at` is the app's: the plot only draws it.
  *
+ * THE PLAYHEAD. Given `playhead`, a place along one series counted in points, the plot draws a
+ * playhead there and a person seeks it: a click, or a drag with a mouse, puts it on the point of its
+ * series nearest the pointer; a finger's tap or its scrub along the line does the same; the arrow
+ * keys step it from point to point, and Home and End reach the ends. Each emits the place, and the
+ * app moves the playhead by answering, as a v-model. The plot is then a slider: it is one stop in the
+ * tab order and its keys were already the plot's, so a second focusable handle would be a second
+ * stop holding the same keys. Hovering still reads any point.
+ *
  * SIZE. It fills its holder's width and redraws when that changes. Its height is `height`, or the
  * width over `aspect`. Text keeps the kit's small size at any width. It animates nothing.
  *
  * A screen reader gets the name, then a table of every point. */
 import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
-import { axisOf, drawable, linePath, lineStroke, nearestPoint, scaleOf, SERIES_COLORS, tickText } from '../core/plot'
+import { axisOf, drawable, linePath, lineStroke, nearestPoint, playheadPoint, playheadStep, scaleOf, SERIES_COLORS, tickText } from '../core/plot'
 import type { LinePlotProps, LineSeries, PlotPlace, PlotPoint } from '../core/plot'
 
 const props = withDefaults(defineProps<LinePlotProps>(), {
@@ -28,6 +36,8 @@ const props = withDefaults(defineProps<LinePlotProps>(), {
   height: undefined,
   aspect: 1.6,
   at: null,
+  playhead: null,
+  playheadSeries: undefined,
   ariaLabel: undefined,
   noValue: 'no value',
 })
@@ -36,6 +46,8 @@ const emit = defineEmits<{
   read: [place: PlotPlace | null]
   /** The point picked: a click, a finger's scrub, or Enter or Space. */
   pick: [place: PlotPlace]
+  /** The playhead sought: the place along its series, a whole number of points. */
+  'update:playhead': [position: number]
 }>()
 defineSlots<{
   /** The box beside the point read. `x` and `y` are its numbers as text, with their units. */
@@ -139,33 +151,71 @@ function pick(): void {
   if (read.value !== null) emit('pick', placeOf(read.value))
 }
 
+// ── the playhead: a place along one series, which a person seeks ──
+const head = computed(() => {
+  const i = props.playheadSeries === undefined ? 0 : props.series.findIndex((s) => s.id === props.playheadSeries)
+  const s = props.series[i]
+  return s === undefined ? null : { series: s, color: colorOf(s, i) }
+})
+const seeking = computed(() => head.value !== null && props.playhead !== null && props.playhead !== undefined)
+// the points of its series the playhead can stand on, in order: those drawn
+const own = computed(() => (head.value === null ? [] : spots.value.filter((o) => o.series.id === head.value!.series.id)))
+const stops = computed(() => own.value.map((o) => o.index))
+const playheadAt = computed(() => {
+  if (!seeking.value) return null
+  const p = playheadPoint(props.playhead!, head.value!.series.points)
+  return p === null || !within(p) ? null : { point: p, at: placed(p) }
+})
+function seekTo(k: number | null): void {
+  if (k !== null && k !== props.playhead) emit('update:playhead', k)
+}
+
 // ── reading by pointer ──
 const svg = useTemplateRef<SVGSVGElement>('svg')
-function readAt(e: MouseEvent): void {
+/** The spot of `among` nearest the pointer, or null. */
+function nearestTo(e: MouseEvent, among: readonly Spot[]): Spot | null | undefined {
   const box = svg.value?.getBoundingClientRect()
-  if (!box || box.width === 0) return
+  if (!box || box.width === 0) return undefined
   const k = width.value / box.width
-  const i = nearestPoint((e.clientX - box.left) * k, (e.clientY - box.top) * k, spots.value.map((o) => o.at))
-  setReading(i < 0 ? null : placeOf(spots.value[i]!))
+  const i = nearestPoint((e.clientX - box.left) * k, (e.clientY - box.top) * k, among.map((o) => o.at))
+  return i < 0 ? null : among[i]!
+}
+function readAt(e: MouseEvent): void {
+  const o = nearestTo(e, spots.value)
+  if (o !== undefined) setReading(o === null ? null : placeOf(o))
+}
+// the playhead goes to the point of its own series nearest the pointer
+function seekAt(e: MouseEvent): void {
+  if (seeking.value) seekTo(nearestTo(e, own.value)?.index ?? null)
 }
 // A mouse reads by hovering and picks by its click. A finger has no hover and sends no move for a
 // tap, and its leave arrives as it lifts, before the click: so a press reads the point under it, the
 // click picks it, and a finger that lifts leaves it read. Dragged along the line, once it has gone
 // clearly more across than up or down, it scrubs: it reads and picks the point under it as it goes.
 // A vertical swipe is the page's scroll (touch-action lets it through) and picks nothing.
+// The playhead follows the same gestures: a mouse seeks as its button goes down and as it drags, a
+// finger by its tap (the click) and by its scrub. A finger does not seek as it goes down, because a
+// press can still turn into the page's scroll.
 const SCRUB_PX = 6
 let down: { x: number; y: number } | null = null
 let scrubbing = false
+let dragging = false
 function onDown(e: PointerEvent): void {
   readAt(e)
   if (e.pointerType === 'touch') {
     down = { x: e.clientX, y: e.clientY }
     scrubbing = false
+  } else if (seeking.value && e.button === 0) {
+    dragging = true
+    seekAt(e)
+    // a drag that leaves the plot keeps seeking until the button comes up; jsdom has no capture
+    svg.value?.setPointerCapture?.(e.pointerId)
   }
 }
 function onMove(e: PointerEvent): void {
   if (e.pointerType !== 'touch') {
     readAt(e)
+    if (dragging) seekAt(e)
     return
   }
   if (down === null) return
@@ -174,17 +224,42 @@ function onMove(e: PointerEvent): void {
   scrubbing = true
   readAt(e)
   pick()
+  seekAt(e)
 }
 function onUp(): void {
   down = null
   scrubbing = false
+  dragging = false
+}
+function onClick(e: MouseEvent): void {
+  pick()
+  seekAt(e)
 }
 function onLeave(e: PointerEvent): void {
   if (e.pointerType !== 'touch') setReading(null)
 }
 
 // ── reading by keys: the points in order, series by series ──
+// With a playhead, the arrows, Home and End step it along its series, and read the point it lands on.
+const STEPS: Record<string, 1 | -1 | 'first' | 'last'> = {
+  ArrowRight: 1,
+  ArrowUp: 1,
+  ArrowLeft: -1,
+  ArrowDown: -1,
+  Home: 'first',
+  End: 'last',
+}
 function onKey(e: KeyboardEvent): void {
+  const to = STEPS[e.key]
+  if (seeking.value && to !== undefined) {
+    const k = playheadStep(props.playhead!, stops.value, to)
+    if (k !== null) {
+      seekTo(k)
+      setReading({ series: head.value!.series.id, index: k })
+    }
+    e.preventDefault()
+    return
+  }
   const list = spots.value
   if (list.length === 0) return
   const now = spotOf(reading.value)
@@ -210,28 +285,39 @@ const tip = computed(() => {
   return { o, x: withUnit(o.point.x, props.x.unit), y: withUnit(o.point.y, props.y.unit) }
 })
 const cell = (v: number): string => (Number.isFinite(v) ? text(v) : props.noValue)
+// what a screen reader hears as the slider's value: where the playhead stands, in the axes' words
+const headText = computed(() => {
+  const o = playheadAt.value
+  return o === null ? undefined : `${props.y.label} ${withUnit(o.point.y, props.y.unit)}, ${props.x.label} ${withUnit(o.point.x, props.x.unit)}`
+})
 </script>
 
 <template>
   <div ref="frame" class="aether-line-plot" data-line-plot>
     <!-- The rule reads role="group" as static. The svg takes the focus, and every pointer action on it
-         has a key: the arrows, Home and End read, Enter and Space pick, Escape lets go. -->
+         has a key: the arrows, Home and End read, or step the playhead; Enter and Space pick, Escape
+         lets go. With a playhead the svg is a slider, whose value is the playhead's place. -->
     <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
     <svg
       ref="svg"
       class="aether-line-plot__svg"
+      :class="{ 'aether-line-plot__svg--seek': seeking }"
       :width="width"
       :height="height"
       :viewBox="`0 0 ${width} ${height}`"
       tabindex="0"
-      role="group"
+      :role="seeking ? 'slider' : 'group'"
       :aria-label="name"
+      :aria-valuemin="seeking ? (stops[0] ?? 0) : undefined"
+      :aria-valuemax="seeking ? (stops[stops.length - 1] ?? 0) : undefined"
+      :aria-valuenow="seeking ? playhead! : undefined"
+      :aria-valuetext="seeking ? headText : undefined"
       @pointerdown="onDown"
       @pointermove="onMove"
       @pointerup="onUp"
       @pointercancel="onUp"
       @pointerleave="onLeave"
-      @click="pick"
+      @click="onClick"
       @keydown="onKey"
       @blur="setReading(null)"
     >
@@ -286,6 +372,10 @@ const cell = (v: number): string => (Number.isFinite(v) ? text(v) : props.noValu
       </g>
 
       <circle v-if="marker" class="aether-line-plot__dot" :cx="marker.at.x" :cy="marker.at.y" r="4.5" :fill="marker.color" data-marker />
+      <g v-if="playheadAt" class="aether-line-plot__playhead" data-playhead>
+        <line :x1="playheadAt.at.x" :x2="playheadAt.at.x" :y1="TOP" :y2="height - BOTTOM" />
+        <circle :cx="playheadAt.at.x" :cy="playheadAt.at.y" r="6" :stroke="head!.color" />
+      </g>
       <g v-if="read" class="aether-line-plot__read" data-read>
         <line :x1="read.at.x" :x2="read.at.x" :y1="TOP" :y2="height - BOTTOM" />
         <circle class="aether-line-plot__dot" :cx="read.at.x" :cy="read.at.y" r="4.5" :fill="read.color" />
@@ -343,6 +433,10 @@ const cell = (v: number): string => (Number.isFinite(v) ? text(v) : props.noValu
   font-size: var(--aether-text-sm);
   border-radius: 4px;
 }
+/* a playhead is pressed and dragged, so the plot shows the hand every pressable part shows */
+.aether-line-plot__svg--seek {
+  cursor: pointer;
+}
 .aether-line-plot__svg:focus-visible {
   outline: 2px solid var(--aether-cool);
   outline-offset: 2px;
@@ -386,6 +480,16 @@ const cell = (v: number): string => (Number.isFinite(v) ? text(v) : props.noValu
 .aether-line-plot__dot {
   stroke: var(--aether-surface);
   stroke-width: 2;
+}
+/* The playhead: a rule across the plot in the accent and a ring on the line in the series' colour,
+   hollow so it is told apart from the read dot and the app's marker, both filled. */
+.aether-line-plot__playhead line {
+  stroke: var(--aether-cool);
+  stroke-width: 1.5;
+}
+.aether-line-plot__playhead circle {
+  fill: var(--aether-surface);
+  stroke-width: 2.5;
 }
 .aether-line-plot__read line {
   stroke: var(--aether-line-strong);

@@ -244,3 +244,103 @@ describe('LinePlot: for a screen reader', () => {
     expect(mount(LinePlot, { props: { ...base, ariaLabel: 'Climb' } }).find('caption').text()).toBe('Climb')
   })
 })
+
+describe('LinePlot: the playhead a person seeks', () => {
+  const sought = (w: ReturnType<typeof mount>) => (w.emitted('update:playhead') ?? []).map((e) => e[0])
+  const press = (type: string, x: number, y: number, pointerType = 'mouse') =>
+    new PointerEvent(type, { clientX: x, clientY: y, pointerType, button: 0, bubbles: true })
+  const drawnAt = (w: ReturnType<typeof mount>) => {
+    const c = w.find('[data-playhead] circle')
+    return { x: Number(c.attributes('cx')), y: Number(c.attributes('cy')) }
+  }
+
+  it('draws none and stays a group without a playhead', () => {
+    const w = mount(LinePlot, { props: base })
+    expect(w.find('[data-playhead]').exists()).toBe(false)
+    expect(w.find('svg').attributes('role')).toBe('group')
+    expect(w.find('svg').attributes('aria-valuenow')).toBeUndefined()
+  })
+
+  it('is a slider whose value is the place, said in the axes\' words', () => {
+    const w = mount(LinePlot, { props: { ...base, playhead: 1 } })
+    const svg = w.find('svg')
+    expect(svg.attributes('role')).toBe('slider')
+    expect([svg.attributes('aria-valuemin'), svg.attributes('aria-valuenow'), svg.attributes('aria-valuemax')]).toEqual(['0', '1', '2'])
+    expect(svg.attributes('aria-valuetext')).toBe('Height 2 m, Time 1 s')
+    expect(drawnAt(w)).toEqual(pixelOf(w, 'a', 1))
+  })
+
+  it('stands between two points for a place between them', () => {
+    const w = mount(LinePlot, { props: { ...base, playhead: 0.5 } })
+    const a = pixelOf(w, 'a', 0)
+    const b = pixelOf(w, 'a', 1)
+    const at = drawnAt(w)
+    expect(at.x).toBeCloseTo((a.x + b.x) / 2, 0)
+    expect(at.y).toBeCloseTo((a.y + b.y) / 2, 0)
+  })
+
+  it('steps from point to point on the arrows, Home and End, and reads the point it lands on', async () => {
+    const w = mount(LinePlot, { props: { ...base, playhead: 1 } })
+    const svg = w.find('svg')
+    for (const key of ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Home', 'End']) await svg.trigger('keydown', { key })
+    expect(sought(w)).toEqual([2, 0, 2, 0, 0, 2])
+    expect(w.emitted('read')!.at(-1)).toEqual([{ series: 'a', index: 2 }])
+    await w.setProps({ playhead: 0.5 })
+    await svg.trigger('keydown', { key: 'ArrowRight' })
+    await svg.trigger('keydown', { key: 'ArrowLeft' })
+    expect(sought(w).slice(-2)).toEqual([1, 0])
+  })
+
+  it('emits nothing for a key that leaves it where it is, at an end', async () => {
+    const w = mount(LinePlot, { props: { ...base, playhead: 2 } })
+    await w.find('svg').trigger('keydown', { key: 'ArrowRight' })
+    await w.find('svg').trigger('keydown', { key: 'End' })
+    expect(sought(w)).toEqual([])
+  })
+
+  it('goes to the point nearest a mouse press and follows its drag, and stops when the button comes up', async () => {
+    const w = mount(LinePlot, { props: { ...base, playhead: 0 } })
+    const svg = laidOut(w)
+    const p2 = pixelOf(w, 'a', 2)
+    const p1 = pixelOf(w, 'a', 1)
+    svg.dispatchEvent(press('pointerdown', p2.x, p2.y))
+    svg.dispatchEvent(press('pointermove', p1.x, p1.y))
+    svg.dispatchEvent(press('pointerup', p1.x, p1.y))
+    svg.dispatchEvent(press('pointermove', p2.x, p2.y))
+    expect(sought(w)).toEqual([2, 1])
+  })
+
+  it('goes to a finger\'s tap on its click, not as the finger goes down, and not on a vertical swipe', async () => {
+    const w = mount(LinePlot, { props: { ...base, playhead: 0 } })
+    const svg = laidOut(w)
+    const p0 = pixelOf(w, 'a', 0)
+    const p2 = pixelOf(w, 'a', 2)
+    svg.dispatchEvent(press('pointerdown', p0.x, p0.y, 'touch'))
+    svg.dispatchEvent(press('pointermove', p0.x + 10, p0.y + 40, 'touch'))
+    svg.dispatchEvent(press('pointerup', p0.x + 10, p0.y + 40, 'touch'))
+    expect(sought(w)).toEqual([])
+    svg.dispatchEvent(press('pointerdown', p2.x, p2.y, 'touch'))
+    expect(sought(w)).toEqual([])
+    svg.dispatchEvent(new MouseEvent('click', { clientX: p2.x, clientY: p2.y, bubbles: true }))
+    expect(sought(w)).toEqual([2])
+  })
+
+  it('runs along the series it is given, over that series\' points that are drawn', async () => {
+    const w = mount(LinePlot, { props: { ...base, series: [A, B], playhead: 0, playheadSeries: 'b' } })
+    await w.find('svg').trigger('keydown', { key: 'ArrowRight' })
+    expect(sought(w)).toEqual([2])
+    expect(w.find('[data-playhead] circle').attributes('stroke')).toBe(SERIES_COLORS[1])
+    // a press on a's point 1, a little to its left, goes to b's nearest point, b's first
+    await w.setProps({ playhead: 2 })
+    const svg = laidOut(w)
+    const a1 = pixelOf(w, 'a', 1)
+    svg.dispatchEvent(press('pointerdown', a1.x - 3, a1.y))
+    expect(sought(w).at(-1)).toBe(0)
+  })
+
+  it('is not drawn where its series is broken', () => {
+    const w = mount(LinePlot, { props: { ...base, series: [B], playhead: 1 } })
+    expect(w.find('[data-playhead]').exists()).toBe(false)
+    expect(w.find('svg').attributes('aria-valuetext')).toBeUndefined()
+  })
+})

@@ -845,7 +845,7 @@ export const COMPONENTS: CompMeta[] = [
     core: '@aether/ui-kit/viz/core/plot',
     blurb: 'Lines of points against two axes, read by pointer, finger and keys.',
     detail:
-      'Each series is its points in the order the line joins them, broken where a point is not a number. The axes hold the data and 0, their ends on clean ticks; `zero: false` holds the data alone and `range` fixes the ends. The mouse reads the nearest point and a click picks it; a finger scrubs across; the arrow keys walk the points series by series and Enter picks. The marker at `at` is the app\'s to move. It fills its holder\'s width and redraws when that changes. A screen reader gets every point as a table.',
+      'Each series is its points in the order the line joins them, broken where a point is not a number. The axes hold the data and 0, their ends on clean ticks; `zero: false` holds the data alone and `range` fixes the ends. The mouse reads the nearest point and a click picks it; a finger scrubs across; the arrow keys walk the points series by series and Enter picks. The marker at `at` is the app\'s to move. Given `playhead`, a place along one series counted in points, the plot draws a playhead a person seeks as a v-model: a click or a mouse drag puts it on the nearest point of its series, a finger by a tap or a scrub, and the arrow keys, Home and End step it. The plot is then a slider. It fills its holder\'s width and redraws when that changes. A screen reader gets every point as a table.',
     props: [
       { name: 'series', type: 'readonly LineSeries[]', note: '{ id, label, points: { x, y }[], style?, color? }; a series without a colour takes the next of SERIES_COLORS' },
       { name: 'x', type: 'PlotAxisSpec', note: '{ label, unit?, range?, zero? }' },
@@ -856,12 +856,15 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'height', type: 'number?', note: 'in pixels; without it the height is the width over `aspect`' },
       { name: 'aspect', type: 'number?', note: 'width over height; default 1.6' },
       { name: 'at', type: 'PlotPlace | null?', note: '{ series, index }: where the marker stands, held by the app' },
+      { name: 'playhead', type: 'number | null?', note: 'v-model:playhead; the place along `playheadSeries` in points, 2.5 halfway from the third to the fourth; null for none' },
+      { name: 'playheadSeries', type: 'string?', note: 'the id of the series the playhead runs along; default the first' },
       { name: 'ariaLabel', type: 'string?', note: 'the plot\'s name and its table\'s caption; default "<y label> against <x label>"' },
       { name: 'noValue', type: 'string?', note: 'what the table says for a number that is not one; default "no value"' },
     ],
     emits: [
       { name: 'read', type: '[place: PlotPlace | null]', note: 'the point under the pointer or reached by a key, or null' },
       { name: 'pick', type: '[place: PlotPlace]', note: 'a click, a finger\'s scrub, or Enter or Space on the point read' },
+      { name: 'update:playhead', type: '[position: number]', note: 'the place sought, a whole number of points; the app moves the playhead by answering' },
     ],
     slots: [{ name: 'tip', type: '{ series, index, point, x, y }', note: 'the box beside the point read; `x` and `y` are its numbers as text with units' }],
   },

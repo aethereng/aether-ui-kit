@@ -100,8 +100,15 @@ export interface LinePlotProps {
     height?: number;
     /** Width over height, where no `height` is given. Default 1.6. */
     aspect?: number;
-    /** The point the marker stands on, held by the app: a playhead. `null` or none draws no marker. */
+    /** The point the marker stands on, held by the app, which a person cannot move. `null` or none draws no marker. */
     at?: PlotPlace | null;
+    /** The playhead a person seeks, as a v-model (`v-model:playhead`): its place along the `playheadSeries`, counted in points,
+     *  so 0 is the first point and 2.5 is halfway from the third to the fourth. A click or a drag puts it on the point nearest
+     *  the pointer, and the arrow keys, Home and End step it from point to point; each emits the place, a whole number. With a
+     *  playhead the plot is a slider. `null` or none: no playhead. */
+    playhead?: number | null;
+    /** The id of the series the playhead runs along. Default the first series. */
+    playheadSeries?: string;
     /** The name of the plot, read first: the caption of its table too. Default "<y label> against <x label>". */
     ariaLabel?: string;
     /** What the table says for a number that is not one. Default "no value". */
@@ -110,3 +117,11 @@ export interface LinePlotProps {
 /** The place in `at` of the point nearest to (`x`, `y`), all in pixels, so that two points at one `x`
  *  are told apart by where the pointer stands; -1 where no point in `at` is a number. */
 export declare function nearestPoint(x: number, y: number, at: readonly PlotPoint[]): number;
+/** Where a playhead at `position` stands on a line through `points`: on point `position` where it is a whole number, and
+ *  otherwise that far along the segment between the two points either side. Null where the position is not a number, or
+ *  where a point it stands on or between is not one, as the line is broken there. Positions past either end stand on it. */
+export declare function playheadPoint(position: number, points: readonly PlotPoint[]): PlotPoint | null;
+/** The place one key step takes a playhead at `position` to, among the points it may stand on (`stops`, in increasing
+ *  order): the next stop past it for `1`, the one before it for `-1`, the first for `'first'` and the last for `'last'`.
+ *  A position between two stops steps to the one on the side asked for. At an end it stays; null where there is no stop. */
+export declare function playheadStep(position: number, stops: readonly number[], to: 1 | -1 | 'first' | 'last'): number | null;

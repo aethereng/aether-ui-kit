@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { axisOf, drawable, linePath, nearestPoint, niceStep, scaleOf, tickText } from '../plot'
+import { axisOf, drawable, linePath, nearestPoint, niceStep, playheadPoint, playheadStep, scaleOf, tickText } from '../plot'
 
 describe('niceStep', () => {
   it('is 1, 2 or 5 times a power of ten, the first at or above the raw step', () => {
@@ -127,5 +127,42 @@ describe('nearestPoint', () => {
     expect(nearestPoint(0, 0, [{ x: Number.NaN, y: 0 }, { x: 9, y: 9 }])).toBe(1)
     expect(nearestPoint(0, 0, [{ x: Number.NaN, y: Number.NaN }])).toBe(-1)
     expect(nearestPoint(0, 0, [])).toBe(-1)
+  })
+})
+
+describe('playheadPoint', () => {
+  const pts = [{ x: 0, y: 0 }, { x: 2, y: 4 }, { x: Number.NaN, y: 1 }, { x: 6, y: 6 }]
+  it('stands on a point at a whole place, and that far along a segment between two', () => {
+    expect(playheadPoint(1, pts)).toEqual({ x: 2, y: 4 })
+    expect(playheadPoint(0.25, pts)).toEqual({ x: 0.5, y: 1 })
+  })
+  it('stands on an end past either end', () => {
+    expect(playheadPoint(-3, pts)).toEqual({ x: 0, y: 0 })
+    expect(playheadPoint(9, pts)).toEqual({ x: 6, y: 6 })
+  })
+  it('is null where the line is broken, for a place that is not a number, and with no point', () => {
+    expect(playheadPoint(2, pts)).toBeNull()
+    expect(playheadPoint(1.5, pts)).toBeNull()
+    expect(playheadPoint(Number.NaN, pts)).toBeNull()
+    expect(playheadPoint(0, [])).toBeNull()
+  })
+})
+
+describe('playheadStep', () => {
+  const stops = [0, 1, 3, 4]
+  it('steps to the next stop or the one before, passing over a place that is not a stop', () => {
+    expect(playheadStep(1, stops, 1)).toBe(3)
+    expect(playheadStep(3, stops, -1)).toBe(1)
+  })
+  it('steps from between two stops to the one on the side asked for', () => {
+    expect(playheadStep(1.5, stops, 1)).toBe(3)
+    expect(playheadStep(1.5, stops, -1)).toBe(1)
+  })
+  it('reaches the ends, stays at an end, and is null with no stop', () => {
+    expect(playheadStep(1, stops, 'first')).toBe(0)
+    expect(playheadStep(1, stops, 'last')).toBe(4)
+    expect(playheadStep(4, stops, 1)).toBe(4)
+    expect(playheadStep(0, stops, -1)).toBe(0)
+    expect(playheadStep(0, [], 1)).toBeNull()
   })
 })

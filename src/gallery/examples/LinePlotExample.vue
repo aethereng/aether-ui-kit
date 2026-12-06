@@ -25,6 +25,20 @@ const series: LineSeries[] = [
 const at = ref<PlotPlace | null>({ series: 'run-1', index: 5 })
 const reading = ref<PlotPlace | null>(null)
 
+/* A playhead a person seeks: its place along the path, counted in points, held as a v-model. The path
+   turns back on itself after its peak, so two points share a displacement; a press is told which by
+   its height. */
+const path: LineSeries[] = [
+  {
+    id: 'path',
+    label: 'Path',
+    points: [
+      [0, 0], [0.4, 0.31], [0.8, 0.58], [1.3, 0.79], [1.9, 0.93], [2.6, 1.0], [3.2, 0.97], [3.5, 0.86], [3.4, 0.72], [3.1, 0.61],
+    ].map(([x, y]) => ({ x: x!, y: y! })),
+  },
+]
+const step = ref(4)
+
 /* A share from 0 to 1 keeps its axis from 0 to 1, whatever is drawn. */
 const share: LineSeries[] = [
   { id: 'share', label: 'Share', points: [0, 1, 2, 3, 4, 5, 6].map((t) => ({ x: 1 + t, y: [0.12, 0.2, 0.31, 0.38, 0.41, 0.47, 0.52][t]! })) },
@@ -48,6 +62,19 @@ const share: LineSeries[] = [
       />
     </div>
     <code class="g-ex-state">read = {{ JSON.stringify(reading) }} · at = {{ JSON.stringify(at) }}</code>
+
+    <div class="g-field">
+      <span class="g-variant">A playhead to seek: press, drag, or the arrow keys, Home and End</span>
+      <LinePlot
+        v-model:playhead="step"
+        :series="path"
+        :x="{ label: 'Displacement', unit: 'mm' }"
+        :y="{ label: 'Load factor' }"
+        :height="200"
+        :format="(v: number) => String(Number(v.toPrecision(3)))"
+      />
+    </div>
+    <code class="g-ex-state">playhead = {{ step }}</code>
 
     <div class="g-field">
       <span class="g-variant">Fixed ends, and an axis that does not hold 0</span>

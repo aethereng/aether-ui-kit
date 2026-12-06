@@ -12,9 +12,11 @@ type __VLS_Slots = {
 declare const __VLS_component: import("vue").DefineComponent<LinePlotProps, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
     pick: (place: PlotPlace) => any;
     read: (place: PlotPlace | null) => any;
+    "update:playhead": (position: number) => any;
 }, string, import("vue").PublicProps, Readonly<LinePlotProps> & Readonly<{
     onPick?: ((place: PlotPlace) => any) | undefined;
     onRead?: ((place: PlotPlace | null) => any) | undefined;
+    "onUpdate:playhead"?: ((position: number) => any) | undefined;
 }>, {
     at: PlotPlace | null;
     height: number;
@@ -23,6 +25,8 @@ declare const __VLS_component: import("vue").DefineComponent<LinePlotProps, {}, 
     format: (value: number) => string;
     references: readonly import("../core/plot").PlotReference[];
     aspect: number;
+    playhead: number | null;
+    playheadSeries: string;
     noValue: string;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;
 declare const _default: __VLS_WithSlots<typeof __VLS_component, __VLS_Slots>;

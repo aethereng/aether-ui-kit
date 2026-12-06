@@ -21,6 +21,11 @@ them.
   under sticky headings, `rows` tall before it scrolls. The arrows, Home, End and typed letters move the focus without
   choosing; Enter, Space or a click chooses, and the chosen row is ticked. The filter is the caller's, and `focus()` takes the
   focus into the list. For a filtered catalogue of hundreds of sections in families.
+- **LinePlot** takes `playhead`, a place along one series counted in points, as a v-model (`v-model:playhead`), and
+  `playheadSeries`. A click or a mouse drag puts it on the nearest point of its series, a finger by a tap or a scrub along
+  the line, and the arrow keys, Home and End step it; each emits `update:playhead`. With a playhead the plot is a
+  `role="slider"` whose value text is where the playhead stands, in the axes' words. For a load path whose playhead the
+  page's path bar also plays. `viz/core/plot` adds `playheadPoint` and `playheadStep`.
 
 ### Changed
 

@@ -22,8 +22,8 @@ declare const __VLS_component: import("vue").DefineComponent<ButtonProps, {}, {}
 }>, {
     count: number;
     on: boolean;
-    type: "button" | "submit";
     title: string;
+    type: "button" | "submit";
     tone: "primary" | "warning" | "danger";
     labelHidden: boolean;
     block: boolean;

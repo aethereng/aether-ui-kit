@@ -301,7 +301,9 @@
   font-family: inherit;
   border-right: 1px solid var(--aether-line);
 }
-.aether-radiogroup--joined button:last-child {
+/* The last segment, standing alone or as the first child of the Tooltip an option's hint puts it in. */
+.aether-radiogroup--joined > button:last-child,
+.aether-radiogroup--joined > :last-child > button {
   border-right: 0;
 }
 /* both reference surfaces give a non-active segment a hover; the port had none, so a

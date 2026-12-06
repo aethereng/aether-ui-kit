@@ -21,10 +21,23 @@
  * menuKey is in core because a caller building its own menu surface
  * reuses it, while this is ten lines of index arithmetic with exactly one
  * consumer: itself. It moves to core the day something else needs it. */
-import { nextTick, useTemplateRef } from 'vue'
+import { computed, nextTick, useTemplateRef } from 'vue'
 import type { RadioOption, RadioGroupProps } from '../core/types'
+import { OptionHint } from './optionHint'
 
-const props = withDefaults(defineProps<RadioGroupProps<V>>(), { ariaLabel: undefined, variant: 'separate', wrap: true })
+const props = withDefaults(defineProps<RadioGroupProps<V>>(), {
+  ariaLabel: undefined,
+  variant: 'separate',
+  wrap: true,
+  columns: undefined,
+  hintPlacement: 'top',
+})
+
+/* A grid is the separate look's: the joined strip and the dots are a row by what they are. A count
+   below one would be a grid with no column, so it is read as none. */
+const grid = computed(
+  () => props.variant === 'separate' && props.columns !== undefined && props.columns >= 1,
+)
 
 const emit = defineEmits<{ 'update:modelValue': [value: V] }>()
 
@@ -87,22 +100,34 @@ function onKey(e: KeyboardEvent) {
 </script>
 
 <template>
-  <div ref="root" :class="['aether-radiogroup', `aether-radiogroup--${variant}`]" role="radiogroup" :aria-label="ariaLabel" @keydown="onKey">
-    <button
-      v-for="opt in options"
-      :key="opt.value"
-      type="button"
-      role="radio"
-      :aria-checked="opt.value === modelValue"
-      :data-rv="opt.value"
-      :tabindex="tabIndexFor(opt.value)"
-      :disabled="opt.disabled"
-      :class="{ on: opt.value === modelValue }"
-      :aria-label="variant === 'dots' ? opt.label : undefined"
-      @click="select(opt)"
-    >
-      <template v-if="variant !== 'dots'">{{ opt.label }}</template>
-    </button>
+  <div
+    ref="root"
+    :class="[
+      'aether-radiogroup',
+      `aether-radiogroup--${variant}`,
+      { 'aether-radiogroup--grid': grid },
+    ]"
+    :style="grid ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined"
+    role="radiogroup"
+    :aria-label="ariaLabel"
+    @keydown="onKey"
+  >
+    <!-- An option with a hint stands in the kit's Tooltip; one without stands alone (optionHint.ts). -->
+    <OptionHint v-for="opt in options" :key="opt.value" :text="opt.hint" :placement="hintPlacement">
+      <button
+        type="button"
+        role="radio"
+        :aria-checked="opt.value === modelValue"
+        :data-rv="opt.value"
+        :tabindex="tabIndexFor(opt.value)"
+        :disabled="opt.disabled"
+        :class="{ on: opt.value === modelValue }"
+        :aria-label="variant === 'dots' ? opt.label : undefined"
+        @click="select(opt)"
+      >
+        <template v-if="variant !== 'dots'">{{ opt.label }}</template>
+      </button>
+    </OptionHint>
   </div>
 </template>
 
@@ -130,6 +155,11 @@ function onKey(e: KeyboardEvent) {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
+}
+/* `columns`: the options row after row in equal columns, each as wide as its column. The count of
+   columns is set inline on the group, from the prop. */
+.aether-radiogroup--separate.aether-radiogroup--grid {
+  display: grid;
 }
 .aether-radiogroup--separate button {
   border: 1px solid var(--aether-line-strong);

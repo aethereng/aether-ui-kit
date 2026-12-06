@@ -10,6 +10,10 @@ export type RadioOption<V extends string = string> = {
   value: V
   label: string
   disabled?: boolean
+  /** Words the kit's Tooltip shows while the pointer rests on the option or the keyboard focuses it:
+   *  what choosing it means. A tap chooses and opens no tip, so what a user needs in order to choose
+   *  belongs in `label`. */
+  hint?: string
 }
 
 export interface RadioGroupProps<V extends string = string> {
@@ -28,6 +32,12 @@ export interface RadioGroupProps<V extends string = string> {
   /** Whether an arrow past the last option goes on to the first, and back past the first to the last.
    *  Default true. False stops at the ends, for options in an order: steps, pages. */
   wrap?: boolean
+  /** The separate look only: the options in a grid of this many equal columns, in their order, row
+   *  after row; a picker whose options have places (a section's nine cardinal points). Without it they
+   *  wrap in a row. The arrows keep the options' order. */
+  columns?: number
+  /** Where an option's `hint` opens. Default 'top'. */
+  hintPlacement?: 'top' | 'bottom' | 'left' | 'right'
 }
 
 /** One step of a StepControl: `id` is the control's value, `label` names the step's dot. */
@@ -101,6 +111,11 @@ export type ChipOption<V extends string = string> = {
    *  make the choice. A chip carrying real explanatory content needs a different affordance:
    *  visible helper text, or a disclosure. */
   title?: string
+  /** Words the kit's Tooltip shows while the pointer rests on the chip or the keyboard focuses it,
+   *  which `title` cannot do for the keyboard: a finding's own words behind its chip, what a kind of
+   *  row stands for. A tap toggles the chip and opens no tip, so the tradeoff above still holds for
+   *  touch. */
+  hint?: string
 }
 
 export interface ChipProps<V extends string = string> {
@@ -116,6 +131,8 @@ export interface ChipProps<V extends string = string> {
    *  cannot pass without an error. A part since merged into RadioGroup shipped exactly this defect, and
    *  the fix there was the same: take props from the exported type rather than an inline literal. */
   variant?: 'pill' | 'row'
+  /** Where a chip's `hint` opens. Default 'top'. */
+  hintPlacement?: 'top' | 'bottom' | 'left' | 'right'
 }
 
 export interface ButtonProps {

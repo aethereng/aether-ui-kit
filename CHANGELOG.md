@@ -3,6 +3,26 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
+## Unreleased
+
+New parts and options for controls the apps still drew themselves. Nothing existing changes for a caller that passes none of
+them.
+
+### Added
+
+- **Scrim** (`controls/scrim`): a dimmed layer behind a floating panel, a button named by `label` that emits `close` when
+  pressed. It traps no focus; the caller places it with `--aether-scrim-inset` and `--aether-scrim-layer` and handles
+  Escape. Its tint is the new `--aether-scrim` token. Serves Quintus's scrim behind the results panel (App.vue).
+- **Chip** options take `hint`, words shown in the kit's Tooltip on a resting pointer or keyboard focus, and the group takes
+  `hintPlacement`. Serves Etere's finding chips (FindingsChips.vue) and connection kind rows (ConnectionsPanel.vue).
+- **RadioGroup** options take `hint` and the group `hintPlacement`, and the separate look takes `columns`, a grid of equal
+  columns in the options' order. Serves Etere's cardinal point picker (CardinalPicker.vue).
+
+### Changed
+
+- RadioGroup's joined strip finds its last segment whether or not a hint's Tooltip holds it, so a hinted last segment draws no
+  separator after it.
+
 ## 0.31.0 (2026-12-06)
 
 Four parts take plainer names, and Seg is merged into RadioGroup. Every import of the renamed parts and of Seg changes; no old

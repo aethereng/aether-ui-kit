@@ -52,9 +52,9 @@ const singleOptions: ChipOption[] = [
    FilterRail renders its vertical orientation out of these. */
 const rows = ref<Set<string>>(new Set(['open']))
 const rowOptions: ChipOption[] = [
-  { value: 'open', label: 'Open', count: 4, dotColor: 'var(--aether-cool)' },
+  { value: 'open', label: 'Open', count: 4, dotColor: 'var(--aether-cool)', hint: 'Started and not yet closed' },
   { value: 'done', label: 'Done', count: 7 },
-  { value: 'blocked', label: 'Blocked', count: 1, dotColor: 'var(--aether-warm)' },
+  { value: 'blocked', label: 'Blocked', count: 1, dotColor: 'var(--aether-warm)', hint: 'Waiting on another item' },
 ]
 function toggleRow(v: string) {
   const next = new Set(rows.value)
@@ -76,8 +76,8 @@ function toggleRow(v: string) {
   </div>
 
   <div class="g-ex" style="min-width: 210px">
-    <span class="g-variant">row: the sidebar form</span>
-    <Chip variant="row" :options="rowOptions" :model-value="rows" aria-label="Status" @toggle="toggleRow" />
+    <span class="g-variant">row: the sidebar form; two rows carry a hint, opened on hover or keyboard focus</span>
+    <Chip variant="row" :options="rowOptions" :model-value="rows" aria-label="Status" hint-placement="right" @toggle="toggleRow" />
   </div>
 
   <code class="g-ex-state">

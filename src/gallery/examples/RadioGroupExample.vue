@@ -28,6 +28,12 @@ const pages: RadioOption[] = [
   { value: 'results', label: 'Results' },
   { value: 'summary', label: 'Summary' },
 ]
+
+/* A GRID, for options with places: a section's nine points, top row first, each with a hint. The
+   arrows keep this order, row after row. */
+const point = ref<string | null>('5')
+const PLACES = ['top left', 'top centre', 'top right', 'mid-depth left', 'centre', 'mid-depth right', 'bottom left', 'bottom centre', 'bottom right']
+const points: RadioOption[] = ['7', '8', '9', '4', '5', '6', '1', '2', '3'].map((v, i) => ({ value: v, label: v, hint: PLACES[i] }))
 </script>
 
 <template>
@@ -66,11 +72,19 @@ const pages: RadioOption[] = [
       />
     </div>
 
-    <code class="g-ex-state">smoothing = {{ smoothing }} · source = {{ source }} · page = {{ page }}</code>
+    <div class="g-field">
+      <span class="g-variant">Point: three columns, a hint per option</span>
+      <RadioGroup v-model="point" :options="points" :columns="3" aria-label="Cardinal point" class="g-rg-grid" />
+    </div>
+
+    <code class="g-ex-state">smoothing = {{ smoothing }} · source = {{ source }} · page = {{ page }} · point = {{ point }}</code>
   </div>
 </template>
 
 <style scoped>
+.g-rg-grid {
+  width: 132px;
+}
 .g-rg-swap {
   font-size: 12px;
   color: var(--aether-faint);

@@ -21,11 +21,16 @@ const emit = defineEmits<{
   'update:open': [boolean]
 }>()
 
-/* Not assigned to a const, unlike Button's: nothing here branches on whether a slot was passed:
- * an empty <slot name="aside" /> renders no element and a flex gap applies only between items. */
-defineSlots<{
+/* An empty <slot name="aside" /> renders no element and a flex gap applies only between items, so only
+ * `head` is branched on. */
+const slots = defineSlots<{
   /** The collapsible content. */
   default?: () => unknown
+  /** Rich content drawn in the toggle in place of the label and meta: a name, a colour ramp, a value. The
+   *  head stays one button, the chevron first, so the slot holds drawn content and no control (a control
+   *  goes in `aside`). `label` stays the toggle's accessible name (aria-label), so what the slot draws
+   *  must say what `label` says. */
+  head?: () => unknown
   /** Header controls that must stay reachable while COLLAPSED: a link, a menu, a status badge.
    *  Renders as a SIBLING of the toggle, never inside it, so it is its own tab stop. */
   aside?: () => unknown
@@ -49,10 +54,12 @@ const regionId = useId()
         :aria-expanded="open"
         :aria-controls="regionId"
         :disabled="disabled"
+        :aria-label="slots.head ? label : undefined"
         @click="emit('update:open', !open)"
       >
         <span class="aether-disclosure__chev" aria-hidden="true"></span>
-        <span class="aether-disclosure__labels">
+        <span v-if="slots.head" class="aether-disclosure__content"><slot name="head" /></span>
+        <span v-else class="aether-disclosure__labels">
           <span class="aether-disclosure__label">{{ label }}</span>
           <span v-if="props.meta" class="aether-disclosure__meta">{{ props.meta }}</span>
         </span>
@@ -118,9 +125,13 @@ const regionId = useId()
 /* The toggle has to read as header text, so it carries no button chrome -- which means undoing
    the font, colour, padding and alignment a UA stylesheet imposes on <button>.
    `min-width: 0` lets it shrink so a long label truncates instead of shoving the aside out. */
+/* At least the kit's small button height: a head of one short line draws its toggle as tall as a
+   CopyButton beside it, whatever the head's font. */
 .aether-disclosure__toggle {
   flex: 1 1 auto;
   min-width: 0;
+  min-height: var(--aether-button-height-small);
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -164,6 +175,14 @@ const regionId = useId()
 }
 .aether-disclosure__labels {
   min-width: 0;
+}
+/* The caller's rich head, on one line with the chevron, taking the row's width so a value can sit at its end. */
+.aether-disclosure__content {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .aether-disclosure__label {
   display: block;

@@ -450,6 +450,7 @@ export const COMPONENTS: CompMeta[] = [
     emits: [{ name: 'update:open', type: '[boolean]', note: 'also fired by find-in-page reveal' }],
     slots: [
       { name: 'default', type: 'no props', note: 'the collapsible region' },
+      { name: 'head', type: 'no props', note: 'drawn content in the toggle in place of label and meta; label stays its accessible name' },
       {
         name: 'aside',
         type: 'no props',

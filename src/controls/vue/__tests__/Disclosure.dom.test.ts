@@ -17,6 +17,32 @@ function mountD(props: Record<string, unknown> = {}, slots: Record<string, strin
   })
 }
 
+describe('a rich head', () => {
+  const RICH = '<b class="name">Moment</b><span class="ramp"></span><span class="value">12.5 kNm</span>'
+
+  it('draws its content inside the one toggle, after the chevron, and names the toggle by its label', async () => {
+    const w = mountD({}, { head: RICH })
+    const toggle = w.get('button.aether-disclosure__toggle')
+    expect(w.findAll('button')).toHaveLength(1)
+    expect(toggle.findAll('.name, .ramp, .value').map((e) => e.classes()[0])).toEqual(['name', 'ramp', 'value'])
+    expect(toggle.element.firstElementChild?.classList.contains('aether-disclosure__chev')).toBe(true)
+    expect(toggle.attributes('aria-label')).toBe('Connections')
+    expect(toggle.find('.aether-disclosure__labels').exists(), 'the label and meta form is not drawn').toBe(false)
+    await toggle.trigger('click')
+    expect(w.emitted('update:open')).toEqual([[true]])
+    w.unmount()
+  })
+
+  it('leaves the label and meta form as it was: drawn words, and no aria-label', () => {
+    const w = mountD({ meta: 'three' })
+    const toggle = w.get('button.aether-disclosure__toggle')
+    expect(toggle.attributes('aria-label')).toBeUndefined()
+    expect(toggle.get('.aether-disclosure__label').text()).toBe('Connections')
+    expect(toggle.find('.aether-disclosure__content').exists()).toBe(false)
+    w.unmount()
+  })
+})
+
 describe('Disclosure: the toggle is a real button', () => {
   it('is a <button type="button">, not a click-handled div', () => {
     // A div with @click takes no focus, so Tab skips it: the real defect this replaced.

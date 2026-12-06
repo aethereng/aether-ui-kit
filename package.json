@@ -46,6 +46,10 @@
       "types": "./src/controls/vue/Select.vue.d.ts",
       "import": "./src/controls/vue/Select.vue"
     },
+    "./controls/listbox": {
+      "types": "./src/controls/vue/Listbox.vue.d.ts",
+      "import": "./src/controls/vue/Listbox.vue"
+    },
     "./controls/number-field": {
       "types": "./src/controls/vue/NumberField.vue.d.ts",
       "import": "./src/controls/vue/NumberField.vue"

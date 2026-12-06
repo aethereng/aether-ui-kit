@@ -175,6 +175,20 @@ export interface SelectGroup {
     label: string;
     options: SelectOption[];
 }
+export interface ListboxProps {
+    /** The chosen option's value, or null where none is. */
+    modelValue: string | null;
+    /** Rows with no heading, drawn before the groups. */
+    options?: SelectOption[];
+    /** Rows under a heading each. */
+    groups?: SelectGroup[];
+    /** The list's accessible name. A listbox with no name announces only its rows. */
+    ariaLabel?: string;
+    /** Takes the list out of the tab order and refuses every choice. */
+    disabled?: boolean;
+    /** How many rows show before the list scrolls. Default 8. */
+    rows?: number;
+}
 export interface SliderTick {
     value: number;
     label?: string;

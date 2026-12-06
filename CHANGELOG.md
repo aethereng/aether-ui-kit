@@ -17,6 +17,10 @@ them.
   `hintPlacement`. For rows of chips whose short labels need a line of explanation, such as the kinds of a finding.
 - **RadioGroup** options take `hint` and the group `hintPlacement`, and the separate look takes `columns`, a grid of equal
   columns in the options' order. For a picker whose options have places, such as a section's nine cardinal points.
+- **Listbox** (`controls/listbox`): one choice out of a long list that stays open, its rows Select's `options` and `groups`
+  under sticky headings, `rows` tall before it scrolls. The arrows, Home, End and typed letters move the focus without
+  choosing; Enter, Space or a click chooses, and the chosen row is ticked. The filter is the caller's, and `focus()` takes the
+  focus into the list. For a filtered catalogue of hundreds of sections in families.
 
 ### Changed
 

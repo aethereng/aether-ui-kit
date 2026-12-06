@@ -35,6 +35,8 @@ import NumberFieldExample from './examples/NumberFieldExample.vue'
 import NumberFieldExampleSrc from './examples/NumberFieldExample.vue?raw'
 import SelectExample from './examples/SelectExample.vue'
 import SelectExampleSrc from './examples/SelectExample.vue?raw'
+import ListboxExample from './examples/ListboxExample.vue'
+import ListboxExampleSrc from './examples/ListboxExample.vue?raw'
 import SliderExample from './examples/SliderExample.vue'
 import SliderExampleSrc from './examples/SliderExample.vue?raw'
 import SpinnerExample from './examples/SpinnerExample.vue'
@@ -365,6 +367,9 @@ function setGroup(g: Group, open: boolean) {
 
         <GSection v-else-if="c.id === 'select'" :meta="c" :source="SelectExampleSrc">
           <SelectExample />
+        </GSection>
+        <GSection v-else-if="c.id === 'listbox'" :meta="c" :source="ListboxExampleSrc">
+          <ListboxExample />
         </GSection>
 
         <GSection v-else-if="c.id === 'slider'" :meta="c" :source="SliderExampleSrc">

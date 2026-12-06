@@ -233,6 +233,26 @@ export const COMPONENTS: CompMeta[] = [
     emits: [{ name: 'update:modelValue', type: '[value: string]' }],
   },
   {
+    id: 'listbox',
+    name: 'Listbox',
+    subpath: '@aether/ui-kit/controls/listbox',
+    group: 'Forms',
+    core: '@aether/ui-kit/controls/core',
+    blurb: 'One choice out of a long list that stays open, in groups under their headings.',
+    detail:
+      "A list of rows that scrolls past `rows`, for a catalogue too long for a row of buttons and a choice that has to stay in view under a filter. The rows are Select's `options` and `groups`; a group's heading stays at the top while its rows scroll. The arrows, Home, End and typed letters move the focus without choosing; Enter, Space or a click chooses, and the chosen row is ticked. A choice emits every time, the chosen row included, so a picker that closes on a choice closes. The filter is the caller's: a SearchField above the list narrows what it passes, and `focus()` takes the focus into the list.",
+    props: [
+      { name: 'modelValue', type: 'string | null', note: 'controlled; v-model; null when nothing is chosen' },
+      { name: 'options', type: 'SelectOption[]?', note: '{ value, label, subtitle?, disabled? }, rows with no heading, before the groups' },
+      { name: 'groups', type: 'SelectGroup[]?', note: 'rows under a heading each' },
+      { name: 'ariaLabel', type: 'string?', note: 'the list\'s accessible name' },
+      { name: 'disabled', type: 'boolean?', note: 'out of the tab order; nothing is chosen' },
+      { name: 'rows', type: 'number?', note: 'how many rows show before it scrolls; default 8' },
+    ],
+    emits: [{ name: 'update:modelValue', type: '[value: string]', note: 'every choice, the chosen row included' }],
+    exposed: [{ name: 'focus()', type: '() => void', note: 'focuses the row that takes Tab; for a filter whose Down arrow goes into the list' }],
+  },
+  {
     id: 'slider',
     name: 'Slider',
     subpath: '@aether/ui-kit/controls/slider',

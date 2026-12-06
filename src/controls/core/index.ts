@@ -17,6 +17,7 @@ export type {
   DisclosureProps,
   SelectOption,
   SelectGroup,
+  ListboxProps,
   SliderTick,
   RadioOption,
   RadioGroupProps,

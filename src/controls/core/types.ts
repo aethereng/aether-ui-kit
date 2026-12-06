@@ -219,6 +219,23 @@ export interface SelectGroup {
   options: SelectOption[]
 }
 
+/* A Listbox: one choice out of a long list that stays open, its rows the Select's options and groups.
+   A group's label is the heading over its rows. */
+export interface ListboxProps {
+  /** The chosen option's value, or null where none is. */
+  modelValue: string | null
+  /** Rows with no heading, drawn before the groups. */
+  options?: SelectOption[]
+  /** Rows under a heading each. */
+  groups?: SelectGroup[]
+  /** The list's accessible name. A listbox with no name announces only its rows. */
+  ariaLabel?: string
+  /** Takes the list out of the tab order and refuses every choice. */
+  disabled?: boolean
+  /** How many rows show before the list scrolls. Default 8. */
+  rows?: number
+}
+
 /* One mark on a Slider's track, at a value the scale itself does not make obvious.
  *
  * NOT decoration, and the case that asked for it says why: a consumer's deform scale is ×1 at

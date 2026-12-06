@@ -200,6 +200,17 @@ describe('Listbox: its size', () => {
     w.unmount()
   })
 
+  /* jsdom lays nothing out, so this reads the rules; the measure is Chrome's. A row the keys moved up
+     to was scrolled to the box's top edge, under the sticky heading, and its focus ring was hidden. */
+  it('keeps a row it scrolls to clear of the heading stuck at its top', () => {
+    expect(declared(sheet, '.aether-listbox:has(.aether-listbox__heading)')['scroll-padding-top']).toBe('var(--heading)')
+    const heading = declared(sheet, '.aether-listbox__heading')
+    expect(heading['height']).toBe('var(--heading)')
+    expect(heading['box-sizing']).toBe('border-box')
+    expect(heading['white-space']).toBe('nowrap')
+    expect(declared(sheet, '.aether-listbox')['--heading']).toMatch(/^[0-9.]+px$/)
+  })
+
   it('gives each row the dense touch floor under a coarse pointer', () => {
     expect(declared(sheet, '.aether-listbox', '(pointer: coarse)')['--row']).toBe('var(--aether-touch-dense)')
     expect(declared(sheet, '.aether-listbox__row')['min-height']).toBe('var(--row)')

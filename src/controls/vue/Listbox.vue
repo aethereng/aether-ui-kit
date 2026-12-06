@@ -181,9 +181,11 @@ defineExpose({ focus })
 
 <style scoped>
 /* The box speaks the fields' language: their border, radius and ground. It is `rows` rows tall and
-   scrolls past them. `--row` is the least height of a row, local geometry as Slider's thumb is. */
+   scrolls past them. `--row` is the least height of a row and `--heading` the height of a group's
+   heading, local geometry as Slider's thumb is. */
 .aether-listbox {
   --row: 30px;
+  --heading: 23px;
   box-sizing: border-box;
   max-height: calc(var(--rows) * var(--row) + 8px);
   overflow-y: auto;
@@ -194,17 +196,29 @@ defineExpose({ focus })
   background: var(--aether-surface);
   color: var(--aether-ink);
 }
+/* A row the keys move to is scrolled clear of the heading stuck at the top of the box. Scrolled to the
+   box's top edge, it stood under the heading and its focus ring was hidden. */
+.aether-listbox:has(.aether-listbox__heading) {
+  scroll-padding-top: var(--heading);
+}
 .aether-listbox[aria-disabled='true'] {
   opacity: 0.55;
 }
 /* A group's heading stays at the top of the box while its rows scroll under it, so a reader deep in
-   a family of hundreds still sees which family it is. Its look is Select's group heading. */
+   a family of hundreds still sees which family it is. Its look is Select's group heading. It is one
+   line at `--heading` tall, the room the box keeps clear above a row, and a label too long for the
+   line ends in an ellipsis. */
 .aether-listbox__heading {
   position: sticky;
   top: -4px;
   z-index: 1;
+  box-sizing: border-box;
+  height: var(--heading);
+  overflow: hidden;
   margin: 0 -4px;
   padding: 6px 13px 3px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   background: var(--aether-surface);
   color: var(--aether-ink-soft);
   font-size: 11px;

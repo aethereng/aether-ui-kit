@@ -20,10 +20,10 @@ dense touch floor, and a host's warning tone reaching Button and Badge.
 - **RadioGroup** options take `hint` and the group `hintPlacement`, and the separate look takes `columns`, a grid of equal
   columns in the options' order. For a picker whose options have places, such as a section's nine cardinal points.
 - **Listbox** (`controls/listbox`): one choice out of a long list that stays open, its rows Select's `options` and `groups`
-  under sticky headings, `rows` tall before it scrolls. The arrows, Home, End and typed letters move the focus without
-  choosing; Enter, Space or a click chooses, and the chosen row is ticked. The filter is the caller's, and `focus()` takes the
-  focus into the list. Its props are `ListboxProps` in `controls/core`. For a filtered catalogue of hundreds of sections in
-  families.
+  under sticky headings of one line, `rows` tall before it scrolls. The arrows, Home, End and typed letters move the focus
+  without choosing, and a row the keys move to is scrolled clear of the heading above it; Enter, Space or a click chooses,
+  and the chosen row is ticked. The filter is the caller's, and `focus()` takes the focus into the list. Its props are
+  `ListboxProps` in `controls/core`. For a filtered catalogue of hundreds of sections in families.
 - **LinePlot** takes `playhead`, a place along one series counted in points, as a v-model (`v-model:playhead`), and
   `playheadSeries`. A click or a mouse drag puts it on the nearest point of its series, a finger by a tap or a scrub along
   the line, and the arrow keys, Home and End step it; each emits `update:playhead`. With a playhead the plot is a

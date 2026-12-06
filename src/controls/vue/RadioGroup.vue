@@ -244,6 +244,11 @@ function onKey(e: KeyboardEvent) {
   .aether-radiogroup--dots {
     --hit: var(--aether-touch-dense);
   }
+  /* The separate buttons are a row of repeated options too, so they take the dense floor the joined
+     strip and Chip take (ui-kit.css). Without it they drew at their mouse height under a finger. */
+  .aether-radiogroup--separate button {
+    min-height: var(--aether-touch-dense);
+  }
 }
 /* The kit's ring, carried over unchanged. It was already there: ui-kit.css named
    `.aether-property-editor__buttons button:focus-visible` in the shared block; so this is the

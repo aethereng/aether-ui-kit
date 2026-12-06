@@ -401,6 +401,12 @@ describe('RadioGroup dots', () => {
     expect(declared(sheet, '.aether-radiogroup--dots', '(pointer: coarse)')['--hit'].trim()).toBe('var(--aether-touch-dense)')
     sheet.ownerNode?.remove()
   })
+
+  it('gives each separate button the kit’s dense touch floor under a coarse pointer', () => {
+    const sheet = stylesOf('controls/vue/RadioGroup.vue')
+    expect(declared(sheet, '.aether-radiogroup--separate button', '(pointer: coarse)')['min-height']).toBe('var(--aether-touch-dense)')
+    sheet.ownerNode?.remove()
+  })
 })
 
 describe('RadioGroup wrap', () => {

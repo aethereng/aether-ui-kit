@@ -335,10 +335,13 @@ onBeforeUnmount(() => {
   }
 }
 @supports (position-anchor: --a) {
+  /* The tip tries the other side, then the crossing axis: a tip beside an anchor as wide as a phone
+     fits on neither side, so it goes below, then above (`flip-start` turns right into bottom). With
+     only the two flips the browser pushed it back inside the screen, over the anchor it explains. */
   .aether-tooltip {
     position: fixed;
     margin: 6px;
-    position-try-fallbacks: flip-block, flip-inline;
+    position-try-fallbacks: flip-block, flip-inline, flip-start, flip-start flip-block;
   }
   .aether-tooltip--top {
     position-area: top;

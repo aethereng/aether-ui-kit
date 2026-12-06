@@ -266,7 +266,25 @@ try {
   console.error(`measure-centres: ${e.message}`)
 } finally {
   proc.kill()
-  await new Promise((r) => setTimeout(r, 300))
-  rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+  await removeWhenFree(profile)
 }
 process.exit(code)
+
+/** Removes Chrome's profile folder, trying again while a Chrome process that has not exited yet still
+ *  holds a file in it, for 20 seconds at most. rmSync's own maxRetries does not wait here: on Windows it
+ *  throws EPERM at once for a file that another process holds open. A folder still held after that is
+ *  named on stderr and left, since the measurement above is already printed. */
+async function removeWhenFree(dir) {
+  for (let waited = 0; ; waited += 250) {
+    try {
+      rmSync(dir, { recursive: true, force: true })
+      return
+    } catch (e) {
+      if (waited >= 20_000) {
+        console.error(`measure-centres: could not remove ${dir}: ${e.message}`)
+        return
+      }
+      await new Promise((r) => setTimeout(r, 250))
+    }
+  }
+}

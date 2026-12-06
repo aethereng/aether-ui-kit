@@ -6,6 +6,7 @@ import NumberField from '../NumberField.vue'
 import RecordField from '../../../records/vue/RecordField.vue'
 import { formFields } from '../../../records/core'
 import { PARTS, UNITS } from '../../../records/core/__tests__/toy'
+import { pastThisMillisecond } from '../../../__tests__/clock'
 
 const sizeField = formFields(PARTS, '', { ids: () => [], word: (kind) => kind }).find((f) => f.name === 'size')!
 
@@ -84,6 +85,8 @@ describe('useDismiss', () => {
       el.dispatchEvent(new Event('input', { bubbles: true }))
       await nextTick()
       const esc = (): KeyboardEvent => {
+        // RecordField hears Escape on its box, around the input: the clock moves past the mount first (see clock.ts)
+        pastThisMillisecond()
         const e = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
         el.dispatchEvent(e)
         return e

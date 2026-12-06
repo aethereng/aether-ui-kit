@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import RecordField from '../RecordField.vue'
+import { pastThisMillisecond } from '../../../__tests__/clock'
 import { STORED, exampleOf, formFields, shapeLine, type FieldView, type FormContext, type KindDecl } from '../../core'
 import { PARTS, SHELVES, UNITS } from '../../core/__tests__/toy'
 import type { Json } from '../../../verbs'
@@ -596,7 +597,9 @@ describe('a placeholder', () => {
 })
 
 describe('Escape in a field', () => {
+  // The field hears Escape on its box, around the control: the clock moves past the mount first (see clock.ts).
   const press = async (w: VueWrapper, selector: string): Promise<KeyboardEvent> => {
+    pastThisMillisecond()
     const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
     w.find(selector).element.dispatchEvent(event)
     await nextTick()
@@ -634,6 +637,8 @@ describe('Escape in a field', () => {
     await type(w, 'input[data-field="size"]', '20', 'stay')
     const event = new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true, cancelable: true })
     expect(event.isComposing, 'precondition: the event is composing').toBe(true)
+    // so the box's listener could hear this key, and leaving it alone is the field's doing
+    pastThisMillisecond()
     w.find('input[data-field="size"]').element.dispatchEvent(event)
     await nextTick()
     expect(text(w, 'input[data-field="size"]')).toBe('20')

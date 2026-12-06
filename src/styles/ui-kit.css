@@ -95,6 +95,14 @@
   /* Control typography. Hardcoded 12.5px until now, which a host on a different type scale could
      only fight with an override; kit controls sat visibly smaller beside a 14px list. */
   --aether-control-font-size: 12.5px;
+  /* The height of a button: a labelled Button, an icon-only one and one holding a count all draw at it,
+     so a row of them lines up. It is the button's least height, so a larger font or content of two lines
+     still grows it; the line height inside is set from the kit's font size, so the surrounding font does
+     not move it. */
+  --aether-button-height: 29px;
+  /* The one smaller size, for a button that sits in a line of text or a heading: CopyButton, and the
+     toggle of a Disclosure's head. Touch keeps its 44px tap area either way (the block at the end). */
+  --aether-button-height-small: 22px;
 
   --aether-shadow: 0 1px 2px rgba(27, 30, 35, 0.06);
   /* lift on hover, and the faint stripe that separates alternating chart lanes */
@@ -681,7 +689,14 @@
 }
 
 /* ---- Button (controls) ---- */
+/* The height is the token's, whatever the font around the button: a line height left at `normal`
+   follows the font family a button inherits: a labelled button drew 29px in a sans-serif page and 28px
+   inside a serif or a monospace one. 1.2 of the kit's font size is that 29px with its padding and border.
+   Button.height.browser.test.ts reads the drawn height in each. */
 .aether-button {
+  box-sizing: border-box;
+  min-height: var(--aether-button-height);
+  line-height: 1.2;
   border: 1px solid var(--aether-line-strong);
   background: var(--aether-surface);
   color: var(--aether-ink-soft);
@@ -750,9 +765,10 @@
   margin-right: -3px;
   opacity: 0.75;
 }
-/* Icon-only: square it up so a lone glyph is not sitting in a label-shaped box. */
+/* Icon-only: a square of the button's height, so it stands level with a labelled one beside it. */
 .aether-button--icon-only {
   padding: 6px;
+  min-width: var(--aether-button-height);
   justify-content: center;
 }
 .aether-button--primary {

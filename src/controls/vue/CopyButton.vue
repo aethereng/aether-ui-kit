@@ -115,9 +115,10 @@ onBeforeUnmount(() => {
   background: transparent;
   box-shadow: none;
   font-size: 14px;
-  /* A Button grows to the touch floor on a coarse pointer; this one keeps the icon's size and gets its
-     tap area from the pseudo-element below. */
-  min-height: 0;
+  /* The kit's small button size, a square, so it ends a line of text without raising it. On a coarse
+     pointer it keeps that size and takes its tap area from the pseudo-element below. */
+  min-height: var(--aether-button-height-small);
+  min-width: var(--aether-button-height-small);
 }
 @media (hover: hover) {
   .aether-copy:hover {

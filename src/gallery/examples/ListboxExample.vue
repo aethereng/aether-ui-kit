@@ -40,7 +40,7 @@ const list = useTemplateRef<InstanceType<typeof Listbox>>('list')
 <template>
   <div class="g-ex g-ex--full g-lb">
     <span class="g-variant">a filtered catalogue in groups; Down in the filter goes into the list</span>
-    <SearchField v-model="query" placeholder="Filter sections" aria-label="Filter the sections" @keydown.down.prevent="list?.focus()" />
+    <SearchField v-model="query" placeholder="Filter sections" @keydown.down.prevent="list?.focus()" />
     <Listbox ref="list" v-model="section" :groups="shown" aria-label="Sections" :rows="7" />
     <code class="g-ex-state">section = {{ section ?? 'none' }}</code>
   </div>

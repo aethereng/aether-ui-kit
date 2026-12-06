@@ -5,10 +5,10 @@ described by their tag messages (`git tag -n`).
 
 ## 0.32.0 (2026-12-06)
 
-New parts and options for controls the apps still drew themselves, and five fixes. A caller that passes none of the new
+New parts and options for controls the apps still drew themselves, and six fixes. A caller that passes none of the new
 options sees only the fixes: Button's trailing slot at full ink, the attributes a caller gives NumberField and SearchField
-reaching their inputs, a Tooltip with no room beside its anchor going below it, and RadioGroup's separate buttons taking
-the dense touch floor.
+reaching their inputs, a Tooltip with no room beside its anchor going below it, RadioGroup's separate buttons taking the
+dense touch floor, and a host's warning tone reaching Button and Badge.
 
 ### Added
 
@@ -46,6 +46,9 @@ the dense touch floor.
   then above. A tip beside a full-width row on a narrow screen was pushed back over the anchor it explains.
 - RadioGroup's separate buttons are at least `--aether-touch-dense` tall under a coarse pointer, as the joined strip and
   Chip are. They kept their mouse height under a finger.
+- Button's and Badge's warning tones are drawn in `--aether-tone-warning`, and `--aether-tone-warning-wash` is mixed from it.
+  They read `--aether-warm`, the primary action's colour, so a host that set the warning tone apart from its warm still drew
+  its warnings in its warm. The default is unchanged: `--aether-tone-warning` is `var(--aether-warm)`.
 - Button's `#trailing` slot draws in the button's own ink. It was drawn at three quarters of it, which put a word in the
   slot under the 4.5:1 text needs: 4.11:1 on the kit's light ground, now 7.78:1, and 6.58:1 on the gallery's dark theme,
   now 10.70:1.

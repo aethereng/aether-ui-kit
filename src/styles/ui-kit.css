@@ -58,7 +58,7 @@
   --aether-tone-danger: var(--aether-rose);
   --aether-tone-danger-wash: var(--aether-rose-wash);
   --aether-tone-warning: var(--aether-warm);
-  --aether-tone-warning-wash: color-mix(in srgb, var(--aether-warm) 12%, transparent);
+  --aether-tone-warning-wash: color-mix(in srgb, var(--aether-tone-warning) 12%, transparent);
   --aether-tone-info: var(--aether-cool);
   --aether-tone-info-wash: var(--aether-cool-wash);
   --aether-tone-success: var(--aether-ok);
@@ -822,14 +822,14 @@
    action, a warm edge is a look asked for. On the hover wash the words turn to ink, because warm on its own wash measures 4.1:1
    in the kit's light palette, under the 4.5 text needs. */
 .aether-button--warning {
-  color: var(--aether-warm);
-  border-color: var(--aether-warm);
+  color: var(--aether-tone-warning);
+  border-color: var(--aether-tone-warning);
 }
 @media (hover: hover) {
   .aether-button--warning:hover:not(:disabled) {
     background: var(--aether-tone-warning-wash);
     color: var(--aether-ink);
-    border-color: var(--aether-warm);
+    border-color: var(--aether-tone-warning);
   }
 }
 .aether-button--danger {
@@ -853,7 +853,7 @@
 /* A warning or danger button that is on keeps its tone's edge, so a chip of failures still reads as failures while what it
    selects is shown; its words are the on look's ink, since warm on the on wash measures 4.1:1 in the light palette. */
 .aether-button--on.aether-button--warning {
-  border-color: var(--aether-warm);
+  border-color: var(--aether-tone-warning);
 }
 .aether-button--on.aether-button--danger {
   border-color: var(--aether-rose);

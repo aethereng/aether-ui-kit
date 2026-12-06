@@ -68,7 +68,7 @@ withDefaults(
   color: var(--aether-warm-ink);
 }
 .aether-badge--warning {
-  background: var(--aether-warm);
+  background: var(--aether-tone-warning);
   color: var(--aether-warm-ink);
 }
 .aether-badge--danger {

@@ -1,6 +1,6 @@
 type __VLS_Props = {
     modelValue: string;
-    /** Also the input's accessible name. */
+    /** Also the input's accessible name, unless the caller passes `aria-label` or `aria-labelledby`. */
     placeholder?: string;
 };
 declare const _default: import("vue").DefineComponent<__VLS_Props, {

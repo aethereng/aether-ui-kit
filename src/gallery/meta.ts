@@ -202,7 +202,7 @@ export const COMPONENTS: CompMeta[] = [
     core: '@aether/ui-kit/property-editor/core',
     blurb: 'A number, with its unit inside the box. Not a `type` on TextField.',
     detail:
-      'A number, with its unit inside the box. It gives the number on Enter or on leaving the box, once, and Escape puts the held number back. With `commit="typing"` it gives each complete number as it is typed, so typing "1." leaves the model alone on the way to 1.5. Clearing emits `undefined`, which is distinct from 0. `precision` derives `step` when `step` is omitted. `values` gives the numbers it takes, in place of `min`, `max` and `step`: the arrows and the arrow keys go to the neighbouring member and a number typed takes the nearest member when it is given. `id` and `aria-*` reach the input.',
+      'A number, with its unit inside the box. It gives the number on Enter or on leaving the box, once, and Escape puts the held number back. With `commit="typing"` it gives each complete number as it is typed, so typing "1." leaves the model alone on the way to 1.5. Clearing emits `undefined`, which is distinct from 0. `precision` derives `step` when `step` is omitted. `values` gives the numbers it takes, in place of `min`, `max` and `step`: the arrows and the arrow keys go to the neighbouring member and a number typed takes the nearest member when it is given. `id`, `aria-*`, `inputmode`, `enterkeyhint`, `name` and `autocomplete` reach the input; the rest stay on the box.',
     props: [
       { name: 'modelValue', type: 'number | undefined', note: 'undefined = empty, not zero' },
       { name: 'min / max / step', type: 'number?', note: 'straight to the native input' },
@@ -509,10 +509,10 @@ export const COMPONENTS: CompMeta[] = [
     group: 'Controls',
     blurb: 'Search input with a clear button that appears only once there is something to clear.',
     detail:
-      'A search input with a clear button that appears once there is something to clear. Clearing returns the caret to the field. `focus()` is exposed so a host shortcut need not reach into the DOM.',
+      'A search input with a clear button that appears once there is something to clear. Clearing returns the caret to the field. `focus()` is exposed so a host shortcut need not reach into the DOM. `id`, `aria-*`, `inputmode`, `enterkeyhint`, `name` and `autocomplete` reach the input; the rest stay on the box.',
     props: [
       { name: 'modelValue', type: 'string', note: 'the query: the caller owns it' },
-      { name: 'placeholder', type: 'string?', note: "default 'Search…'; also the input's accessible name" },
+      { name: 'placeholder', type: 'string?', note: "default 'Search…'; also the input's accessible name, unless the caller passes `aria-label` or `aria-labelledby`" },
     ],
     emits: [{ name: 'update:modelValue', type: '[value: string]', note: "v-model; '' when the clear button is pressed" }],
   },

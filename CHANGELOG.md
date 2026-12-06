@@ -5,9 +5,9 @@ described by their tag messages (`git tag -n`).
 
 ## 0.32.0 (2026-12-06)
 
-New parts and options for controls the apps still drew themselves, and two fixes. A caller that passes none of the new
-options sees only the fixes: Button's trailing slot at full ink, and NumberField's input taking `inputmode` and the
-attributes beside it.
+New parts and options for controls the apps still drew themselves, and three fixes. A caller that passes none of the new
+options sees only the fixes: Button's trailing slot at full ink, and the attributes a caller gives NumberField and
+SearchField reaching their inputs.
 
 ### Added
 
@@ -38,6 +38,9 @@ attributes beside it.
 
 - NumberField puts `inputmode`, `enterkeyhint`, `name` and `autocomplete` on its input. `inputmode` fell on the wrapper,
   where a phone does not read it, so `inputmode="decimal"` showed the full keyboard.
+- SearchField puts `id`, every `aria-*`, `inputmode`, `enterkeyhint`, `name` and `autocomplete` on its input, as NumberField
+  does, and the rest on its wrapper. All of them fell on the wrapper, where a `<label for>` cannot point and a phone does not
+  read `inputmode`. A caller's `aria-label` replaces the placeholder as the input's name.
 - Button's `#trailing` slot draws in the button's own ink. It was drawn at three quarters of it, which put a word in the
   slot under the 4.5:1 text needs: 4.11:1 on the kit's light ground, now 7.78:1, and 6.58:1 on the gallery's dark theme,
   now 10.70:1.

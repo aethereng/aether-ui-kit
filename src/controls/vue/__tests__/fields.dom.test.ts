@@ -356,6 +356,66 @@ describe('SearchField', () => {
     w.unmount()
   })
 
+  it('puts id, aria-* and the attributes a form control reads on the input, and the rest on the box', () => {
+    const w = mount(SearchField, {
+      props: { modelValue: '', placeholder: 'Filter sections' },
+      attrs: {
+        id: 'q',
+        'aria-label': 'Sections',
+        'aria-describedby': 'q-note',
+        inputmode: 'search',
+        enterkeyhint: 'search',
+        name: 'q',
+        autocomplete: 'on',
+        class: 'mine',
+        'data-filter': 'sections',
+      },
+    })
+    const input = w.get('input')
+    expect(input.attributes('id')).toBe('q')
+    // the caller's name and autocomplete replace the defaults the input sets for itself
+    expect(input.attributes('aria-label')).toBe('Sections')
+    expect(input.attributes('aria-describedby')).toBe('q-note')
+    expect(input.attributes('inputmode')).toBe('search')
+    expect(input.attributes('enterkeyhint')).toBe('search')
+    expect(input.attributes('name')).toBe('q')
+    expect(input.attributes('autocomplete')).toBe('on')
+    for (const a of ['id', 'aria-label', 'aria-describedby', 'inputmode', 'enterkeyhint', 'name', 'autocomplete'])
+      expect(w.element.getAttribute(a), a).toBeNull()
+    expect(w.classes()).toContain('mine')
+    expect(w.classes()).toContain('aether-search')
+    expect(w.attributes('data-filter')).toBe('sections')
+    expect(input.attributes('data-filter')).toBeUndefined()
+    w.unmount()
+  })
+
+  it('lets a <label for> point at the input', () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    host.innerHTML = '<label for="find">Find</label>'
+    const w = mount(SearchField, { props: { modelValue: '' }, attrs: { id: 'find' }, attachTo: host })
+    expect((host.querySelector('label') as HTMLLabelElement).control).toBe(w.get('input').element)
+    w.unmount()
+    host.remove()
+  })
+
+  it("keeps a caller's listener on the box, where it hears the input's keys once", async () => {
+    /* A Listbox's filter takes the Down arrow into the list with a listener on the SearchField. On
+     * the box it hears the key once, by bubbling; on the input as well, it would hear it twice. */
+    const onKeydown = vi.fn()
+    const w = mount(SearchField, { props: { modelValue: '' }, attrs: { onKeydown } })
+    await w.get('input').trigger('keydown', { key: 'ArrowDown' })
+    expect(onKeydown).toHaveBeenCalledTimes(1)
+    w.unmount()
+  })
+
+  it('follows an attribute the caller changes after it is drawn', async () => {
+    const w = mount(SearchField, { props: { modelValue: '' }, attrs: { 'aria-label': 'Sections' } })
+    await w.setProps({ 'aria-label': 'Members' } as never)
+    expect(w.get('input').attributes('aria-label')).toBe('Members')
+    w.unmount()
+  })
+
   it('clears the value, then hands focus back', async () => {
     /* Clearing is almost always followed by retyping, so focus returning to the field is part of
      * the contract. */

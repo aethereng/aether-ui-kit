@@ -18,23 +18,18 @@
  * The framework a consumer is migrating off has no separate number component, so its number fields
  * are text fields wearing `type="number"`. That conflation is the framework's own, and it is not
  * worth copying in. */
-import { computed, nextTick, onBeforeUnmount, useAttrs } from 'vue'
+import { computed, nextTick, onBeforeUnmount } from 'vue'
 import { coerceNumberInput, numberStep } from '../../property-editor/core/PropertyEditorEngine'
 import { holdsTyped, numberCommit } from '../core/numberCommit'
 import { nearestIndex, neighbour, valueSet } from '../core/valueSet'
+import { useInputAttrs } from './inputAttrs'
 
-/* The input is the control, so the attributes that name, describe and set up a control reach it:
-   `id` (a <label for> points at it), every `aria-*`, and the attributes only a form control reads:
-   `inputmode` and `enterkeyhint`, which choose the keyboard a phone shows, and `name` and
-   `autocomplete`. The rest (a class, a style, data-* and listeners) stay on the wrapper, which is the
-   box a caller lays out. They all fell on the wrapper once, which left the input unnamed; `inputmode`
-   fell there after that, where a phone does not read it, so it showed its full keyboard. */
+/* The input is the control, so `id`, every `aria-*` and the attributes only a form control reads go
+   to it, and the rest to the wrapper; inputAttrs.ts names them. They all fell on the wrapper once,
+   which left the input unnamed; `inputmode` fell there after that, where a phone does not read it, so
+   it showed its full keyboard. */
 defineOptions({ inheritAttrs: false })
-const attrs = useAttrs()
-const FOR_INPUT = new Set(['id', 'inputmode', 'enterkeyhint', 'name', 'autocomplete'])
-const named = (key: string): boolean => FOR_INPUT.has(key.toLowerCase()) || key.startsWith('aria-')
-const inputAttrs = computed(() => Object.fromEntries(Object.entries(attrs).filter(([k]) => named(k))))
-const rootAttrs = computed(() => Object.fromEntries(Object.entries(attrs).filter(([k]) => !named(k))))
+const { inputAttrs, rootAttrs } = useInputAttrs()
 
 const props = withDefaults(
   defineProps<{

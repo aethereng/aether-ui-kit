@@ -9,11 +9,19 @@
  * Controlled, like the rest of the kit: the caller owns the query string. The box and its rules
  * are in ui-kit.css. */
 import { ref } from 'vue'
+import { useInputAttrs } from './inputAttrs'
+
+/* The input is the control, so `id`, every `aria-*` and the attributes only a form control reads go
+   to it, and the rest to the wrapper; inputAttrs.ts names them. They all fell on the wrapper before,
+   where a <label for> cannot point and a phone does not read `inputmode`. They are bound after the
+   input's own, so a caller's `aria-label` or `autocomplete` replaces the default. */
+defineOptions({ inheritAttrs: false })
+const { inputAttrs, rootAttrs } = useInputAttrs()
 
 withDefaults(
   defineProps<{
     modelValue: string
-    /** Also the input's accessible name. */
+    /** Also the input's accessible name, unless the caller passes `aria-label` or `aria-labelledby`. */
     placeholder?: string
   }>(),
   { placeholder: 'Search…' },
@@ -37,7 +45,7 @@ function onClear() {
 </script>
 
 <template>
-  <span class="aether-search" :class="{ has: modelValue.length > 0 }">
+  <span class="aether-search" :class="{ has: modelValue.length > 0 }" v-bind="rootAttrs">
     <input
       ref="inputEl"
       type="search"
@@ -45,6 +53,7 @@ function onClear() {
       :placeholder="placeholder"
       :aria-label="placeholder"
       autocomplete="off"
+      v-bind="inputAttrs"
       @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
     />
     <button

@@ -285,7 +285,7 @@ export const COMPONENTS: CompMeta[] = [
     name: 'Badge',
     subpath: '@aether/ui-kit/controls/badge',
     group: 'Controls',
-    blurb: 'Static status marker in four tones.',
+    blurb: 'Static status marker in four tones: text that takes no press and no focus.',
     detail:
       'A static status marker in four tones. A `<span>`, not a control: if it should be clickable, that is a Chip. The kit maps a tone to pixels; deciding which tone a domain state deserves stays with the caller.',
     props: [

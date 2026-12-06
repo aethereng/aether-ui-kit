@@ -115,26 +115,23 @@ async function copy(key: string, text: string) {
   copyT = setTimeout(() => (copiedKey.value = null), 1400)
 }
 
-type Tab = 'template' | 'script' | 'props' | 'emits' | 'slots' | 'exposed'
+/* Three tabs, and the API tab shows the props, emits, slots and exposed members one table after the
+   other, each under its own header row. A tab for each would make up to six, and six labels do not
+   fit one line on a 360 px phone. The counts are in the summary line above the tabs. */
+type Tab = 'template' | 'script' | 'api'
 const tab = ref<Tab>('template')
-const tabs = computed<RadioOption<Tab>[]>(() => {
-  const t: RadioOption<Tab>[] = [
-    { value: 'template', label: 'Template' },
-    { value: 'script', label: 'Script' },
-    { value: 'props', label: `Props ${props.meta.props.length}` },
-  ]
-  // only the components that expose anything get the tab
-  if (props.meta.emits?.length) {
-    t.push({ value: 'emits', label: `Emits ${props.meta.emits.length}` })
-  }
-  if (props.meta.slots?.length) {
-    t.push({ value: 'slots', label: `Slots ${props.meta.slots.length}` })
-  }
-  if (props.meta.exposed?.length) {
-    t.push({ value: 'exposed', label: `Exposed ${props.meta.exposed.length}` })
-  }
-  return t
-})
+const hasApi = computed(
+  () =>
+    props.meta.props.length > 0 ||
+    !!props.meta.emits?.length ||
+    !!props.meta.slots?.length ||
+    !!props.meta.exposed?.length,
+)
+const tabs = computed<RadioOption<Tab>[]>(() => [
+  { value: 'template', label: 'Template' },
+  { value: 'script', label: 'Script' },
+  ...(hasApi.value ? [{ value: 'api' as const, label: 'API' }] : []),
+])
 </script>
 
 <template>
@@ -203,57 +200,59 @@ const tabs = computed<RadioOption<Tab>[]>(() => {
       <pre v-if="tab === 'template'" class="g-code"><code v-html="litTemplate" /></pre>
       <pre v-else-if="tab === 'script'" class="g-code"><code v-html="litScript" /></pre>
 
-      <table v-else-if="tab === 'props'" class="g-table">
-        <thead>
-          <tr><th>Prop</th><th>Type</th><th>Notes</th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="p in meta.props" :key="p.name">
-            <td><code>{{ p.name }}</code></td>
-            <td><code class="g-type">{{ p.type }}</code></td>
-            <td><Words :text="p.note" /></td>
-          </tr>
-        </tbody>
-      </table>
+      <div v-else class="g-api">
+        <table v-if="meta.props.length" class="g-table">
+          <thead>
+            <tr><th>Prop</th><th>Type</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="p in meta.props" :key="p.name">
+              <td><code>{{ p.name }}</code></td>
+              <td><code class="g-type">{{ p.type }}</code></td>
+              <td><Words :text="p.note" /></td>
+            </tr>
+          </tbody>
+        </table>
 
-      <table v-else-if="tab === 'emits'" class="g-table">
-        <thead>
-          <tr><th>Emit</th><th>Payload</th><th>Notes</th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="e in meta.emits" :key="e.name">
-            <td><code>{{ e.name }}</code></td>
-            <td><code class="g-type">{{ e.type }}</code></td>
-            <td><Words :text="e.note" /></td>
-          </tr>
-        </tbody>
-      </table>
+        <table v-if="meta.emits?.length" class="g-table">
+          <thead>
+            <tr><th>Emit</th><th>Payload</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="e in meta.emits" :key="e.name">
+              <td><code>{{ e.name }}</code></td>
+              <td><code class="g-type">{{ e.type }}</code></td>
+              <td><Words :text="e.note" /></td>
+            </tr>
+          </tbody>
+        </table>
 
-      <table v-else-if="tab === 'slots'" class="g-table">
-        <thead>
-          <tr><th>Slot</th><th>Scope</th><th>Notes</th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="sl in meta.slots" :key="sl.name">
-            <td><code>{{ sl.name }}</code></td>
-            <td><code class="g-type">{{ sl.type }}</code></td>
-            <td><Words :text="sl.note" /></td>
-          </tr>
-        </tbody>
-      </table>
+        <table v-if="meta.slots?.length" class="g-table">
+          <thead>
+            <tr><th>Slot</th><th>Scope</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="sl in meta.slots" :key="sl.name">
+              <td><code>{{ sl.name }}</code></td>
+              <td><code class="g-type">{{ sl.type }}</code></td>
+              <td><Words :text="sl.note" /></td>
+            </tr>
+          </tbody>
+        </table>
 
-      <table v-else class="g-table">
-        <thead>
-          <tr><th>Via template ref</th><th>Type</th><th>Notes</th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="x in meta.exposed" :key="x.name">
-            <td><code>{{ x.name }}</code></td>
-            <td><code class="g-type">{{ x.type }}</code></td>
-            <td><Words :text="x.note" /></td>
-          </tr>
-        </tbody>
-      </table>
+        <table v-if="meta.exposed?.length" class="g-table">
+          <thead>
+            <tr><th>Via template ref</th><th>Type</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="x in meta.exposed" :key="x.name">
+              <td><code>{{ x.name }}</code></td>
+              <td><code class="g-type">{{ x.type }}</code></td>
+              <td><Words :text="x.note" /></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
       <p v-if="meta.core" class="g-corenote">
         Framework-free core: <code>{{ meta.core }}</code> (plain TypeScript, no Vue import). The
@@ -549,6 +548,12 @@ const tabs = computed<RadioOption<Tab>[]>(() => {
 }
 .g-table td code.g-type {
   color: var(--aether-cool);
+}
+/* A table after another in the API tab starts below a line and a little space, so its header row
+   reads as the start of the next list. */
+.g-api > .g-table + .g-table {
+  border-top: 1px solid var(--aether-line);
+  margin-top: 14px;
 }
 .g-corenote {
   font-size: 12.5px;

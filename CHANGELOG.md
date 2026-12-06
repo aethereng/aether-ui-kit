@@ -3,16 +3,18 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
-## Unreleased
+## 0.31.0 (2026-12-06)
 
 Four parts take plainer names, and Seg is merged into RadioGroup. Every import of the renamed parts and of Seg changes; no old
-name is kept as an alias.
+name is kept as an alias. Tree is removed, and so are the options and events no consumer passed: each is under Removed, with
+what a caller does instead.
 
 ### Names
 
-- **Tool** is **Button** (`controls/button`), **Transport** is **Player** (`controls/player`, its core
-  `controls/core/player.ts`), **Overlay** is **ProgressOverlay** (`controls/progress-overlay`), **Graph2D** is **NetworkGraph**
-  (`viz/network-graph`). Types follow: `ToolProps` is `ButtonProps`.
+- **Tool** (`controls/tool`) is **Button** (`controls/button`), **Transport** (`controls/transport`) is **Player**
+  (`controls/player`, its core `controls/core/transport.ts` is `controls/core/player.ts`), **Overlay** (`controls/overlay`) is
+  **ProgressOverlay** (`controls/progress-overlay`), **Graph2D** (`viz/graph`) is **NetworkGraph** (`viz/network-graph`).
+  Types follow: `ToolProps` is `ButtonProps`.
 - Button's `hot` is `tone="primary"`, drawn as the class `aether-button--primary` where `hot` was a bare class.
 - Classes and custom properties move with their part: `.aether-tool*` is `.aether-button*`; `.aether-transport*` and
   `--aether-transport-*` are `.aether-player*` and `--aether-player-*`; `.aether-overlay*`, `--aether-overlay-*` and its keyframes
@@ -23,12 +25,13 @@ name is kept as an alias.
 ### Seg is RadioGroup
 
 - `controls/seg`, `SegOption` and `SegProps` are gone. A Seg is a `RadioGroup` with `variant="joined"`, which draws Seg's strip
-  (`.aether-radiogroup--joined`); a disabled option dims to the kit's one disabled opacity, where Seg's was a little fainter.
+  as `.aether-radiogroup--joined` where Seg drew `.aether-seg`; a disabled option dims to the kit's one disabled opacity, where Seg's was a little fainter.
   `RadioOption` replaces `SegOption`.
 - RadioGroup's `modelValue` may be `null`, as Seg's was: nothing is drawn or announced as chosen.
 - The group is `role="radiogroup"` with `role="radio"` options, where Seg was a `tablist` of `tab`s; its tabs named no panel. It
   is one tab stop with arrow keys, Home and End, which Seg did not have.
-- Seg's `variant="pill"` is removed. A pill Seg moves to `variant="joined"` and draws as the strip.
+- Seg's `variant="pill"` is removed, with the class `.aether-seg--pill`. A pill Seg moves to `variant="joined"` and draws as
+  the strip.
 - RadioGroup's own look is `variant="separate"`, the default, unchanged.
 - `variant="dots"` draws a dot per option: a ring when off, filled when chosen. Each option's label is its dot's accessible
   name; no tooltip is added. The dot's box is 24px with a mouse and the dense touch floor under a coarse pointer.
@@ -54,8 +57,8 @@ name is kept as an alias.
   the `aria-expanded` and `aria-controls` its caller puts on it, which reach the button.
 - The default slot draws rich content in the label's place (a name, a colour ramp, a value); `label` stays the accessible name.
 - `block` draws a bar the full width it is given, with a trailing slot at its end.
-- One `tone` prop, `'primary' | 'warning' | 'danger'`, replaces the booleans `primary` and `danger`. An app moves
-  `<Button primary>` to `<Button tone="primary">` and `<Button danger>` to `<Button tone="danger">`; a bound boolean moves to a
+- One `tone` prop, `'primary' | 'warning' | 'danger'`, replaces Tool's booleans `hot` and `danger`. An app moves
+  `<Tool hot>` to `<Button tone="primary">` and `<Tool danger>` to `<Button tone="danger">`; a bound boolean moves to a
   bound tone, as `:tone="stop ? 'danger' : undefined"`. Where both booleans were passed, danger won: pass `tone="danger"`.
 - `tone="warning"` is new: the warm edge and ink, as danger is the rose. On its hover wash, and drawn `on`, a warning Button's
   words are ink; a danger Button drawn `on` keeps its rose edge.
@@ -70,6 +73,38 @@ name is kept as an alias.
 
 - Player draws its padding and border inside the width it is given (`box-sizing: border-box`). In a host whose boxes are
   content-box it ran 22px past its holder; an app rule that set `box-sizing` on `.aether-player` for this can go.
+
+### One button height
+
+- The new token `--aether-button-height` (29px) is the least height of every Button, labelled, icon-only or with a count, so a
+  row of them lines up; an icon-only Button is a 29px square, where it drew 26.5px. A Button's line height is 1.2 of the kit's
+  font size, so the font around it does not move it: a labelled one drew 28px inside a serif or a monospace page. A larger font
+  or two lines still grow it.
+- The new token `--aether-button-height-small` (22px) is the one smaller size, for a button in a line of text or a heading.
+  CopyButton draws at it, as before.
+- Menu's trigger takes the same token and line height: it drew 27px beside a Button's 29px, and 37px or 24.5px in other
+  fonts. A joined RadioGroup's strip, border included, draws at the token too, where it drew 28 or 29px by font; its segments
+  keep their 32px floor under a coarse pointer.
+- Under a coarse pointer Menu's trigger has a 44px tap area, as a Button has: a `::before` past its box, so it still draws
+  29px. Where a wrapped toolbar puts another button less than 15px below it, the later one in the page takes a tap in the
+  strip they share.
+
+### Disclosure's head
+
+- The `#head` slot draws the head in place of the label and meta: a name, a colour ramp and a value, for example. It stays one
+  button with the chevron first, and `label` is its accessible name. A control still goes in `#aside`.
+- The toggle's least height is `--aether-button-height-small`, so a one-line head grows from 37px to 42px; a head with a meta
+  line is unchanged.
+- Held down, the whole head takes the pressed look, edge to edge, where the toggle took it alone. A button or link in the
+  aside takes its own and leaves the head.
+
+### RecordTable and Gallery
+
+- RecordTable's body cells sit on the middle of their row, where they sat at its top. A refusal's words stand beside the
+  refused box, up to 22em wide, where they stood under it: the column grows to hold them and a narrow table scrolls.
+- RecordTable's id, held down, takes a rounded tint with 2px of room above and below and 4px at the sides, which a negative
+  margin takes back, so neither the letters nor the row move.
+- Gallery's foot icon stands 0.2em down, on the middle of the foot's first line at any font size.
 
 ### Escape in a field inside a popover
 
@@ -217,7 +252,7 @@ name is kept as an alias.
 - **Tree** (`controls/tree`) is removed, with the parts of its core no other part used: `visibleRows`, `treeKey`,
   `ancestorIds`, `isExpandable`, `TreeNode`, `TreeRow` and `TreeKeyResult` leave `controls/core`. An app that draws a tree
   keeps its own. `typeahead` stays in `controls/core`, beside Menu's keyboard model.
-- **Button**: `fill` is removed from the component and from `ButtonProps`, with the class `aether-button--fill`. Pass
+- **Button**: Tool's `fill` is removed from the component and from `ButtonProps`, with the class `aether-tool--fill`. Pass
   nothing; a `tone="danger"` Button is drawn as an edge and ink in rose.
 - **Checkbox**: `size` is removed from the component and from `CheckboxProps`. Pass nothing; the key is 16px a side.
   `checkboxLengths` stays in `controls/core`.

@@ -1,6 +1,9 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import Button from '../Button.vue'
+import { declared } from '../../../__tests__/sfcRules'
 
 /* The icon slot's failure modes are all silent: an icon-only button with no accessible name, a
  * plain Button whose box model changed because icon layout was applied unconditionally, or
@@ -222,6 +225,31 @@ describe('Button #trailing', () => {
     const kids = [...w.element.children].map((e) => e.className)
     expect(kids[kids.length - 1]).toBe('aether-button__trailing')
     w.unmount()
+  })
+
+  it('draws a word in the slot at 4.5:1 or more on the light ground, as text needs', () => {
+    /* The slot can hold a word ("Results"), not only a caret, so it is text and needs 4.5:1. Measured
+     * from the shipped stylesheet: the button's ink at the slot's opacity over the button's ground. */
+    const el = document.createElement('style')
+    el.textContent = readFileSync(resolve(__dirname, '../../../styles/ui-kit.css'), 'utf8')
+    document.head.append(el)
+    const sheet = el.sheet!
+    const button = declared(sheet, '.aether-button')
+    const root = declared(sheet, ':root')
+    const hex = (v: string) => {
+      const name = /^var\((--[a-z0-9-]+)\)$/.exec(v.trim())?.[1]
+      return (name ? root[name]! : v).trim()
+    }
+    const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+    const lum = (c: number[]) =>
+      c.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i]!, 0)
+    const ink = rgb(hex(button.color!))
+    const ground = rgb(hex(button.background!))
+    const opacity = Number(declared(sheet, '.aether-button__trailing').opacity || '1')
+    const seen = ink.map((v, i) => v * opacity + ground[i]! * (1 - opacity))
+    const [hi, lo] = [lum(seen), lum(ground)].sort((a, b) => b - a)
+    expect((hi! + 0.05) / (lo! + 0.05)).toBeGreaterThanOrEqual(4.5)
+    el.remove()
   })
 
   it('is aria-hidden, so it cannot enter the accessible name', () => {

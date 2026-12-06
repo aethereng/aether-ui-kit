@@ -36,6 +36,9 @@ them.
 
 - NumberField puts `inputmode`, `enterkeyhint`, `name` and `autocomplete` on its input. `inputmode` fell on the wrapper,
   where a phone does not read it, so `inputmode="decimal"` showed the full keyboard.
+- Button's `#trailing` slot draws in the button's own ink. It was drawn at three quarters of it, which put a word in the
+  slot under the 4.5:1 text needs: 4.11:1 on the kit's light ground, now 7.78:1, and 6.58:1 on the gallery's dark theme,
+  now 10.70:1.
 
 ## 0.31.0 (2026-12-06)
 

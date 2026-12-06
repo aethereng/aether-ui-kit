@@ -60,6 +60,24 @@ describe('Button: a 44px tap area on a box that keeps its height', () => {
   })
 })
 
+describe("Menu: the trigger has Button's 44px tap area on a box that keeps its height", () => {
+  const sheet = stylesOf('controls/vue/Menu.vue')
+
+  it('states no floor on the trigger under a coarse pointer', () => {
+    expect(declaresFloor(coarseText(sheet, '.aether-menu__trigger'))).toBe(false)
+  })
+
+  it('positions the trigger, so the tap area has something to hang from', () => {
+    expect(declared(sheet, '.aether-menu__trigger', COARSE)['position']).toBe('relative')
+  })
+
+  it('reaches the floor with a ::before that grows only when the trigger is shorter than it', () => {
+    const text = coarseText(sheet, '.aether-menu__trigger::before')
+    expect(text).toContain('position: absolute')
+    expect(text).toMatch(/min\(0px,\s*calc\(\(100% - var\(--aether-touch\)\) \/ 2\)\)/)
+  })
+})
+
 describe('Disclosure: the header is 44px and the whole of it is the toggle', () => {
   const sheet = stylesOf('controls/vue/Disclosure.vue')
 

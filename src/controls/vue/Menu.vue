@@ -279,6 +279,21 @@ watch(() => props.items, () => {
   outline: 2px solid var(--aether-cool);
   outline-offset: 2px;
 }
+/* On a touch screen the trigger keeps a 44px tap area as Button does, and draws at the button
+   height still: a ::before reaches past the box by half of what it lacks above and below. `100%` in
+   an inset is the box's own height, so the offset is negative only while the box is shorter than
+   the floor. */
+@media (pointer: coarse) {
+  .aether-menu__trigger {
+    position: relative;
+  }
+  .aether-menu__trigger::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block: min(0px, calc((100% - var(--aether-touch)) / 2));
+  }
+}
 .aether-menu__item {
   display: flex;
   align-items: center;

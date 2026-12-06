@@ -17,8 +17,8 @@
  *
  * ONE EMIT. v-model is the contract, and nothing else is offered.
  *
- * The keyboard model lives in this file rather than controls/core, and that is proportionate
- * rather than inconsistent: menuKey is in core because a caller building its own menu surface
+ * The keyboard model lives in this file rather than controls/core, and that is proportionate:
+ * menuKey is in core because a caller building its own menu surface
  * reuses it, while this is ten lines of index arithmetic with exactly one
  * consumer: itself. It moves to core the day something else needs it. */
 import { nextTick, useTemplateRef } from 'vue'
@@ -30,8 +30,8 @@ const emit = defineEmits<{ 'update:modelValue': [value: V] }>()
 
 const root = useTemplateRef<HTMLElement>('root')
 
-/* Roving tabindex: exactly ONE button is tabbable, so the group is a single stop in the tab order
-   rather than one stop per option. The tabbable one is the checked option; or the first, when
+/* Roving tabindex: exactly ONE button is tabbable, so the group is a single stop in the tab order.
+   The tabbable one is the checked option; or the first, when
    nothing is checked, because a group you cannot tab into at all is worse than one starting at the
    top. */
 function tabIndexFor(value: V): number {
@@ -144,8 +144,7 @@ function onKey(e: KeyboardEvent) {
 .aether-radiogroup--separate button.on {
   background: var(--aether-selected-wash);
   color: var(--aether-selected);
-  /* currentColor, as Chip does: the active border follows the text colour rather than being a
-     second thing to keep in step with it. */
+  /* currentColor, as Chip does: the active border follows the text colour. */
   border-color: currentColor;
   /* The one line the dead accent block did not carry, kept because BOTH the shipped look and Chip
      set it: weight is the part of "chosen" that survives when colour does not: a monochrome
@@ -159,7 +158,7 @@ function onKey(e: KeyboardEvent) {
 /* THE DOTS LOOK: one dot per option, for options in an order where the labels would crowd the row
    (steps, pages). The label is each dot's accessible name and no tooltip is added: a dot is found by
    its place, and a caller that wants the label seen draws it beside the group.
-   Off is a ring and on is filled, so the chosen dot differs in shape and not only in colour. The
+   Off is a ring and on is filled, so the chosen dot differs in shape as well as in colour. The
    ring is --aether-faint, the kit's quietest text colour, which clears the 3:1 a part's edge needs.
    The button is the dot's box, larger than the dot and transparent: 24px with a mouse, the size
    WCAG 2.2 asks of a target, and the kit's dense touch floor under a coarse pointer, as a row of

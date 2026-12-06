@@ -29,7 +29,8 @@ const props = withDefaults(
     format?: (t: number) => string
     /** 'cycle' is one button that steps through `speeds`; 'presets' lays them all out as a
      *  row of toggles. Both real consumers exist: the editor diagnostic cycles, the viewer
-     *  shows the ladder; so this is the interaction axis they differ on, not two components. */
+     *  shows the ladder; so this is the interaction axis they differ on, and one component draws
+     *  both. */
     speedMode?: 'cycle' | 'presets'
     /** Label a speed. Defaults to `1×`; a host wanting `½×` supplies its own. */
     speedLabel?: (s: number) => string
@@ -309,16 +310,16 @@ onBeforeUnmount(() => {
 /* ---- touch targets ---- */
 /* Every control in this bar is ~30px, under the 44px touch minimum, and this is the kit
    component most likely to be used on a tablet: a player bar floating over a live canvas.
-   It could not be fixed from ui-kit.css -- not because a global sheet cannot reach a scoped
-   component (it can, by class), but because it would lose to these rules on specificity, since
-   scoping adds an attribute selector to them. So the fix belongs here.
+   It could not be fixed from ui-kit.css. A global sheet does reach a scoped component, by class,
+   but it would lose to these rules on specificity, since scoping adds an attribute selector to
+   them. So the fix belongs here.
 
    Last block in the file on purpose: `min-width` is a straight same-specificity contest against
    .at-speed's 40px and .at-stop's 28px, and only source order decides it. */
 @media (pointer: coarse) {
-  /* Load-bearing, not cosmetic. The bar's declared minimums already exceed a 390px viewport
-     before any of this, so growing every child without letting the row wrap would make the
-     overflow worse rather than better. Wrapping is what makes the rest of this safe. */
+  /* Load-bearing. The bar's declared minimums already exceed a 390px viewport before any of
+     this, so growing every child without letting the row wrap would make the overflow worse.
+     Wrapping is what makes the rest of this safe. */
   .aether-player {
     flex-wrap: wrap;
     row-gap: 18px;
@@ -354,7 +355,7 @@ onBeforeUnmount(() => {
   /* A native range input. Its thumb is UA-sized and small, but the whole track responds to a
      pointer, so a taller box is a genuinely bigger target. Deliberately NOT restyled with
      appearance:none -- that discards the platform track AND thumb and would mean rebuilding
-     both, which is a visual redesign rather than a touch fix. Left to wrap onto its own row
+     both, which is a visual redesign. Left to wrap onto its own row
      naturally rather than being forced there with flex-basis:100%, so a tablet in landscape
      keeps a single-row bar. */
   .at-scrub {

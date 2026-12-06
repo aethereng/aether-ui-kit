@@ -4,7 +4,7 @@
  * Extracted after two surfaces shipped it identically: same wrapper, same absolutely
  * positioned circular button, same glyph, same "only when non-empty" rule, down to matching
  * CSS in both source files. That is the bar: two real consumers sharing a render paradigm, a
- * data shape (one string) and an interaction contract, not two things that merely look alike.
+ * data shape (one string) and an interaction contract.
  *
  * Controlled, like the rest of the kit: the caller owns the query string. The box and its rules
  * are in ui-kit.css. */

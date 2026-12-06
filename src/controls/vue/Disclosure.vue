@@ -41,7 +41,7 @@ const slots = defineSlots<{
  * Caveat worth knowing: useId is unique per APP, not per document: a page that mounts several Vue
  * apps hands each one its own `v-0`, and colliding ids would make one panel's toggle point at
  * another's region. Vue's remedy is `app.config.idPrefix`, which only the host can set. Every
- * current consumer mounts one app per page, so this is a note rather than a defect. */
+ * current consumer mounts one app per page, so none of them hits it. */
 const regionId = useId()
 </script>
 
@@ -76,7 +76,7 @@ const regionId = useId()
          the string through the property path risks it coercing to a plain boolean and collapsing
          back to a bare `hidden` -- which still hides, but loses findability without erroring.
          Browsers that do not know `until-found` treat the unknown value as plain hidden, so the
-         degradation is the old behaviour rather than a broken panel.
+         degradation is the old behaviour.
          This choice does NOT cost the reveal animation, which was the open question when the first
          consumer adopted it: see the transition block in the styles below for how the two coexist
          and what the trade is. -->
@@ -106,7 +106,7 @@ const regionId = useId()
   overflow: hidden;
 }
 /* The head is a plain row, NOT the click target: only .aether-disclosure__toggle toggles, so
-   `cursor: pointer` belongs there and not here, or it would advertise the aside as a toggle.
+   `cursor: pointer` belongs there; on the head it would advertise the aside as a toggle.
    The box-sizing is stated because the 44px floor in the coarse block below counts the head's
    padding only under border-box. Under a consumer's content-box the same floor draws the head
    64px, the padding added to it. */
@@ -159,7 +159,7 @@ const regionId = useId()
    panels, so the component looked less finished than the thing it was meant to replace. A border
    triangle is font-independent (a glyph's size and weight vary with whatever font the host sets),
    crisp at any DPI, and takes a token via currentColor. --aether-ink-soft rather than --aether-faint
-   because this is the affordance that says the panel opens, not incidental metadata. */
+   because this is the affordance that says the panel opens; faint is for incidental metadata. */
 .aether-disclosure__chev {
   flex: none;
   width: 0;
@@ -213,7 +213,7 @@ const regionId = useId()
         may SHRINK, not its preferred size, but is what this row's `1fr` measured against
         regardless of an explicit `min-height` override on the body.
 
-   Two failure modes in one already-narrow technique is a pattern, not a coincidence -- the
+   Two failure modes in one already-narrow technique is a pattern -- the
    grid-row auto-height trick depends on several still-settling engine behaviours agreeing with
    each other at once (content-visibility timing, grid track sizing against an overflow:hidden
    item, `until-found`'s own UA-level styling), and "worked when checked once" was never proof
@@ -226,7 +226,7 @@ const regionId = useId()
    transition, nothing for `until-found`'s own styling to race.
    Behind `prefers-reduced-motion` because the setting is live for real users here, and because
    the Vuetify transition this replaces was gated the same way. With motion reduced the panel
-   snaps, which is exactly the previous behaviour rather than a degradation. */
+   snaps, which is exactly the previous behaviour. */
 .aether-disclosure__region {
   max-height: 0;
   overflow: hidden;
@@ -251,8 +251,8 @@ const regionId = useId()
 @media (pointer: coarse) {
   /* The full 44px, not --aether-touch-dense: the dense floor is for controls that repeat inside a
      rail (chips, segments), and a full-width panel header is not one of those. Adjacent stacked
-     panels mis-tap vertically, which is exactly what the larger figure is for. Mostly a floor
-     rather than a change -- a two-line header already measures more than this. */
+     panels mis-tap vertically, which is exactly what the larger figure is for. Mostly a floor --
+     a two-line header already measures more than this. */
   /* The floor sits on the head and the toggle stretches over all of it, padding included, so the
      header is 44px tall and the whole of it takes the tap. It was the toggle that carried the
      floor, inside a head with 10px of padding on both sides, which drew a one-line header 64px

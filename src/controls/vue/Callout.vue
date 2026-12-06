@@ -3,17 +3,17 @@
  *
  * WHY NOT A CARD. A Card is a neutral surface that says nothing about what it holds. A Callout's
  * whole job is to say "this one is different, and here is how"; which is a claim about meaning,
- * not about layout, and it has to survive being read aloud and being printed. A screen reader
+ * and it has to survive being read aloud and being printed. A screen reader
  * given a Card hears a plain box; the colour that makes a failure legible to a sighted reader is
  * not information it has at all.
  *
  * WHY NOT A TOAST. Toast is transient, fixed-position and auto-dismisses at 1700ms, and it carries
  * no tone. This is the opposite on every axis: it sits in the document flow, stays, and prints.
  *
- * THE SEVERITY IS TEXT, NOT ONLY COLOUR. Every callout renders a visually-hidden severity word
- * before its content, so "Danger" and "Note" differ in the accessibility tree and not merely in
- * hue. That is the part a Card cannot substitute for, and it is also the part that survives a
- * greyscale print: the left border carries weight but the word carries the meaning.
+ * THE SEVERITY IS ALSO TEXT. Every callout renders a visually-hidden severity word before its
+ * content, so "Danger" and "Note" differ in the accessibility tree as well as in hue. That is the
+ * part a Card cannot substitute for, and it is also the part that survives a greyscale print: the
+ * left border carries weight but the word carries the meaning.
  *
  * NOT A LIVE REGION BY DEFAULT. `role="note"` is the resting state, because the case this was
  * built for is a verification report where five of these are present on first paint; announcing
@@ -87,7 +87,7 @@ const SEVERITY: Record<Tone, string> = {
   color: var(--aether-ink);
 }
 
-/* Body text stays --aether-ink rather than the tone. Tinting it to the severity is what drove
+/* Body text stays --aether-ink. Tinting it to the severity is what drove
    --aether-warm-ink into existence: --aether-warm on --aether-panel measures 3.83, under the 4.5
    floor for small text, and a host that inverts the hue for a dark theme moves the ratio again.
    Only the title and the border carry the tone, and the title is large enough for the 3:1 rule. */
@@ -142,7 +142,7 @@ const SEVERITY: Record<Tone, string> = {
   --tone-wash: var(--aether-tone-danger-wash);
 }
 
-/* PRINTABLE, which is a requirement rather than a nicety: the report this was built for is handed
+/* PRINTABLE, which is a requirement: the report this was built for is handed
    to a client as a document. Backgrounds are commonly dropped by print settings, so the border is
    forced to print: without it a danger callout and a note become the same grey block. */
 @media print {

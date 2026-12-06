@@ -20,11 +20,10 @@ const props = withDefaults(
     disabled?: boolean
     /** Multiline only. Height tracks content instead of a fixed `rows`, growing and shrinking
      *  live: both on typing and when `modelValue` changes from OUTSIDE (a caller reassigning
-     *  the field's value, not just the user typing into it). Also switches `resize` off: once
+     *  the field's value). Also switches `resize` off: once
      *  height is no longer something to drag, the browser's own corner-triangle glyph is
      *  leftover affordance for a gesture that no longer does anything. No min-height here for
-     *  the same reason the multiline rule above has none; that is the caller's layout to set,
-     *  not this component's to assume. */
+     *  the same reason the multiline rule above has none; that is the caller's layout to set. */
     autogrow?: boolean
   }>(),
   { multiline: false, rows: 3, placeholder: undefined, disabled: false, autogrow: false },
@@ -32,8 +31,8 @@ const props = withDefaults(
 
 /** autogrow only. The rows it grows to before it stops pushing on whatever layout it sits in and
  *  starts scrolling internally instead: unbounded growth is fine for the field but not for the panel
- *  around it, which is exactly what held-down Enter demonstrates. 8 is a working ceiling, not a
- *  considered one; there is no natural "right" ceiling, only a layout it should stop pushing on. */
+ *  around it, which is exactly what held-down Enter demonstrates. 8 is a working ceiling: there is
+ *  no natural "right" ceiling, only a layout it should stop pushing on. */
 const MAX_ROWS = 8
 
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
@@ -67,8 +66,8 @@ if (props.autogrow) {
   // separate DOM 'input' listener needed for either case.
   watch(() => props.modelValue, () => nextTick(grow), { immediate: true })
   // The mount-time measurement above can still be wrong regardless: it runs against whatever
-  // font is ACTUALLY painted at that instant, and on a first load that's routinely a fallback,
-  // not the real one yet (this component makes no assumption about which font loads it, or
+  // font is ACTUALLY painted at that instant, and on a first load that's routinely a fallback
+  // (this component makes no assumption about which font loads it, or
   // when (that's entirely the host's stylesheet). A narrower fallback wraps fewer lines than
   // the real font will, so the very first grow() undersizes the box, and nothing re-measures
   // afterward; until an edit happens to call grow() again, well after the font has settled,
@@ -175,32 +174,32 @@ input.aether-textfield {
      copy; keeping one scrollbar treatment in one place is the point of making it global. */
   resize: vertical;
 }
-/* The UA's own corner-triangle glyph, replaced with a plain tinted patch in the kit's own
-   accent rather than the browser's grey diagonal lines. Chromium/WebKit only (Firefox exposes
-   no equivalent, and "best-effort" there already accepts gaps like this one); but of that
-   pair, only Chromium is a *supported* browser, so this reaches the target, not the floor.
+/* The UA's own corner-triangle glyph (the browser's grey diagonal lines), replaced with a plain
+   tinted patch in the kit's own accent. Chromium/WebKit only (Firefox exposes no equivalent,
+   and "best-effort" there already accepts gaps like this one); but of that pair, only Chromium
+   is a *supported* browser, so this reaches the target.
    Unconditional rather than gated on :hover/:focus on purpose: the datetime-edit rule above
    is the proof this kit already has that a UA sub-element rarely receives the state selector
    you would reach for first (:focus there never fires; the sub-field just isn't what focus
    lands on): an unconditional background was the one thing proven, in-browser, to paint. */
 .aether-textfield--multiline::-webkit-resizer {
-  /* The resizer's box is a plain square; a flat background-color fills the whole thing rather
-     than reading as a corner grip. A diagonal split (135deg = top-left to bottom-right) leaves
-     the near half transparent and tints only the half actually in the corner, which is what
-     reads as a triangle instead of a block.
+  /* The resizer's box is a plain square; a flat background-color fills the whole thing. A
+     diagonal split (135deg = top-left to bottom-right) leaves the near half transparent and
+     tints only the half actually in the corner, which is what reads as a triangle instead of a
+     block.
      --aether-scrollbar, not --aether-cool-wash, --aether-cool-soft or --aether-cool directly:
      the first two were tried and both read wrong at this size (wash barely-there, soft rough
      against the light theme's cream surface), and --aether-scrollbar is the token that carries
      whichever solid colour a host has settled on for scrolling chrome: the resizer is the same
-     kind of chrome as the scrollbar it sits beside, so it takes the same token rather than its
-     own fixed one. See --aether-scrollbar's definition in ui-kit.css. */
+     kind of chrome as the scrollbar it sits beside, so it takes the same token. See
+     --aether-scrollbar's definition in ui-kit.css. */
   background: linear-gradient(135deg, transparent 50%, var(--aether-scrollbar) 50%);
 }
 .aether-textfield--autogrow {
   resize: none;
   /* auto, not hidden: below MAX_ROWS there is nothing TO scroll (height already fits scrollHeight
      exactly), so this paints nothing until content actually hits the ceiling -- at which point
-     it needs to scroll the overflow rather than clip it silently. Also textfield--multiline's
+     it needs to scroll the overflow. Also textfield--multiline's
      own class, so it already carries that variant's ::-webkit-scrollbar theming: no separate
      rule needed for the capped case specifically. */
   overflow-y: auto;

@@ -13,7 +13,7 @@ withDefaults(
     hiddenCount?: number
     /** 'vertical' stacks groups down a sidebar (label above its chips); 'horizontal' lays
      *  them along a bar (label inline before its chips). The mechanics are identical;
-     *  this is the layout axis these surfaces genuinely differ on, not two components. */
+     *  this is the layout axis these surfaces genuinely differ on, and one component draws both. */
     orientation?: 'vertical' | 'horizontal'
   }>(),
   { orientation: 'vertical', hiddenCount: 0 },
@@ -71,7 +71,7 @@ function anyActive(groups: FilterGroup<V>[]): boolean {
   gap: 18px;
 }
 /* bar: groups run inline, label sits before its chips, and the whole thing wraps
-   rather than overflowing a header */
+   so it cannot overflow a header */
 .aether-rail--horizontal {
   flex-direction: row;
   align-items: center;

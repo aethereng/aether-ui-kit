@@ -9,7 +9,8 @@ type __VLS_Props = {
     format?: (t: number) => string;
     /** 'cycle' is one button that steps through `speeds`; 'presets' lays them all out as a
      *  row of toggles. Both real consumers exist: the editor diagnostic cycles, the viewer
-     *  shows the ladder; so this is the interaction axis they differ on, not two components. */
+     *  shows the ladder; so this is the interaction axis they differ on, and one component draws
+     *  both. */
     speedMode?: 'cycle' | 'presets';
     /** Label a speed. Defaults to `1×`; a host wanting `½×` supplies its own. */
     speedLabel?: (s: number) => string;

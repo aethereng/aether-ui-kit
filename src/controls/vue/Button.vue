@@ -3,7 +3,7 @@
  * every surface that has a header. Click handler is the caller's; this wrapper owns only
  * presentation + emit.
  *
- * Four looks, deliberately a closed set rather than an open style hook, chosen by one `tone`:
+ * Four looks, deliberately a closed set, chosen by one `tone`:
  *   none: a neutral action
  *   primary: the main action on a surface
  *   warning: an action on things that need a look
@@ -18,7 +18,7 @@
  * line between it and RadioGroup (one chosen option) -- `.aether-button-group` exists in ui-kit.css
  * precisely because a joined row of commands is not a segmented control, and the touch-target
  * block leans on that same split. A control where several things can be simultaneously on is
- * Chip's contract already (`modelValue: V | Set<V>`, `toggle`), not this one.
+ * Chip's contract already (`modelValue: V | Set<V>`, `toggle`).
  *
  * `#icon` is a SLOT rather than an `icon` prop on purpose: a prop implies an icon vocabulary,
  * and zero runtime dependencies is load-bearing for this kit. A slot lets the caller bring their

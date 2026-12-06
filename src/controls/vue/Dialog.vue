@@ -48,7 +48,7 @@ function sync(open: boolean) {
     if (typeof d.close === 'function') d.close()
     else d.open = false
     /* Unconditional, and NOT left to the `close` event. Measured in Chrome 148: showModal()
-       followed by close() fires no `close` event at all (not synchronously, not after a task);
+       followed by close() fires no `close` event at all (checked synchronously and after a task);
        so a component that cleans up there leaves the page permanently unscrollable. release() is
        idempotent, so the handler below can also call it without doing this twice. */
     release()
@@ -195,7 +195,7 @@ onBeforeUnmount(release)
 }
 .aether-dialog__body {
   padding: 16px;
-  /* The dialog itself is capped so a tall body scrolls inside rather than running off screen. */
+  /* The dialog itself is capped so a tall body scrolls inside it. */
   max-height: calc(100vh - 180px);
   overflow: auto;
 }

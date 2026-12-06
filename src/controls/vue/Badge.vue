@@ -29,7 +29,7 @@ withDefaults(
 </template>
 
 <style scoped>
-/* Filled, and that is a contrast decision rather than a stylistic one.
+/* Filled, and that is a contrast decision.
 
    A tonal badge (tone-coloured text on the page's own ground) cannot be made to pass. Measured
    against the shipped palette, `--aether-warm` on `--aether-panel` is 3.83, under the 4.5 floor,

@@ -6,12 +6,12 @@
  * the OS picker. What it did NOT allow was theming its options, which is why `appearance:
  * base-select` matters: it opts the control into the customizable-select rendering, and the popup
  * and its rows become ordinary styleable boxes. Behind @supports, so a browser without it is left
- * with the fully native control rather than a half-built one.
+ * with the fully native control.
  *
  * GROUPS ARE SUPPORTED, and they are not decoration. A real consumer's load-case picker lists
  * "Load cases" then "ULS combinations", each combination subtitled with its factored formula.
  * Flattened into a single list those rows are indistinguishable, which is a correctness problem in
- * a structural model rather than a cosmetic one. */
+ * a structural model. */
 
 import { nextTick } from 'vue'
 import type { SelectGroup, SelectOption } from '../core/types'
@@ -86,7 +86,7 @@ function onChange(e: Event) {
   min-height: var(--aether-field-height);
   padding: 0 9px;
   accent-color: var(--aether-cool);
-  /* A picker is pressed, not typed into. Left at the UA default it computed to `auto`: an arrow,
+  /* A picker is pressed. Left at the UA default it computed to `auto`: an arrow,
      the same pointer the page background gets: while every other control you click in this kit
      shows a hand. The rows get it too, below, where they are styleable at all. */
   cursor: pointer;

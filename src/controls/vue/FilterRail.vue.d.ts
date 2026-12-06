@@ -8,7 +8,7 @@ declare const _default: <V extends string = string>(__VLS_props: NonNullable<Awa
         hiddenCount?: number;
         /** 'vertical' stacks groups down a sidebar (label above its chips); 'horizontal' lays
          *  them along a bar (label inline before its chips). The mechanics are identical;
-         *  this is the layout axis these surfaces genuinely differ on, not two components. */
+         *  this is the layout axis these surfaces genuinely differ on, and one component draws both. */
         orientation?: "vertical" | "horizontal";
     } & Partial<{}>> & import("vue").PublicProps;
     expose(exposed: import("vue").ShallowUnwrapRef<{}>): void;

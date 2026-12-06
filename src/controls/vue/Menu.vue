@@ -73,8 +73,8 @@ function hide(returnFocus = true) {
   if (supportsPopover) surface.value?.hidePopover()
   open.value = false
   cursor.value = null
-  /* Returning focus to the trigger is what makes Escape feel like "back" rather than "lost". The
-     browser does this for a modal <dialog> and does NOT do it for a popover. */
+  /* Returning focus to the trigger makes Escape feel like "back", and keeps focus from being lost.
+     The browser does this for a modal <dialog> and does NOT do it for a popover. */
   if (returnFocus) triggerEl()?.focus()
 }
 

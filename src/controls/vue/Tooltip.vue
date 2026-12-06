@@ -54,7 +54,7 @@ let watcher: MutationObserver | null = null
 
 const supportsAnchor =
   typeof CSS !== 'undefined' && CSS.supports?.('position-anchor: --a') === true
-/* Optional-called rather than assumed. jsdom implements neither showPopover nor the `popover`
+/* Optional-called: jsdom implements neither showPopover nor the `popover`
    attribute, so an unguarded call throws on mount and breaks any consumer test that renders a
    tooltip. Where it is missing the `is-open` class carries visibility instead; see the
    `@supports not selector(:popover-open)` block, which only applies there. */
@@ -231,7 +231,7 @@ function wireTrigger() {
      adds nothing to layout; and an element with `display: contents` generates no box, which means
      it cannot be an anchor at all. Named there, the popover silently fell back to the viewport
      corner. Anchoring to the trigger is also what you actually want: the tooltip should track the
-     button, not a span that happens to contain it. */
+     button. */
   if (supportsAnchor) trigger.style.setProperty('anchor-name', anchorName)
 
   const name = (trigger.getAttribute('aria-label') || trigger.textContent || '').trim()

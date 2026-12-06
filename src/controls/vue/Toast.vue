@@ -10,7 +10,7 @@
  * string shows the toast; the component clears it by emitting an update, so the caller's
  * state stays the single source of truth and a host can dismiss early by setting ''.
  *
- * Not a queue and not a notification centre. If a second message arrives while one is up it
+ * No queue, no notification centre. If a second message arrives while one is up it
  * replaces it and the timer restarts -- which is what all three hosts already did, and what
  * you want for "Copied", "Queued", "Saved". */
 import { ref, watch, onBeforeUnmount } from 'vue'
@@ -36,7 +36,7 @@ watch(
   (msg) => {
     clearTimeout(timer)
     if (!msg) { on.value = false; return }
-    // re-trigger on a REPLACEMENT message too, not just on first show
+    // re-trigger on first show and on a REPLACEMENT message
     on.value = false
     requestAnimationFrame(() => { if (props.modelValue) on.value = true })
     timer = setTimeout(() => emit('update:modelValue', ''), DURATION)

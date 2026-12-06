@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* A number the user drags rather than types, with a read-out beside it.
+/* A number the user drags, with a read-out beside it.
  *
  * NOT a variant of NumberField, and that distinction is the kit's own: a slider is a different
  * INTERACTION for a value whose scale matters more than its digits: an opacity, a cutting plane.
@@ -24,7 +24,7 @@
  * THE SUFFIX SPACE IS `&nbsp;`, NOT A LITERAL SPACE. It was a literal one and never rendered: a
  * plain space leading the span's text is whitespace at the start of an element, which the
  * compiler's default `whitespace: 'condense'` strips, so every consumer read "521m". Measured in a
- * host app, not reasoned about: the emitted HTML was `521<span>m</span>`. The entity survives
+ * host app: the emitted HTML was `521<span>m</span>`. The entity survives
  * condensing, and being non-breaking is what the pair wants anyway: a value and its unit are one
  * token, and this read-out is a 4.5ch column narrow enough to wrap them apart.
  *
@@ -138,7 +138,7 @@ const readout = computed(() =>
    whole class of control `format` exists for is the wrong quantity: "25" where the field reads
    "×1.0". Setting it from the same function the read-out uses is what keeps the spoken and the
    printed value one thing. Left undefined when there is nothing to correct, so an ordinary slider
-   keeps the platform's own announcement rather than a stringified copy of it. Over a set the
+   keeps the platform's own announcement. Over a set the
    range's number is an index, so there is always something to correct. */
 const valueText = computed(() => {
   if (!props.format && !props.suffix && !inSet.value) return undefined
@@ -214,7 +214,7 @@ watch(() => [props.box, props.inputId], () => nextTick(nameBox))
    excluded the switch. A track does not want a box, so it does not get one.
 
    ── THE KIT DRAWS THE TRACK AND THE THUMB, as of the tick support below ────────────────────
-   This replaced `accent-color`, and NOT as a preference. A tick has to sit exactly under the
+   This replaced `accent-color`. A tick has to sit exactly under the
    value it marks, and the thumb centre travels from thumb/2 to width−thumb/2; so the geometry is
    unknowable unless the kit sets the thumb size itself. Styling `::-webkit-slider-thumb` is
    silently IGNORED unless the input is also `appearance: none` (measured: a thumb rule alone left
@@ -230,7 +230,7 @@ watch(() => [props.box, props.inputId], () => nextTick(nameBox))
    and lays out exactly as the flex row it replaced. */
 .aether-slider {
   /* Local geometry, deliberately NOT --aether-* tokens: these are two numbers three rules have to
-     agree on, not a theming surface. A host that could retune the thumb would silently move every
+     agree on. A host that could retune the thumb would silently move every
      tick, and the kit's token list is audited by consumers; it should not grow for an internal
      constant. */
   --thumb: 16px;
@@ -292,7 +292,7 @@ watch(() => [props.box, props.inputId], () => nextTick(nameBox))
 }
 
 /* The knob. Same shape language as Switch's (a circle with the same lift); so the two controls
-   read as one family rather than one kit control and one browser's. */
+   read as one family. */
 .aether-slider input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: var(--thumb);

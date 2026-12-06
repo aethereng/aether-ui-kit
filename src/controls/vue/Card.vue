@@ -1,11 +1,11 @@
 <script setup lang="ts">
 /* A panel surface: a bordered, padded box with a background. It holds content and does nothing.
  *
- * WHY IT IS A COMPONENT AND NOT A CSS CLASS. Badge set the precedent: a <span> with no behaviour
+ * WHY IT IS A COMPONENT. Badge set the precedent: a <span> with no behaviour
  * is still a component here, because the alternative asks every consumer to remember a class name
  * and the tokens behind it. This is the same shape of thing: no state, no events, one slot.
  *
- * DELIBERATELY STATIC, and that is the line rather than an omission. A consumer of this kit ships
+ * DELIBERATELY STATIC, and that is the line. A consumer of this kit ships
  * a selectable list card: hover lift, selected ring, a colour-coded left border, absolutely
  * positioned badges, cursor: pointer; and that is NOT this component. The kit's own rule decides
  * it: different INTERACTION means a different component, different SHAPE means a prop. A clickable
@@ -17,12 +17,12 @@
  * stack them in one column: mismatched insets show up as content edges that do not line up. A
  * caller wanting a roomier or denser box sets padding at the call site, the same way the joined RadioGroup's
  * `width: fit-content` leaves stretching to the host. A prop can arrive when a second consumer
- * actually needs a second value, rather than in anticipation of one.
+ * actually needs a second value.
  *
- * The radius is 8px rather than `var(--aether-radius)`, and that is deliberate too: the token is
- * the CONTROL radius (chips, buttons, fields) and a surface is not a control. Disclosure made
- * the same call with the same number, and the two must agree or the column looks assembled from
- * two kits. */
+ * The radius is `--aether-radius-surface` rather than `--aether-radius`, and that is deliberate
+ * too: `--aether-radius` is the CONTROL radius (chips, buttons, fields) and a surface is not a
+ * control. Disclosure made the same call with the same token, and the two must agree or the
+ * column looks assembled from two kits. */
 </script>
 
 <template>

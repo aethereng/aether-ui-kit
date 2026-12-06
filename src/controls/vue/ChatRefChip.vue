@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /* One reference chip: the value an app resolved a `{{scope:path}}` token to, with the run or
- * build it came from written in the chip itself, not behind a hover. ChatPanel draws it in a
+ * build it came from written in the chip itself. ChatPanel draws it in a
  * reply's text, and a caller's own entry may draw it too, so one component keeps those from
  * drifting.
  *
@@ -88,7 +88,7 @@ const text = computed(() => describeRef(props.reference, props.data))
   font-size: 0.92em;
   line-height: 1.5;
   text-align: left;
-  /* a long path or hash wraps inside the chip rather than pushing the log sideways */
+  /* a long path or hash wraps inside the chip, so it cannot push the log sideways */
   overflow-wrap: anywhere;
   cursor: pointer;
 }

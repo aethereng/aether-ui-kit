@@ -1,19 +1,19 @@
 <script setup lang="ts">
 /* The date field, with its own picker.
  *
- * IT USED TO BE PRIVATE to PropertyEditor (not in the exports map, not documented), which made it
+ * IT USED TO BE PRIVATE to PropertyEditor (absent from the exports map, undocumented), which made it
  * the last control in the kit reachable only by describing a form: a FieldDescriptor[], a
  * FieldValues object and a (key, value) handler, to render one date input. That is the packaging
  * failure v0.13.0 named and fixed for five controls and RadioGroup fixed for a sixth; this is the
  * last of them. PropertyEditor composes it now, exactly as it composes the rest.
  *
  * It exists as its own control, rather than a styled `input[type="date"]`, because Chrome's date
- * picker popup cannot be styled at all: it is browser UI painted outside the page, not page
- * content. Verified rather than assumed: `input.shadowRoot` is null, the only
+ * picker popup cannot be styled at all: it is browser UI painted outside the page. Verified:
+ * `input.shadowRoot` is null, the only
  * pseudo-elements Chrome exposes for a date input are the inline parts (`::-webkit-datetime-edit*`,
  * the three sub-fields, the picker indicator, the spin and clear buttons), the popup is in none of
  * them, and there is no opt-in: `base-select` is the only `appearance: base-*` value in Chromium
- * 148, so customizable controls shipped for <select> and not for date inputs.
+ * 148, so customizable controls shipped for <select> only.
  *
  * So the native popup is suppressed by hiding its indicator, and the panel below is ours. The
  * <input type="date"> is KEPT for typing: it gives locale-ordered segments, real validation, and
@@ -196,8 +196,8 @@ function stepMonth(delta: number) {
         <span v-for="w in WEEKDAY_LABELS" :key="w">{{ w }}</span>
       </div>
 
-      <!-- Roving tabindex: exactly one day is tabbable, so Tab leaves the grid rather than walking
-           42 cells, and the arrow keys move within it. -->
+      <!-- Roving tabindex: exactly one day is tabbable, so one Tab leaves the grid, and the arrow
+           keys move within it. -->
       <div ref="gridEl" class="aether-datefield__grid" role="grid" @keydown="onGridKey">
         <button
           v-for="c in cells"
@@ -226,7 +226,7 @@ function stepMonth(delta: number) {
 /* A WRAPPER that looks like the input, with a borderless input inside it: the same construction as
    .aether-property-editor__number, and for the same reason: the trigger belongs INSIDE the box.
    A bordered input with a button next to it reads as two controls, and the icon looks like it
-   belongs to the form rather than to this field. The inner input is stripped in ui-kit.css, where
+   belongs to the form. The inner input is stripped in ui-kit.css, where
    the rule can carry enough specificity to beat the shared `input[type='date']` box. */
 .aether-datefield {
   position: relative;
@@ -246,7 +246,7 @@ function stepMonth(delta: number) {
 .aether-datefield:focus-within {
   border-color: var(--aether-ink-soft);
 }
-/* The inner input, styled HERE since 0.13.0 rather than by the form's stylesheet. The wrapper is
+/* The inner input, styled HERE since 0.13.0. The wrapper is
    the thing with the border, so the input gives up its own box entirely; and it has to state its
    font and colour itself, because the shared `.aether-property-editor__field input` rule that used
    to supply them has gone with the other controls. Without this the date reads at the host's

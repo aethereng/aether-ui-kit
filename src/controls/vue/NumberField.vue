@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* A number field, which is a different control from a text field rather than a `type` on one.
+/* A number field, which is a different control from a text field.
  *
  * WHY IT IS ITS OWN COMPONENT. Two reasons, both structural:
  *
@@ -16,8 +16,8 @@
  *   makes the unit look like a caption.
  *
  * The framework a consumer is migrating off has no separate number component, so its number fields
- * are text fields wearing `type="number"`. That conflation is the framework's, not the domain's,
- * and it is not worth copying in. */
+ * are text fields wearing `type="number"`. That conflation is the framework's own, and it is not
+ * worth copying in. */
 import { computed, nextTick, onBeforeUnmount, useAttrs } from 'vue'
 import { coerceNumberInput, numberStep } from '../../property-editor/core/PropertyEditorEngine'
 import { holdsTyped, numberCommit } from '../core/numberCommit'

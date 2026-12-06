@@ -2,7 +2,7 @@
 /* An indeterminate busy indicator: something is happening, and nobody knows for how long.
  *
  * INDETERMINATE ONLY. A determinate progress ring is a different control; it carries a value, a
- * max and an `aria-valuenow`, and it answers "how far" rather than "is it working". Neither
+ * max and an `aria-valuenow`, and it answers "how far". Neither
  * consumer has one, and building the axis in advance would mean a `value?: number` that every
  * caller passes undefined to.
  *
@@ -23,7 +23,7 @@
  * The stroke is DERIVED from the size rather than a prop, and ROUNDED TO A WHOLE PIXEL. Both call
  * sites use 2px, at 14px and 16px, which size/8 reproduces; but only after rounding: unrounded it
  * gives 1.75px at size 14, and a browser floors a sub-pixel border, so that spinner drew a 1px
- * ring beside the other's 2px. Measured in the gallery, not predicted. Rounding lands both on the
+ * ring beside the other's 2px. Measured in the gallery. Rounding lands both on the
  * 2px the consumers already chose and stops the weight jumping around with the diameter.
  * A prop can arrive when a caller wants a weight that its size does not imply. */
 

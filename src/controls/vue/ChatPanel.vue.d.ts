@@ -19,7 +19,7 @@ declare const _default: <E extends ChatEntry = ChatMessage>(__VLS_props: NonNull
         replyLabel?: string;
         /** How many recent messages to render. The log is append-only and never trimmed by the
          *  caller, so some cap matters for a conversation that runs long; both real consumers
-         *  cap it differently (50 vs 60), hence a prop rather than a constant. */
+         *  cap it differently (50 vs 60), hence a prop. */
         historyLimit?: number;
         /** What Ctrl/Cmd+Enter asks for. */
         shortcut?: "queue" | "send";

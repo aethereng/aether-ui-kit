@@ -16,7 +16,7 @@
     "emitDeclarationOnly": true,
     "rootDir": ".",
     "outDir": ".",
-    // The gallery is a demo app, not part of the published API surface.
+    // The gallery is a demo app outside the published API surface.
     "types": ["vite/client"]
   },
   "include": ["src/**/*.ts", "src/**/*.vue"],

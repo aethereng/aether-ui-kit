@@ -15,8 +15,8 @@
      draws -- rail labels, chip counts, field captions -- so the 4.5:1 small-text floor applies to
      every one of them, not the 3:1 large-text exemption.
      #666250 is the minimal value that clears 4.5 against BOTH backgrounds (5.78 / 4.61), chosen to
-     stay as faint as accessibility permits rather than as dark as possible. The ladder survives:
-     --aether-ink-soft is 6.21 on panel, so this is still visibly the recessed step. */
+     stay as faint as accessibility permits. The ladder survives: --aether-ink-soft is 6.21 on
+     panel, so this is still visibly the recessed step. */
   --aether-faint: #666250;
   --aether-line: rgba(27, 30, 35, 0.14);
   --aether-line-strong: rgba(27, 30, 35, 0.26);
@@ -24,7 +24,7 @@
   --aether-warm-soft: #c8742e;
   /* Foreground for text sitting ON --aether-warm. A host with a dark theme usually inverts
      --aether-warm to a light amber, at which point a near-white foreground is unreadable;
-     so this is a token, not a constant. */
+     so this is a token. */
   --aether-warm-ink: #fbf8f2;
   --aether-rose: #a33b52;
   --aether-rose-wash: rgba(163, 59, 82, 0.12);
@@ -41,11 +41,11 @@
      a firm whose product is verification verdicts, that is the wrong thing to leave to each app.
 
      Named to match Badge's EXISTING prop union (success / warning / danger) rather than
-     error/warn/info. Two names for one tone is the condition being fixed, not a detail; a kit that
-     says `danger` in one component and `error` in another has standardised nothing. `info` is the
+     error/warn/info. Two names for one tone is the condition being fixed: a kit that says
+     `danger` in one component and `error` in another has standardised nothing. `info` is the
      one addition, because nothing in the kit meant "a note" and a callout needs it.
 
-     ALIASES, not new colours. A host that re-themes --aether-rose moves the danger tone with it and
+     ALIASES of the hues above. A host that re-themes --aether-rose moves the danger tone with it and
      needs to know nothing about tones; a host that wants danger to be something other than its rose
      overrides the tone alone. Both themes come free, because the hues already invert.
 
@@ -75,7 +75,7 @@
   --aether-selected: var(--aether-cool);
   --aether-selected-wash: var(--aether-cool-wash);
   /* The scrollbar thumb, split out for the same reason --aether-selected was: it defaults to the
-     cool accent so a host that does not care sees no change, but a host whose UI already reads
+     cool accent so a host that does not care sees no change; a host whose UI already reads
      teal everywhere else (focus rings, selection) can point this at a second
      accent instead, so the scrollbar does not blend into "this is also a selection" visually. */
   --aether-scrollbar: var(--aether-cool);
@@ -116,15 +116,15 @@
      a host could tune neither. Same default, so nothing moves by adding it. */
   --aether-radius-surface: 8px;
   /* Touch-target floors, applied only under `pointer: coarse` (see the block at the end of this
-     file). TWO floors, not one, and the split is the whole point.
+     file). TWO floors, and the split is the whole point.
        --aether-touch       44px, the WCAG 2.1 AAA / Apple HIG figure. For controls that stand
                             alone or where a mis-tap costs something: actions, tabs, nav, fields.
        --aether-touch-dense 32px, for controls that repeat in a row or a rail -- chips, segment
                             buttons, enum pickers. Still comfortably past WCAG 2.2 AA's 24px
                             minimum (2.5.8), which is the level that is actually required.
      A single 44px floor everywhere was tried first and inflated real headers by 30-35% -- a
-     10-chip filter bar became 94px of chrome -- so density is a first-class input here, not an
-     afterthought. A host wanting the enhanced figure throughout can set both to 44px. */
+     10-chip filter bar became 94px of chrome -- so density is a first-class input here. A host
+     wanting the enhanced figure throughout can set both to 44px. */
   --aether-touch: 44px;
   --aether-touch-dense: 32px;
   /* The drawn height of every one-line field: TextField, Select, NumberField, DateField, SearchField,
@@ -206,7 +206,7 @@
    `.aether-property-editor__buttons` blocks lived in this file, here and further down, and the
    later one won on source order: this block's radius, padding and its entire accent `.on` state
    had never rendered. Measured on the running consumer before the move, so what the component
-   carries is what shipped, not what this block claimed. */
+   carries is what shipped. */
 /* The label's swatch. Same construction as Chip's, so the two read as one encoding across the kit:
    a caller-supplied declaration list on a small block, and the kit interprets none of it. */
 .aether-property-editor__swatch {
@@ -338,7 +338,7 @@
   flex-wrap: wrap;
   gap: 6px;
 }
-/* A sidebar rail is a LIST, not a wrapping row of pills: one full-width row per option. */
+/* A sidebar rail is a LIST: one full-width row per option. */
 .aether-chips--row {
   flex-direction: column;
   flex-wrap: nowrap;
@@ -376,8 +376,8 @@
   background: var(--aether-selected-wash);
   color: var(--aether-selected);
   /* currentColor, not a fixed accent: when an option carries its own `color`, the active
-     border follows that colour rather than fighting it. With no option colour this
-     resolves to the cool accent above, so the default is unchanged. */
+     border follows that colour. With no option colour this resolves to the cool accent
+     above, so the default is unchanged. */
   border-color: currentColor;
   font-weight: 600;
 }
@@ -407,9 +407,8 @@
 }
 
 /* THE PILL VARIANT IS NOW ACTUALLY A PILL. It was named `pill` and drew an 8px radius on a 26px
-   control: a rounded rectangle, and the name had been describing an intention rather than the
-   render. Badge is the kit's pill at 999px, and Chip is Badge's clickable twin ("if it is
-   clickable it is a Chip"), so the two should read as one family rather than two shapes.
+   control: a rounded rectangle. Badge is the kit's pill at 999px, and Chip is Badge's clickable
+   twin ("if it is clickable it is a Chip"), so the two should share one shape.
    The extra horizontal padding is not decoration: at a full radius the curve eats into the box,
    and 10px left a label sitting on the bend. */
 .aether-chip--pill {
@@ -742,8 +741,7 @@
   /* Sizes the caller's SVG without dictating its markup: an <svg> with width/height of its own
      keeps them, one without inherits a sane square. */
   line-height: 0;
-  /* The button's own size, so anything in the slot that INHERITS its size lands at the right scale
-     rather than at a library default. */
+  /* The button's own size, so anything in the slot that INHERITS its size lands at the right scale. */
   font-size: 1em;
 }
 /* Any <svg>, at ANY depth; the descendant combinator is load-bearing. This was `> svg`, which
@@ -757,11 +755,11 @@
   height: 1em;
   display: block;
 }
-/* FONT icons are the case this cannot reach. A component that sets its own `font-size` rather than
-   inheriting (Vuetify's <v-icon> does) wins over the inherited 1em above, and overriding it would
-   mean naming that library's classes here; the kit deliberately does not know them. Size those at
-   the call site instead: `<v-icon size="16">`. Documented rather than fought. */
-/* The trailing slot mirrors __icon, and shares its svg sizing rule below rather than repeating it.
+/* FONT icons are the case this cannot reach. A component that sets its own `font-size` (Vuetify's
+   <v-icon> does) wins over the inherited 1em above, and overriding it would mean naming that
+   library's classes here; the kit deliberately does not know them. Size those at the call site
+   instead: `<v-icon size="16">`. */
+/* The trailing slot mirrors __icon, and shares its svg sizing rule above.
    Its own inset is tightened: a caret sits closer to the word it belongs to than a leading icon
    does, and the 11px right padding was drawn for a label ending the button. */
 .aether-button__trailing {
@@ -901,8 +899,7 @@
    It is permanently floated, never animated. `placeholder` is a real FieldDescriptor field and the
    CSS-only floating trick needs `placeholder=" "`, so a caller setting a real placeholder would
    break it; and a property sheet's fields are nearly always FILLED, so the animation would almost
-   never fire for the machinery it costs. This is Vuetify's `persistent-placeholder`, not a
-   departure from it.
+   never fire for the machinery it costs. This is Vuetify's `persistent-placeholder`.
 
    Only the five BOXED types get it. range (a track and a read-out), boolean (a pill switch),
    enum/buttons (a button group), reference and placement (read-only text) have no border to sit
@@ -933,8 +930,8 @@
   font-size: 9.5px;
   line-height: 1;
   /* The label now sits OVER the control. `for=` would focus the input on click anyway, but the
-     caret would land wherever the browser decided rather than where the user aimed -- letting the
-     click through puts it under the pointer. */
+     caret would land wherever the browser decided -- letting the click through puts it under the
+     pointer. */
   pointer-events: none;
 }
 /* 17px top / 4px bottom against the 7px/7px of `above` mode: same 16px line box, so the control
@@ -990,7 +987,7 @@
   color: var(--aether-faint);
   padding: 0 1px;
 }
-/* An unfilled segment reads as a placeholder, so it takes the placeholder token rather than ink. */
+/* An unfilled segment reads as a placeholder, so it takes the placeholder token. */
 .aether-property-editor__field input[type='date']::-webkit-datetime-edit-day-field:empty,
 .aether-property-editor__field input[type='date']::-webkit-datetime-edit-month-field:empty,
 .aether-property-editor__field input[type='date']::-webkit-datetime-edit-year-field:empty {
@@ -1073,7 +1070,7 @@
    `:focus-visible`, not `:focus`: a mouse click on a button should not leave a ring behind, and
    `:focus` does exactly that.
 
-   Two offsets, not one, and the difference is load-bearing. The joined RadioGroup sets `overflow: hidden`
+   Two offsets, and the difference is load-bearing. The joined RadioGroup sets `overflow: hidden`
    to clip its children's corners, so a ring drawn OUTSIDE a segment is clipped away to nothing --
    it must be inset. Standalone controls have nothing clipping them and read better with the ring
    just outside their edge. Same rule for `.aether-chip--row`, which sits in a rail that scrolls. */
@@ -1139,30 +1136,30 @@
 }
 
 /* ---- Scrollbars, kit-wide ----
-   Every scrollbar on a page that imports this stylesheet -- not just the multiline text field,
-   which is where this started and where a scoped `.aether-textfield--multiline::-webkit-scrollbar*`
-   block used to live. Moved here and made universal because a rail, a chat log, a disclosure body
-   scrolling internally, or a host's own `overflow: auto` panel all hit the browser default just the
-   same, and nobody was going to remember to opt each one in individually.
+   Every scrollbar on a page that imports this stylesheet. This started on the multiline text
+   field, where a scoped `.aether-textfield--multiline::-webkit-scrollbar*` block used to live.
+   Moved here and made universal because a rail, a chat log, a disclosure body scrolling
+   internally, or a host's own `overflow: auto` panel all hit the browser default just the same,
+   and nobody was going to remember to opt each one in individually.
 
-   `*` is deliberate, not lazy: WebKit's ::-webkit-scrollbar* pseudo-elements do not inherit, so
+   `*` is deliberate: WebKit's ::-webkit-scrollbar* pseudo-elements do not inherit, so
    reaching every scrollable element means selecting all of them. Firefox's scrollbar-width/-color
    DO inherit, so :root alone covers it there -- listed anyway, for the same reason as the WebKit
-   rule: explicit beats implicit when the point is "everywhere", not "everywhere we remembered".
+   rule: explicit beats implicit when the point is "everywhere".
 
    32px, after two doublings from an original 8px: that figure was tuned for the inside of a
    single textarea and read as a hairline anywhere wider. First doubled to 16px so it read as an
-   actual scrollbar rather than a scratch on the panel edge, then doubled again on request to see
-   it at a size nothing could mistake for the browser default.
+   actual scrollbar, then doubled again on request to see it at a size nothing could mistake for
+   the browser default.
 
    No end buttons: the up/down (and left/right) arrows WebKit draws at each end of the track are
    switched off via `::-webkit-scrollbar-button` below, so what's left is only the track and the
-   thumb -- a plain bar, not a bar with two clickable glyphs bolted to its ends.
+   thumb.
 
    Resting colour is --aether-cool, the full-saturation token -- not --aether-cool-wash (this
    carried it before the previous pass, and at scrollbar size the alpha read as barely-there in
    both themes) and not --aether-cool-soft either (tried next: solid, so it cleared contrast on
-   paper, but in the light theme's cream --aether-surface it read as rough rather than clean --
+   paper, but in the light theme's cream --aether-surface it read as rough --
    soft's mid teal sits close enough to the surface's own hue that the edge between thumb and
    track loses crispness at 16px, where the same softness read fine at the old 8px). --aether-cool
    is the darker, more saturated end of the same pair and was already proven in this palette as
@@ -1189,11 +1186,11 @@
   background-color: var(--aether-scrollbar);
   border-radius: 999px;
   /* Insets the visible bar inside the 32px track instead of filling it edge to edge -- at this
-     width a flush thumb reads as a slab, not a scrollbar. The border is transparent and the fill
-     is clipped to the padding-box, so the border ring shows whatever sits behind it (the track,
-     which is itself transparent) rather than needing a background-colour token of its own.
-     Scaled up with the track (was 4px at 16px wide) so the inset stays proportional rather than
-     shrinking to a hairline relative to the new size. */
+     width a flush thumb reads as a slab. The border is transparent and the fill is clipped to
+     the padding-box, so the border ring shows whatever sits behind it (the track, which is itself
+     transparent) and needs no background-colour token of its own.
+     Scaled up with the track (was 4px at 16px wide) so the inset stays proportional to the new
+     size. */
   border: 8px solid transparent;
   background-clip: padding-box;
 }
@@ -1226,11 +1223,10 @@
    Why it exists: every interactive control the kit ships is under the 44px touch minimum,
    from 15px to about 32px. Not one passes. And every text field is under 16px, which makes
    iOS Safari zoom the whole page on focus and leave it scrolled and oversized -- so the input
-   font-size here is a layout fix, not a typography preference.
+   font-size here is a layout fix.
 
    `pointer: coarse` rather than a width breakpoint on purpose: the problem is the input
-   device, not the viewport. A touch laptop at 1400px needs these; a 380px desktop window
-   does not.
+   device. A touch laptop at 1400px needs these; a 380px desktop window does not.
 */
 @media (pointer: coarse) {
   /* Every one-line field is the full touch floor tall, from the one value they all read, and its
@@ -1259,10 +1255,10 @@
     inset-block: min(0px, calc((100% - var(--aether-touch)) / 2));
   }
 
-  /* DENSE floor, not the full one. These repeat: a segmented control is 3 buttons, a filter bar
-     is ten chips, a rail is a column of them. At 44px each, a 10-chip bar became 94px of header
-     and every surface lost about a third of its chrome budget. 32px still clears the 24px that
-     WCAG 2.2 AA actually asks for. */
+  /* The DENSE floor. These repeat: a segmented control is 3 buttons, a filter bar is ten chips, a
+     rail is a column of them. At 44px each, a 10-chip bar became 94px of header and every surface
+     lost about a third of its chrome budget. 32px still clears the 24px that WCAG 2.2 AA actually
+     asks for. */
   .aether-radiogroup--joined button,
   .aether-property-editor__buttons button {
     min-height: var(--aether-touch-dense);

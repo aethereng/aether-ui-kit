@@ -6,8 +6,8 @@
 # repository holds one. A consumer comparing files across sibling repos then sees a difference
 # that exists in neither of them.
 #
-# Same rule the sibling repos already carry, so `* text=auto eol=lf` is the convention rather than
-# a third answer. Reported by a consumer who hit exactly this on LICENSE.
+# Same rule the sibling repos already carry, so `* text=auto eol=lf` is one convention shared by
+# all of them. Reported by a consumer who hit exactly this on LICENSE.
 * text=auto eol=lf
 
 # Binary: never touch, never diff as text. Nothing binary is committed today -- this is the safety

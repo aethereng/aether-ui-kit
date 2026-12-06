@@ -14,15 +14,15 @@
  * box; one that does not is the union of what it holds, so a stretched wrapper is read by its content.
  * A table cell is always read by its content, since a cell is as tall as its row.
  *
- * WHAT IT LABELS RATHER THAN DROPS. A row set on a shared baseline (`baseline`), an item whose text
- * runs to several lines (`multi`: a tile, a label above its field), and running text with inline boxes
- * in it (`text`). They are printed with the label, for a reader to judge.
+ * WHAT IT LABELS. A row set on a shared baseline (`baseline`), an item whose text runs to several
+ * lines (`multi`: a tile, a label above its field), and running text with inline boxes in it (`text`).
+ * They are still printed, with the label, for a reader to judge.
  *
  * WHAT IT CANNOT SEE. A popover, menu or dialog that is closed when the page loads; anything inside an
  * svg; the text inside an input or a select, whose box it reads instead; a row of one item; any state
  * the page reaches only by a click. Chrome is found at CHROME, or at its usual install path.
  *
- * Exit 0 when it measured, 1 when it could not (no Chrome, no page). It is a measurement, not a gate. */
+ * Exit 0 when it measured, whatever it found; 1 when it could not (no Chrome, no page). */
 import { spawn } from 'node:child_process'
 import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'

@@ -15,7 +15,7 @@
 
 ---
 
-Built at [Aether Engineering](https://aethereng.com) for our own tools, and, `Checkbox` apart, **extracted from them** rather than designed in advance. It is open because the problems it solves are not proprietary: a Gantt that emits day indices instead of dates, a player that refuses to let two writers touch one playhead, a filter rail whose grouping is data.
+Built at [Aether Engineering](https://aethereng.com) for our own tools, and, `Checkbox` apart, **extracted from them**. It is open because the problems it solves are not proprietary: a Gantt that emits day indices instead of dates, a player that refuses to let two writers touch one playhead, a filter rail whose grouping is data.
 
 **Status: `0.x`.** The API still moves, and this has not been through an external review. Pin a tag.
 
@@ -75,8 +75,8 @@ The package ships raw `.vue` and `.ts`: your bundler compiles it, same as any so
 **A bundler is required.**
 There is deliberately no Node-importable entry point: no `main`, and every `exports` subpath
 points at `.vue`, `.ts` or `.css`, none of which Node can load. `require('@aether/ui-kit')` will not
-work and is not meant to. `scripts/check-exports.mjs` holds the decision rather than leaving it as folklore. It resolves and builds every subpath through a real Vite build against the packed
-tarball, and it *fails* on a subpath pointing at a `.js` file rather than letting it inherit the
+work and is not meant to. `scripts/check-exports.mjs` enforces the decision. It resolves and builds every subpath through a real Vite build against the packed
+tarball, and it *fails* on a subpath pointing at a `.js` file, so it cannot inherit the
 exemption from the `.vue` targets beside it. Such a target is one a consumer could reasonably
 `require()`, with nothing having ever executed this package under Node.
 
@@ -166,13 +166,13 @@ because that is the path a consumer's own test suite takes; jsdom has none of th
 New components ship their CSS in the component's own `<style scoped>`. `src/styles/ui-kit.css` is for
 the token palette and the older global-class components only.
 
-This is a size rule, not a taste one. `ui-kit.css` is imported **wholesale** by every consumer: it
+This is a size rule. `ui-kit.css` is imported **wholesale** by every consumer: it
 is one file behind a single `@aether/ui-kit/styles` entry, so it cannot be tree-shaken. A consumer
 importing one component today pays for every rule in it, including components it will never render.
 Scoped CSS travels with the component and disappears when the component is not imported.
 
 Player, Disclosure and DateField follow this. Chip, Button, SearchField, Toast, ChatPanel, the joined RadioGroup and
-PropertyEditor predate it and still live in the global sheet; they are not worth moving, but nothing new should join them.
+PropertyEditor predate it and still live in the global sheet; they are not worth moving, and nothing new should join them.
 
 The exception is genuinely shared machinery (the tokens themselves, the coarse-pointer floor, the
 focus ring, the pressed look), which every component needs and no component owns.
@@ -245,8 +245,8 @@ The label is permanent, not animated: it does not rest in the value's place and 
 `placeholder` is a real `FieldDescriptor` field, and the CSS-only floating behaviour needs
 `placeholder=" "`. That value would break any caller that sets a real one.
 
-`'inside'` changes no markup. The label is positioned, not re-parented, so overrides written against
-the field structure keep matching in both modes.
+`'inside'` changes no markup. The label is moved by CSS positioning alone, so overrides written
+against the field structure keep matching in both modes.
 
 ### A component, in full
 
@@ -277,7 +277,7 @@ function reschedule(id: string, start: number, end: number | null) {
 </template>
 ```
 
-`dragStart` fires once before the first `move`, `dragEnd` once when the gesture ends; so a host gets exactly two hooks for an undo checkpoint and a save, rather than one per pixel.
+`dragStart` fires once before the first `move`, `dragEnd` once when the gesture ends; so a host gets exactly two hooks per gesture for an undo checkpoint and a save.
 
 ---
 
@@ -493,7 +493,7 @@ The tests are in three layers that exist for different reasons:
 
 ### What earns a place here
 
-A component is extracted when it has **two real consumers**, not two that look alike. `Checkbox` is the one exception: it was designed here rather than extracted. Before extracting, we check the candidates share a render paradigm, a data shape, *and* an interaction contract. Where two consumers genuinely differ along one axis, that axis becomes a prop (`FilterRail`'s `orientation`, `Player`'s `speedMode`, `RadioGroup`'s `variant`) or a slot (`ChatPanel`'s `actions`), not a second component and not an open style hook.
+A component is extracted when it has **two real consumers**. `Checkbox` is the one exception: it was designed here. Before extracting, we check the candidates share a render paradigm, a data shape, *and* an interaction contract. Where two consumers genuinely differ along one axis, that axis becomes a prop (`FilterRail`'s `orientation`, `Player`'s `speedMode`, `RadioGroup`'s `variant`) or a slot (`ChatPanel`'s `actions`), not a second component and not an open style hook.
 
 ---
 

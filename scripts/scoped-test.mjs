@@ -665,8 +665,8 @@ function tally(states) {
   return out
 }
 
-/** Targets before the runner's `--` that are options rather than files, which only cargo takes, or
- *  that name no path on disk. A target that is not a path is refused before anything runs, because a
+/** Targets before the runner's `--` that are options, which only cargo takes, or that name no path
+ *  on disk. A target that is not a path is refused before anything runs, because a
  *  runner reads a word it cannot find as a filter and runs every file it matches: `npm test vitest
  *  <file> -t "a name"`, typed without the `--` after `npm test`, has npm take `-t` as its own option
  *  and hand the name's words on as targets, and on the desktop one such run reached 115 files and

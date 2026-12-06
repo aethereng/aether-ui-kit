@@ -38,8 +38,8 @@
  *           produces from a CLEAN CLONE are compared file-for-file. A git install clones at the
  *           ref and packs honouring `files`, so it can only ever see committed files. Any file
  *           that is untracked or ignored but matches `files` is in one tree and not the other,
- *           and the consumer gets the smaller one. Exercised rather than assumed: the two paths
- *           are not the same code and the assumption that they agree is what this checks.
+ *           and the consumer gets the smaller one. The two paths are not the same code, so this
+ *           runs both and checks that they agree.
  *   BUNDLER a real Vite build importing every exports-map subpath FROM THE EXTRACT; not from the
  *           workspace, not through a `file:` link. A workspace symlink resolves a subpath whose
  *           target never left the repo, which is the whole class.
@@ -144,7 +144,7 @@ async function main() {
       process.exit(CANNOT_RUN)
     }
 
-    // --- RUNTIME: the bundler-only decision, checked rather than assumed ---
+    // --- RUNTIME: a check on the bundler-only decision ---
     // @aether/ui-kit is BUNDLER-ONLY. Its import targets are .vue, .ts and .css sources
     // (BUNDLER_EXT below), and Node can import none of those. That is why an "import it under
     // Node" gate does not apply here, and why the dynamic half above is a Vite build.
@@ -152,7 +152,7 @@ async function main() {
     // Recorded here as well as in README.md so it cannot decay into folklore. If someone adds a
     // .js or .mjs subpath, the bundler-only premise no longer covers the package -- a consumer
     // could reasonably require() it and find nothing has ever executed it under Node -- and this
-    // stops rather than letting the new assumption inherit the old exemption silently.
+    // stops, so the new assumption cannot inherit the old exemption silently.
     const BUNDLER_EXT = ['.vue', '.ts', '.tsx', '.css']
     const nodeish = rows.filter((r) => r.condition !== 'types'
       && !BUNDLER_EXT.some((e) => r.target.endsWith(e)))
@@ -219,11 +219,6 @@ async function main() {
       console.log('  bundler: not run; a target is already missing, so a build failure would ' +
         'only restate it')
     } else {
-      // A REAL CONSUMER INSTALL, not an alias. Aliasing the package name to the extract would
-      // bypass the exports map entirely and resolve `@aether/ui-kit/controls/radio-group` as a directory
-      // path -- which is not what a consumer does, and the exports map is the thing under test.
-      // The tarball goes into node_modules where npm would put it, so Vite's resolver reads the
-      // package's own exports field.
       // A REAL CONSUMER INSTALL, not an alias. Aliasing the package name to the extract would
       // bypass the exports map and resolve the subpath as a directory path -- which is not what a
       // consumer does, and the exports map is the thing under test. The tarball goes into

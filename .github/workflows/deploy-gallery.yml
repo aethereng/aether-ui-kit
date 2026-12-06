@@ -2,8 +2,8 @@
 # Also runnable by hand: Actions tab -> "Run workflow", or `gh workflow run deploy-gallery.yml`.
 #
 # Tag-triggered rather than push-triggered: what is served should be a version a consumer can
-# actually install, not whatever landed on main ten minutes ago. Between tags the site lags main,
-# and the local gate stands in for CI meanwhile -- the same two commands this workflow runs:
+# actually install. Between tags the site lags main, and the local gate stands in for CI
+# meanwhile -- the same two commands this workflow runs:
 #
 #     npm run types:check && npm run test:full
 #
@@ -12,9 +12,9 @@
 # version, never a moved tag (see README).
 #
 # The gallery is also the kit's own proof of the token contract (see README); it's a
-# real host app, not a mock, so a broken build here means the kit itself is broken.
-# `npm run build` therefore runs the whole type-check beside the gallery's build, not a
-# gallery-only shortcut; the tests run in their own step before it.
+# real host app, so a broken build here means the kit itself is broken.
+# `npm run build` therefore runs the whole type-check beside the gallery's build; the tests
+# run in their own step before it.
 #
 # One-time setup this workflow depends on: Settings → Pages → Source = "GitHub Actions".
 # Until that's set, this runs and produces an artifact but nothing is served.
@@ -30,8 +30,7 @@ permissions:
   pages: write
   id-token: write
 
-# Only one deploy in flight; a second run started mid-deploy cancels the older one rather than
-# racing it.
+# Only one deploy in flight; a second run started mid-deploy cancels the older one.
 concurrency:
   group: pages
   cancel-in-progress: true
@@ -43,7 +42,7 @@ jobs:
       - uses: actions/checkout@v7
 
       # The first step on a tag push: a tag that names another version than package.json states is refused
-      # before anything is built. It still runs after the tag exists, so it stops the publish, not the tag;
+      # before anything is built. It still runs after the tag exists, so all it can stop is the publish;
       # `npm run tag:check -- vX.Y.Z` is the check to run before the tag is cut.
       - name: The tag names package.json's version
         if: startsWith(github.ref, 'refs/tags/')

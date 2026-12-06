@@ -96,7 +96,7 @@ describe('Disclosure: the toggle is a real button', () => {
      * claim to control the first panel. Both are mounted inside ONE app on purpose -- useId is
      * documented as unique per app, not globally, so mounting two apps and comparing would assert
      * something Vue never promised (it hands both `v-0`). A page that really does mount several
-     * apps disambiguates them with `app.config.idPrefix`; that is the host's call, not ours. */
+     * apps disambiguates them with `app.config.idPrefix`; that is the host's call. */
     const w = mount(
       {
         components: { Disclosure },
@@ -129,8 +129,8 @@ describe('Disclosure: the aside is not inside the button', () => {
   })
 
   it('keeps the aside outside the collapsible region too', () => {
-    // In the head, not the region: an aside inside the region would vanish when collapsed, which
-    // is the <details> limitation this design exists to escape.
+    // In the head: an aside inside the region would vanish when collapsed, which is the
+    // <details> limitation this design exists to escape.
     const w = mountD({ open: false }, { aside: '<a class="aside-link" href="/x">Read</a>' })
     expect(w.get('.aside-link').element.closest('.aether-disclosure__region')).toBeNull()
     w.unmount()

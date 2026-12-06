@@ -51,19 +51,19 @@ describe('Toast visibility is driven entirely by the message', () => {
 })
 
 describe('Toast fade: the `on` class must flip, or the CSS transition never runs', () => {
-  it('adds `on` after the deferred frame, not in the same tick it appears', async () => {
+  it('adds `on` one frame after the toast appears', async () => {
     const w = mountToast('')
     await w.setProps({ modelValue: 'Saved' })
     // rAF is stubbed synchronous, so by now `on` should be set
     expect(w.find('.aether-toast').classes()).toContain('on')
   })
 
-  it('re-triggers the fade for a REPLACEMENT message, not just the first', async () => {
+  it('re-triggers the fade when a REPLACEMENT message arrives', async () => {
     const w = mountToast('')
     await w.setProps({ modelValue: 'First' })
     expect(w.find('.aether-toast').classes()).toContain('on')
     // a second message while the first is still up must restart the animation, which means
-    // `on` has to go false and back to true rather than simply staying true
+    // `on` has to go false and then back to true
     await w.setProps({ modelValue: 'Second' })
     expect(w.find('.aether-toast').text()).toBe('Second')
     expect(w.find('.aether-toast').classes()).toContain('on')

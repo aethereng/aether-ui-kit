@@ -87,7 +87,7 @@ describe('Gantt pointer gestures', () => {
     pm(bar, 130)
     pm(bar, 170)
     pu(bar)
-    // one undo checkpoint per gesture is the whole contract; not one per pixel
+    // one undo checkpoint per gesture, across all its moves, is the whole contract
     expect(w.emitted('dragStart')).toHaveLength(1)
     const moves = w.emitted('move') ?? []
     expect(moves.length).toBeGreaterThan(0)

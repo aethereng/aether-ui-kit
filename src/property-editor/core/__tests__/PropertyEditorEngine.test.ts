@@ -88,7 +88,7 @@ describe('PropertyEditorEngine: static field list (editing-drawer shape)', () =>
 describe('PropertyEditorEngine: schema-derived field list (IFC entity-panel shape)', () => {
   /* The point of this second block: the SAME engine, unmodified, handles a field list built at
      runtime from a schema rather than typed out by hand -- proving the static/schema-derived axis
-     is a caller concern, not something this engine needs to know about. */
+     is a caller concern. */
   function fieldsFromIfcAttributeSchema(
     attrs: Array<{ name: string; kind: string }>,
   ): FieldDescriptor[] {
@@ -119,7 +119,7 @@ describe('coerceNumberInput', () => {
     expect(coerceNumberInput('5')).toEqual({ commit: true, value: 5 })
     expect(coerceNumberInput('-12.5')).toEqual({ commit: true, value: -12.5 })
     // "1.50" IS a complete number per the grammar (trailing zero is a real digit) -- only
-    // the FIRST keystroke that produced "1." along the way was incomplete, not this one.
+    // the EARLIER keystroke that produced "1." along the way was incomplete.
     expect(coerceNumberInput('1.50')).toEqual({ commit: true, value: 1.5 })
   })
 
@@ -128,7 +128,7 @@ describe('coerceNumberInput', () => {
     expect(coerceNumberInput('   ')).toEqual({ commit: true, value: undefined })
   })
 
-  /* The case that makes badInput necessary rather than nice-to-have. A <input type="number">
+  /* The case that makes badInput necessary. A <input type="number">
      returns '' from .value for ANY text it cannot parse, so "12." mid-decimal and a cleared field
      look identical from `raw` -- while the user still sees "12." on screen. Committing undefined
      there would blank the bound value under their cursor. */

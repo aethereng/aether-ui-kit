@@ -3,10 +3,10 @@ import { mount } from '@vue/test-utils'
 import Player from '../Player.vue'
 import { declared, stylesOf } from '../../../__tests__/sfcRules'
 
-/* Player had no wrapper tests, and `package-contract.test.ts` said so in a comment: "which is
- * most of Player's surface"; so the gap was written down rather than noticed. Its CORE is
- * tested (the scrub bargain, cycleSpeed, isAtEnd); this covers the part the core cannot see: what
- * the bar renders in each phase, and which events reach the host.
+/* Player had no wrapper tests, and `package-contract.test.ts` said so only in a comment: "which
+ * is most of Player's surface". Its CORE is tested (the scrub bargain, cycleSpeed, isAtEnd); this
+ * covers the part the core cannot see: what the bar renders in each phase, and which events reach
+ * the host.
  *
  * It floats over a live 3-D canvas in both consuming apps, so "reports rather than decides" is
  * the whole contract; it never advances its own clock. */

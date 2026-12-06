@@ -49,8 +49,8 @@ describe('Chip says which chips are on', () => {
 
 describe('Chip renders what an option carries', () => {
   /* ChipOption has seven optional fields and none of them was exercised. They are not decoration:
-   * `swatch` is what lets a set of chips replace a legend rather than sit beside one, and `muted`
-   * is what keeps an empty facet visible and still clickable. */
+   * `swatch` is what lets a set of chips replace a legend, and `muted` is what keeps an empty
+   * facet visible and still clickable. */
   it('shows a count when one is given, and nothing when not', () => {
     const w = mount(Chip, {
       props: { options: [{ value: 'a', label: 'A', count: 12 }, { value: 'b', label: 'B' }], modelValue: 'a' },
@@ -61,7 +61,7 @@ describe('Chip renders what an option carries', () => {
     w.unmount()
   })
 
-  it('count 0 still renders; an empty facet is a fact, not a missing one', () => {
+  it('count 0 still renders; an empty facet shows its 0', () => {
     /* `v-if="opt.count !== undefined"` rather than a truthiness check. A filter reading "Risk"
      * with no number beside it says something different from "Risk 0". */
     const w = mount(Chip, { props: { options: [{ value: 'a', label: 'A', count: 0 }], modelValue: 'a' } })
@@ -79,7 +79,7 @@ describe('Chip renders what an option carries', () => {
       props: { options: [{ value: 'a', label: 'A', dotColor: '#c33', swatch: 'background:#0f0' }], modelValue: '' },
     })
     expect(both.find('.sw').exists()).toBe(true)
-    expect(both.find('.dot').exists()).toBe(false) // documented precedence, not an accident
+    expect(both.find('.dot').exists()).toBe(false) // documented precedence
     both.unmount()
   })
 

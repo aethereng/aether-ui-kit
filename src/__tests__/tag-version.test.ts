@@ -28,7 +28,7 @@ describe('the tag step names a tag only as the package version', () => {
     expect(r.status).toBe(1)
   })
 
-  it('negative arm: no tag given does not run, and exits 3 rather than passing', () => {
+  it('negative arm: no tag given does not run, and fails with exit 3', () => {
     expect(run().status).toBe(3)
   })
 })

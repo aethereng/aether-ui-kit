@@ -17,7 +17,7 @@ import type { FieldDescriptor, FieldValues } from '../../../property-editor/core
  * They target the standalone control now. They were written against PropertyEditor because that
  * was the only way to reach the group at all, and kept pointing there after RadioGroup was
  * extracted; so the suite was exercising the composition and calling it a test of the control.
- * The composition still gets a check at the bottom; it is one case, not the subject. */
+ * The composition still gets one check, at the bottom. */
 
 const options: RadioOption[] = [
   { value: 'fact', label: 'Fact' },
@@ -209,7 +209,7 @@ describe('RadioGroup and disabled options', () => {
     { value: 'risk', label: 'Risk' },
   ]
 
-  it('arrows SKIP a disabled option rather than landing on it', async () => {
+  it('arrows SKIP a disabled option', async () => {
     /* Focus must never park on something that refuses to be chosen: the user would arrow onto it
      * and nothing would happen. */
     const w = mountGroup('fact', withDisabled)
@@ -444,8 +444,8 @@ describe('RadioGroup wrap', () => {
 })
 
 describe('PropertyEditor composes it', () => {
-  /* One case, not the subject: the form dispatches an enum/buttons field to this control and wires
-   * the value back through the engine. Everything about how the group behaves is above. */
+  /* One case: the form dispatches an enum/buttons field to this control and wires the value back
+   * through the engine. Everything about how the group behaves is above. */
   const fields: FieldDescriptor[] = [
     { key: 'kind', type: 'enum', label: 'Kind', variant: 'buttons', options },
   ]

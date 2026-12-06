@@ -44,10 +44,10 @@ describe('exports map', () => {
    * about whether a consumer receives the file. Named accordingly.
    *
    * The assertion that sat below it, "ships every exported file inside the published files
-   * globs", is GONE rather than fixed, and it is worth saying why. Its predicate filtered out
-   * the negation patterns -- the only globs in `files` that can exclude anything -- and then
-   * reduced each survivor to its first path segment, leaving `rel.startsWith('src')`. It
-   * returned true for a __tests__ file, for a *.test.ts, and for a path not under src at all.
+   * globs", is GONE, and it is worth saying why. Its predicate filtered out the negation
+   * patterns -- the only globs in `files` that can exclude anything -- and then reduced each
+   * survivor to its first path segment, leaving `rel.startsWith('src')`. It returned true for a
+   * __tests__ file, for a *.test.ts, and for a path not under src at all.
    * Measured 2026-08-25: with a subpath added pointing at a file the tarball does not contain,
    * all 91 tests in this file passed.
    *
@@ -72,7 +72,7 @@ describe('exports map', () => {
     expect(pkg.dependencies ?? {}).toEqual({})
   })
 
-  it('keeps vue a peer dependency rather than a hard one', () => {
+  it('keeps vue a peer dependency', () => {
     expect(pkg.peerDependencies?.vue).toBeTruthy()
   })
 })
@@ -106,9 +106,9 @@ describe('token contract', () => {
      with. Nothing caught it: both blocks were valid CSS, both were right there in the file, and
      every test passed.
 
-     The check is for the same PROPERTY declared twice for the same selector, not merely a repeated
-     selector. Splitting a selector across two blocks is fine and the file does it deliberately
-     (`__field label` sets typography in one place and flex layout in another); what is never fine
+     The check is for the same PROPERTY declared twice for the same selector. Splitting a selector
+     across two blocks is fine and the file does it deliberately (`__field label` sets typography
+     in one place and flex layout in another); what is never fine
      is two values for one property, because one of them is a lie.
 
      Top-level rules only. Inside @media or @supports a second value IS the point. */
@@ -167,8 +167,9 @@ describe('token contract', () => {
     expect(hexes, `hardcoded colours outside :root: ${hexes.join(', ')}`).toEqual([])
   })
 
-  /* Every component's own <style> block, not only ui-kit.css. Scoped to the component directories:
-   * src/gallery is a host app that defines the tokens itself, so the colours in it are the host's.
+  /* Every component's own <style> block, alongside the ui-kit.css check above. Scoped to the
+   * component directories: src/gallery is a host app that defines the tokens itself, so the
+   * colours in it are the host's.
    * The seed proves the scanner sees a hex before an empty result is read as a pass, and the length
    * check stops a glob that matches nothing from passing. */
   it('has no hex colours in any component <style> block', () => {
@@ -377,9 +378,8 @@ describe('every symbol a core module exports is reachable through the exports ma
      invisible to vue-tsc, eslint and every component test, because inside the package the symbol
      resolves fine by relative path.
 
-     Stated as a rule rather than a list of expected names, so it also covers the next symbol
-     someone adds: a symbol is reachable if its OWN module has an exports-map subpath, or if the
-     barrel for its directory re-exports it. */
+     Stated as a rule, so it also covers the next symbol someone adds: a symbol is reachable if
+     its OWN module has an exports-map subpath, or if the barrel for its directory re-exports it. */
   const subpathTargets = new Set(
     Object.values(pkg.exports as Record<string, Record<string, string>>).flatMap((c) =>
       Object.values(c).map((t) => t.replace(/^\.\//, '')),

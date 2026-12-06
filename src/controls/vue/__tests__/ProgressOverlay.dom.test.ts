@@ -174,7 +174,7 @@ describe('ProgressOverlay: the rules jsdom does not apply', () => {
   })
 })
 
-describe('ProgressOverlay: not a modal', () => {
+describe('ProgressOverlay is not a modal', () => {
   it('claims no dialog, moves no focus, locks no scroll and takes no Escape', async () => {
     const w = mount(ProgressOverlay, { props: { ...base, open: true, stoppable: true }, attachTo: document.body })
     vi.advanceTimersByTime(SHOW_DELAY)

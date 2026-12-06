@@ -28,7 +28,7 @@ describe('focusable items', () => {
 })
 
 describe('menuKey: movement', () => {
-  it('skips a disabled item rather than landing on it', () => {
+  it('skips a disabled item', () => {
     /* THE case. A cursor that lands on a disabled row and does nothing reads as a broken menu:
      * the user presses Down, something appears to happen, and Enter is ignored. */
     expect(menuKey(items, 'ArrowDown', 'save')).toEqual({ kind: 'move', id: 'export' })
@@ -129,7 +129,7 @@ describe('typeahead over plain rows', () => {
     expect(typeahead(rows, 's', 'readme')).toBe('shared')
   })
 
-  it('cycles rather than sticking when the same letter repeats', () => {
+  it('cycles through the matches when the same letter repeats', () => {
     // Searching from the row AFTER the cursor is what makes this work; searching from the cursor
     // itself returns the cursor forever.
     const two = [

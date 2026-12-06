@@ -4,17 +4,17 @@ import { resolve } from 'node:path'
 import { declared, stylesOf } from './sfcRules'
 import { SERIES_COLORS } from '../viz/core/plot'
 
-/* The palette clears WCAG AA by a hair, not by a mile, and that is a design decision rather than an
- * accident: `--aether-faint` was tuned to land just over the 4.5 floor on `--aether-panel`, which is
- * the tightest pairing the kit paints. Measured at the time: 4.61 here, 4.61 and 4.94 in the two
- * host palettes, 4.59 in a third. Nobody has headroom.
+/* The palette clears WCAG AA by a hair, and that is a design decision: `--aether-faint` was tuned
+ * to land just over the 4.5 floor on `--aether-panel`, which is the tightest pairing the kit paints.
+ * Measured at the time: 4.61 here, 4.61 and 4.94 in the two host palettes, 4.59 in a third. Nobody
+ * has headroom.
  *
  * That is fine while nobody touches the greys. It stops being fine the moment someone nudges one for
  * aesthetic reasons, because the failure is invisible: the page still renders, nothing errors, and
  * only a contrast checker or a person who cannot read it finds out. This test is the tripwire.
  *
- * It reads the SHIPPED stylesheet rather than a copy of the values, so editing ui-kit.css is what
- * runs it. A duplicated palette here would drift and then guard nothing.
+ * It reads the SHIPPED stylesheet, so editing ui-kit.css is what runs it. A copy of the values
+ * kept here would drift and then guard nothing.
  */
 
 const css = readFileSync(resolve(__dirname, '../styles/ui-kit.css'), 'utf8')
@@ -71,7 +71,7 @@ describe('the kit palette clears WCAG AA', () => {
   it('keeps the ladder monotonic, so a fix to one rung cannot invert another', () => {
     /* This is not theory. Raising `faint` alone to clear AA once made it HIGHER contrast than
      * `muted` in a host palette: the type hierarchy inverted, and the quietest text became the
-     * loudest. Both tokens had to move together. Ordering is part of the contract, not a nicety. */
+     * loudest. Both tokens had to move together. Ordering is part of the contract. */
     const ground = t('--aether-panel')
     const ink = ratio(t('--aether-ink'), ground)
     const soft = ratio(t('--aether-ink-soft'), ground)
@@ -116,7 +116,7 @@ describe('Badge tones clear WCAG AA', () => {
     })
 
   it('neutral stays readable without being filled', () => {
-    // The quiet tone is the one that appears six-in-a-row, so it paints panel rather than a colour.
+    // The quiet tone is the one that appears six-in-a-row, so it sits on panel with no fill of its own.
     expect(ratio(t('--aether-ink-soft'), t('--aether-panel'))).toBeGreaterThanOrEqual(4.5)
   })
 
@@ -231,7 +231,7 @@ describe('the checks above have teeth', () => {
     const timber = { ...THEMES['gallery dark (timber)'] }
     delete timber['--aether-warm-ink']
     const bad = toneFailures(resolveTheme(timber))
-    expect(bad).toEqual([...FILLED_TONES]) // all three, not just one
+    expect(bad).toEqual([...FILLED_TONES]) // all three tones
   })
 
   it('fires when a dark theme forgets to invert --aether-ok, and names only that tone', () => {
@@ -249,7 +249,7 @@ describe('the checks above have teeth', () => {
     expect(textFailures({ ...tokens, '--aether-faint': '#8A857A' })).toEqual(['--aether-faint'])
   })
 
-  it('does NOT fire on the real palette; the fixtures are detecting the break, not everything', () => {
+  it('does NOT fire on the real palette, so the fixtures fire only on the break', () => {
     // Without this, all four above would pass even if the checks returned "broken" unconditionally.
     expect(toneFailures(resolveTheme(THEMES['gallery dark (timber)']))).toEqual([])
     expect(textFailures(tokens)).toEqual([])
@@ -272,7 +272,7 @@ describe('the tokens a host is expected to remap', () => {
 
 /* Checkbox lights in the two mark colours, so what it draws is read against the grounds it sits on. A
  * key at 16px is a graphic, whose floor is 3:1 (WCAG 1.4.11). The percentages are read out of the
- * component rather than copied here, so a retuned ring or dim is what these measure. */
+ * component, so a retuned ring or dim is what these measure. */
 const checkboxSheet = stylesOf('controls/vue/Checkbox.vue')
 const offRule = declared(checkboxSheet, '.aether-checkbox__key')
 const mixedRule = declared(checkboxSheet, '.aether-checkbox--mixed .aether-checkbox__key')

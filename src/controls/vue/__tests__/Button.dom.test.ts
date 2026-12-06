@@ -26,7 +26,7 @@ describe('Button: without an icon, nothing changes', () => {
     expect(w.classes()).not.toContain('aether-button--icon')
   })
 
-  it('ignores labelHidden when there is no icon, rather than rendering an empty button', () => {
+  it('ignores labelHidden when there is no icon, so the label stays visible', () => {
     const w = mountButton({ labelHidden: true })
     expect(w.text()).toBe('Fit view')
     expect(w.classes()).not.toContain('aether-button--icon-only')
@@ -48,7 +48,7 @@ describe('Button: with an #icon slot', () => {
     expect(w.find('.aether-button__icon').attributes('aria-hidden')).toBe('true')
   })
 
-  it('icon-only keeps the label as the ACCESSIBLE NAME rather than dropping it', () => {
+  it('icon-only keeps the label as the ACCESSIBLE NAME', () => {
     const w = mountButton({ labelHidden: true }, icon)
     expect(w.text()).toBe('') // no visible label
     expect(w.attributes('aria-label')).toBe('Fit view') // still named
@@ -90,7 +90,7 @@ describe('Button: the tone set is closed', () => {
  * consumer (the gallery example, passing a bare inline <svg>) and both real apps used text-only
  * Buttons. So the two things a host actually needs from an icon button, an icon COMPONENT and a
  * layout hook, had never once been tried. */
-describe('Button: an icon component, not just a bare <svg>', () => {
+describe('Button: an icon component that wraps its <svg>', () => {
   /* Stands in for any icon library's component (Vuetify's <v-icon>, an inline-SVG set, a font
    * glyph): the point is that it renders a WRAPPER around whatever it draws, which is what the
    * kit's old `> svg` rule failed to see. */

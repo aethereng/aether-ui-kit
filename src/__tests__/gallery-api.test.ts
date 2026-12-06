@@ -14,8 +14,8 @@ import { COMPONENTS, type CompMeta } from '../gallery/meta'
  * compares it with the rows, both ways: a row for something the part does not have, and something
  * the part has with no row. It also asks every part the package exports for a page and an example.
  *
- * The population is the exports map, not a list kept here: a part added to the package is checked
- * the day it is exported. */
+ * The population is read from the exports map: a part added to the package is checked the day it
+ * is exported. */
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(HERE, '../..')
@@ -70,8 +70,8 @@ function apiOf(C: Component, sfc: string): Api {
   else for (const [k, d] of Object.entries(c.props ?? {})) props.set(k, !!(d && typeof d === 'object' && (d as { required?: boolean }).required))
   const emits = new Set(Array.isArray(c.emits) ? c.emits : Object.keys(c.emits ?? {}))
   /* defineModel('x') compiles to a prop `x`, an emit `update:x` and a prop `xModifiers` that carries
-     v-model's modifiers. The last is the compiler's, never the author's, so it is read off the
-     binding rather than documented: dropped only where its model's prop and emit are both there. */
+     v-model's modifiers. The last is the compiler's, never the author's, so it needs no row of its
+     own: it is dropped only where its model's prop and emit are both there. */
   for (const k of [...props.keys()]) {
     const m = /^(.*)Modifiers$/.exec(k)
     if (!m) continue
@@ -152,7 +152,7 @@ describe("meta.ts's rows are the parts' props, emits and slots, both ways", () =
     const C = (await import(/* @vite-ignore */ file)).default as Component
     const real = apiOf(C, readFileSync(file, 'utf8'))
     /* Precondition: the part was read. A part with neither props nor emits nor slots would compare
-       clean against empty rows, so say so if one ever turns up rather than pass it. */
+       clean against empty rows, so one that ever turns up fails here by name. */
     expect(real.props.size + real.emits.size + real.slots.size, `${meta.name}: nothing was read`).toBeGreaterThan(0)
     expect(apiDiff(meta.name, real, meta)).toEqual([])
   })

@@ -131,8 +131,8 @@ describe('ChatPanel is controlled: compose text is a prop, not internal state', 
     await ta.setValue('ab')
     expect(w.emitted('update:modelValue')![0]).toEqual(['ab'])
     // an uncontrolled / v-model-sugar implementation would keep showing 'ab' forever, since
-    // it would be reading its own local state rather than the prop. Setting a DIFFERENT prop
-    // value (as the host does when it rejects an edit, e.g. failed validation) must win.
+    // it would be reading its own local state. Setting a DIFFERENT prop value (as the host does
+    // when it rejects an edit, e.g. failed validation) must win.
     await w.setProps({ modelValue: 'REJECTED' })
     expect((ta.element as HTMLTextAreaElement).value).toBe('REJECTED')
   })

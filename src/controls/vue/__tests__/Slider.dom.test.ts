@@ -16,7 +16,7 @@ const readoutOf = (w: ReturnType<typeof mount>) => w.get('.aether-slider__readou
 describe('Slider read-out', () => {
   it('prints the FORMATTED value, not the stored one', () => {
     /* The whole reason `format` exists: the stored number is a 0-100 position and the read-out is a
-       mapped factor. Printing the position would be the wrong quantity, not merely ugly. */
+       mapped factor. Printing the position would show the wrong quantity. */
     const w = mount(Slider, {
       props: { modelValue: 25, format: (p: number) => `×${(p / 25).toFixed(1)}` },
     })
@@ -61,8 +61,7 @@ describe('Slider announces what it shows', () => {
   })
 
   it('leaves aria-valuetext OFF when there is nothing to correct', () => {
-    /* An ordinary slider should keep the platform's own announcement rather than a stringified copy
-       of the number the platform already reads. */
+    /* An ordinary slider should keep the platform's own announcement, which already reads the number. */
     const w = mount(Slider, { props: { modelValue: 40 } })
     expect(w.get('input').attributes('aria-valuetext')).toBeUndefined()
     w.unmount()
@@ -180,7 +179,7 @@ describe('Slider ticks', () => {
   })
 
   it('clamps a tick outside the range onto the end it overshot', () => {
-    /* A caller's mistake should pin to the track rather than fly off into the layout. */
+    /* A caller's mistake should pin to the track. */
     const w = mount(Slider, {
       props: { modelValue: 50, min: 0, max: 100, ticks: [{ value: -40 }, { value: 300 }] },
     })
@@ -224,7 +223,7 @@ describe('Slider is controlled', () => {
     w.unmount()
   })
 
-  it('follows the prop rather than moving on its own', async () => {
+  it('follows the prop, as a controlled input', async () => {
     const w = mount(Slider, { props: { modelValue: 10 } })
     await w.setProps({ modelValue: 80 })
     expect((w.get('input').element as HTMLInputElement).value).toBe('80')

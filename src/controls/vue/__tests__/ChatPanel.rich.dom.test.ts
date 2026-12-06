@@ -414,7 +414,7 @@ describe('the scroll rule', () => {
     const w = mountPanel([reply('Streaming', { streaming: true })])
     const el = layout(w)
     el.scrollTop = 37
-    expect(distance(el)).toBeGreaterThan(STREAM_FOLLOW_THRESHOLD) // the precondition: not near the bottom
+    expect(distance(el)).toBeGreaterThan(STREAM_FOLLOW_THRESHOLD) // the precondition: outside the follow range
     await w.setProps({ messages: [reply('Streaming' + GROWN, { streaming: true })] })
     await settle()
     expect(el.scrollTop).toBe(37)

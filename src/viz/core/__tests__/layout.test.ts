@@ -183,7 +183,7 @@ describe('ForceLayout', () => {
       expect(Math.abs(near[1]!.pos[0]! - near[0]!.pos[0]!)).toBeGreaterThan(gap0)
     })
 
-    it('pulls a lone node toward the origin rather than letting it sit adrift', () => {
+    it('pulls a lone node, with no other force on it, toward the origin', () => {
       const lone: GNode[] = [{ id: 'x', pos: [700, 500, 0] }]
       const l = new ForceLayout(lone, [], { dims: 3 })
       const d0 = Math.hypot(lone[0]!.pos[0]!, lone[0]!.pos[1]!)

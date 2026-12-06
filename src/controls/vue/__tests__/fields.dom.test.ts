@@ -21,7 +21,7 @@ describe('TextField', () => {
     w.unmount()
   })
 
-  it('is a textarea when multiline, and an input otherwise: a prop, not a component', () => {
+  it('is a textarea when multiline, and an input otherwise: one component, switched by a prop', () => {
     const single = mount(TextField, { props: { modelValue: 'x' } })
     expect(single.element.tagName).toBe('INPUT')
     single.unmount()
@@ -64,9 +64,9 @@ describe('TextField', () => {
       // (el.style.height = 'NaNpx' is an invalid CSS value, so the assignment is just dropped,
       // leaving the 'auto' from grow()'s own reset step sitting there looking like nothing ran).
       // A CSSStyleDeclaration.prototype getter does not reach this: jsdom's getComputedStyle
-      // returns an object with its OWN lineHeight property, which shadows the prototype rather
-      // than inheriting from it. Wrapping the function itself is what actually reaches every
-      // caller, including grow()'s own internal one, not just this file's later assertions.
+      // returns an object with its OWN lineHeight property, which shadows the prototype's.
+      // Wrapping the function itself is what actually reaches every caller: this file's later
+      // assertions and grow()'s own internal one.
       const realGCS = window.getComputedStyle.bind(window)
       vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
         const real = realGCS(el, pseudo)
@@ -94,7 +94,7 @@ describe('TextField', () => {
 
     // jsdom applies none of a Vue SFC's <style> block, scoped or not -- getComputedStyle on any
     // element here reports jsdom's OWN internal defaults, never this component's actual 1px
-    // border. That default is real (not NaN, not ''), just not this file's to hardcode: doing
+    // border. That default is a number parseFloat can read, just not this file's to hardcode: doing
     // so would silently start asserting a jsdom implementation detail instead of the formula
     // grow() actually runs. Read it back and use it, so the expectation is `scrollHeight +
     // whatever this environment's border resolves to`, exactly what the component computes.
@@ -120,7 +120,7 @@ describe('TextField', () => {
       w.unmount()
     })
 
-    it('re-measures when a caller reassigns modelValue directly: the case this exists for, not just typing', async () => {
+    it('re-measures when a caller reassigns modelValue directly: the case this exists for', async () => {
       // A caller loading a different record into the same field never fires a DOM 'input'
       // event; a listener on 'input' alone (the obvious first implementation) would miss it.
       const w = mount(TextField, { props: { modelValue: 'short', multiline: true, autogrow: true } })
@@ -149,10 +149,10 @@ describe('TextField', () => {
     })
 
     it('caps growth at 8 rows from the first measure, before anything is typed', async () => {
-      // Same ceiling formula as above, measured at mount rather than on input.
+      // Same ceiling formula as above, this time measured at mount.
       // Async, unlike a first draft of this test: mount-time grow() runs via the modelValue
       // watcher's OWN nextTick(), so a synchronous assertion right after mount reads
-      // el.style.height before that has resolved -- still '', not yet wrong OR right.
+      // el.style.height before that has resolved -- still '', as it was before grow() ran.
       const w = mount(TextField, { props: { modelValue: 'x', multiline: true, autogrow: true } })
       await nextTick()
       const el = w.element as HTMLTextAreaElement
@@ -235,7 +235,7 @@ describe('Select', () => {
 
   it('renders groups as real optgroups, not rows that look like headings', () => {
     /* Grouping is structure: flattened, a load case and a combination become indistinguishable,
-     * which in a structural model is a correctness problem rather than a cosmetic one. */
+     * which in a structural model is a correctness problem. */
     const w = mount(Select, { props: { modelValue: 'none', options, groups } })
     const gs = w.findAll('optgroup')
     expect(gs.map((g) => g.attributes('label'))).toEqual(['Shell resultants', 'ULS combinations'])
@@ -244,7 +244,7 @@ describe('Select', () => {
     w.unmount()
   })
 
-  it('carries a subtitle into the row rather than dropping it', () => {
+  it('carries a subtitle into the row', () => {
     const w = mount(Select, { props: { modelValue: 'none', groups } })
     expect(w.findAll('optgroup')[1]!.find('option').text()).toBe('ULS-1: 1.35·G + 1.5·Q')
     w.unmount()
@@ -358,7 +358,7 @@ describe('SearchField', () => {
 
   it('clears the value, then hands focus back', async () => {
     /* Clearing is almost always followed by retyping, so focus returning to the field is part of
-     * the contract rather than a nicety. */
+     * the contract. */
     const w = mount(SearchField, { props: { modelValue: 'beam' }, attachTo: document.body })
     await w.get('.aether-search__clear').trigger('click')
     expect(w.emitted('update:modelValue')![0]).toEqual([''])

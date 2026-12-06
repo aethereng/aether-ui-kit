@@ -32,6 +32,11 @@ them.
 - RadioGroup's joined strip finds its last segment whether or not a hint's Tooltip holds it, so a hinted last segment draws no
   separator after it.
 
+### Fixed
+
+- NumberField puts `inputmode`, `enterkeyhint`, `name` and `autocomplete` on its input. `inputmode` fell on the wrapper,
+  where a phone does not read it, so `inputmode="decimal"` showed the full keyboard.
+
 ## 0.31.0 (2026-12-06)
 
 Four parts take plainer names, and Seg is merged into RadioGroup. Every import of the renamed parts and of Seg changes; no old

@@ -172,6 +172,20 @@ describe('NumberField names its input', () => {
     w.unmount()
   })
 
+  it('puts inputmode and the other attributes a form control reads on the input, where a phone reads them', () => {
+    const w = mount(NumberField, {
+      props: { modelValue: 1 },
+      attrs: { inputmode: 'decimal', enterkeyhint: 'done', name: 'tol', autocomplete: 'off' },
+    })
+    const input = w.get('input')
+    expect(input.attributes('inputmode')).toBe('decimal')
+    expect(input.attributes('enterkeyhint')).toBe('done')
+    expect(input.attributes('name')).toBe('tol')
+    expect(input.attributes('autocomplete')).toBe('off')
+    for (const a of ['inputmode', 'enterkeyhint', 'name', 'autocomplete']) expect(w.element.getAttribute(a)).toBeNull()
+    w.unmount()
+  })
+
   it('lets a <label for> name the input', () => {
     const host = document.createElement('div')
     document.body.appendChild(host)

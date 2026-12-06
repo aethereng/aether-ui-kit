@@ -23,13 +23,16 @@ import { coerceNumberInput, numberStep } from '../../property-editor/core/Proper
 import { holdsTyped, numberCommit } from '../core/numberCommit'
 import { nearestIndex, neighbour, valueSet } from '../core/valueSet'
 
-/* The input is the control, so the attributes that name and describe a control reach it: `id` (a
-   <label for> points at it) and every `aria-*`. The rest (a class, a style, data-* and listeners) stay
-   on the wrapper, which is the box a caller lays out. Both fell on the wrapper before, which left the
-   input unnamed. */
+/* The input is the control, so the attributes that name, describe and set up a control reach it:
+   `id` (a <label for> points at it), every `aria-*`, and the attributes only a form control reads:
+   `inputmode` and `enterkeyhint`, which choose the keyboard a phone shows, and `name` and
+   `autocomplete`. The rest (a class, a style, data-* and listeners) stay on the wrapper, which is the
+   box a caller lays out. They all fell on the wrapper once, which left the input unnamed; `inputmode`
+   fell there after that, where a phone does not read it, so it showed its full keyboard. */
 defineOptions({ inheritAttrs: false })
 const attrs = useAttrs()
-const named = (key: string): boolean => key === 'id' || key.startsWith('aria-')
+const FOR_INPUT = new Set(['id', 'inputmode', 'enterkeyhint', 'name', 'autocomplete'])
+const named = (key: string): boolean => FOR_INPUT.has(key.toLowerCase()) || key.startsWith('aria-')
 const inputAttrs = computed(() => Object.fromEntries(Object.entries(attrs).filter(([k]) => named(k))))
 const rootAttrs = computed(() => Object.fromEntries(Object.entries(attrs).filter(([k]) => !named(k))))
 

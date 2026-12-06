@@ -80,8 +80,9 @@ function onInput(e: Event) {
   emit('update:modelValue', (e.target as HTMLInputElement | HTMLTextAreaElement).value)
 }
 
-/* ON COMMIT: ENTER, OR LEAVING THE FIELD. While the user types nothing moves under the caret, whatever the
- * parent does with each keystroke. When the user commits, the box is set back to `modelValue` once the
+/* ON COMMIT: ENTER, OR LEAVING THE FIELD. While the user types, a keystroke the parent accepts or refuses
+ * moves nothing under the caret; a parent that answers with another value (upper-cased, say) has it drawn
+ * at once, and the browser puts the caret at the end. When the user commits, the box is set back to `modelValue` once the
  * parent has had its turn: a parent that accepted has already moved it there, and one that refused, or
  * answered with a value it already held, leaves the box on text the model does not hold. A textarea takes
  * Enter as a new line, so it commits on leaving only. Enter that confirms an IME candidate is not a commit. */

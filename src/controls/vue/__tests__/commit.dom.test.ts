@@ -4,8 +4,8 @@ import { nextTick } from 'vue'
 import TextField from '../TextField.vue'
 import NumberField from '../NumberField.vue'
 
-/* A text or number field commits on Enter or on leaving the box. While the user types nothing moves under
- * the caret, whatever the parent does with each keystroke; at the commit a value the parent refused snaps
+/* A text or number field commits on Enter or on leaving the box. While the user types, a keystroke the
+ * parent accepts or refuses moves nothing under the caret; at the commit a value the parent refused snaps
  * back to the one it holds. These tests give the field a parent that refuses, and one that accepts, and
  * read the box the user sees (the input's own value, not a prop). */
 
@@ -43,6 +43,18 @@ describe('TextField commits on Enter or on leaving the box', () => {
     expect(el.value).toBe('abc')
     await type(el, 'abcd')
     expect(el.value).toBe('abcd')
+    w.unmount()
+  })
+
+  it('draws at once a value the parent answers a keystroke with', async () => {
+    const w = mount(TextField, {
+      props: { modelValue: 'ab', 'onUpdate:modelValue': (v: string) => void w.setProps({ modelValue: v.toUpperCase() }) },
+      attachTo: document.body,
+    })
+    const el = w.element as HTMLInputElement
+    el.focus()
+    await type(el, 'abc')
+    expect(el.value).toBe('ABC')
     w.unmount()
   })
 

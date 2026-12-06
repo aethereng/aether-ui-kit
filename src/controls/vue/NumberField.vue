@@ -136,7 +136,9 @@ function onInput(e: Event) {
 
 /* ON COMMIT: ENTER, OR LEAVING THE FIELD. With `commit="leave"` the number typed is given here, by the
  * rule in controls/core/numberCommit: once, and only where it differs from the number held. While the
- * user types nothing moves under the caret, and an unfinished "1." stays as typed. At the commit the box
+ * user types, a number the parent accepts or refuses moves nothing under the caret, and an unfinished "1."
+ * stays as typed; with `commit="typing"`, a parent that answers with another number (a clamped one, say)
+ * has it drawn at once. At the commit the box
  * is set to what `shown` gives once the parent has had its turn: a parent that accepted holds the number
  * typed, so the text stays as typed; one that refused, or answered with another value, leaves the box on
  * a number the model does not hold, and the box then draws the model's. A number left unfinished ("1.",

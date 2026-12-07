@@ -248,7 +248,8 @@ describe('Select', () => {
     const w = mount(Select, { props: { modelValue: 'none', groups } })
     expect(w.findAll('optgroup')[1]!.find('option').text()).toBe('ULS-1: 1.35·G + 1.5·Q')
     w.unmount()
-    // a flat row carries it as the option's label attribute, and a row without one keeps its own
+    // a flat row carries it in its text too, where the closed field's <selectedcontent> clones it from, and has no label
+    // attribute: the list and the native control draw a label attribute in place of the text, so the two would part
     const flat = mount(Select, {
       props: {
         modelValue: 'a',
@@ -259,8 +260,10 @@ describe('Select', () => {
       },
     })
     const rows = flat.findAll('option')
-    expect(rows[0]!.attributes('label')).toBe('A: first')
-    expect(rows[1]!.attributes('label')).toBeUndefined()
+    expect(rows.map((r) => [r.text(), r.attributes('label')])).toEqual([
+      ['A: first', undefined],
+      ['B', undefined],
+    ])
     flat.unmount()
   })
 

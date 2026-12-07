@@ -50,14 +50,19 @@ function onChange(e: Event) {
     :disabled="disabled"
     @change="onChange"
   >
+    <!-- The closed field's content: the browser clones the chosen option's text into <selectedcontent>,
+         which Vue does not know as an element, hence <component is>. Only a browser that draws the
+         field with appearance: base-select draws this button; the select keeps the focus, the keys
+         and the role, and the button is disabled with it. A row's subtitle is in its text, flat or
+         grouped, so the clone carries it. -->
+    <button type="button" class="aether-select__button" :disabled="disabled"><component is="selectedcontent" /></button>
     <option
       v-for="opt in options"
       :key="opt.value"
       :value="opt.value"
       :disabled="opt.disabled"
-      :label="opt.subtitle ? `${opt.label}: ${opt.subtitle}` : undefined"
     >
-      {{ opt.label }}
+      {{ opt.subtitle ? `${opt.label}: ${opt.subtitle}` : opt.label }}
     </option>
     <optgroup v-for="g in groups" :key="g.label" :label="g.label">
       <option
@@ -140,6 +145,24 @@ function onChange(e: Event) {
     /* The base appearance lays the box out as a flex row that stretches its content, which put the
        chosen option's words at the top of a field taller than they are. */
     align-items: center;
+  }
+  /* The closed field's text on one line, ending in an ellipsis where the field stops short of it,
+     where a long chosen option wrapped and made the field taller. The button only holds the text:
+     what the base appearance gives a button is taken off, so the field draws as before. */
+  .aether-select__button {
+    display: block;
+    flex: 1;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: inherit;
   }
   /* The disclosure arrow the base appearance draws for us. */
   .aether-select::picker-icon {

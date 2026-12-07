@@ -18,6 +18,13 @@ described by their tag messages (`git tag -n`).
 - Select's open list keeps its 16 px gutter on a page with a vertical scrollbar, where its `calc(100vw - 32px)` limit
   counted the scrollbar and let the list end 2 px from it. A list that fits beside its field but would end inside the
   gutter grows leftward from the field instead.
+- Select's closed field draws a chosen option longer than the field on one line ending in an ellipsis, where it wrapped
+  and the field grew taller than the fields beside it. In a browser that draws the field with `appearance: base-select`,
+  through a `<button class="aether-select__button">` holding `<selectedcontent>`. The select keeps the focus, the keys
+  and the role; the button is out of the accessibility tree and is disabled with the select. A test that collects a
+  page's buttons now finds one in each Select.
+- A flat Select option's subtitle is in the option's text, as a grouped option's is, where it was the option's `label`
+  attribute. What the list and the closed field draw is unchanged; the option's `text` now reads `label: subtitle`.
 
 ## 0.33.0 (2026-12-07)
 

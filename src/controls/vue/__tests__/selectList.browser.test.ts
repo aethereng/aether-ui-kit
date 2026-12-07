@@ -62,7 +62,29 @@ async function page(scrollbar = false): Promise<string> {
     top += 120
   }
   const tall = scrollbar ? '<div style="height: 3000px"></div>' : ''
-  return `<!doctype html><html><head><style>${CSS}</style><style>${style}</style></head><body style="margin: 0">${rows.join('')}${tall}</body></html>`
+  // On the page with no scrollbar, a closed field whose chosen option is longer than it, between two buttons for Tab
+  const closed = scrollbar
+    ? ''
+    : `<div data-closed style="position: absolute; top: 320px; left: 250px; display: flex; gap: 8px; align-items: center">
+        <button id="before">Before</button>
+        <div style="width: 220px">${await renderToString(createSSRApp({ render: () => h(Select, { id: 'closed', modelValue: '2', options: CLOSED }) }))}</div>
+        <button id="after">After</button></div>`
+  return `<!doctype html><html><head><style>${CSS}</style><style>${style}</style></head><body style="margin: 0">${rows.join('')}${closed}${tall}</body></html>`
+}
+
+/** The closed field's options: the chosen one, the third, is longer than its 220 px field with its subtitle. */
+const CLOSED = [
+  { value: '0', label: 'Self weight' },
+  { value: '1', label: 'Imposed load, office' },
+  { value: '2', label: 'HEB 300 column C-14', subtitle: 'gridline 7, level 3, transfer storey' },
+]
+
+/** What the closed field draws, where Tab takes the focus from the button before it, what its keys do, and its role. */
+type Closed = {
+  field: { height: number; text: string | null; whole: number; drawn: number; overflow: string }
+  tabs: string[]
+  keys: Record<string, unknown>
+  ax: Record<'select' | 'button', { ignored: boolean; role?: { value: string }; name?: { value: string }; value?: { value: string } } | undefined>
 }
 
 type Box = { left: number; right: number; top: number; bottom: number; width: number }
@@ -70,7 +92,7 @@ type Box = { left: number; right: number; top: number; bottom: number; width: nu
 type Read = { field: Box; panel: Box; viewport: number; visible: number; rows: { whole: number; drawn: number; overflow: string }[] }
 
 /** Opens each case's list in a headless Chrome, one at a time, and returns its field, its panel and its rows. */
-async function widths(html: string): Promise<{ supported: boolean; read: Record<string, Read> }> {
+async function widths(html: string): Promise<{ supported: boolean; read: Record<string, Read>; closed?: Closed }> {
   if (!CHROME) throw new Error('no Chrome found; set CHROME to its path')
   const port = 9300 + Math.floor(Math.random() * 600)
   removeLeftProfiles()
@@ -134,8 +156,55 @@ async function widths(html: string): Promise<{ supported: boolean; read: Record<
       await evaluate(frames)
       if (await evaluate(`${select}.matches(':open')`)) throw new Error(`the list of "${name}" did not close`)
     }
+    let closed: Closed | undefined
+    if (html.includes('data-closed')) {
+      const select = `document.querySelector('#closed')`
+      const key = async (key: string, code: string, keyCode: number, text?: string, modifiers = 0) => {
+        await send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key, code, windowsVirtualKeyCode: keyCode, text, modifiers })
+        await send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: keyCode, modifiers })
+        await evaluate(frames)
+      }
+      const state = () => evaluate(`(() => { const s = ${select}; return { open: s.matches(':open'), value: s.value, text: s.querySelector('selectedcontent')?.textContent ?? null, focused: document.activeElement === s } })()`)
+      // A server-rendered select shows its first option, so the chosen one is set as Vue sets it in a browser: by script
+      await evaluate(`${select}.value = '2'; ${frames}`)
+      const field = (await evaluate(`(() => {
+        const s = ${select}, b = s.querySelector('button') ?? s
+        return { height: s.getBoundingClientRect().height, text: s.querySelector('selectedcontent')?.textContent ?? null, whole: b.scrollWidth, drawn: b.clientWidth, overflow: getComputedStyle(b).textOverflow }
+      })()`)) as Closed['field']
+      // the accessibility tree's node for the select and for its button
+      const doc = (await send('DOM.getDocument', { depth: 0 })) as unknown as { root: { nodeId: number } }
+      const node = async (selector: string) => {
+        // a selector that finds nothing has no node: undefined, which the tests below name
+        const found = (await send('DOM.querySelector', { nodeId: doc.root.nodeId, selector })) as unknown as { nodeId: number } | undefined
+        if (!found?.nodeId) return undefined
+        return ((await send('Accessibility.getPartialAXTree', { nodeId: found.nodeId, fetchRelatives: false })) as unknown as { nodes: Closed['ax']['select'][] } | undefined)?.nodes[0]
+      }
+      const ax = { select: await node('#closed'), button: await node('#closed button') }
+      // Tab and Shift+Tab from the button before the field, naming the element that has the focus after each
+      await evaluate(`document.getElementById('before').focus()`)
+      const tabs: string[] = []
+      for (const shift of [0, 0, 8, 8]) {
+        await key('Tab', 'Tab', 9, undefined, shift)
+        tabs.push((await evaluate(`document.activeElement.id || document.activeElement.tagName`)) as string)
+      }
+      // the keys, from the field with the focus: Space, Escape, Enter, then ArrowUp and Enter in the open list
+      await evaluate(`${select}.focus()`)
+      const enter = String.fromCharCode(13)
+      const keys: Record<string, unknown> = {}
+      await key(' ', 'Space', 32, ' ')
+      keys.space = await state()
+      await key('Escape', 'Escape', 27)
+      keys.escape = await state()
+      await key('Enter', 'Enter', 13, enter)
+      keys.enter = await state()
+      if (!(keys.enter as { open: boolean }).open) await key(' ', 'Space', 32, ' ')
+      await key('ArrowUp', 'ArrowUp', 38)
+      await key('Enter', 'Enter', 13, enter)
+      keys.chosen = await state()
+      closed = { field, tabs, keys, ax }
+    }
     ws.send(JSON.stringify({ id: ++id, method: 'Browser.close' }))
-    return { supported, read }
+    return { supported, read, closed }
   } finally {
     // Chrome holds its profile folder until it has exited, which on a loaded machine takes seconds.
     const exited = new Promise((r) => (proc.exitCode !== null ? r(null) : proc.once('exit', r)))
@@ -176,15 +245,16 @@ function removeLeftProfiles(): void {
   }
 }
 
-describe('the width of a Select’s open panel, drawn', () => {
+describe('a Select drawn: the width of its open panel, and its closed field', () => {
   let supported: boolean
   /** Every case on a page with no scrollbar, and on one taller than the window, with a vertical scrollbar. */
   let read: Record<string, Read>
   let scrolled: Record<string, Read>
+  let closed: Closed
   const pages = () => ({ 'no scrollbar': read, 'a scrollbar': scrolled })
   const GUTTER = 16
   beforeAll(async () => {
-    ;({ supported, read } = await widths(await page()))
+    ;({ supported, read, closed: closed! } = await widths(await page()))
     ;({ read: scrolled } = await widths(await page(true)))
   }, 90_000)
 
@@ -275,5 +345,35 @@ describe('the width of a Select’s open panel, drawn', () => {
     expect(panel.left).toBeGreaterThanOrEqual(0)
     expect(panel.right).toBeLessThanOrEqual(viewport)
     for (const row of rows) expect(row.whole, 'a row is not cut').toBeLessThanOrEqual(row.drawn)
+  })
+
+  // The closed field
+  const LONG = `${CLOSED[2]!.label}: ${CLOSED[2]!.subtitle}`
+
+  it('draws a long chosen option, its subtitle included, on one line at the field’s height, ending in an ellipsis', () => {
+    const { field } = closed
+    expect(field.text, 'the chosen row’s text, cloned').toBe(LONG)
+    expect(field.height, 'the height of a field whose text fits').toBeCloseTo(read.fits!.field.bottom - read.fits!.field.top, 1)
+    expect(field.whole, 'the text is longer than the field').toBeGreaterThan(field.drawn)
+    expect(field.overflow).toBe('ellipsis')
+  })
+
+  it('is one stop in the Tab order, the select’s own', () => {
+    expect(closed.tabs, 'Tab, Tab, Shift+Tab, Shift+Tab from the button before it').toEqual(['closed', 'after', 'closed', 'before'])
+  })
+
+  it('opens from the keyboard and chooses a row, the closed field following the choice', () => {
+    const k = closed.keys as Record<string, { open: boolean; value: string; text: string | null; focused: boolean }>
+    expect(k.space!.open, 'Space opens the list').toBe(true)
+    expect([k.escape!.open, k.escape!.focused], 'Escape closes it, the focus back on the field').toEqual([false, true])
+    expect(k.enter!.open, 'Enter opens the list').toBe(true)
+    expect(k.chosen, 'ArrowUp and Enter choose the row above').toEqual({ open: false, value: '1', text: CLOSED[1]!.label, focused: true })
+  })
+
+  it('keeps the select’s role and value, its button out of the accessibility tree', () => {
+    const { select, button } = closed.ax
+    expect(select?.role?.value).toBe('combobox')
+    expect(select?.value?.value).toBe(LONG)
+    expect(button?.ignored, 'the button is not a second control').toBe(true)
   })
 })

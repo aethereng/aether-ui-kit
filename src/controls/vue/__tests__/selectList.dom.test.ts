@@ -77,7 +77,7 @@ describe('Select: only the group label is in capitals', () => {
 })
 
 describe('Select: the open panel is at least as wide as its field', () => {
-  it('gives the panel the field’s width as its least, the viewport less a gutter as its most, and no fixed width', () => {
+  it('gives the panel the field’s width as its least, and no width in vw nor a fixed one', () => {
     // jsdom's parser drops a width of anchor-size(), a function it does not know, so the widths are read
     // from the rule's source text; the rule is found by the sheet first, so a renamed one fails there.
     // What these draw is measured in Chrome by selectList.browser.test.ts.
@@ -87,7 +87,8 @@ describe('Select: the open panel is at least as wide as its field', () => {
     expect(at, 'the panel’s rule, as the source writes it').toBeGreaterThan(-1)
     const body = style.slice(at, style.indexOf('}', at)).replace(/\/\*[\s\S]*?\*\//g, '')
     const widths = Object.fromEntries([...body.matchAll(/(?:^|[\s{;])((?:min-|max-)?width)\s*:\s*([^;]+);/g)].map((m) => [m[1]!, m[2]!.trim()]))
-    expect(widths).toEqual({ 'min-width': 'anchor-size(width)', 'max-width': 'calc(100vw - 32px)' })
+    // its most is the room its place leaves less the gutter, in the position-try rules: 100vw counts a vertical scrollbar
+    expect(widths).toEqual({ 'min-width': 'anchor-size(width)' })
   })
 
   it('ends a long option in an ellipsis, on one line of a block row', () => {

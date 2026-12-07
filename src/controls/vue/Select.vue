@@ -114,23 +114,21 @@ function onChange(e: Event) {
   position-area: self-end span-self-end;
   min-width: max(anchor-size(width), calc(50vw - 16px));
   max-width: stretch;
-  margin-inline-end: 16px;
 }
 @position-try --aether-select-end-above {
   position-area: self-start span-self-end;
   min-width: max(anchor-size(width), calc(50vw - 16px));
   max-width: stretch;
-  margin-inline-end: 16px;
 }
 @position-try --aether-select-start-below {
   position-area: self-end span-self-start;
   max-width: stretch;
-  margin-inline-start: 16px;
+  margin-inline: 16px 0;
 }
 @position-try --aether-select-start-above {
   position-area: self-start span-self-start;
   max-width: stretch;
-  margin-inline-start: 16px;
+  margin-inline: 16px 0;
 }
 
 /* Behind @supports on purpose: where it is unsupported the native control is left completely alone,
@@ -151,17 +149,16 @@ function onChange(e: Event) {
   .aether-select:open::picker-icon {
     rotate: 180deg;
   }
-  /* At least as wide as its field, and as wide as its longest option up to the viewport less a 16 px
-     gutter each side. The panel is anchored to the select, so anchor-size() reads the field's width,
-     border included. A field near the right edge has its panel grow leftward, through the browser's
-     own fallback positions, and a panel with no room on either side opens against its field through
-     the position-try rules above; a row longer than the panel ends in an ellipsis. Without the cap the
-     panel took its longest option's width, however long. */
+  /* At least as wide as its field, and as wide as its longest option where that fits beside the field.
+     The panel is anchored to the select, so anchor-size() reads the field's width, border included. A
+     longer list takes one of the position-try rules above, whose max-width: stretch is the room from
+     the field to the viewport's edge less the gutter below; a row longer than the panel ends in an
+     ellipsis. No width here is written in vw: 100vw counts a vertical scrollbar where the room a place
+     leaves does not, so a cap in vw let a list on a page that scrolls run into its gutter. */
   .aether-select::picker(select) {
     appearance: base-select;
     box-sizing: border-box;
     min-width: anchor-size(width);
-    max-width: calc(100vw - 32px);
     /* The browser's own place above the field, growing right as it does below, then the four rules
        above. The browser tries the side with more room, above or below, first. */
     position-try-fallbacks:
@@ -171,8 +168,12 @@ function onChange(e: Event) {
       --aether-select-start-below,
       --aether-select-start-above;
     /* 4 px from the field, below it or above: a top margin alone left a list opened above its field
-       touching it, since the browser's own places move the box and not its margins. */
+       touching it, since the browser's own places move the box and not its margins. The 16 px gutter
+       is a margin too, at the end: a place is taken only where the margin box fits, so a list that
+       would end inside the gutter takes another place. The two leftward rules above move it to the
+       start. */
     margin-block: 4px;
+    margin-inline-end: 16px;
     padding: 4px;
     border: 1px solid var(--aether-line-strong);
     border-radius: 9px;

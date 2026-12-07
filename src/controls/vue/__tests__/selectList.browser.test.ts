@@ -1,6 +1,7 @@
 // @vitest-environment node
 // The width of a Select's open panel, drawn in a browser: at least its field's width, as wide as its longest option, and no wider
-// than the viewport less a 16 px gutter each side, a row longer than that ending in an ellipsis. jsdom lays nothing out, so this
+// than the room from its field to the edge the page draws to less a 16 px gutter, a scrollbar excluded, a row longer than that
+// ending in an ellipsis. jsdom lays nothing out, so this
 // renders Select with Vue's server renderer, opens each list in a headless Chrome over the DevTools protocol and reads the boxes.
 // With no Chrome, or a Chrome without `appearance: base-select`, the test fails: a width it did not read is not a pass.
 import { spawn } from 'node:child_process'
@@ -31,6 +32,10 @@ const CASES: Record<string, { place: string; options: string[] }> = {
   'right of the middle': { place: 'left: 450px; width: 150px', options: ['One', words(12)] },
   'in the middle, high': { place: 'top: 20px; left: 300px; width: 150px', options: ['One', words(12)] },
   'right of the middle, high': { place: 'top: 80px; left: 450px; width: 150px', options: ['One', words(12)] },
+  // 4 px from the window's left edge, where a list could run wider than the room less the gutter only if a cap kept it short of it
+  'at the left edge': { place: 'top: 200px; left: 4px; width: 150px', options: ['One', words(12)] },
+  // its list, about 346 px in Chrome 158, would end about 8 px short of the window's 784 px edge, inside the gutter
+  'into the gutter': { place: 'top: 140px; left: 430px; width: 150px', options: ['One', words(3)] },
   'near the bottom': { place: 'top: auto; bottom: 24px; left: 20px; width: 200px', options: ['One', 'Two'] },
 }
 
@@ -44,7 +49,8 @@ function scopedStyle(html: string): string {
     .join('\n')
 }
 
-async function page(): Promise<string> {
+/** The page of every case; with `scrollbar`, a page taller than the window, so the window draws a vertical scrollbar. */
+async function page(scrollbar = false): Promise<string> {
   const rows: string[] = []
   let style = ''
   let top = 20
@@ -55,7 +61,8 @@ async function page(): Promise<string> {
     rows.push(`<div style="position: absolute; top: ${top}px; ${c.place}" data-case="${name}">${html}</div>`)
     top += 120
   }
-  return `<!doctype html><html><head><style>${CSS}</style><style>${style}</style></head><body style="margin: 0">${rows.join('')}</body></html>`
+  const tall = scrollbar ? '<div style="height: 3000px"></div>' : ''
+  return `<!doctype html><html><head><style>${CSS}</style><style>${style}</style></head><body style="margin: 0">${rows.join('')}${tall}</body></html>`
 }
 
 type Box = { left: number; right: number; top: number; bottom: number; width: number }
@@ -68,7 +75,7 @@ async function widths(html: string): Promise<{ supported: boolean; read: Record<
   const port = 9300 + Math.floor(Math.random() * 600)
   removeLeftProfiles()
   const profile = mkdtempSync(join(tmpdir(), PROFILE_PREFIX))
-  const proc = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--window-size=800,700', 'about:blank'], { stdio: 'ignore' })
+  const proc = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--window-size=800,800', 'about:blank'], { stdio: 'ignore' })
   try {
     let target: { webSocketDebuggerUrl: string } | undefined
     for (let i = 0; i < 100 && !target; i++) {
@@ -171,15 +178,22 @@ function removeLeftProfiles(): void {
 
 describe('the width of a Select’s open panel, drawn', () => {
   let supported: boolean
+  /** Every case on a page with no scrollbar, and on one taller than the window, with a vertical scrollbar. */
   let read: Record<string, Read>
+  let scrolled: Record<string, Read>
+  const pages = () => ({ 'no scrollbar': read, 'a scrollbar': scrolled })
   const GUTTER = 16
   beforeAll(async () => {
     ;({ supported, read } = await widths(await page()))
-  }, 60_000)
+    ;({ read: scrolled } = await widths(await page(true)))
+  }, 90_000)
 
-  it('draws every case in a Chrome that styles the list', () => {
+  it('draws every case in a Chrome that styles the list, on a page with no scrollbar and on one with a scrollbar', () => {
     expect(supported, 'appearance: base-select, without which the kit leaves the native list alone').toBe(true)
     expect(Object.keys(read)).toEqual(Object.keys(CASES))
+    expect(Object.keys(scrolled)).toEqual(Object.keys(CASES))
+    expect(read.stops!.visible, 'no scrollbar').toBe(read.stops!.viewport)
+    expect(scrolled.stops!.visible, 'a scrollbar takes part of the window').toBeLessThan(scrolled.stops!.viewport)
   })
 
   it('is the field’s width when every option fits in it, 4 px under it', () => {
@@ -204,44 +218,54 @@ describe('the width of a Select’s open panel, drawn', () => {
     for (const row of rows) expect(row.whole, 'a row is not cut').toBeLessThanOrEqual(row.drawn)
   })
 
-  it('stops at the viewport less a gutter each side, the longer row ending in an ellipsis', () => {
-    const { field, panel, viewport, rows } = read.stops!
-    expect(panel.left).toBeCloseTo(field.left, 1)
-    expect(panel.width).toBeCloseTo(viewport - 2 * GUTTER, 1)
-    expect(panel.right).toBeLessThanOrEqual(viewport)
-    const long = rows[1]!
-    expect(long.whole, 'the row is longer than the panel').toBeGreaterThan(long.drawn)
-    expect(long.overflow).toBe('ellipsis')
+  it('stops a gutter short of the edge the page draws to, with a scrollbar or without, the longer row ending in an ellipsis', () => {
+    for (const [on, cases] of Object.entries(pages()))
+      for (const name of ['stops', 'at the left edge'] as const) {
+        const { field, panel, visible, rows } = cases[name]!
+        expect(panel.left, `${name}, ${on}`).toBeCloseTo(field.left, 1)
+        expect(panel.right, `${name}, ${on}`).toBeCloseTo(visible - GUTTER, 1)
+        const long = rows[1]!
+        expect(long.whole, `${name}, ${on}: the row is longer than the panel`).toBeGreaterThan(long.drawn)
+        expect(long.overflow, `${name}, ${on}`).toBe('ellipsis')
+      }
   })
 
   // A field low in the window has its list above it, and one high in the window below it, 4 px from it either way.
   const SIDES = { 'in the middle': 'above', 'in the middle, high': 'below', 'right of the middle': 'above', 'right of the middle, high': 'below' } as const
-  const gap = (name: keyof typeof SIDES) => {
-    const { field, panel } = read[name]!
-    return SIDES[name] === 'below' ? panel.top - field.bottom : field.top - panel.bottom
-  }
+  const gap = ({ field, panel }: Read, name: keyof typeof SIDES) => (SIDES[name] === 'below' ? panel.top - field.bottom : field.top - panel.bottom)
 
   it('opens against a field in the middle, with no room on either side, and stops a gutter short of the edge', () => {
     // neither growing right nor left fits: the list runs from the field's left edge to the viewport's right, less the gutter
-    for (const name of ['in the middle', 'in the middle, high'] as const) {
-      const { field, panel, visible, rows } = read[name]!
-      expect(panel.left, name).toBeCloseTo(field.left, 1)
-      expect(panel.right, name).toBeCloseTo(visible - GUTTER, 1)
-      expect(gap(name), `${name}: 4 px ${SIDES[name]} its field`).toBeCloseTo(4, 1)
-      expect(rows[1]!.whole, name).toBeGreaterThan(rows[1]!.drawn)
-      expect(rows[1]!.overflow, name).toBe('ellipsis')
-    }
+    for (const [on, cases] of Object.entries(pages()))
+      for (const name of ['in the middle', 'in the middle, high'] as const) {
+        const { field, panel, visible, rows } = cases[name]!
+        expect(panel.left, `${name}, ${on}`).toBeCloseTo(field.left, 1)
+        expect(panel.right, `${name}, ${on}`).toBeCloseTo(visible - GUTTER, 1)
+        expect(gap(cases[name]!, name), `${name}, ${on}: 4 px ${SIDES[name]} its field`).toBeCloseTo(4, 1)
+        expect(rows[1]!.whole, `${name}, ${on}`).toBeGreaterThan(rows[1]!.drawn)
+        expect(rows[1]!.overflow, `${name}, ${on}`).toBe('ellipsis')
+      }
   })
 
   it('opens leftward against a field right of the middle, with no room on either side', () => {
-    for (const name of ['right of the middle', 'right of the middle, high'] as const) {
-      const { field, panel, rows } = read[name]!
-      expect(panel.right, name).toBeCloseTo(field.right, 1)
-      expect(panel.left, name).toBeCloseTo(GUTTER, 1)
-      expect(gap(name), `${name}: 4 px ${SIDES[name]} its field`).toBeCloseTo(4, 1)
-      expect(rows[1]!.whole, name).toBeGreaterThan(rows[1]!.drawn)
-      expect(rows[1]!.overflow, name).toBe('ellipsis')
-    }
+    for (const [on, cases] of Object.entries(pages()))
+      for (const name of ['right of the middle', 'right of the middle, high'] as const) {
+        const { field, panel, rows } = cases[name]!
+        expect(panel.right, `${name}, ${on}`).toBeCloseTo(field.right, 1)
+        expect(panel.left, `${name}, ${on}`).toBeCloseTo(GUTTER, 1)
+        expect(gap(cases[name]!, name), `${name}, ${on}: 4 px ${SIDES[name]} its field`).toBeCloseTo(4, 1)
+        expect(rows[1]!.whole, `${name}, ${on}`).toBeGreaterThan(rows[1]!.drawn)
+        expect(rows[1]!.overflow, `${name}, ${on}`).toBe('ellipsis')
+      }
+  })
+
+  it('grows leftward, its rows whole, where growing right would end inside the gutter', () => {
+    // on the page with no scrollbar only: the one with a scrollbar is 10 px narrower, and one place cannot land in both gutters
+    const { field, panel, visible, rows } = read['into the gutter']!
+    expect(field.left + panel.width, 'growing right would end inside the gutter').toBeGreaterThan(visible - GUTTER)
+    expect(field.left + panel.width, 'and inside the window').toBeLessThanOrEqual(visible)
+    expect(panel.right).toBeCloseTo(field.right, 1)
+    for (const row of rows) expect(row.whole, 'a row is not cut').toBeLessThanOrEqual(row.drawn)
   })
 
   it('grows leftward from a field against the right edge, its rows whole', () => {

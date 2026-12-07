@@ -15,6 +15,9 @@ described by their tag messages (`git tag -n`).
   the viewport's right less a 16 px gutter, or from its right edge leftward when the field is right of the middle, where
   the browser moved it back inside the viewport flush with the edge. A list opened above its field keeps 4 px from it,
   where it touched it. In a browser that draws the list with `appearance: base-select`.
+- Select's open list keeps its 16 px gutter on a page with a vertical scrollbar, where its `calc(100vw - 32px)` limit
+  counted the scrollbar and let the list end 2 px from it. A list that fits beside its field but would end inside the
+  gutter grows leftward from the field instead.
 
 ## 0.33.0 (2026-12-07)
 

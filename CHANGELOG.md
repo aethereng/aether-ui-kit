@@ -3,6 +3,20 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
+## Unreleased
+
+One fix to Select, in a browser that draws its list with `appearance: base-select`. A caller changes nothing.
+
+### Fixed
+
+- Select draws its open list at its field's size. An option takes the field's text size and height
+  (`--aether-field-font-size` and `--aether-field-height`, so 16 px and the touch floor under a coarse pointer), where it was
+  a fixed 13.5 px; the options of a group draw as written, where they took the group label's capitals and spacing; and the
+  panel is at least as wide as its field and grows to its longest option up to the viewport less a 16 px gutter each side,
+  where it took its longest option's width with no limit; a row longer than that ends in an ellipsis.
+  For a list under a field drawn smaller than the kit's, such as a form at a host's control size, and a grouped list in a
+  narrow dialog.
+
 ## 0.32.0 (2026-12-06)
 
 New parts and options for controls the apps still drew themselves, and eight fixes. A caller that passes none of the new

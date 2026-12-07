@@ -120,8 +120,17 @@ function onChange(e: Event) {
   .aether-select:open::picker-icon {
     rotate: 180deg;
   }
+  /* At least as wide as its field, and as wide as its longest option up to the viewport less a 16 px
+     gutter each side. The panel is anchored to the select, so anchor-size() reads the field's width,
+     border included. A field near the right edge has its panel grow leftward, through the browser's
+     own fallback positions, and a panel with no room on either side is moved back inside the
+     viewport; a row longer than the cap ends in an ellipsis. Without the cap the panel took its
+     longest option's width, however long. */
   .aether-select::picker(select) {
     appearance: base-select;
+    box-sizing: border-box;
+    min-width: anchor-size(width);
+    max-width: calc(100vw - 32px);
     margin-top: 4px;
     padding: 4px;
     border: 1px solid var(--aether-line-strong);
@@ -129,15 +138,27 @@ function onChange(e: Event) {
     background: var(--aether-surface);
     box-shadow: var(--aether-shadow);
   }
+  /* A row is drawn like its field: the field's text size and its height, from the tokens the field
+     reads (--aether-field-font-size and --aether-field-height, ui-kit.css), so the list is the
+     field's size with a mouse and on touch. A row in a group draws its words as written: the
+     group label's capitals, spacing and size below are inherited by every option in the group
+     unless a row sets its own. One line each, ending in an ellipsis where the panel stops short of
+     it. A block rather than a flex row, because text-overflow reaches only a block's own lines;
+     align-content centres the line in the row. */
   .aether-select option {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 9px;
+    display: block;
+    align-content: center;
+    min-height: var(--aether-field-height);
+    padding: 0 9px;
     border-radius: 5px;
     background: transparent;
     color: var(--aether-ink);
-    font-size: 13.5px;
+    font-size: var(--aether-field-font-size);
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     /* Only reachable inside @supports: an option is UA-drawn and takes no styling at all until
        `base-select` opts the control into ordinary boxes. Where it is unsupported the rows keep
        the platform's own cursor, which is the platform's to decide. */
@@ -165,8 +186,10 @@ function onChange(e: Event) {
   .aether-select option:checked {
     font-weight: 650;
   }
-  /* The tick beside the selected row, which base-select adds and the native control never had. */
+  /* The tick beside the selected row, which base-select adds and the native control never had. It
+     sits in the row's line, so the space after it is its own margin. */
   .aether-select option::checkmark {
+    margin-inline-end: 6px;
     color: var(--aether-cool);
   }
   .aether-select optgroup {

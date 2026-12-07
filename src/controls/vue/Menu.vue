@@ -305,7 +305,8 @@ watch(() => props.items, () => {
   background: none;
   color: var(--aether-ink);
   font: inherit;
-  font-size: 13px;
+  /* A row's words are drawn at the fields' text size (ui-kit.css), as Select's rows are. */
+  font-size: var(--aether-field-font-size);
   text-align: left;
   cursor: pointer;
 }

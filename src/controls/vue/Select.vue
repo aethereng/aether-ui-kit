@@ -195,6 +195,7 @@ function onChange(e: Event) {
   .aether-select optgroup {
     padding: 4px 0;
     color: var(--aether-ink-soft);
+    /* A caption in capitals, set under the rows on purpose. */
     font-size: 11px;
     letter-spacing: 0.04em;
     text-transform: uppercase;

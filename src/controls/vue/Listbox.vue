@@ -221,6 +221,7 @@ defineExpose({ focus })
   text-overflow: ellipsis;
   background: var(--aether-surface);
   color: var(--aether-ink-soft);
+  /* A caption in capitals, set under the rows on purpose, as Select's group label is. */
   font-size: 11px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -234,7 +235,8 @@ defineExpose({ focus })
   min-height: var(--row);
   padding: 4px 9px;
   border-radius: 5px;
-  font-size: 13.5px;
+  /* The fields' text size (ui-kit.css), as Select's rows read it: 16px under a coarse pointer. */
+  font-size: var(--aether-field-font-size);
   cursor: pointer;
 }
 /* The focus ring is drawn inside the row: the box clips what reaches past its edge. */
@@ -263,7 +265,8 @@ defineExpose({ focus })
 }
 .aether-listbox__subtitle {
   color: var(--aether-ink-soft);
-  font-size: 12px;
+  /* A row's second line, a step under its first with a mouse and on touch alike. */
+  font-size: calc(var(--aether-field-font-size) - 1.5px);
   font-weight: 400;
 }
 /* A tick drawn by two borders of a box turned 45 degrees, in the row's ink. */

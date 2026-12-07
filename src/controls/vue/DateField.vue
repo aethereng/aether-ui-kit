@@ -319,7 +319,8 @@ function stepMonth(delta: number) {
 .aether-datefield__caption {
   flex: 1 1 auto;
   text-align: center;
-  font-size: 13px;
+  /* The month is read like the field's own text, at its size (ui-kit.css). */
+  font-size: var(--aether-field-font-size);
   font-weight: 600;
   color: var(--aether-ink);
 }
@@ -332,6 +333,7 @@ function stepMonth(delta: number) {
   border-radius: 6px;
   background: none;
   color: var(--aether-ink-soft);
+  /* The size of the arrow glyph in a 26px button: an icon drawn as a character, not words. */
   font-size: 15px;
   line-height: 1;
   cursor: pointer;
@@ -355,6 +357,7 @@ function stepMonth(delta: number) {
 .aether-datefield__wk {
   margin-bottom: 2px;
   color: var(--aether-faint);
+  /* A column caption in capitals, set under the days on purpose. */
   font-size: 10.5px;
   text-align: center;
   letter-spacing: 0.04em;
@@ -368,7 +371,8 @@ function stepMonth(delta: number) {
   background: none;
   color: var(--aether-ink);
   font: inherit;
-  font-size: 12.5px;
+  /* A day is read like the field's own text, at its size (ui-kit.css). */
+  font-size: var(--aether-field-font-size);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }

@@ -3,6 +3,15 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
+## Unreleased
+
+### Fixed
+
+- Menu's items, Listbox's rows and DateField's month and days draw at the fields' text size, `--aether-field-font-size`
+  (13.5 px with a mouse, 16 px under a coarse pointer), where they were fixed at 13, 13.5, 13 and 12.5 px; a Listbox row's
+  second line sits 1.5 px under it, where it was a fixed 12 px. Group headings, DateField's weekday heads and its month
+  arrows keep their own sizes. On touch a Menu item is now 33 px tall, where it was 29 px.
+
 ## 0.33.0 (2026-12-07)
 
 One fix to Select, in a browser that draws its list with `appearance: base-select`. A caller changes nothing.

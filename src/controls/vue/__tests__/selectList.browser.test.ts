@@ -28,6 +28,10 @@ const CASES: Record<string, { place: string; options: string[] }> = {
   stops: { place: 'left: 20px; width: 200px', options: ['One', words(12)] },
   'against the right edge': { place: 'right: 20px; width: 150px', options: ['One', words(3)] },
   'in the middle': { place: 'left: 300px; width: 150px', options: ['One', words(12)] },
+  'right of the middle': { place: 'left: 450px; width: 150px', options: ['One', words(12)] },
+  'in the middle, high': { place: 'top: 20px; left: 300px; width: 150px', options: ['One', words(12)] },
+  'right of the middle, high': { place: 'top: 80px; left: 450px; width: 150px', options: ['One', words(12)] },
+  'near the bottom': { place: 'top: auto; bottom: 24px; left: 20px; width: 200px', options: ['One', 'Two'] },
 }
 
 /** Select's own scoped style, compiled for the scope id its server-rendered markup carries. */
@@ -54,8 +58,9 @@ async function page(): Promise<string> {
   return `<!doctype html><html><head><style>${CSS}</style><style>${style}</style></head><body style="margin: 0">${rows.join('')}</body></html>`
 }
 
-type Box = { left: number; right: number; width: number }
-type Read = { field: Box; panel: Box; viewport: number; rows: { whole: number; drawn: number; overflow: string }[] }
+type Box = { left: number; right: number; top: number; bottom: number; width: number }
+/** `viewport` is the window's width, a scrollbar included; `visible` is the width a page draws in, without one. */
+type Read = { field: Box; panel: Box; viewport: number; visible: number; rows: { whole: number; drawn: number; overflow: string }[] }
 
 /** Opens each case's list in a headless Chrome, one at a time, and returns its field, its panel and its rows. */
 async function widths(html: string): Promise<{ supported: boolean; read: Record<string, Read> }> {
@@ -106,13 +111,14 @@ async function widths(html: string): Promise<{ supported: boolean; read: Record<
       read[name] = (await evaluate(`(() => {
         const s = ${select}, f = s.getBoundingClientRect(), p = getComputedStyle(s, '::picker(select)')
         const rows = [...s.querySelectorAll('option')]
-        // the panel's edges: a row's, out by the panel's padding and border
+        // the panel's edges: its rows', out by the panel's padding and border
         const out = parseFloat(p.paddingLeft) + parseFloat(p.borderLeftWidth)
-        const r = rows[0].getBoundingClientRect()
+        const r = rows[0].getBoundingClientRect(), last = rows[rows.length - 1].getBoundingClientRect()
         return {
-          field: { left: f.left, right: f.right, width: f.width },
-          panel: { left: r.left - out, right: r.right + out, width: parseFloat(p.width) },
+          field: { left: f.left, right: f.right, top: f.top, bottom: f.bottom, width: f.width },
+          panel: { left: r.left - out, right: r.right + out, top: r.top - out, bottom: last.bottom + out, width: parseFloat(p.width) },
           viewport: innerWidth,
+          visible: document.documentElement.clientWidth,
           rows: rows.map((o) => ({ whole: o.scrollWidth, drawn: o.clientWidth, overflow: getComputedStyle(o).textOverflow })),
         }
       })()`)) as Read
@@ -176,10 +182,19 @@ describe('the width of a Select’s open panel, drawn', () => {
     expect(Object.keys(read)).toEqual(Object.keys(CASES))
   })
 
-  it('is the field’s width when every option fits in it', () => {
+  it('is the field’s width when every option fits in it, 4 px under it', () => {
     const { field, panel } = read.fits!
     expect(panel.width).toBeCloseTo(field.width, 1)
     expect(panel.left).toBeCloseTo(field.left, 1)
+    expect(panel.top - field.bottom).toBeCloseTo(4, 1)
+  })
+
+  it('opens 4 px above a field with no room under it, at the field’s width', () => {
+    const { field, panel } = read['near the bottom']!
+    expect(panel.bottom, 'the list is above its field').toBeLessThanOrEqual(field.top)
+    expect(field.top - panel.bottom).toBeCloseTo(4, 1)
+    expect(panel.left).toBeCloseTo(field.left, 1)
+    expect(panel.width).toBeCloseTo(field.width, 1)
   })
 
   it('grows past the field to its longest option, which it draws whole', () => {
@@ -199,13 +214,34 @@ describe('the width of a Select’s open panel, drawn', () => {
     expect(long.overflow).toBe('ellipsis')
   })
 
-  it('stays inside the viewport from a field in the middle, with no room on either side', () => {
-    // neither growing right nor left fits, and the browser moves the panel back inside the viewport
-    const { panel, viewport, rows } = read['in the middle']!
-    expect(panel.width).toBeCloseTo(viewport - 2 * GUTTER, 1)
-    expect(panel.left).toBeGreaterThanOrEqual(0)
-    expect(panel.right).toBeLessThanOrEqual(viewport + 0.5)
-    expect(rows[1]!.whole).toBeGreaterThan(rows[1]!.drawn)
+  // A field low in the window has its list above it, and one high in the window below it, 4 px from it either way.
+  const SIDES = { 'in the middle': 'above', 'in the middle, high': 'below', 'right of the middle': 'above', 'right of the middle, high': 'below' } as const
+  const gap = (name: keyof typeof SIDES) => {
+    const { field, panel } = read[name]!
+    return SIDES[name] === 'below' ? panel.top - field.bottom : field.top - panel.bottom
+  }
+
+  it('opens against a field in the middle, with no room on either side, and stops a gutter short of the edge', () => {
+    // neither growing right nor left fits: the list runs from the field's left edge to the viewport's right, less the gutter
+    for (const name of ['in the middle', 'in the middle, high'] as const) {
+      const { field, panel, visible, rows } = read[name]!
+      expect(panel.left, name).toBeCloseTo(field.left, 1)
+      expect(panel.right, name).toBeCloseTo(visible - GUTTER, 1)
+      expect(gap(name), `${name}: 4 px ${SIDES[name]} its field`).toBeCloseTo(4, 1)
+      expect(rows[1]!.whole, name).toBeGreaterThan(rows[1]!.drawn)
+      expect(rows[1]!.overflow, name).toBe('ellipsis')
+    }
+  })
+
+  it('opens leftward against a field right of the middle, with no room on either side', () => {
+    for (const name of ['right of the middle', 'right of the middle, high'] as const) {
+      const { field, panel, rows } = read[name]!
+      expect(panel.right, name).toBeCloseTo(field.right, 1)
+      expect(panel.left, name).toBeCloseTo(GUTTER, 1)
+      expect(gap(name), `${name}: 4 px ${SIDES[name]} its field`).toBeCloseTo(4, 1)
+      expect(rows[1]!.whole, name).toBeGreaterThan(rows[1]!.drawn)
+      expect(rows[1]!.overflow, name).toBe('ellipsis')
+    }
   })
 
   it('grows leftward from a field against the right edge, its rows whole', () => {

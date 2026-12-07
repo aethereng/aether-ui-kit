@@ -11,6 +11,10 @@ described by their tag messages (`git tag -n`).
   (13.5 px with a mouse, 16 px under a coarse pointer), where they were fixed at 13, 13.5, 13 and 12.5 px; a Listbox row's
   second line sits 1.5 px under it, where it was a fixed 12 px. Group headings, DateField's weekday heads and its month
   arrows keep their own sizes. On touch a Menu item is now 33 px tall, where it was 29 px.
+- Select's open list, longer than the room on either side of its field, opens against the field: from its left edge to
+  the viewport's right less a 16 px gutter, or from its right edge leftward when the field is right of the middle, where
+  the browser moved it back inside the viewport flush with the edge. A list opened above its field keeps 4 px from it,
+  where it touched it. In a browser that draws the list with `appearance: base-select`.
 
 ## 0.33.0 (2026-12-07)
 

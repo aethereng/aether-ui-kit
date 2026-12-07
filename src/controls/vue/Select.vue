@@ -102,6 +102,37 @@ function onChange(e: Event) {
   outline-offset: 2px;
 }
 
+/* A list longer than the room on either side of its field opens against the field all the same: from
+   the field's left edge to the viewport's right, or from its right edge to the viewport's left, less a
+   16 px gutter, below the field or above it, and a longer row ends in an ellipsis. Without these the
+   browser moved such a panel back inside the viewport, flush with its edge and away from its field.
+   The rightward places are taken only where they give at least half the viewport, so a field right of
+   the middle grows leftward; the leftward places cap a list at the room and so also stand for the
+   browser's own two leftward places. Each is written out, above and below, and the list below holds
+   five places: in Chrome 158 the sixth place of a list of seven was never taken. */
+@position-try --aether-select-end-below {
+  position-area: self-end span-self-end;
+  min-width: max(anchor-size(width), calc(50vw - 16px));
+  max-width: stretch;
+  margin-inline-end: 16px;
+}
+@position-try --aether-select-end-above {
+  position-area: self-start span-self-end;
+  min-width: max(anchor-size(width), calc(50vw - 16px));
+  max-width: stretch;
+  margin-inline-end: 16px;
+}
+@position-try --aether-select-start-below {
+  position-area: self-end span-self-start;
+  max-width: stretch;
+  margin-inline-start: 16px;
+}
+@position-try --aether-select-start-above {
+  position-area: self-start span-self-start;
+  max-width: stretch;
+  margin-inline-start: 16px;
+}
+
 /* Behind @supports on purpose: where it is unsupported the native control is left completely alone,
    because base-select strips the native appearance wholesale and a browser that ignored the opt-in
    while applying the option styling below would render a half-built dropdown. */
@@ -123,15 +154,25 @@ function onChange(e: Event) {
   /* At least as wide as its field, and as wide as its longest option up to the viewport less a 16 px
      gutter each side. The panel is anchored to the select, so anchor-size() reads the field's width,
      border included. A field near the right edge has its panel grow leftward, through the browser's
-     own fallback positions, and a panel with no room on either side is moved back inside the
-     viewport; a row longer than the cap ends in an ellipsis. Without the cap the panel took its
-     longest option's width, however long. */
+     own fallback positions, and a panel with no room on either side opens against its field through
+     the position-try rules above; a row longer than the panel ends in an ellipsis. Without the cap the
+     panel took its longest option's width, however long. */
   .aether-select::picker(select) {
     appearance: base-select;
     box-sizing: border-box;
     min-width: anchor-size(width);
     max-width: calc(100vw - 32px);
-    margin-top: 4px;
+    /* The browser's own place above the field, growing right as it does below, then the four rules
+       above. The browser tries the side with more room, above or below, first. */
+    position-try-fallbacks:
+      self-start span-self-end,
+      --aether-select-end-below,
+      --aether-select-end-above,
+      --aether-select-start-below,
+      --aether-select-start-above;
+    /* 4 px from the field, below it or above: a top margin alone left a list opened above its field
+       touching it, since the browser's own places move the box and not its margins. */
+    margin-block: 4px;
     padding: 4px;
     border: 1px solid var(--aether-line-strong);
     border-radius: 9px;

@@ -22,7 +22,7 @@ const CHROME = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/
 
 /** Words repeated `n` times: an option whose drawn width grows with n. */
 const words = (n: number) => Array.from({ length: n }, () => 'Long model name').join(' ')
-/** Each case: where its field sits, how wide it is, and its options. The field is 200 px, or 150 px against the right edge.
+/** Each case: where its field sits, how wide it is, and its options. The field is 200 or 150 px wide, or 580 px in the wide case.
  *  A case with `end` is moved before it is read, to where its list, grown right, would end that many gutters from the edge
  *  the page draws to, found from what the page reads: see widths(). */
 const CASES: Record<string, { place: string; options: string[]; end?: number }> = {
@@ -36,6 +36,8 @@ const CASES: Record<string, { place: string; options: string[]; end?: number }> 
   'right of the middle, high': { place: 'top: 80px; left: 450px; width: 150px', options: ['One', words(12)] },
   // 4 px from the window's left edge, where a list could run wider than the room less the gutter only if a cap kept it short of it
   'at the left edge': { place: 'top: 200px; left: 4px; width: 150px', options: ['One', words(12)] },
+  // wider than half the window, its right edge 4 px from the window's: no room to its right for even its own width
+  wide: { place: 'top: 380px; right: 4px; width: 580px', options: ['One', words(12)] },
   // moved to where its list, grown right, would end halfway into the gutter, from the list's width, the gutter and the width
   // the page draws to, each read in the browser: a place typed here held on one machine's window and font only
   'into the gutter': { place: 'top: 140px; left: 20px; width: 150px', options: ['One', words(3)], end: 0.5 },
@@ -300,7 +302,9 @@ describe('a Select drawn: the width of its open panel, and its closed field', ()
   const SEEDS: Record<string, { width?: number; font?: string }> = {
     'a viewport of 800 px': { width: 800 },
     'a viewport of 760 px': { width: 760 },
+    'a viewport of 700 px': { width: 700 },
     'a sans-serif font': { font: 'sans-serif' },
+    'a sans-serif font, a viewport of 760 px': { width: 760, font: 'sans-serif' },
   }
   const MOVED = ['into the gutter', 'short of the gutter']
   let seeded: Record<string, Record<string, Read>>
@@ -383,6 +387,19 @@ describe('a Select drawn: the width of its open panel, and its closed field', ()
         expect(rows[1]!.whole, `${name}, ${on}`).toBeGreaterThan(rows[1]!.drawn)
         expect(rows[1]!.overflow, `${name}, ${on}`).toBe('ellipsis')
       }
+  })
+
+  it('opens leftward against a field wider than half the window whose right edge is in the gutter', () => {
+    for (const [on, cases] of Object.entries(pages())) {
+      const { field, panel, visible, margin, rows } = cases.wide!
+      expect(field.width, `${on}: wider than half the window`).toBeGreaterThan(visible / 2)
+      expect(visible - field.right, `${on}: its right edge in the gutter`).toBeLessThan(GUTTER)
+      expect(margin.left, `${on}: the gutter at its start`).toBe(GUTTER)
+      expect(panel.right, on).toBeCloseTo(field.right, 1)
+      expect(panel.left, on).toBeCloseTo(margin.left, 1)
+      expect(rows[1]!.whole, on).toBeGreaterThan(rows[1]!.drawn)
+      expect(rows[1]!.overflow, on).toBe('ellipsis')
+    }
   })
 
   /** What a moved case's place was found from: its list grown right from a field with room, every row whole, the kit's gutter

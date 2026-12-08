@@ -3,6 +3,16 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
+## Unreleased
+
+### Fixed
+
+- Select's open list that does not fit to the right of its field but fits whole to its left grows leftward from the field,
+  whatever side of the middle the field is on, where a field left of the middle had its list capped on the right and its
+  longest row cut. A list that fits neither side whole is capped leftward from a field whose left edge is no more than
+  16 px short of the middle, where that began at the middle itself. In a browser that draws the list with
+  `appearance: base-select`.
+
 ## 0.34.0 (2026-12-07)
 
 Fixes to Menu, Listbox, DateField and Select. A caller changes nothing; a test that collects a page's buttons finds

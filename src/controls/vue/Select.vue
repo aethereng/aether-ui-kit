@@ -107,14 +107,33 @@ function onChange(e: Event) {
   outline-offset: 2px;
 }
 
-/* A list longer than the room on either side of its field opens against the field all the same: from
-   the field's left edge to the viewport's right, or from its right edge to the viewport's left, less a
-   16 px gutter, below the field or above it, and a longer row ends in an ellipsis. Without these the
+/* A list that does not fit beside its field growing right tries these four places, in the order the
+   list below gives. Leftward first: from the field's right edge toward the viewport's left, less a
+   16 px gutter, below the field or above it. A leftward place takes a list whole wherever it fits,
+   and caps a longer one at the room only from a field right of the middle: one whose left edge is no
+   more than a gutter short of the middle, or whose right edge is within two gutters of the viewport's.
+   That is its min-width: the list's own width or the room at that threshold, whichever is less, and
+   never less than the field's. The rightward places run a list from the field's left edge to the
+   viewport's right less the gutter, where that gives at least half the viewport. A row longer than the
+   panel ends in an ellipsis. With the rightward places first, a list that fitted leftward whole from a
+   field left of the middle was capped on the right, its longest row cut; with none of these, the
    browser moved such a panel back inside the viewport, flush with its edge and away from its field.
-   The rightward places are taken only where they give at least half the viewport, so a field right of
-   the middle grows leftward; the leftward places cap a list at the room and so also stand for the
-   browser's own two leftward places. Each is written out, above and below, and the list below holds
-   five places: in Chrome 158 the sixth place of a list of seven was never taken. */
+   Both thresholds are written in vw, which counts a vertical scrollbar, so they overlap by the gutter
+   less the scrollbar, and every field takes one or the other where the scrollbar is narrower than the
+   gutter. Each place is written out, above and below, and the list below holds five places: in
+   Chrome 158 a sixth and a seventh were never taken. */
+@position-try --aether-select-start-below {
+  position-area: self-end span-self-start;
+  min-width: calc-size(max-content, max(anchor-size(width), min(size, 50vw + anchor-size(width) - 32px, 100vw - 48px)));
+  max-width: stretch;
+  margin-inline: 16px 0;
+}
+@position-try --aether-select-start-above {
+  position-area: self-start span-self-start;
+  min-width: calc-size(max-content, max(anchor-size(width), min(size, 50vw + anchor-size(width) - 32px, 100vw - 48px)));
+  max-width: stretch;
+  margin-inline: 16px 0;
+}
 @position-try --aether-select-end-below {
   position-area: self-end span-self-end;
   min-width: max(anchor-size(width), calc(50vw - 16px));
@@ -124,16 +143,6 @@ function onChange(e: Event) {
   position-area: self-start span-self-end;
   min-width: max(anchor-size(width), calc(50vw - 16px));
   max-width: stretch;
-}
-@position-try --aether-select-start-below {
-  position-area: self-end span-self-start;
-  max-width: stretch;
-  margin-inline: 16px 0;
-}
-@position-try --aether-select-start-above {
-  position-area: self-start span-self-start;
-  max-width: stretch;
-  margin-inline: 16px 0;
 }
 
 /* Behind @supports on purpose: where it is unsupported the native control is left completely alone,
@@ -186,10 +195,10 @@ function onChange(e: Event) {
        above. The browser tries the side with more room, above or below, first. */
     position-try-fallbacks:
       self-start span-self-end,
-      --aether-select-end-below,
-      --aether-select-end-above,
       --aether-select-start-below,
-      --aether-select-start-above;
+      --aether-select-start-above,
+      --aether-select-end-below,
+      --aether-select-end-above;
     /* 4 px from the field, below it or above: a top margin alone left a list opened above its field
        touching it, since the browser's own places move the box and not its margins. The 16 px gutter
        is a margin too, at the end: a place is taken only where the margin box fits, so a list that

@@ -22,8 +22,10 @@ const CHROME = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/
 
 /** Words repeated `n` times: an option whose drawn width grows with n. */
 const words = (n: number) => Array.from({ length: n }, () => 'Long model name').join(' ')
-/** Each case: where its field sits, how wide it is, and its options. The field is 200 px, or 150 px against the right edge. */
-const CASES: Record<string, { place: string; options: string[] }> = {
+/** Each case: where its field sits, how wide it is, and its options. The field is 200 px, or 150 px against the right edge.
+ *  A case with `end` is moved before it is read, to where its list, grown right, would end that many gutters from the edge
+ *  the page draws to, found from what the page reads: see widths(). */
+const CASES: Record<string, { place: string; options: string[]; end?: number }> = {
   fits: { place: 'left: 20px; width: 200px', options: ['One', 'Two'] },
   grows: { place: 'left: 20px; width: 200px', options: ['One', words(3)] },
   stops: { place: 'left: 20px; width: 200px', options: ['One', words(12)] },
@@ -34,8 +36,11 @@ const CASES: Record<string, { place: string; options: string[] }> = {
   'right of the middle, high': { place: 'top: 80px; left: 450px; width: 150px', options: ['One', words(12)] },
   // 4 px from the window's left edge, where a list could run wider than the room less the gutter only if a cap kept it short of it
   'at the left edge': { place: 'top: 200px; left: 4px; width: 150px', options: ['One', words(12)] },
-  // its list, about 346 px in Chrome 158, would end about 8 px short of the window's 784 px edge, inside the gutter
-  'into the gutter': { place: 'top: 140px; left: 430px; width: 150px', options: ['One', words(3)] },
+  // moved to where its list, grown right, would end halfway into the gutter, from the list's width, the gutter and the width
+  // the page draws to, each read in the browser: a place typed here held on one machine's window and font only
+  'into the gutter': { place: 'top: 140px; left: 20px; width: 150px', options: ['One', words(3)], end: 0.5 },
+  // the same list moved to end half a gutter short of the gutter, where it grows right as before
+  'short of the gutter': { place: 'top: 260px; left: 20px; width: 150px', options: ['One', words(3)], end: 1.5 },
   'near the bottom': { place: 'top: auto; bottom: 24px; left: 20px; width: 200px', options: ['One', 'Two'] },
 }
 
@@ -49,12 +54,15 @@ function scopedStyle(html: string): string {
     .join('\n')
 }
 
-/** The page of every case; with `scrollbar`, a page taller than the window, so the window draws a vertical scrollbar. */
-async function page(scrollbar = false): Promise<string> {
+/** The page of every case, or of the cases named in `only`; with `scrollbar`, a page taller than the window, so the window
+ *  draws a vertical scrollbar; with `font`, the page's text in that font family. The closed field is on the page of every
+ *  case with no scrollbar. */
+async function page({ scrollbar = false, only, font }: { scrollbar?: boolean; only?: string[]; font?: string } = {}): Promise<string> {
   const rows: string[] = []
   let style = ''
   let top = 20
   for (const [name, c] of Object.entries(CASES)) {
+    if (only && !only.includes(name)) continue
     const options = c.options.map((label, i) => ({ value: String(i), label }))
     const html = await renderToString(createSSRApp({ render: () => h(Select, { modelValue: '0', options }) }))
     style ||= scopedStyle(html)
@@ -63,13 +71,14 @@ async function page(scrollbar = false): Promise<string> {
   }
   const tall = scrollbar ? '<div style="height: 3000px"></div>' : ''
   // On the page with no scrollbar, a closed field whose chosen option is longer than it, between two buttons for Tab
-  const closed = scrollbar
+  const closed = scrollbar || only
     ? ''
     : `<div data-closed style="position: absolute; top: 320px; left: 250px; display: flex; gap: 8px; align-items: center">
         <button id="before">Before</button>
         <div style="width: 220px">${await renderToString(createSSRApp({ render: () => h(Select, { id: 'closed', modelValue: '2', options: CLOSED }) }))}</div>
         <button id="after">After</button></div>`
-  return `<!doctype html><html><head><style>${CSS}</style><style>${style}</style></head><body style="margin: 0">${rows.join('')}${closed}${tall}</body></html>`
+  const family = font ? ` font-family: ${font}` : ''
+  return `<!doctype html><html><head><style>${CSS}</style><style>${style}</style></head><body style="margin: 0;${family}">${rows.join('')}${closed}${tall}</body></html>`
 }
 
 /** The closed field's options: the chosen one, the third, is longer than its 220 px field with its subtitle. */
@@ -88,11 +97,23 @@ type Closed = {
 }
 
 type Box = { left: number; right: number; top: number; bottom: number; width: number }
-/** `viewport` is the window's width, a scrollbar included; `visible` is the width a page draws in, without one. */
-type Read = { field: Box; panel: Box; viewport: number; visible: number; rows: { whole: number; drawn: number; overflow: string }[] }
+/** `viewport` is the window's width, a scrollbar included; `visible` is the width a page draws in, without one. `margin` is
+ *  the open panel's inline margins in the place the browser took, where the kit's gutter is; `font` the field's font family.
+ *  A case that was moved has `first`: what it read where it stood before the move. */
+type Read = {
+  field: Box
+  panel: Box
+  viewport: number
+  visible: number
+  margin: { left: number; right: number }
+  font: string
+  rows: { whole: number; drawn: number; overflow: string }[]
+  first?: Read
+}
 
-/** Opens each case's list in a headless Chrome, one at a time, and returns its field, its panel and its rows. */
-async function widths(html: string): Promise<{ supported: boolean; read: Record<string, Read>; closed?: Closed }> {
+/** Opens each case's list in a headless Chrome, one at a time, and returns its field, its panel and its rows. With `width`,
+ *  the page is drawn at that viewport width through the DevTools protocol, whatever the window gives. */
+async function widths(html: string, { width }: { width?: number } = {}): Promise<{ supported: boolean; read: Record<string, Read>; closed?: Closed }> {
   if (!CHROME) throw new Error('no Chrome found; set CHROME to its path')
   const port = 9300 + Math.floor(Math.random() * 600)
   removeLeftProfiles()
@@ -130,14 +151,15 @@ async function widths(html: string): Promise<{ supported: boolean; read: Record<
       return r?.result?.value
     }
     const frames = 'new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))'
+    if (width) await send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false })
     await evaluate(`document.open(); document.write(${JSON.stringify(html)}); document.close(); document.fonts.ready.then(() => true)`)
     const supported = (await evaluate(`CSS.supports('appearance', 'base-select')`)) as boolean
-    const read: Record<string, Read> = {}
-    for (const name of Object.keys(CASES)) {
+    /** Opens the list of one case, reads its field, its panel and its rows, and closes it. */
+    const open = async (name: string): Promise<Read> => {
       const select = `document.querySelector('[data-case="${name}"] select')`
       await evaluate(`${select}.showPicker(); ${frames}`, true)
       if (!(await evaluate(`${select}.matches(':open')`))) throw new Error(`the list of "${name}" did not open`)
-      read[name] = (await evaluate(`(() => {
+      const r = (await evaluate(`(() => {
         const s = ${select}, f = s.getBoundingClientRect(), p = getComputedStyle(s, '::picker(select)')
         const rows = [...s.querySelectorAll('option')]
         // the panel's edges: its rows', out by the panel's padding and border
@@ -148,6 +170,8 @@ async function widths(html: string): Promise<{ supported: boolean; read: Record<
           panel: { left: r.left - out, right: r.right + out, top: r.top - out, bottom: last.bottom + out, width: parseFloat(p.width) },
           viewport: innerWidth,
           visible: document.documentElement.clientWidth,
+          margin: { left: parseFloat(p.marginLeft), right: parseFloat(p.marginRight) },
+          font: getComputedStyle(s).fontFamily,
           rows: rows.map((o) => ({ whole: o.scrollWidth, drawn: o.clientWidth, overflow: getComputedStyle(o).textOverflow })),
         }
       })()`)) as Read
@@ -155,6 +179,22 @@ async function widths(html: string): Promise<{ supported: boolean; read: Record<
       await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
       await evaluate(frames)
       if (await evaluate(`${select}.matches(':open')`)) throw new Error(`the list of "${name}" did not close`)
+      return r
+    }
+    const read: Record<string, Read> = {}
+    // the cases this page holds, in its order
+    for (const name of (await evaluate(`[...document.querySelectorAll('[data-case]')].map((e) => e.dataset.case)`)) as string[]) {
+      const end = CASES[name]!.end
+      if (end === undefined) {
+        read[name] = await open(name)
+        continue
+      }
+      // Its list, grown right from a field with room: the list's own width and the gutter at its end. The field then moves
+      // to where that list, grown right, would end `end` gutters from the edge, and the list is opened again.
+      const first = await open(name)
+      const left = first.visible - end * first.margin.right - first.panel.width
+      await evaluate(`document.querySelector('[data-case="${name}"]').style.left = '${left}px'; ${frames}`)
+      read[name] = { ...(await open(name)), first }
     }
     let closed: Closed | undefined
     if (html.includes('data-closed')) {
@@ -252,11 +292,24 @@ describe('a Select drawn: the width of its open panel, and its closed field', ()
   let scrolled: Record<string, Read>
   let closed: Closed
   const pages = () => ({ 'no scrollbar': read, 'a scrollbar': scrolled })
+  /** The kit's gutter between a long list and the edge the page draws to. The tests read the gutter a list keeps from its
+   *  panel's margin, measure against what they read, and hold what they read to this. */
   const GUTTER = 16
+  /** Conditions that differ from one machine to the next, each set here for the case moved into the gutter: a viewport
+   *  the window's frame takes nothing from, a narrower one, and text in a font of other widths. */
+  const SEEDS: Record<string, { width?: number; font?: string }> = {
+    'a viewport of 800 px': { width: 800 },
+    'a viewport of 760 px': { width: 760 },
+    'a sans-serif font': { font: 'sans-serif' },
+  }
+  const MOVED = ['into the gutter', 'short of the gutter']
+  let seeded: Record<string, Record<string, Read>>
   beforeAll(async () => {
     ;({ supported, read, closed: closed! } = await widths(await page()))
-    ;({ read: scrolled } = await widths(await page(true)))
-  }, 90_000)
+    ;({ read: scrolled } = await widths(await page({ scrollbar: true })))
+    seeded = {}
+    for (const [seed, { width, font }] of Object.entries(SEEDS)) seeded[seed] = (await widths(await page({ only: MOVED, font }), { width })).read
+  }, 150_000)
 
   it('draws every case in a Chrome that styles the list, on a page with no scrollbar and on one with a scrollbar', () => {
     expect(supported, 'appearance: base-select, without which the kit leaves the native list alone').toBe(true)
@@ -291,9 +344,10 @@ describe('a Select drawn: the width of its open panel, and its closed field', ()
   it('stops a gutter short of the edge the page draws to, with a scrollbar or without, the longer row ending in an ellipsis', () => {
     for (const [on, cases] of Object.entries(pages()))
       for (const name of ['stops', 'at the left edge'] as const) {
-        const { field, panel, visible, rows } = cases[name]!
+        const { field, panel, visible, margin, rows } = cases[name]!
+        expect(margin.right, `${name}, ${on}: the gutter at its end`).toBe(GUTTER)
         expect(panel.left, `${name}, ${on}`).toBeCloseTo(field.left, 1)
-        expect(panel.right, `${name}, ${on}`).toBeCloseTo(visible - GUTTER, 1)
+        expect(panel.right, `${name}, ${on}`).toBeCloseTo(visible - margin.right, 1)
         const long = rows[1]!
         expect(long.whole, `${name}, ${on}: the row is longer than the panel`).toBeGreaterThan(long.drawn)
         expect(long.overflow, `${name}, ${on}`).toBe('ellipsis')
@@ -308,9 +362,10 @@ describe('a Select drawn: the width of its open panel, and its closed field', ()
     // neither growing right nor left fits: the list runs from the field's left edge to the viewport's right, less the gutter
     for (const [on, cases] of Object.entries(pages()))
       for (const name of ['in the middle', 'in the middle, high'] as const) {
-        const { field, panel, visible, rows } = cases[name]!
+        const { field, panel, visible, margin, rows } = cases[name]!
+        expect(margin.right, `${name}, ${on}: the gutter at its end`).toBe(GUTTER)
         expect(panel.left, `${name}, ${on}`).toBeCloseTo(field.left, 1)
-        expect(panel.right, `${name}, ${on}`).toBeCloseTo(visible - GUTTER, 1)
+        expect(panel.right, `${name}, ${on}`).toBeCloseTo(visible - margin.right, 1)
         expect(gap(cases[name]!, name), `${name}, ${on}: 4 px ${SIDES[name]} its field`).toBeCloseTo(4, 1)
         expect(rows[1]!.whole, `${name}, ${on}`).toBeGreaterThan(rows[1]!.drawn)
         expect(rows[1]!.overflow, `${name}, ${on}`).toBe('ellipsis')
@@ -320,22 +375,70 @@ describe('a Select drawn: the width of its open panel, and its closed field', ()
   it('opens leftward against a field right of the middle, with no room on either side', () => {
     for (const [on, cases] of Object.entries(pages()))
       for (const name of ['right of the middle', 'right of the middle, high'] as const) {
-        const { field, panel, rows } = cases[name]!
+        const { field, panel, margin, rows } = cases[name]!
+        expect(margin.left, `${name}, ${on}: the gutter at its start`).toBe(GUTTER)
         expect(panel.right, `${name}, ${on}`).toBeCloseTo(field.right, 1)
-        expect(panel.left, `${name}, ${on}`).toBeCloseTo(GUTTER, 1)
+        expect(panel.left, `${name}, ${on}`).toBeCloseTo(margin.left, 1)
         expect(gap(cases[name]!, name), `${name}, ${on}: 4 px ${SIDES[name]} its field`).toBeCloseTo(4, 1)
         expect(rows[1]!.whole, `${name}, ${on}`).toBeGreaterThan(rows[1]!.drawn)
         expect(rows[1]!.overflow, `${name}, ${on}`).toBe('ellipsis')
       }
   })
 
+  /** What a moved case's place was found from: its list grown right from a field with room, every row whole, the kit's gutter
+   *  at its end, and the list as wide after the move. Returns the gutter read. */
+  const moved = ({ panel, first }: Read, on: string) => {
+    expect(first, `${on}: read before the move`).toBeDefined()
+    expect(first!.panel.left, `${on}: grown right before the move`).toBeCloseTo(first!.field.left, 1)
+    for (const row of first!.rows) expect(row.whole, `${on}: before the move, a row is not cut`).toBeLessThanOrEqual(row.drawn)
+    expect(first!.margin.right, `${on}: the gutter at its end before the move`).toBe(GUTTER)
+    expect(panel.width, `${on}: as wide after the move`).toBeCloseTo(first!.panel.width, 1)
+    return first!.margin.right
+  }
+  /** The case moved into the gutter: its list, grown right, would have ended inside the gutter, and it grows leftward from its
+   *  field instead, its rows whole. Where the move missed the gutter, the first two checks after moved() fail. */
+  const intoTheGutter = (r: Read, on: string) => {
+    const { field, panel, visible, margin, rows } = r
+    const gutter = moved(r, `${on}, into the gutter`)
+    expect(field.left + panel.width, `${on}: growing right would end inside the gutter`).toBeGreaterThan(visible - gutter)
+    expect(field.left + panel.width, `${on}: and inside the window`).toBeLessThanOrEqual(visible)
+    expect(field.right - panel.width, `${on}: and growing left would keep the gutter`).toBeGreaterThanOrEqual(gutter)
+    expect(panel.right, `${on}: it grows leftward`).toBeCloseTo(field.right, 1)
+    expect(margin.left, `${on}: the gutter at its start`).toBe(GUTTER)
+    for (const row of rows) expect(row.whole, `${on}: a row is not cut`).toBeLessThanOrEqual(row.drawn)
+  }
+  /** The same list moved to end short of the gutter: it grows right from its field, as a list with room does. */
+  const shortOfTheGutter = (r: Read, on: string) => {
+    const { field, panel, visible, margin, rows } = r
+    const gutter = moved(r, `${on}, short of the gutter`)
+    expect(field.left + panel.width + gutter, `${on}: growing right keeps the gutter`).toBeLessThanOrEqual(visible)
+    expect(panel.left, `${on}: it grows right`).toBeCloseTo(field.left, 1)
+    expect(margin.right, `${on}: the gutter at its end`).toBe(GUTTER)
+    for (const row of rows) expect(row.whole, `${on}: a row is not cut`).toBeLessThanOrEqual(row.drawn)
+  }
+
   it('grows leftward, its rows whole, where growing right would end inside the gutter', () => {
-    // on the page with no scrollbar only: the one with a scrollbar is 10 px narrower, and one place cannot land in both gutters
-    const { field, panel, visible, rows } = read['into the gutter']!
-    expect(field.left + panel.width, 'growing right would end inside the gutter').toBeGreaterThan(visible - GUTTER)
-    expect(field.left + panel.width, 'and inside the window').toBeLessThanOrEqual(visible)
-    expect(panel.right).toBeCloseTo(field.right, 1)
-    for (const row of rows) expect(row.whole, 'a row is not cut').toBeLessThanOrEqual(row.drawn)
+    for (const [on, cases] of Object.entries(pages())) {
+      intoTheGutter(cases['into the gutter']!, on)
+      shortOfTheGutter(cases['short of the gutter']!, on)
+    }
+  })
+
+  it('grows leftward where growing right would end inside the gutter, at a viewport width and in a font the test sets', () => {
+    const own = read['into the gutter']!
+    for (const [seed, { width, font }] of Object.entries(SEEDS)) {
+      const cases = seeded[seed]!
+      expect(Object.keys(cases), seed).toEqual(MOVED)
+      const r = cases['into the gutter']!
+      // the seed took: the viewport is the width set, or the field's text is in the font set and its list another width
+      if (width) expect(r.viewport, `${seed}: the viewport set`).toBe(width)
+      if (font) {
+        expect(r.font, `${seed}: the font set`).toBe(font)
+        expect(Math.abs(r.panel.width - own.panel.width), `${seed}: a list of another width than the page's own font gives`).toBeGreaterThan(1)
+      }
+      intoTheGutter(r, seed)
+      shortOfTheGutter(cases['short of the gutter']!, seed)
+    }
   })
 
   it('grows leftward from a field against the right edge, its rows whole', () => {

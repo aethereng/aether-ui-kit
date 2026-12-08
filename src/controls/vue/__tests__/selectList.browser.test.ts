@@ -300,6 +300,8 @@ describe('a Select drawn: the width of its open panel, and its closed field', ()
   /** Conditions that differ from one machine to the next, each set here for the case moved into the gutter: a viewport
    *  the window's frame takes nothing from, a narrower one, and text in a font of other widths. */
   const SEEDS: Record<string, { width?: number; font?: string }> = {
+    // where the typed place failed on a machine whose window gave 782 px and whose default font drew the list in Arial
+    'a sans-serif font, a viewport of 782 px': { width: 782, font: 'sans-serif' },
     'a viewport of 800 px': { width: 800 },
     'a viewport of 760 px': { width: 760 },
     'a viewport of 700 px': { width: 700 },

@@ -123,7 +123,8 @@ describe('every export is a part with a page, or draws nothing and says why', ()
     expect(others.map(([k]) => k).sort()).toEqual(Object.keys(DRAWS_NOTHING).sort())
   })
 
-  const app = readFileSync(join(SRC, 'gallery', 'App.vue'), 'utf8')
+  /* App.vue's branches, then PartPages.vue's: the parts added after App.vue passed 1,000 lines. */
+  const app = ['App.vue', 'PartPages.vue'].map((f) => readFileSync(join(SRC, 'gallery', f), 'utf8')).join('\n')
 
   it.each(PARTS)('$key has a page in meta.ts and an example the page renders', async ({ file, subpath }) => {
     const C = (await import(/* @vite-ignore */ file)).default as { __name?: string }

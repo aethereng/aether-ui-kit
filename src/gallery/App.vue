@@ -55,8 +55,7 @@ import DialogExample from './examples/DialogExample.vue'
 import DialogExampleSrc from './examples/DialogExample.vue?raw'
 import ButtonExample from './examples/ButtonExample.vue'
 import ButtonExampleSrc from './examples/ButtonExample.vue?raw'
-import FileDropExample from './examples/FileDropExample.vue'
-import FileDropExampleSrc from './examples/FileDropExample.vue?raw'
+import PartPages from './PartPages.vue'
 import DisclosureExample from './examples/DisclosureExample.vue'
 import DisclosureExampleSrc from './examples/DisclosureExample.vue?raw'
 import SearchFieldExample from './examples/SearchFieldExample.vue'
@@ -402,10 +401,6 @@ function setGroup(g: Group, open: boolean) {
           <ButtonExample />
         </GSection>
 
-        <GSection v-else-if="c.id === 'file-drop'" :meta="c" :source="FileDropExampleSrc">
-          <FileDropExample />
-        </GSection>
-
 
         <GSection v-else-if="c.id === 'disclosure'" :meta="c" :source="DisclosureExampleSrc">
           <DisclosureExample />
@@ -486,6 +481,7 @@ function setGroup(g: Group, open: boolean) {
         <GSection v-else-if="c.id === 'figure-line'" :meta="c" :source="FigureLineExampleSrc">
           <FigureLineExample />
         </GSection>
+        <PartPages v-else :c="c" />
       </template>
     </template>
 

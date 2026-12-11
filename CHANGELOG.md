@@ -15,6 +15,9 @@ described by their tag messages (`git tag -n`).
 
 ### Fixed
 
+- A Slider sends a caller's `id` and `aria-*` attributes to its range, where they landed on its wrapper and left the
+  range unnamed; a class, a style and listeners stay on the wrapper. `inputId` and the slider's own `aria-valuetext` win
+  over a caller's. A Slider with a `box` and no label pointing at its range names the box by the caller's `aria-label`.
 - A Button with a `count` has a space between the count and its label in its text, which read "3warnings" and now reads
   "3 warnings". The button draws as before, the two the row's gap apart; its accessible name is unchanged.
 - Select's open list that does not fit to the right of its field but fits whole to its left grows leftward from the field,

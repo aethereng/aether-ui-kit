@@ -43,6 +43,12 @@ import { computed, nextTick, onMounted, ref, useId, useTemplateRef, watch } from
 import type { SliderTick } from '../core/types'
 import { nearestIndex, valueSet } from '../core/valueSet'
 import NumberField from './NumberField.vue'
+import { useInputAttrs } from './inputAttrs'
+
+/* A caller's `id` and `aria-*` attributes name and describe the range, so they reach it; a class, a style and listeners
+ * stay on the wrapper. `inputId` and the slider's own `aria-valuetext` win over a caller's. */
+defineOptions({ inheritAttrs: false })
+const { inputAttrs, rootAttrs } = useInputAttrs()
 
 const props = withDefaults(
   defineProps<{
@@ -158,9 +164,10 @@ watch(() => [props.box, props.inputId], () => nextTick(nameBox))
 </script>
 
 <template>
-  <div class="aether-slider" :style="{ '--at': fraction(rangeValue) }">
+  <div class="aether-slider" v-bind="rootAttrs" :style="{ '--at': fraction(rangeValue) }">
     <input
-      :id="inputId"
+      v-bind="inputAttrs"
+      :id="inputId ?? (inputAttrs.id as string | undefined)"
       ref="range"
       type="range"
       :value="rangeValue"
@@ -168,7 +175,7 @@ watch(() => [props.box, props.inputId], () => nextTick(nameBox))
       :max="hi"
       :step="rangeStep"
       :disabled="disabled"
-      :aria-valuetext="valueText"
+      :aria-valuetext="valueText ?? (inputAttrs['aria-valuetext'] as string | undefined)"
       @input="onInput"
     />
     <NumberField
@@ -182,6 +189,7 @@ watch(() => [props.box, props.inputId], () => nextTick(nameBox))
       :suffix="suffix"
       :disabled="disabled"
       :aria-labelledby="boxNames"
+      :aria-label="boxNames ? undefined : (inputAttrs['aria-label'] as string | undefined)"
       @update:model-value="onBox"
     />
     <output v-else class="aether-slider__readout">

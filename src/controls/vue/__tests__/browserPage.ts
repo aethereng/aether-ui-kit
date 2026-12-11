@@ -1,0 +1,178 @@
+// A small app mounted live in a headless Chrome, for the browser tests of the controls: jsdom lays nothing out and runs no
+// browser focus, so a test that reads roles, keys, focus or a drawn box bundles its app with Vite, opens it in Chrome over
+// the DevTools protocol and reads the page there. With no Chrome the test fails: a page it did not read is not a pass.
+import vue from '@vitejs/plugin-vue'
+import { spawn } from 'node:child_process'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { build, type Rollup } from 'vite'
+
+const CSS = readFileSync(fileURLToPath(new URL('../../../styles/ui-kit.css', import.meta.url)), 'utf8')
+const CHROME = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => p && existsSync(p))
+
+/** The path of a part beside this folder, as an import in an app's entry reads it. */
+export const partPath = (file: string): string => fileURLToPath(new URL(`../${file}`, import.meta.url)).replaceAll('\\', '/')
+
+/** The app's entry module bundled into one script and one stylesheet. `mustStyle` is a class the bundle's stylesheet must
+ *  hold, so a part whose scoped style did not reach the bundle fails here rather than reading as unstyled. */
+export async function bundle(entry: string, mustStyle: string): Promise<{ js: string; css: string }> {
+  const out = (await build({
+    configFile: false,
+    logLevel: 'silent',
+    plugins: [vue(), { name: 'entry', resolveId: (id) => (id === 'page-entry' ? '\0page-entry' : null), load: (id) => (id === '\0page-entry' ? entry : null) }],
+    define: { 'process.env.NODE_ENV': '"production"' },
+    build: { write: false, minify: false, cssCodeSplit: false, rollupOptions: { input: 'page-entry', output: { format: 'iife' } } },
+  })) as Rollup.RollupOutput | Rollup.RollupOutput[]
+  const files = (Array.isArray(out) ? out : [out]).flatMap((o) => o.output)
+  const js = files.filter((f) => f.type === 'chunk').map((f) => (f as Rollup.OutputChunk).code).join('\n')
+  const css = files.filter((f) => f.type === 'asset' && f.fileName.endsWith('.css')).map((f) => String((f as Rollup.OutputAsset).source)).join('\n')
+  if (!js) throw new Error('the bundle has no script')
+  if (!(css + CSS).includes(mustStyle)) throw new Error(`the bundle has no '${mustStyle}' style: the part's style did not reach it`)
+  return { js, css }
+}
+
+export type Ax = { role?: { value: string }; name?: { value: string }; properties?: { name: string; value: { value: unknown } }[] } | undefined
+/** A property of an accessibility node, such as `checked`, `pressed`, `selected` or `expanded`. */
+export const axProp = (node: Ax, name: string): unknown => node?.properties?.find((p) => p.name === name)?.value.value
+
+export interface Page {
+  /** Evaluates an expression in the page, awaiting a promise, and returns its value. */
+  evaluate(expression: string): Promise<unknown>
+  /** Presses and releases a key, with modifiers by their DevTools bits (1 Alt, 2 Ctrl, 4 Meta, 8 Shift), then waits two frames. */
+  key(name: string, modifiers?: number): Promise<void>
+  /** A left click at a point of the page, then two frames. */
+  click(x: number, y: number): Promise<void>
+  /** A left click at the middle of the first element a selector finds. */
+  clickOn(selector: string): Promise<void>
+  /** The accessibility node of the first element a selector finds. */
+  ax(selector: string): Promise<Ax>
+}
+
+const KEYS: Record<string, [string, number, string?]> = {
+  Tab: ['Tab', 9], Enter: ['Enter', 13, String.fromCharCode(13)], ' ': ['Space', 32, ' '], Escape: ['Escape', 27],
+  ArrowRight: ['ArrowRight', 39], ArrowLeft: ['ArrowLeft', 37], ArrowDown: ['ArrowDown', 40], ArrowUp: ['ArrowUp', 38], Home: ['Home', 36], End: ['End', 35],
+}
+
+/** The prefix of the Chrome profile folder each run makes in the system's temp folder. */
+const PROFILE_PREFIX = 'kit-browser-page-'
+
+/** Opens the app in a headless Chrome at a window size, hands the page to `use`, and closes Chrome whatever `use` does. */
+export async function withPage<T>(app: { js: string; css: string }, use: (page: Page) => Promise<T>, size: { width: number; height: number } = { width: 900, height: 700 }): Promise<T> {
+  if (!CHROME) throw new Error('no Chrome found; set CHROME to its path')
+  const html = `<!doctype html><html><head><style>${CSS}</style><style>${app.css}</style></head><body><div id="app"></div></body></html>`
+  removeLeftProfiles()
+  const profile = mkdtempSync(join(tmpdir(), PROFILE_PREFIX))
+  const proc = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', `--window-size=${size.width},${size.height}`, 'about:blank'], { stdio: 'ignore' })
+  try {
+    let target: { webSocketDebuggerUrl: string } | undefined
+    for (let i = 0; i < 100 && !target; i++) {
+      try {
+        target = ((await (await fetch(`http://127.0.0.1:${devToolsPort(profile)}/json`)).json()) as { type: string; webSocketDebuggerUrl: string }[]).find((t) => t.type === 'page')
+      } catch {
+        // not listening yet
+      }
+      if (!target) await new Promise((r) => setTimeout(r, 100))
+    }
+    if (!target) throw new Error('Chrome opened no page')
+    const ws = new WebSocket(target.webSocketDebuggerUrl)
+    await new Promise((resolve, reject) => ((ws.onopen = resolve), (ws.onerror = reject)))
+    let id = 0
+    type Reply = { result?: { value?: unknown }; exceptionDetails?: unknown; nodeId?: number; root?: { nodeId: number }; nodes?: Ax[] } | undefined
+    const pending = new Map<number, (v: Reply) => void>()
+    ws.onmessage = (ev) => {
+      const m = JSON.parse(String(ev.data))
+      pending.get(m.id)?.(m.result)
+      pending.delete(m.id)
+    }
+    const send = (method: string, params: object) =>
+      new Promise<Reply>((resolve) => {
+        pending.set(++id, resolve)
+        ws.send(JSON.stringify({ id, method, params }))
+      })
+    const evaluate = async (expression: string) => {
+      const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
+      if (r?.exceptionDetails) throw new Error(`the page threw: ${JSON.stringify(r.exceptionDetails).slice(0, 300)}`)
+      return r?.result?.value
+    }
+    const frames = 'new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))'
+    const click = async (x: number, y: number) => {
+      for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 })
+      await evaluate(frames)
+    }
+    await evaluate(`document.open(); document.write(${JSON.stringify(html)}); document.close(); true`)
+    // the script after the page is written, so #app is there when it mounts
+    await evaluate(`(() => { const s = document.createElement('script'); s.textContent = ${JSON.stringify(app.js)}; document.body.appendChild(s); return document.fonts.ready.then(() => true) })()`)
+    await evaluate(frames)
+    const doc = await send('DOM.getDocument', { depth: 0 })
+    const page: Page = {
+      evaluate,
+      async key(name, modifiers = 0) {
+        const [code, keyCode, text] = KEYS[name] ?? [name, 0]
+        await send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key: name, code, windowsVirtualKeyCode: keyCode, modifiers, ...(text ? { text } : {}) })
+        await send('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code, windowsVirtualKeyCode: keyCode, modifiers })
+        await evaluate(frames)
+      },
+      click,
+      async clickOn(selector) {
+        const r = (await evaluate(`(() => { const b = document.querySelector(${JSON.stringify(selector)})?.getBoundingClientRect(); return b ? [b.left + b.width / 2, b.top + b.height / 2] : null })()`)) as [number, number] | null
+        if (!r) throw new Error(`nothing to click at ${selector}`)
+        await click(r[0], r[1])
+      },
+      async ax(selector) {
+        // a fresh document node each time, as a part that re-renders leaves the first one's ids stale
+        const root = (await send('DOM.getDocument', { depth: 0 })) ?? doc
+        const found = await send('DOM.querySelector', { nodeId: root!.root!.nodeId, selector })
+        if (!found?.nodeId) return undefined
+        return (await send('Accessibility.getPartialAXTree', { nodeId: found.nodeId, fetchRelatives: false }))?.nodes?.[0]
+      },
+    }
+    const result = await use(page)
+    ws.send(JSON.stringify({ id: ++id, method: 'Browser.close' }))
+    return result
+  } finally {
+    // Chrome holds its profile folder until it has exited, which on a loaded machine takes seconds.
+    const exited = new Promise((r) => (proc.exitCode !== null ? r(null) : proc.once('exit', r)))
+    await Promise.race([exited, new Promise((r) => setTimeout(r, 10_000))])
+    proc.kill()
+    await removeWhenFree(profile)
+  }
+}
+
+/** The DevTools port this run's Chrome took. Asked for port 0, Chrome picks a free one and writes it on the first line of
+ *  DevToolsActivePort in its profile folder, so two browser tests running at once never drive each other's page. */
+function devToolsPort(profile: string): string {
+  return readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]!.trim()
+}
+
+/** Removes a folder, trying again while another process still holds a file in it, for 20 seconds at most; then names it and
+ *  leaves it for the next run (removeLeftProfiles). On Windows rmSync throws EPERM at once for a file another process holds. */
+async function removeWhenFree(dir: string): Promise<void> {
+  for (let waited = 0; ; waited += 250) {
+    try {
+      rmSync(dir, { recursive: true, force: true })
+      return
+    } catch (e) {
+      if (waited >= 20_000) {
+        console.warn(`left ${dir}, still held after 20 s: ${(e as Error).message}`)
+        return
+      }
+      await new Promise((r) => setTimeout(r, 250))
+    }
+  }
+}
+
+/** Removes the profiles an earlier run left, by their prefix, once they are an hour old, so a run going at the same time
+ *  keeps its own. */
+function removeLeftProfiles(): void {
+  for (const name of readdirSync(tmpdir())) {
+    if (!name.startsWith(PROFILE_PREFIX)) continue
+    const dir = join(tmpdir(), name)
+    try {
+      if (Date.now() - statSync(dir).mtimeMs > 3_600_000) rmSync(dir, { recursive: true, force: true })
+    } catch {
+      // still held: the next run tries again
+    }
+  }
+}

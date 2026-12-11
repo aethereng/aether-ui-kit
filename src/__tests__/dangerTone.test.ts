@@ -10,8 +10,8 @@ import { kitSheet } from './kitSheet'
  * error line moves from the warm to the danger tone.
  *
  * jsdom resolves no var(), so this reads the rules. The population is every rule whose selector names
- * a danger look or an error line, in ui-kit.css and in Badge's own sheet, so a new one is held without
- * this file changing. */
+ * a danger look, an error line or an invalid look, in ui-kit.css and in Badge's and TextField's own
+ * sheets, so a new one is held without this file changing. */
 function sharedSheet(): CSSStyleSheet {
   const el = document.createElement('style')
   el.textContent = kitSheet()
@@ -23,7 +23,7 @@ function dangerRules(sheet: CSSStyleSheet): CSSStyleRule[] {
   const flat = (rules: CSSRuleList): CSSRule[] =>
     Array.from(rules).flatMap((r) => (r instanceof CSSMediaRule ? flat(r.cssRules) : [r]))
   return flat(sheet.cssRules).filter(
-    (r): r is CSSStyleRule => r instanceof CSSStyleRule && /--danger\b|__error\b/.test(r.selectorText),
+    (r): r is CSSStyleRule => r instanceof CSSStyleRule && /--danger\b|__error\b|--invalid\b/.test(r.selectorText),
   )
 }
 
@@ -31,7 +31,11 @@ function dangerRules(sheet: CSSStyleSheet): CSSStyleRule[] {
    not among them. */
 const HUES = /var\(--aether-(rose|rose-wash|warm)\)/
 
-const SHEETS = { 'ui-kit.css': sharedSheet, 'Badge.vue': () => stylesOf('controls/vue/Badge.vue') }
+const SHEETS = {
+  'ui-kit.css': sharedSheet,
+  'Badge.vue': () => stylesOf('controls/vue/Badge.vue'),
+  'TextField.vue': () => stylesOf('controls/vue/TextField.vue'),
+}
 
 describe('every danger look and error line reads the danger tone, not a hue', () => {
   for (const [name, load] of Object.entries(SHEETS)) {

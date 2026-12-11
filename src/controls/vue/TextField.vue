@@ -7,7 +7,29 @@
  * and only its shape differs, which is the `enum` variant case. NumberField is a component for
  * the opposite reason: it cannot commit per keystroke without making "1.5" unreachable. */
 
-import { nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, useAttrs, watch } from 'vue'
+import { useInputAttrs } from './inputAttrs'
+
+/* A caller's attributes. Without a suffix the input (or textarea) is the whole field and takes them
+   all, as it did when it was the root. With a suffix the box is a wrapper, as NumberField's is, and
+   inputAttrs.ts splits them: `id`, `aria-*` and the form-control attributes to the input, a class,
+   a style and data-* to the box. Listeners go to the input too, unlike NumberField's: a caller's
+   @blur or @focus does not bubble, and on a bare TextField it always reached the input. */
+defineOptions({ inheritAttrs: false })
+const attrs = useAttrs()
+const { inputAttrs, rootAttrs } = useInputAttrs()
+const listener = (k: string) => /^on[A-Z]/.test(k)
+const boxAttrs = computed(() => Object.fromEntries(Object.entries(rootAttrs.value).filter(([k]) => !listener(k))))
+const fieldAttrs = computed(() => ({
+  ...inputAttrs.value,
+  ...Object.fromEntries(Object.entries(rootAttrs.value).filter(([k]) => listener(k))),
+}))
+/* INVALID is read from the caller's `aria-invalid`, which is what announces it: one attribute says it
+   to a screen reader and draws the danger edge, so the two cannot disagree. */
+const invalid = computed(() => {
+  const v = attrs['aria-invalid']
+  return v !== undefined && v !== null && v !== false && v !== 'false'
+})
 
 const props = withDefaults(
   defineProps<{
@@ -25,8 +47,11 @@ const props = withDefaults(
      *  leftover affordance for a gesture that no longer does anything. No min-height here for
      *  the same reason the multiline rule above has none; that is the caller's layout to set. */
     autogrow?: boolean
+    /** One line only. Words drawn inside the box after the text, a unit or an extension, in
+     *  NumberField's suffix look. Not part of the value and not a tab stop; the kit never reads it. */
+    suffix?: string
   }>(),
-  { multiline: false, rows: 3, placeholder: undefined, disabled: false, autogrow: false },
+  { multiline: false, rows: 3, placeholder: undefined, disabled: false, autogrow: false, suffix: undefined },
 )
 
 /** autogrow only. The rows it grows to before it stops pushing on whatever layout it sits in and
@@ -105,21 +130,44 @@ function onBlur(e: FocusEvent) {
     v-if="multiline"
     ref="textareaEl"
     class="aether-textfield aether-textfield--multiline"
-    :class="{ 'aether-textfield--autogrow': autogrow }"
+    :class="{ 'aether-textfield--autogrow': autogrow, 'aether-textfield--invalid': invalid }"
     :value="modelValue"
     :rows="rows"
     :placeholder="placeholder"
     :disabled="disabled"
+    v-bind="$attrs"
     @input="onInput"
     @blur="onBlur"
   />
+  <!-- NumberField's construction: the border on the box, a borderless input inside it, the suffix after it. -->
+  <span
+    v-else-if="suffix"
+    class="aether-textfield aether-textfield--suffix"
+    :class="{ 'aether-textfield--invalid': invalid, 'aether-textfield--disabled': disabled }"
+    v-bind="boxAttrs"
+  >
+    <input
+      type="text"
+      class="aether-textfield__input"
+      :value="modelValue"
+      :placeholder="placeholder"
+      :disabled="disabled"
+      v-bind="fieldAttrs"
+      @input="onInput"
+      @keydown.enter="onEnter"
+      @blur="onBlur"
+    />
+    <span class="aether-textfield__suffix">{{ suffix }}</span>
+  </span>
   <input
     v-else
     type="text"
     class="aether-textfield"
+    :class="{ 'aether-textfield--invalid': invalid }"
     :value="modelValue"
     :placeholder="placeholder"
     :disabled="disabled"
+    v-bind="$attrs"
     @input="onInput"
     @keydown.enter="onEnter"
     @blur="onBlur"
@@ -158,9 +206,57 @@ input.aether-textfield {
 }
 /* Dimmed as the other disabled controls are. The faint ink it had alone is the ink of a placeholder, so
    a locked value read as an empty field asking for text. */
-.aether-textfield:disabled {
+.aether-textfield:disabled,
+.aether-textfield--disabled {
   cursor: default;
   opacity: 0.55;
+}
+/* WITH A SUFFIX the box is a wrapper in the field's own look (the rule above), the input inside it has
+   no edge, and the suffix sits after it: NumberField's construction. Focus is drawn on the box, the
+   thing with the border. */
+.aether-textfield--suffix {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--aether-field-height);
+  padding-block: 0;
+  cursor: text;
+}
+.aether-textfield--suffix:focus-within {
+  border-color: var(--aether-ink-soft);
+}
+.aether-textfield__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  font: inherit;
+  line-height: inherit;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  outline: none;
+  accent-color: var(--aether-cool);
+}
+.aether-textfield--disabled .aether-textfield__input {
+  cursor: default;
+}
+/* NumberField's suffix, declaration for declaration. */
+.aether-textfield__suffix {
+  flex: none;
+  font-size: 12px;
+  color: var(--aether-ink-soft);
+  white-space: nowrap;
+  /* the unit is not a value: never let it be selected instead of the text */
+  user-select: none;
+}
+/* INVALID: the caller's `aria-invalid`. The edge takes the danger tone, focused too, so a refused value
+   still reads as refused while it is being fixed. */
+.aether-textfield--invalid,
+.aether-textfield--invalid:focus,
+.aether-textfield--invalid:focus-within {
+  border-color: var(--aether-tone-danger);
 }
 .aether-textfield--multiline {
   /* Vertical only: a textarea that can be dragged wider escapes whatever column it sits in, and

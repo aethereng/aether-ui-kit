@@ -23,6 +23,10 @@ described by their tag messages (`git tag -n`).
   where it took the selection colour: its edge, wash and mark in the separate and tiles looks, its tone's wash in the
   joined strip, its dot in the dots look. A toned option of the separate look keeps its words in the ink, as the warm tone
   on its wash measures under 4.5:1. Roles and keys are the group's own.
+- TextField's `suffix` draws a unit or an extension inside the box after the text, in NumberField's construction and suffix
+  look: the box is a wrapper, `id`, `aria-*`, the form-control attributes and listeners reach the input, a class, a style
+  and data-* stay on the box. A TextField with `aria-invalid` draws its edge in `--aether-tone-danger`, focused too, with
+  or without a suffix and multiline.
 
 ### Fixed
 

@@ -183,7 +183,7 @@ export const COMPONENTS: CompMeta[] = [
     group: 'Forms',
     blurb: 'Free text, single- or multi-line.',
     detail:
-      'Free text. `multiline` renders a textarea instead, resizable vertically only so it cannot escape its column. `autogrow` tracks content instead, live, in place of a fixed `rows`. Commits on every keystroke.',
+      'Free text. `multiline` renders a textarea instead, resizable vertically only so it cannot escape its column. `autogrow` tracks content instead, live, in place of a fixed `rows`. Commits on every keystroke. `suffix` draws a unit or an extension inside the box after the text, as NumberField does: the box is then a wrapper, `id`, `aria-*`, the form-control attributes and listeners reach the input, and a class, a style and data-* stay on the box. A caller’s `aria-invalid` draws the edge in the danger tone, focused too; the error text goes in a danger Callout the field’s `aria-describedby` points at.',
     props: [
       { name: 'modelValue', type: 'string', note: 'controlled; v-model' },
       { name: 'multiline', type: 'boolean?', note: 'render a textarea instead' },
@@ -191,6 +191,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'placeholder', type: 'string?' },
       { name: 'disabled', type: 'boolean?' },
       { name: 'autogrow', type: 'boolean?', note: 'multiline only; height tracks content, live, up to 8 rows, then scrolls internally' },
+      { name: 'suffix', type: 'string?', note: 'one line only; words inside the box after the text, never read by the kit' },
     ],
     emits: [{ name: 'update:modelValue', type: '[value: string]' }],
   },

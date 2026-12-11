@@ -1,9 +1,14 @@
 <script setup lang="ts">
 /* THIS FILE IS THE EXAMPLE: rendered as the demo and sliced for the Template/Script tabs. */
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import Callout from '@aether/ui-kit/controls/callout'
 import TextField from '@aether/ui-kit/controls/text-field'
 
 const label = ref('Batch A-14')
+const span = ref('4500')
+const file = ref('frame/2')
+/* The example's own rule: a name holds no slash. */
+const fileProblem = computed(() => (file.value.includes('/') ? 'A file name cannot hold a slash' : null))
 const note = ref('')
 const longNote = ref(
   [
@@ -42,11 +47,32 @@ const longNote = ref(
       <TextField v-model="longNote" multiline autogrow placeholder="Grows as you type…" />
     </label>
 
+    <!-- suffix: the unit inside the box, after the text, as NumberField draws it. The field holds text the
+         app reads itself, so it stays a TextField. -->
+    <label class="g-field"><span class="g-variant">Span (suffix)</span>
+      <TextField v-model="span" suffix="mm" inputmode="decimal" autocomplete="off" />
+    </label>
+
+    <!-- Invalid: the caller's aria-invalid draws the edge in the danger tone, and aria-describedby points
+         at the error text, so it is read as the field's description. -->
+    <div class="g-field">
+      <label class="g-variant" for="g-tf-file">File name (invalid)</label>
+      <TextField
+        id="g-tf-file"
+        v-model="file"
+        suffix=".json"
+        autocomplete="off"
+        :aria-invalid="fileProblem !== null"
+        :aria-describedby="fileProblem !== null ? 'g-tf-file-problem' : undefined"
+      />
+      <Callout v-if="fileProblem !== null" id="g-tf-file-problem" tone="danger" live>{{ fileProblem }}</Callout>
+    </div>
+
     <label class="g-field"><span class="g-variant">Disabled</span>
       <TextField model-value="Locked while the run is active" disabled />
     </label>
 
-    <code class="g-ex-state">{{ JSON.stringify({ label, note }) }} · long note: {{ longNote.split('\n').length }} lines</code>
+    <code class="g-ex-state">{{ JSON.stringify({ label, note, span, file }) }} · long note: {{ longNote.split('\n').length }} lines</code>
   </div>
 </template>
 

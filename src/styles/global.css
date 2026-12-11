@@ -66,6 +66,7 @@
    `opacity: 1` is load-bearing in Firefox, which applies its own opacity reduction on TOP of
    whatever colour is set here -- without it, an explicitly-themed placeholder still washes out. */
 .aether-textfield::placeholder,
+.aether-textfield__input::placeholder,
 .aether-numberfield input::placeholder,
 .aether-search input::placeholder {
   color: var(--aether-faint);

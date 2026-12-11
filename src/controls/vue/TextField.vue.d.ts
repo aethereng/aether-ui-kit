@@ -13,6 +13,9 @@ type __VLS_Props = {
      *  leftover affordance for a gesture that no longer does anything. No min-height here for
      *  the same reason the multiline rule above has none; that is the caller's layout to set. */
     autogrow?: boolean;
+    /** One line only. Words drawn inside the box after the text, a unit or an extension, in
+     *  NumberField's suffix look. Not part of the value and not a tab stop; the kit never reads it. */
+    suffix?: string;
 };
 declare const _default: import("vue").DefineComponent<__VLS_Props, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
     "update:modelValue": (value: string) => any;
@@ -21,6 +24,7 @@ declare const _default: import("vue").DefineComponent<__VLS_Props, {}, {}, {}, {
 }>, {
     disabled: boolean;
     placeholder: string;
+    suffix: string;
     autogrow: boolean;
     rows: number;
     multiline: boolean;

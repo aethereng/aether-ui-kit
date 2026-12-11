@@ -76,4 +76,25 @@ export const PART_PAGES: CompMeta[] = [
     emits: [{ name: 'update:modelValue', type: '[id: I]', note: 'v-model, and the only event it emits' }],
     slots: [{ name: 'default', type: 'no props', note: "the step itself, between the dots and the buttons; drawn with layout 'apart'" }],
   },
+  {
+    id: 'movable-point',
+    name: 'MovablePoint',
+    subpath: '@aether/ui-kit/controls/movable-point',
+    group: 'Controls',
+    blurb: 'A point in your own SVG drawing that a person moves with the pointer or the arrow keys.',
+    detail:
+      'It draws a `<g>`, placed inside the caller\'s `<svg>`, in that drawing\'s user units. `x` and `y` are the caller\'s: a drag or an arrow key proposes a position, `constrain` shapes it (a box, one axis, a grid, an arc), and `move` carries the result; the point moves when the caller moves it. It is one tab stop, a `role="button"` named by `label`, which should carry the value. ArrowUp moves the point up on screen, also in a drawing whose y runs up. A drag reads the drawing\'s screen matrix once, at the press, and keeps the offset from the point to the pointer, so the point does not jump to the pointer. The focus ring is drawn in the cool ink; the dot takes the colour of its `color`, the ink by default.',
+    props: [
+      { name: 'x / y', type: 'number', note: "the point, in the drawing's user units; controlled" },
+      { name: 'label', type: 'string', note: 'the accessible name, with the value in it: "Load at 2.4 m"' },
+      { name: 'roledescription', type: 'string?', note: "default 'movable point'; what a screen reader calls it" },
+      { name: 'step', type: 'number?', note: 'default 1; user units per arrow key press' },
+      { name: 'shiftStep', type: 'number?', note: 'user units per Shift+arrow press, finer or coarser; unset, Shift changes nothing' },
+      { name: 'constrain', type: '(x, y, from) => { x, y }?', note: 'shapes every proposed position, from the pointer and the keys; `from` is the point now' },
+      { name: 'r', type: 'number?', note: "default 7; the dot's radius, in user units" },
+      { name: 'hit', type: 'number?', note: 'default 22; the radius of the circle that catches the pointer, drawn clear' },
+      { name: 'disabled', type: 'boolean?', note: 'out of the tab order, takes no pointer or key, drawn dimmed' },
+    ],
+    emits: [{ name: 'move', type: '[x: number, y: number]', note: 'a drag or an arrow key; already constrained, and only when the point would move' }],
+  },
 ]

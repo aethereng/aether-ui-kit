@@ -77,6 +77,12 @@ described by their tag messages (`git tag -n`).
   the next and Home and End to the ends, back going to the start of the part under way once `markGrace` (default 1) into
   it; and `valueText`, the seek line's `aria-valuetext`. The core's `stepToMark` holds the arrows' rule. A Player given
   none of these draws as before.
+- MovablePoint (`controls/movable-point`) is a point in the caller's own SVG drawing, drawn as a `<g>` at `x`, `y` in the
+  drawing's user units, which the caller owns. A drag or an arrow key proposes a place, the caller's `constrain(x, y,
+  from)` shapes it, and `move` carries it. The arrows move it by `step`, with Shift by `shiftStep` when given, and up is up
+  on screen in a flipped drawing too. A drag keeps its grab offset and reads the drawing's screen matrix once. It is one
+  tab stop, a `role="button"` named by `label` with `roledescription` (default "movable point"); the focus ring is drawn
+  in the cool ink. `MovablePointProps` is exported from `controls/core`.
 
 ### Fixed
 

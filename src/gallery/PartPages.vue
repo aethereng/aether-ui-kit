@@ -8,6 +8,8 @@ import FileDropExample from './examples/FileDropExample.vue'
 import FileDropExampleSrc from './examples/FileDropExample.vue?raw'
 import TabsExample from './examples/TabsExample.vue'
 import TabsExampleSrc from './examples/TabsExample.vue?raw'
+import MovablePointExample from './examples/MovablePointExample.vue'
+import MovablePointExampleSrc from './examples/MovablePointExample.vue?raw'
 
 defineProps<{ c: CompMeta }>()
 </script>
@@ -18,5 +20,8 @@ defineProps<{ c: CompMeta }>()
   </GSection>
   <GSection v-else-if="c.id === 'tabs'" :meta="c" :source="TabsExampleSrc">
     <TabsExample />
+  </GSection>
+  <GSection v-else-if="c.id === 'movable-point'" :meta="c" :source="MovablePointExampleSrc">
+    <MovablePointExample />
   </GSection>
 </template>

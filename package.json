@@ -74,6 +74,10 @@
       "types": "./src/controls/vue/StepControl.vue.d.ts",
       "import": "./src/controls/vue/StepControl.vue"
     },
+    "./controls/movable-point": {
+      "types": "./src/controls/vue/MovablePoint.vue.d.ts",
+      "import": "./src/controls/vue/MovablePoint.vue"
+    },
     "./controls/figure-line": {
       "types": "./src/controls/vue/FigureLine.vue.d.ts",
       "import": "./src/controls/vue/FigureLine.vue"

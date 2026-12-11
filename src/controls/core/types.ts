@@ -368,6 +368,32 @@ export interface PlayerLabels {
   captions: string
 }
 
+/* A MovablePoint: a point in the caller's own SVG drawing that a person moves by pointer and by the
+   arrow keys. The caller owns the point and its constraint; the part proposes, the caller places. */
+export interface MovablePointProps {
+  /** Where the point is across, in the drawing's user units. Controlled: the part never moves itself. */
+  x: number
+  /** Where the point is down, in the drawing's user units. Controlled, as `x`. */
+  y: number
+  /** The accessible name, in the caller's words, carrying the value: "Load at 2.4 m". */
+  label: string
+  /** What a screen reader calls the point (aria-roledescription). Default 'movable point'. */
+  roledescription?: string
+  /** User units per arrow key press. Default 1. */
+  step?: number
+  /** User units per Shift+arrow press, smaller for finer or larger for coarser. Unset, Shift changes nothing. */
+  shiftStep?: number
+  /** Applied to every proposed position, from the pointer and the keys, before it is emitted; `from` is the
+   *  point as it is now. Default: the proposed position as it stands. */
+  constrain?: (x: number, y: number, from: { x: number; y: number }) => { x: number; y: number }
+  /** The drawn dot's radius, in user units. Default 7. */
+  r?: number
+  /** The radius of the invisible circle that catches the pointer, in user units. Default 22. */
+  hit?: number
+  /** Out of the tab order, deaf to pointer and keys, and drawn dimmed. */
+  disabled?: boolean
+}
+
 // ChatMessage is defined in ./chat, beside the rest of the message union, and re-exported here so
 // that imports through this module resolve.
 export type { ChatMessage } from './chat'

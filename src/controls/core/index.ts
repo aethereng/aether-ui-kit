@@ -31,6 +31,7 @@ export type {
 } from './types'
 export type { CheckboxProps } from './types'
 export type { PlayerLabels } from './types'
+export type { MovablePointProps } from './types'
 
 /* Menu's keyboard model, exported so a caller building its own menu surface can reuse its rules
    for which keys wrap and which items are skipped. */

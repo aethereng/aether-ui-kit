@@ -51,9 +51,14 @@ described by their tag messages (`git tag -n`).
   `hint` keeps its tab stop and is `aria-disabled`, so the hint opens on keyboard focus; a press on it does nothing.
   Chip's `command` makes its chips commands: no `aria-pressed` and no on look, and a press emits `toggle` with the
   chip's value. `modelValue` is optional, for command chips.
+- Dialog's `placement: 'top-end'` stands it in the window's top end corner, `--aether-dialog-corner-top` (56 px) below
+  the top and the gutter from the end, as tall as its content: a small sheet such as a list of keyboard shortcuts. It is
+  modal as a centred one is.
 
 ### Fixed
 
+- A Dialog closed by Escape, or closed by its parent, asks the parent once: `update:open` was emitted by `cancel` and
+  again by the `close` that followed.
 - A Slider sends a caller's `id` and `aria-*` attributes to its range, where they landed on its wrapper and left the
   range unnamed; a class, a style and listeners stay on the wrapper. `inputId` and the slider's own `aria-valuetext` win
   over a caller's. A Slider with a `box` and no label pointing at its range names the box by the caller's `aria-label`.

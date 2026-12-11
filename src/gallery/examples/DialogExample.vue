@@ -8,6 +8,7 @@ import type { FieldDescriptor, FieldValues } from '@aether/ui-kit/property-edito
 
 const open = ref(false)
 const locked = ref(false)
+const keys = ref(false)
 
 /* labelPlacement="inside" is what a dialog wants: the form is the dialog's content, and two lines
    per field in something that already scrolls is the cost this exists to remove. */
@@ -46,5 +47,35 @@ const out = ref<FieldValues>({ ...values })
 
     <code class="g-ex-state">values = {{ JSON.stringify(out) }}</code>
   </div>
+
+  <div class="g-ex-row">
+    <!-- placement="top-end": a small sheet in the window's top end corner, under the header, for a list
+         beside what opened it. Modal as the centred one is. -->
+    <Button label="Keyboard shortcuts" :aria-expanded="keys" @click="keys = true" />
+    <Dialog v-model:open="keys" title="Keyboard shortcuts" placement="top-end" max-width="300px">
+      <dl class="g-keys">
+        <dt><kbd>?</kbd></dt>
+        <dd>Show this list</dd>
+        <dt><kbd>N</kbd></dt>
+        <dd>A new card</dd>
+        <dt><kbd>Esc</kbd></dt>
+        <dd>Close</dd>
+      </dl>
+    </Dialog>
+  </div>
 </template>
+
+<style scoped>
+.g-keys {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 7px 12px;
+  margin: 0;
+  font-size: var(--aether-control-font-size);
+}
+.g-keys dt,
+.g-keys dd {
+  margin: 0;
+}
+</style>
 

@@ -1,0 +1,81 @@
+// @vitest-environment node
+// A Dialog placed in the top end corner, mounted live in a browser: it stands under the header's height with the gutter at
+// the window's end, as tall as its content; it is modal as a centred one is (the page behind inert, a dialog named by its
+// title); Escape closes it and so does a press outside it. A centred one stays centred. See browserPage.ts for why this
+// runs in Chrome.
+import { beforeAll, describe, expect, it } from 'vitest'
+import { bundle, partPath, withPage, type Ax } from './browserPage'
+
+const ENTRY = `
+import { createApp, h, ref } from 'vue'
+import Dialog from '${partPath('Dialog.vue')}'
+const keys = ref(true)
+const mid = ref(false)
+window.log = []
+createApp({
+  render: () => h('div', [
+    h('button', { id: 'behind' }, 'behind'),
+    h(Dialog, { open: keys.value, title: 'Keyboard shortcuts', placement: 'top-end', maxWidth: '280px',
+      'onUpdate:open': (v) => { window.log.push('keys ' + v); keys.value = v } }, () => h('p', 'Press ? to show this.')),
+    h(Dialog, { open: mid.value, title: 'Middle', 'onUpdate:open': (v) => (mid.value = v) }, () => h('p', 'In the middle.')),
+  ]),
+}).mount('#app')
+window.openMid = () => { mid.value = true }
+window.openKeys = () => { keys.value = true }
+// Dialog's root is a fragment (a comment stands before its <dialog>), so an id would not reach the element: found by class.
+window.K = '.aether-dialog--top-end'
+window.M = '.aether-dialog:not(.aether-dialog--top-end)'
+`
+type Box = { left: number; right: number; top: number; bottom: number; width: number }
+type Read = { win: { w: number; h: number }; corner: Box; mid: Box; modal: boolean; behindFocus: string; ax: Ax; after: { esc: boolean; outside: boolean }; log: string[] }
+
+describe('a Dialog in the top end corner, mounted in a browser', () => {
+  let read: Read
+  beforeAll(async () => {
+    read = await withPage(await bundle(ENTRY, 'aether-dialog--top-end'), async (page) => {
+      const box = `(id) => { const r = document.querySelector(id).getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width } }`
+      const win = (await page.evaluate(`({ w: document.documentElement.clientWidth, h: innerHeight })`)) as Read['win']
+      const corner = (await page.evaluate(`(${box})(K)`)) as Box
+      const modal = (await page.evaluate(`document.querySelector(K).matches(':modal')`)) as boolean
+      const behindFocus = (await page.evaluate(`(() => { document.getElementById('behind').focus(); return document.activeElement?.id ?? '' })()`)) as string
+      const ax = await page.ax('.aether-dialog--top-end')
+      await page.key('Escape')
+      const esc = (await page.evaluate(`document.querySelector(K).open`)) as boolean
+      await page.evaluate(`window.openKeys()`)
+      await page.evaluate(`new Promise((r) => requestAnimationFrame(() => r(0)))`)
+      // a press outside lands on the dialog element itself, at a point beyond its box
+      await page.evaluate(`(() => { const d = document.querySelector(K); d.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 10, clientY: 300 })) })()`)
+      await page.evaluate(`new Promise((r) => requestAnimationFrame(() => r(0)))`)
+      const outside = (await page.evaluate(`document.querySelector(K).open`)) as boolean
+      await page.evaluate(`window.openMid()`)
+      await page.evaluate(`new Promise((r) => requestAnimationFrame(() => r(0)))`)
+      const mid = (await page.evaluate(`(${box})(M)`)) as Box
+      return { win, corner, mid, modal, behindFocus, ax, after: { esc, outside }, log: (await page.evaluate('window.log')) as string[] }
+    })
+  }, 90_000)
+
+  it('stands under the header’s height at the window’s end, with the gutter, as tall as its content', () => {
+    expect(read.corner.top).toBeCloseTo(56, 0)
+    expect(read.win.w - read.corner.right).toBeCloseTo(16, 0)
+    // maxWidth bounds the content and padding; the 1 px border stands outside it on each side
+    expect(read.corner.width).toBeCloseTo(282, 0)
+    expect(read.corner.bottom).toBeLessThan(read.win.h / 2)
+  })
+
+  it('is modal: a dialog named by its title, the page behind it inert', () => {
+    expect(read.modal).toBe(true)
+    expect(read.behindFocus).not.toBe('behind')
+    expect([read.ax?.role?.value, read.ax?.name?.value]).toEqual(['dialog', 'Keyboard shortcuts'])
+  })
+
+  it('closes on Escape and on a press outside it, each asking the parent once', () => {
+    expect(read.after).toEqual({ esc: false, outside: false })
+    expect(read.log).toEqual(['keys false', 'keys false'])
+  })
+
+  it('leaves a dialog with no placement in the middle', () => {
+    const gapL = read.mid.left
+    const gapR = read.win.w - read.mid.right
+    expect(Math.abs(gapL - gapR)).toBeLessThan(2)
+  })
+})

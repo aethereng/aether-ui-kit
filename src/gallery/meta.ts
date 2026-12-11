@@ -419,6 +419,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'title', type: 'string?', note: 'accessible name, and the default heading' },
       { name: 'maxWidth', type: 'string?', note: "default '720px'" },
       { name: 'dismissible', type: 'boolean?', note: 'Escape + backdrop + close button; default true' },
+      { name: 'placement', type: "'center' | 'top-end'?", note: "default 'center'; 'top-end' stands in the top end corner under --aether-dialog-corner-top, modal as ever" },
     ],
     emits: [{ name: 'update:open', type: '[value: boolean]' }],
     slots: [

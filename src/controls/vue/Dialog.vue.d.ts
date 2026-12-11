@@ -7,6 +7,10 @@ type __VLS_Props = {
     /** Escape and backdrop clicks close it. Set false for a dialog with unsaved work in it, and
      *  give the user an explicit way out: a dialog with no exit is worse than a dismissible one. */
     dismissible?: boolean;
+    /** Where it stands. 'center' (the default) in the middle of the window; 'top-end' in the window's top end
+     *  corner, under a header, as a small sheet beside what opened it: a list of keyboard shortcuts. It is
+     *  modal in both: the page behind is inert and dimmed, and Escape and a press outside close it. */
+    placement?: 'center' | 'top-end';
 };
 declare var __VLS_1: {}, __VLS_3: {}, __VLS_5: {};
 type __VLS_Slots = {} & {
@@ -21,6 +25,7 @@ declare const __VLS_component: import("vue").DefineComponent<__VLS_Props, {}, {}
 }, string, import("vue").PublicProps, Readonly<__VLS_Props> & Readonly<{
     "onUpdate:open"?: ((value: boolean) => any) | undefined;
 }>, {
+    placement: "center" | "top-end";
     title: string;
     maxWidth: string;
     dismissible: boolean;

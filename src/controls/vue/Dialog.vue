@@ -18,14 +18,20 @@ const props = withDefaults(
     /** Escape and backdrop clicks close it. Set false for a dialog with unsaved work in it, and
      *  give the user an explicit way out: a dialog with no exit is worse than a dismissible one. */
     dismissible?: boolean
+    /** Where it stands. 'center' (the default) in the middle of the window; 'top-end' in the window's top end
+     *  corner, under a header, as a small sheet beside what opened it: a list of keyboard shortcuts. It is
+     *  modal in both: the page behind is inert and dimmed, and Escape and a press outside close it. */
+    placement?: 'center' | 'top-end'
   }>(),
-  { title: undefined, maxWidth: '720px', dismissible: true },
+  { title: undefined, maxWidth: '720px', dismissible: true, placement: 'center' },
 )
 
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 
 const el = ref<HTMLDialogElement | null>(null)
 let restoreOverflow: string | null = null
+/** Whether this opening's close has been asked for already (askClosed, below). */
+let closeAsked = false
 
 /* showModal() throws InvalidStateError if the dialog is already open, and close() on a closed
    dialog fires a spurious `close` event; so both are guarded on the element's own state rather
@@ -38,6 +44,7 @@ function sync(open: boolean) {
   const d = el.value
   if (!d) return
   if (open && !d.open) {
+    closeAsked = false
     if (typeof d.showModal === 'function') d.showModal()
     else d.open = true
     /* The one gap in the native behaviour: the page behind a modal still scrolls. Storing the
@@ -45,6 +52,7 @@ function sync(open: boolean) {
     restoreOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
   } else if (!open && d.open) {
+    closeAsked = true
     if (typeof d.close === 'function') d.close()
     else d.open = false
     /* Unconditional, and NOT left to the `close` event. Measured in Chrome 148: showModal()
@@ -79,10 +87,19 @@ function onCancel(e: Event) {
     return
   }
   release()
-  emit('update:open', false)
+  askClosed()
 }
 function onClose() {
   release()
+  askClosed()
+}
+/* One close asks the parent once. Escape fires `cancel` and then `close`, and a close made by `sync` can fire `close`
+   too; each of those had emitted, so one close reached the parent two times. `closeAsked` is set by the first and by
+   `sync` closing, and cleared when the dialog opens. A press outside asks every time, since a parent may refuse it and
+   the dialog then stays open for the next. */
+function askClosed() {
+  if (closeAsked) return
+  closeAsked = true
   emit('update:open', false)
 }
 
@@ -112,6 +129,7 @@ onBeforeUnmount(release)
   <dialog
     ref="el"
     class="aether-dialog"
+    :class="{ 'aether-dialog--top-end': placement === 'top-end' }"
     :style="{ maxWidth }"
     :aria-label="title"
     @cancel="onCancel"
@@ -150,6 +168,13 @@ onBeforeUnmount(release)
   color: var(--aether-ink);
   box-shadow: var(--aether-shadow);
   font: inherit;
+}
+/* In the top end corner, under the host's header (--aether-dialog-corner-top), with the page's gutter at the end. The block end margin takes the
+   rest, so the sheet is as tall as its content. A narrow window leaves the gutter on both sides, as in the middle. */
+.aether-dialog--top-end {
+  margin-block: var(--aether-dialog-corner-top) auto;
+  margin-inline: auto 16px;
+  box-shadow: var(--aether-shadow-hover);
 }
 .aether-dialog::backdrop {
   /* Deliberately a literal rather than a token: ::backdrop cannot see custom properties inherited

@@ -160,6 +160,8 @@
   --aether-scrim: rgba(10, 12, 14, 0.4);
   --aether-scrim-inset: 0;
   --aether-scrim-layer: auto;
+  /* How far below the window's top a Dialog placed in the top end corner stands: the host's header height. */
+  --aether-dialog-corner-top: 56px;
   /* A progress overlay's tints, which a theme sets beside its palette: the scrim over what it covers, the
      card's shadow, the glow of the sweeping bar, and the filter its mark breathes between. `none` is a
      mark that does not glow. The other two are the space at the card's foot and above its stop button. */

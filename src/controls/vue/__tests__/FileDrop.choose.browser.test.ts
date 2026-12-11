@@ -4,8 +4,28 @@
 // look drawn in the selection colour while files are held over it, and the names read by a polite live region. A test
 // cannot open the OS chooser, so each opening is read as the click the input receives, its default prevented.
 // See browserPage.ts for why this runs in Chrome.
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { axProp, bundle, partPath, withPage, type Ax } from './browserPage'
+
+/* The gallery's two themes, read from its own stylesheet: the zone's edge is measured in the kit's default palette and
+   in each of them, the dark one being where the edge went missing. */
+const GALLERY = readFileSync(fileURLToPath(new URL('../../../gallery/App.vue', import.meta.url)), 'utf8')
+const themeOf = (block: RegExp): Record<string, string> =>
+  Object.fromEntries([...(block.exec(GALLERY)?.[1] ?? '').matchAll(/(--aether-[a-z0-9-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1]!, m[2]!.trim()]))
+const THEMES = {
+  paper: themeOf(/html\[data-theme='paper'\],\n:root\s*\{([\s\S]*?)\n\}/),
+  timber: themeOf(/html\[data-theme='timber'\]\s*\{([\s\S]*?)\n\}/),
+}
+
+/** In the page: the contrast of a zone's edge with the ground under it, both painted on a canvas as the page paints them. */
+const EDGE = `window.__edge = (id) => { const s = getComputedStyle(document.getElementById(id)), c = document.createElement('canvas'); c.width = c.height = 1
+  const x = c.getContext('2d', { willReadFrequently: true })
+  const px = (fill) => { x.clearRect(0, 0, 1, 1); x.fillStyle = s.backgroundColor; x.fillRect(0, 0, 1, 1); if (fill) { x.fillStyle = fill; x.fillRect(0, 0, 1, 1) } return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3) }
+  const lum = (p) => { const l = p.map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2] }
+  const a = lum(px(s.borderTopColor)), b = lum(px(null)); return { ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), ground: s.backgroundColor } }
+true`
 
 const ENTRY = `
 import { createApp, h } from 'vue'
@@ -17,7 +37,7 @@ createApp({
     h('button', { id: 'before' }, 'before'),
     h(FileDrop, { id: 'one', ref: (c) => (window.__one = c), label: 'Open a model file', accept: '.json,application/json', dropText: 'or drop one here', onChoose: on('one') }),
     h(FileDrop, { id: 'many', label: 'Add drawings', multiple: true, onChoose: on('many') }),
-    h(FileDrop, { id: 'off', label: 'Closed', disabled: true, onChoose: on('off') }),
+    h(FileDrop, { id: 'off', label: 'Closed', dropText: 'or drop one here', disabled: true, onChoose: on('off') }),
     h('button', { id: 'after' }, 'after'),
   ]),
 }).mount('#app')
@@ -40,6 +60,9 @@ type Read = {
   got: { part: string; names: string[] }[]
   names: Record<string, string>
   cleared: number
+  dim: { opener: string; text: string; restingText: string }
+  edges: Record<string, { ratio: number; ground: string }>
+
 }
 
 describe('FileDrop, mounted in a browser', () => {
@@ -92,7 +115,16 @@ describe('FileDrop, mounted in a browser', () => {
         i.dispatchEvent(new Event('change', { bubbles: true })); await new Promise((r) => requestAnimationFrame(r)); return i.files.length })()`)) as number
       const got = (await page.evaluate(`window.__got`)) as Read['got']
       const names = (await page.evaluate(`Object.fromEntries(['one', 'many', 'off'].map((id) => [id, document.querySelector('#' + id + ' [role=status]').textContent]))`)) as Record<string, string>
-      return { inputs, ax, status, steps, opened, drag, got, names, cleared }
+      const dim = (await page.evaluate(`(() => { const o = (sel) => getComputedStyle(document.querySelector(sel)).opacity
+        return { opener: o('#off label'), text: o('#off .aether-file-drop__text'), restingText: o('#one .aether-file-drop__text') } })()`)) as Read['dim']
+      // the edge in the kit's palette, then in each gallery theme set on the root as its theme block sets it
+      await page.evaluate(EDGE)
+      const edges: Read['edges'] = { kit: (await page.evaluate(`window.__edge('one')`)) as Read['edges'][string] }
+      for (const [name, tokens] of Object.entries(THEMES)) {
+        await page.evaluate(`(() => { const r = document.documentElement.style; for (const [k, v] of ${JSON.stringify(Object.entries(tokens))}) r.setProperty(k, v); return true })()`)
+        edges[name] = (await page.evaluate(`window.__edge('one')`)) as Read['edges'][string]
+      }
+      return { inputs, ax, status, steps, opened, drag, got, names, cleared, dim, edges }
     })
   }, 90_000)
 
@@ -145,6 +177,18 @@ describe('FileDrop, mounted in a browser', () => {
       { part: 'many', names: ['plan.pdf', 'section.dxf'] },
     ])
     expect(read.cleared).toBe(0)
+  })
+
+  it('dims the words beside a disabled opener as it dims the opener', () => {
+    expect(read.dim).toEqual({ opener: '0.5', text: '0.5', restingText: '1' })
+  })
+
+  it('draws its edge at 3:1 or more on its ground, in the kit’s palette and in a light and a dark theme', () => {
+    // each theme was read from the gallery and reached the page: the kit and paper share a light ground, timber's is dark
+    expect(Object.keys(THEMES.timber).length).toBeGreaterThan(10)
+    expect(new Set(Object.values(read.edges).map((e) => e.ground)).size).toBe(2)
+    expect(read.edges.timber!.ground).not.toBe(read.edges.kit!.ground)
+    for (const [name, e] of Object.entries(read.edges)) expect(e.ratio, name).toBeGreaterThanOrEqual(3)
   })
 
   it('reads the names given in a polite live region', () => {

@@ -120,7 +120,9 @@ defineExpose({ open })
 </template>
 
 <style scoped>
-/* A dashed edge says the zone takes a drop; held over it, the edge and a wash take the selection colour. */
+/* A dashed edge says the zone takes a drop; held over it, the edge and a wash take the selection colour. The edge is
+   the faint text colour at 70%, which clears 3:1 on the surface in a light and a dark theme alike; --aether-line-strong
+   measured 1.65:1 on a dark surface and the zone's edge all but vanished there. */
 .aether-file-drop {
   position: relative;
   box-sizing: border-box;
@@ -129,7 +131,7 @@ defineExpose({ open })
   align-items: center;
   gap: 8px 12px;
   padding: 14px 16px;
-  border: 1px dashed var(--aether-line-strong);
+  border: 1px dashed color-mix(in srgb, var(--aether-faint) 70%, transparent);
   border-radius: var(--aether-radius-surface);
   background: var(--aether-surface);
   color: var(--aether-ink-soft);
@@ -161,8 +163,12 @@ defineExpose({ open })
 .aether-file-drop__opener {
   display: inline-block;
 }
-.aether-file-drop--disabled .aether-file-drop__opener {
+/* Disabled, the opener and the words beside it dim alike: words left at full ink still invite a drop. */
+.aether-file-drop--disabled .aether-file-drop__opener,
+.aether-file-drop--disabled .aether-file-drop__text {
   opacity: 0.5;
+}
+.aether-file-drop--disabled .aether-file-drop__opener {
   cursor: default;
   pointer-events: none;
 }

@@ -34,6 +34,13 @@ const pages: RadioOption[] = [
 const point = ref<string | null>('5')
 const PLACES = ['top left', 'top centre', 'top right', 'mid-depth left', 'centre', 'mid-depth right', 'bottom left', 'bottom centre', 'bottom right']
 const points: RadioOption[] = ['7', '8', '9', '4', '5', '6', '1', '2', '3'].map((v, i) => ({ value: v, label: v, hint: PLACES[i] }))
+
+/* TILES, for a choice whose options each want a second line: a unit system, and the units it holds. */
+const units = ref('si')
+const systems: RadioOption[] = [
+  { value: 'si', label: 'SI', line: 'kN, m' },
+  { value: 'us', label: 'US', line: 'kip, ft' },
+]
 </script>
 
 <template>
@@ -77,13 +84,21 @@ const points: RadioOption[] = ['7', '8', '9', '4', '5', '6', '1', '2', '3'].map(
       <RadioGroup v-model="point" :options="points" :columns="3" aria-label="Cardinal point" class="g-rg-grid" />
     </div>
 
-    <code class="g-ex-state">smoothing = {{ smoothing }} · source = {{ source }} · page = {{ page }} · point = {{ point }}</code>
+    <div class="g-field">
+      <span id="g-rg-units" class="g-variant">Units: tiles, a line under each title</span>
+      <RadioGroup v-model="units" variant="tiles" :options="systems" aria-labelledby="g-rg-units" class="g-rg-tiles" />
+    </div>
+
+    <code class="g-ex-state">smoothing = {{ smoothing }} · source = {{ source }} · page = {{ page }} · point = {{ point }} · units = {{ units }}</code>
   </div>
 </template>
 
 <style scoped>
 .g-rg-grid {
   width: 132px;
+}
+.g-rg-tiles {
+  max-width: 360px;
 }
 .g-rg-swap {
   font-size: 12px;

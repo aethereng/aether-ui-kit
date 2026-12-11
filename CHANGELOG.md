@@ -5,6 +5,14 @@ described by their tag messages (`git tag -n`).
 
 ## Unreleased
 
+### Added
+
+- RadioGroup's `variant: 'tiles'` draws each option as a card: its label as a title in the display face, an option's
+  new `line` under it, and a round mark in the top end corner, filled with a tick on the chosen tile. The chosen tile
+  takes the selection colour, as the separate look does. The tiles stand in equal columns, one per option unless
+  `columns` sets their count. Roles, keys and the single tab stop are the group's own. A tile's accessible name is its
+  title and its line, with a space between them in its text.
+
 ### Fixed
 
 - Select's open list that does not fit to the right of its field but fits whole to its left grows leftward from the field,

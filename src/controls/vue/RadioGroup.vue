@@ -15,6 +15,11 @@
  * `variant="joined"` here, with this part's keyboard and roles; `null` came with it, for a group
  * where nothing is chosen.
  *
+ * THE TILES LOOK is the same group drawn as cards, for a choice that wants a second line to say
+ * what each option holds (a unit system and its units). It came from a native radio group a
+ * consumer had built by hand, with this part's roles and keys typed again in its own file; the look
+ * is new and the behaviour is this part's, so it is a look here and not a part of its own.
+ *
  * ONE EMIT. v-model is the contract, and nothing else is offered.
  *
  * The keyboard model lives in this file rather than controls/core, and that is proportionate:
@@ -33,11 +38,14 @@ const props = withDefaults(defineProps<RadioGroupProps<V>>(), {
   hintPlacement: 'top',
 })
 
-/* A grid is the separate look's: the joined strip and the dots are a row by what they are. A count
-   below one would be a grid with no column, so it is read as none. */
-const grid = computed(
-  () => props.variant === 'separate' && props.columns !== undefined && props.columns >= 1,
+/* A grid is the separate look's when `columns` asks for one, and always the tiles': the joined strip
+   and the dots are a row by what they are. A count below one would be a grid with no column, so it is
+   read as none; tiles then take a column each. */
+const asked = computed(() => (props.columns !== undefined && props.columns >= 1 ? props.columns : 0))
+const columnCount = computed(() =>
+  props.variant === 'tiles' ? asked.value || Math.max(1, props.options.length) : props.variant === 'separate' ? asked.value : 0,
 )
+const grid = computed(() => columnCount.value > 0)
 
 const emit = defineEmits<{ 'update:modelValue': [value: V] }>()
 
@@ -107,7 +115,7 @@ function onKey(e: KeyboardEvent) {
       `aether-radiogroup--${variant}`,
       { 'aether-radiogroup--grid': grid },
     ]"
-    :style="grid ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined"
+    :style="grid ? { gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` } : undefined"
     role="radiogroup"
     :aria-label="ariaLabel"
     @keydown="onKey"
@@ -125,7 +133,19 @@ function onKey(e: KeyboardEvent) {
         :aria-label="variant === 'dots' ? opt.label : undefined"
         @click="select(opt)"
       >
-        <template v-if="variant !== 'dots'">{{ opt.label }}</template>
+        <!-- A tile's title and line are two boxes, so a space between them keeps the name read from its
+             text two words: a grid draws no text that is only a space. The mark says nothing a reader
+             needs, since aria-checked says it. -->
+        <template v-if="variant === 'tiles'">
+          <span class="aether-radiogroup__title">{{ opt.label }}</span>
+          <template v-if="opt.line">{{ ' ' }}<span class="aether-radiogroup__line">{{ opt.line }}</span></template>
+          <span class="aether-radiogroup__mark" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="10" height="10" focusable="false">
+              <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" />
+            </svg>
+          </span>
+        </template>
+        <template v-else-if="variant !== 'dots'">{{ opt.label }}</template>
       </button>
     </OptionHint>
   </div>
@@ -239,6 +259,89 @@ function onKey(e: KeyboardEvent) {
 .aether-radiogroup--dots button:focus-visible {
   outline: 2px solid var(--aether-cool);
   outline-offset: -2px;
+}
+/* THE TILES LOOK: a card per option, its label a title in the display face and its line under it,
+   with a round mark in the top corner. Chosen is the selection colour, as in the separate look: the
+   border doubled by an inset ring, the selection wash behind, the title in the colour and the mark
+   filled with a tick in the surface colour. The mark differs in fill as well as colour, so the chosen
+   tile still reads where colour does not. The end padding keeps a long title clear of the mark. */
+.aether-radiogroup--tiles {
+  display: grid;
+  gap: 10px;
+}
+.aether-radiogroup--tiles button {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 12px 34px 12px 14px;
+  border: 1px solid var(--aether-line-strong);
+  border-radius: var(--aether-radius);
+  background: var(--aether-surface);
+  color: var(--aether-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+@media (hover: hover) {
+  .aether-radiogroup--tiles button:hover:not(.on):not(:disabled) {
+    border-color: var(--aether-ink-soft);
+  }
+}
+.aether-radiogroup--tiles button.on {
+  border-color: var(--aether-selected);
+  background: var(--aether-selected-wash);
+  box-shadow: inset 0 0 0 1px var(--aether-selected);
+}
+.aether-radiogroup--tiles button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.aether-radiogroup__title {
+  font-family: var(--aether-font-display);
+  /* A title's size, larger than any control text: the tile is read by its title first. */
+  font-size: 22px;
+  font-weight: var(--aether-weight-strong);
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+.aether-radiogroup--tiles button.on .aether-radiogroup__title {
+  color: var(--aether-selected);
+}
+.aether-radiogroup__line {
+  font-size: var(--aether-control-font-size);
+  color: var(--aether-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.aether-radiogroup__mark {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--aether-line-strong);
+  border-radius: 50%;
+  color: transparent;
+}
+.aether-radiogroup--tiles button.on .aether-radiogroup__mark {
+  border-color: var(--aether-selected);
+  background: var(--aether-selected);
+  color: var(--aether-surface);
+}
+.aether-radiogroup--tiles button:focus-visible {
+  outline: 2px solid var(--aether-cool);
+  outline-offset: 2px;
 }
 @media (pointer: coarse) {
   .aether-radiogroup--dots {

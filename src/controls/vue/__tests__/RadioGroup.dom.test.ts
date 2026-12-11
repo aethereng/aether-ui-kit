@@ -409,6 +409,49 @@ describe('RadioGroup dots', () => {
   })
 })
 
+/* The tiles look as jsdom can read it: the parts and the columns. How the tiles draw, are named and are
+ * operated in a browser is RadioGroup.tiles.browser.test.ts. */
+describe('RadioGroup tiles', () => {
+  const lined: RadioOption[] = [
+    { value: 'si', label: 'SI', line: 'kN, m' },
+    { value: 'us', label: 'US' },
+  ]
+  const mountTiles = (extra: Record<string, unknown> = {}) =>
+    mount(RadioGroup, { props: { options: lined, modelValue: 'si', ariaLabel: 'Units', variant: 'tiles' as const, ...extra }, attachTo: document.body })
+
+  it('draws a title, the line when the option has one, and a mark hidden from a reader', () => {
+    const w = mountTiles()
+    expect(w.classes()).toContain('aether-radiogroup--tiles')
+    const [si, us] = w.findAll('[role="radio"]')
+    expect(si!.find('.aether-radiogroup__title').text()).toBe('SI')
+    expect(si!.find('.aether-radiogroup__line').text()).toBe('kN, m')
+    expect(si!.element.textContent).toBe('SI kN, m')
+    expect(us!.find('.aether-radiogroup__line').exists()).toBe(false)
+    expect(us!.element.textContent).toBe('US')
+    expect(w.findAll('.aether-radiogroup__mark').map((m) => m.attributes('aria-hidden'))).toEqual(['true', 'true'])
+    expect(w.findAll('[role="radio"]').map((b) => b.attributes('aria-label'))).toEqual([undefined, undefined])
+    w.unmount()
+  })
+
+  it('takes a column per option, or the count `columns` gives', () => {
+    const w = mountTiles()
+    expect(w.classes()).toContain('aether-radiogroup--grid')
+    expect((w.element as HTMLElement).style.gridTemplateColumns).toBe('repeat(2, minmax(0, 1fr))')
+    w.unmount()
+    const one = mountTiles({ columns: 1 })
+    expect((one.element as HTMLElement).style.gridTemplateColumns).toBe('repeat(1, minmax(0, 1fr))')
+    one.unmount()
+  })
+
+  it('leaves the line out of every other look', () => {
+    const w = mount(RadioGroup, { props: { options: lined, modelValue: 'si', ariaLabel: 'Units' }, attachTo: document.body })
+    expect(w.findAll('[role="radio"]').map((b) => b.text())).toEqual(['SI', 'US'])
+    expect(w.find('.aether-radiogroup__line').exists()).toBe(false)
+    expect(w.classes()).not.toContain('aether-radiogroup--grid')
+    w.unmount()
+  })
+})
+
 describe('RadioGroup wrap', () => {
   it('wraps by default, at both ends', async () => {
     const last = mountGroup('risk')

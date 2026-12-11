@@ -14,6 +14,9 @@ export type RadioOption<V extends string = string> = {
    *  what choosing it means. A tap chooses and opens no tip, so what a user needs in order to choose
    *  belongs in `label`. */
   hint?: string
+  /** The tiles look only: a second line under the label, smaller and quieter, saying what the option
+   *  holds. It is read after the label in the option's accessible name. */
+  line?: string
 }
 
 export interface RadioGroupProps<V extends string = string> {
@@ -27,14 +30,18 @@ export interface RadioGroupProps<V extends string = string> {
   ariaLabel?: string
   /** 'separate': each option its own bordered button, the chosen one in the selection wash.
    *  'joined':   the options as one bordered strip, the chosen one in the panel grey.
-   *  'dots':     a dot per option, the chosen one filled; each option's label is its dot's accessible name. */
-  variant?: 'separate' | 'joined' | 'dots'
+   *  'dots':     a dot per option, the chosen one filled; each option's label is its dot's accessible name.
+   *  'tiles':    each option a card: its label as a title, its `line` under it and a mark in the corner,
+   *              the chosen one in the selection colour with its mark filled; in equal columns, one per
+   *              option unless `columns` sets their count. */
+  variant?: 'separate' | 'joined' | 'dots' | 'tiles'
   /** Whether an arrow past the last option goes on to the first, and back past the first to the last.
    *  Default true. False stops at the ends, for options in an order: steps, pages. */
   wrap?: boolean
-  /** The separate look only: the options in a grid of this many equal columns, in their order, row
-   *  after row; a picker whose options have places (a section's nine cardinal points). Without it they
-   *  wrap in a row. The arrows keep the options' order. */
+  /** The separate and tiles looks: the options in a grid of this many equal columns, in their order,
+   *  row after row; a picker whose options have places (a section's nine cardinal points). Without it
+   *  the separate options wrap in a row and the tiles take a column each. The arrows keep the options'
+   *  order. */
   columns?: number
   /** Where an option's `hint` opens. Default 'top'. */
   hintPlacement?: 'top' | 'bottom' | 'left' | 'right'

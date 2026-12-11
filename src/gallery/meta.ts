@@ -70,16 +70,16 @@ export const COMPONENTS: CompMeta[] = [
     subpath: '@aether/ui-kit/controls/radio-group',
     group: 'Forms',
     core: '@aether/ui-kit/controls/core',
-    blurb: 'One choice out of a few, as separate buttons, a joined strip or a row of dots.',
+    blurb: 'One choice out of a few, as separate buttons, a joined strip, a row of dots or tiles.',
     detail:
-      'One choice out of a few, drawn as buttons. A `radiogroup`: one tab stop, arrows that move and select, disabled options skipped. `modelValue` may be null for "nothing matches", which a preset picker over continuous state needs. `variant: \'joined\'` draws the options as one strip; `variant: \'dots\'` draws a dot per option, its label the dot\'s accessible name. `wrap: false` stops the arrows at the ends.',
+      'One choice out of a few, drawn as buttons. A `radiogroup`: one tab stop, arrows that move and select, disabled options skipped. `modelValue` may be null for "nothing matches", which a preset picker over continuous state needs. `variant: \'joined\'` draws the options as one strip; `variant: \'dots\'` draws a dot per option, its label the dot\'s accessible name; `variant: \'tiles\'` draws a card per option, its label a title over its `line`, with a mark in the corner filled on the chosen one. `wrap: false` stops the arrows at the ends.',
     props: [
-      { name: 'options', type: 'RadioOption<V>[]', note: '{ value, label, disabled?, hint? }; hint opens in the kit Tooltip on a resting pointer or keyboard focus' },
+      { name: 'options', type: 'RadioOption<V>[]', note: '{ value, label, disabled?, hint?, line? }; hint opens in the kit Tooltip on a resting pointer or keyboard focus; line is the tiles look\'s second line' },
       { name: 'modelValue', type: 'V | null', note: 'controlled; v-model; null = nothing chosen' },
       { name: 'ariaLabel', type: 'string?', note: 'the group\'s accessible name' },
-      { name: 'variant', type: "'separate' | 'joined' | 'dots'?", note: 'separate buttons (default), one strip at the button height, or a dot per option' },
+      { name: 'variant', type: "'separate' | 'joined' | 'dots' | 'tiles'?", note: 'separate buttons (default), one strip at the button height, a dot per option, or a card per option' },
       { name: 'wrap', type: 'boolean?', note: 'default true: an arrow past the last goes to the first' },
-      { name: 'columns', type: 'number?', note: 'the separate look only: the options in a grid of this many equal columns, in their order' },
+      { name: 'columns', type: 'number?', note: 'the separate and tiles looks: the options in a grid of this many equal columns, in their order; tiles take a column each without it' },
       { name: 'hintPlacement', type: "'top' | 'bottom' | 'left' | 'right'?", note: "where an option's hint opens; default 'top'" },
     ],
     emits: [

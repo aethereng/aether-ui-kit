@@ -125,26 +125,35 @@ describe('opening another state', () => {
     store.redo('person')
     expect(store.ids('box')).toEqual(['b2', 'b1', 'b3'])
   })
-  it('opens, undoes and redoes a state of twenty thousand entities in good time', () => {
-    const registry = toyRegistry((r) => {
-      r.kind('workspace', { prefix: 'w' })
-      r.verb(openVerb(r, 'workspace'))
-    })
-    const boxes: { [id: string]: Json } = {}
-    const crates: { [id: string]: Json } = {}
-    for (let i = 1; i <= 20000; i++) {
-      boxes[`b${i}`] = { Name: `n${i}`, Dims: { w: 1, h: 2 } }
-      crates[`c${i}`] = { Name: `m${i}` }
+  it('opens, undoes and redoes a state of twenty thousand entities in a time that grows with the size and no faster', () => {
+    /** Opens n crates over a store of n boxes, undoes and redoes it; returns the time those three took and the store. */
+    const cycle = (n: number) => {
+      const registry = toyRegistry((r) => {
+        r.kind('workspace', { prefix: 'w' })
+        r.verb(openVerb(r, 'workspace'))
+      })
+      const boxes: { [id: string]: Json } = {}
+      const crates: { [id: string]: Json } = {}
+      for (let i = 1; i <= n; i++) {
+        boxes[`b${i}`] = { Name: `n${i}`, Dims: { w: 1, h: 2 } }
+        crates[`c${i}`] = { Name: `m${i}` }
+      }
+      const store = createStore(registry, { base: { entities: { box: boxes }, counters: { box: n } } })
+      const started = performance.now()
+      expect(store.run([open({ entities: { crate: crates }, counters: {} })], person)).toMatchObject({ ok: true, changed: true })
+      expect(store.undo('person').ok).toBe(true)
+      expect(store.redo('person').ok).toBe(true)
+      return { ms: performance.now() - started, store }
     }
-    const store = createStore(registry, { base: { entities: { box: boxes }, counters: { box: 20000 } } })
-    const started = performance.now()
-    expect(store.run([open({ entities: { crate: crates }, counters: {} })], person)).toMatchObject({ ok: true, changed: true })
-    expect(store.undo('person').ok).toBe(true)
-    expect(store.redo('person').ok).toBe(true)
-    // Measured on 2026-12-11 at da9c9e6: 306 to 415 ms over three runs of this test alone, and 6247 ms in one full run of
-    // the suite on the same machine. The bound is that loaded figure with 60% headroom, for a cost that grows faster than
-    // the size.
-    expect(performance.now() - started).toBeLessThan(10000)
+    // Both sizes in one run, so the load of a full run slows them alike and their ratio holds where a time in ms does not.
+    // The small size is the least of three after a first that warms the code, as its few ms move most with the machine.
+    cycle(2000)
+    const small = Math.min(...[0, 1, 2].map(() => cycle(2000).ms))
+    const { ms: large, store } = cycle(20000)
+    // Ten times the size took 10.6 to 12.2 times as long over three runs alone on 2026-12-11 (2000 entities 25 to 32 ms,
+    // 20000 entities 311 to 342 ms). A cost growing with the square of the size would take about 100 times as long; the
+    // bound is two and a half times the highest ratio measured, for the noise of a loaded run.
+    expect(large / small).toBeLessThan(30)
     expect([store.ids('box').length, store.ids('crate').length, store.ids('crate')[19999]]).toEqual([0, 20000, 'c20000'])
   })
   it('is named for the kind, targets it, is flagged as opening, is open to the person, and carries a schema the checker reads', () => {

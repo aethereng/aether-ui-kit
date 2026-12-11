@@ -27,6 +27,11 @@ described by their tag messages (`git tag -n`).
   look: the box is a wrapper, `id`, `aria-*`, the form-control attributes and listeners reach the input, a class, a style
   and data-* stay on the box. A TextField with `aria-invalid` draws its edge in `--aether-tone-danger`, focused too, with
   or without a suffix and multiline.
+- FileDrop (`controls/file-drop`) is a file chooser in a zone that takes dropped files. A real `<input type="file">` stays
+  the control: Tab reaches it, Enter and Space open the chooser, `label` names it, `accept` and `multiple` reach it; a label
+  in the button look opens it by pointer, and `open()` opens it from elsewhere. A drop emits the same `choose` as a choice,
+  the first file only unless `multiple`, and the zone takes the selection colour while files are held over it. A polite
+  live region reads the names given.
 
 ### Fixed
 

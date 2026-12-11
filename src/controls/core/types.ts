@@ -181,6 +181,22 @@ export interface ButtonProps {
   href?: string
 }
 
+/* A file chooser with a zone that takes dropped files. The control is a real <input type="file">: Tab
+   reaches it, Enter and Space open the chooser, and a label in the button look opens it by pointer. */
+export interface FileDropProps {
+  /** The opener's words, and the input's accessible name. */
+  label: string
+  /** The kinds of file the chooser offers, as the input's `accept`: '.json,application/json'. A hint to the
+   *  chooser only: a dropped file is not filtered by it, so the caller checks what it is given. */
+  accept?: string
+  /** Several files at once. Without it a choice or a drop gives the first file only. */
+  multiple?: boolean
+  /** Words in the zone beside the opener: 'or drop a file here'. */
+  dropText?: string
+  /** Out of the tab order; a drop gives nothing and the zone draws no drag-over look. */
+  disabled?: boolean
+}
+
 /* One choice in a list, on or off, or a group some of whose members are on. The caller owns the value
    and works out `mixed` from its rows; the control draws them and says what a press asks for. */
 export interface CheckboxProps {

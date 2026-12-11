@@ -114,6 +114,10 @@
       "types": "./src/controls/vue/Button.vue.d.ts",
       "import": "./src/controls/vue/Button.vue"
     },
+    "./controls/file-drop": {
+      "types": "./src/controls/vue/FileDrop.vue.d.ts",
+      "import": "./src/controls/vue/FileDrop.vue"
+    },
     "./controls/disclosure": {
       "types": "./src/controls/vue/Disclosure.vue.d.ts",
       "import": "./src/controls/vue/Disclosure.vue"

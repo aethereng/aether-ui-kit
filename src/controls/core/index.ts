@@ -14,6 +14,7 @@ export type {
   FilterGroup,
   ChipProps,
   ButtonProps,
+  FileDropProps,
   DisclosureProps,
   SelectOption,
   SelectGroup,

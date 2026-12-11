@@ -460,6 +460,24 @@ export const COMPONENTS: CompMeta[] = [
     emits: [{ name: 'click', type: '[]' }],
   },
   {
+    id: 'file-drop',
+    name: 'FileDrop',
+    subpath: '@aether/ui-kit/controls/file-drop',
+    group: 'Forms',
+    blurb: 'A file chooser in a zone that takes dropped files.',
+    detail:
+      'A real `<input type="file">` stays the control: Tab reaches it, Enter and Space open the chooser, and `label` names it; a label in the button look opens it by pointer. Files dropped on the zone emit the same `choose` as a choice, the first only unless `multiple`, and the zone takes the selection colour while files are held over it. The names given are read out by a polite live region. `accept` is a hint to the chooser and does not filter a drop, so the caller checks what it is given. `open()` opens the chooser from a menu item elsewhere.',
+    props: [
+      { name: 'label', type: 'string', note: "the opener's words and the input's accessible name" },
+      { name: 'accept', type: 'string?', note: "the input's accept: '.json,application/json'" },
+      { name: 'multiple', type: 'boolean?', note: 'several files at once; without it a choice or a drop gives the first file' },
+      { name: 'dropText', type: 'string?', note: "words in the zone beside the opener: 'or drop a file here'" },
+      { name: 'disabled', type: 'boolean?', note: 'out of the tab order; a drop gives nothing' },
+    ],
+    emits: [{ name: 'choose', type: '[files: File[]]', note: 'a choice or a drop; never empty' }],
+    exposed: [{ name: 'open()', type: '() => void', note: "opens the chooser; call it inside the user's press" }],
+  },
+  {
     id: 'disclosure',
     name: 'Disclosure',
     subpath: '@aether/ui-kit/controls/disclosure',

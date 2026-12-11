@@ -30,8 +30,8 @@ declare const _default: import("vue").DefineComponent<__VLS_Props, {}, {}, {}, {
     step: number;
     suffix: string;
     format: (value: number) => string;
+    inputId: string;
     ticks: SliderTick[];
     box: boolean;
-    inputId: string;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;
 export default _default;

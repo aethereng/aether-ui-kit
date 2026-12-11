@@ -169,6 +169,9 @@ export interface ButtonProps {
   /** 'small' draws it at `--aether-button-height-small` with tighter padding: an action in a dense pane or beside a line
    *  of text. Its touch tap area stays 44px. */
   size?: 'small'
+  /** 'quiet' draws it without its border, background and shadow, a wash on hover and when `on`: a close button in a
+   *  panel's head, and with `block` a frameless row in a list. A tone keeps its ink; a primary button keeps its fill. */
+  variant?: 'quiet'
 }
 
 /* One choice in a list, on or off, or a group some of whose members are on. The caller owns the value

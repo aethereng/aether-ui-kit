@@ -14,6 +14,9 @@ described by their tag messages (`git tag -n`).
   title and its line, with a space between them in its text.
 - Button's `size: 'small'` draws it at `--aether-button-height-small` (22 px) with tighter padding, an icon alone a square of
   that height: the actions at the foot of a dense pane. Every tone, `on` and `count` take it; the touch tap area stays 44 px.
+- Button's `variant: 'quiet'` draws it without its border, background and shadow, with a wash of the ink on hover and the
+  on look's wash when `on`: a close button in a panel's head, and with `block` a frameless row in a list. A tone keeps its
+  ink and the focus ring is drawn as on any Button; a primary button keeps its fill.
 
 ### Fixed
 

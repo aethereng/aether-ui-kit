@@ -888,6 +888,22 @@
   padding: 2px;
   min-width: var(--aether-button-height-small);
 }
+/* QUIET: the button without its box, for a close button in a panel's head and, with block, a frameless row in a list. A
+   wash of the ink on hover, and the on look's wash without its edge. A primary button is a fill, so it keeps it. */
+.aether-button--quiet:not(.aether-button--primary) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .aether-button--quiet:not(.aether-button--primary):hover:not(:disabled) {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--aether-ink) 7%, transparent);
+  }
+}
+.aether-button--quiet.aether-button--on:not(.aether-button--primary) {
+  background: color-mix(in srgb, var(--aether-cool) 12%, var(--aether-surface));
+}
 .aether-button:disabled {
   opacity: 0.5;
   cursor: default;

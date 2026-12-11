@@ -25,6 +25,7 @@ declare const __VLS_component: import("vue").DefineComponent<ButtonProps, {}, {}
     title: string;
     type: "button" | "submit";
     size: "small";
+    variant: "quiet";
     tone: "primary" | "warning" | "danger";
     labelHidden: boolean;
     block: boolean;

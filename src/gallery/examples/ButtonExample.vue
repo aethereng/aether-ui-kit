@@ -10,6 +10,7 @@ import { mdiContentSave, mdiDelete } from '@mdi/js'
 
 const clicks = ref(0)
 const barOpen = ref(false)
+const openCase = ref('Dead load')
 const records = [
   { id: 'M12', summary: 'beam, IPE 300, 6.0 m', refused: false },
   { id: 'M13', summary: 'column, HEB 240, 3.5 m', refused: true },
@@ -56,6 +57,21 @@ const chips = [
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l8 8M12 4l-8 8" /></svg>
         </template>
       </Button>
+    </div>
+  </div>
+
+  <div class="g-ex g-ex--tile-wide" data-g-button-quiet>
+    <span class="g-variant">variant="quiet": a close button, and rows of a list with block</span>
+    <div class="g-ex-row">
+      <Button variant="quiet" label="Close" label-hidden @click="clicks++">
+        <template #icon>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+        </template>
+      </Button>
+      <Button variant="quiet" label="Clear" tone="danger" @click="clicks++" />
+    </div>
+    <div style="display: grid; gap: 2px; max-width: 320px">
+      <Button v-for="c in ['Dead load', 'Imposed load', 'Wind']" :key="c" variant="quiet" block :label="c" :on="openCase === c" :aria-expanded="openCase === c" @click="openCase = openCase === c ? '' : c" />
     </div>
   </div>
 

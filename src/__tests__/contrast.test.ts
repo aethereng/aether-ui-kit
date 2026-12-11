@@ -146,10 +146,10 @@ describe('Badge tones clear WCAG AA', () => {
  * every other host owns for itself. A new tone token that a theme forgets now fails a test instead
  * of shipping. */
 function themeTokens(selector: RegExp, from: string): Record<string, string> {
-  /* All matches, not the first. App.vue contains TWO `:root` blocks: one is the documentation
-     snippet showing a host how to remap tokens (`--aether-surface: var(--my-surface)`), and it is
-     not CSS that runs. Taking the first match silently read the example and reported every token
-     as missing. Real theme blocks are the ones declaring literal colours. */
+  /* All matches, not the first. The gallery's documentation also holds a `:root` block: the snippet
+     showing a host how to remap tokens (`--aether-surface: var(--my-surface)`), which is not CSS that
+     runs. When it shared a file with the themes, taking the first match silently read the example and
+     reported every token as missing. Real theme blocks are the ones declaring literal colours. */
   const blocks = [...from.matchAll(selector)]
     .map((m) => m[1]!)
     .filter((body) => /:\s*#[0-9a-f]{3,8}/i.test(body))
@@ -160,7 +160,7 @@ function themeTokens(selector: RegExp, from: string): Record<string, string> {
   return out
 }
 
-const galleryCss = readFileSync(resolve(__dirname, '../gallery/App.vue'), 'utf8')
+const galleryCss = readFileSync(resolve(__dirname, '../gallery/styles/theme.css'), 'utf8')
 const THEMES = {
   'gallery light': themeTokens(/\n:root\s*\{([\s\S]*?)\n\}/g, galleryCss),
   'gallery dark (timber)': themeTokens(/html\[data-theme='timber'\]\s*\{([\s\S]*?)\n\}/g, galleryCss),
@@ -268,9 +268,9 @@ describe('PropertyEditor’s error line draws at 4.5:1 or more on surface and pa
  * names has stopped working. */
 describe('the checks above have teeth', () => {
   it('the theme parser reads real CSS, not the documentation snippet', () => {
-    /* App.vue contains two `:root` blocks. The first is the example showing a host how to remap
-     * tokens (`--aether-surface: var(--my-surface)`) and reading it made every token look absent.
-     * A value that is a `var(--my-…)` here means the parser has drifted back onto the snippet. */
+    /* The themes are read from styles/theme.css; the snippet showing a host how to remap tokens
+     * (`--aether-surface: var(--my-surface)`) is in App.vue's template, and reading it made every token
+     * look absent. A value that is a `var(--my-…)` here means the parser has drifted back onto the snippet. */
     const light = THEMES['gallery light']
     expect(light['--aether-surface']).toMatch(/^#[0-9a-f]{6}$/i)
     expect(Object.values(light).join(' ')).not.toContain('var(--my-')

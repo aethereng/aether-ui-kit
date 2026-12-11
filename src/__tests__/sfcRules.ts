@@ -27,6 +27,15 @@ function listed(selectorText: string, selector: string): boolean {
 
 /** The declarations of every rule that lists `selector`, inside `@media <media>` if that is given, in
  *  source order. Throws when there is none, so a renamed selector fails the test that reads it. */
+/** Puts a plain .css file in the document and returns the sheet, as stylesOf() does for a component's
+ *  <style> blocks. `file` is relative to src/. */
+export function cssFileOf(file: string): CSSStyleSheet {
+  const el = document.createElement('style')
+  el.textContent = readFileSync(resolve(SRC, file), 'utf8')
+  document.head.append(el)
+  return el.sheet!
+}
+
 export function declared(sheet: CSSStyleSheet, selector: string, media?: string): Record<string, string> {
   let rules: CSSRule[] = Array.from(sheet.cssRules)
   if (media !== undefined) {

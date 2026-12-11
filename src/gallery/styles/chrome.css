@@ -1,0 +1,295 @@
+/* ── sticky nav ── */
+.g-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--g-page) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--aether-line);
+}
+.g-nav__in {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+/* The padding is room round the words for the pressed tint, with rounded corners; the margin takes it
+   back, so nothing moves. */
+.g-nav__brand {
+  font-family: var(--g-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--aether-ink);
+  text-decoration: none;
+  flex: none;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  border-radius: 4px;
+}
+.g-nav__spacer {
+  flex: 1 1 auto;
+}
+
+/* ── component rail ──
+   Sheet by default (any width below the dock breakpoint), docked beside the content above it.
+   Its own scroll, so the list length stops being a layout constraint. */
+.g-rail {
+  position: fixed;
+  z-index: 30;
+  top: 50px;
+  left: 0;
+  bottom: 0;
+  width: min(260px, 82vw);
+  display: none;
+  flex-direction: column;
+  /* No gap: each group carries its own hairline now, and a gap on top of it separates twice. */
+  gap: 0;
+  padding: 14px 12px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--g-page);
+  border-right: 1px solid var(--aether-line);
+  box-shadow: 6px 0 24px rgba(0, 0, 0, 0.16);
+}
+.g-rail.open {
+  display: flex;
+}
+.g-rail__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+}
+/* Disclosure arrives dressed as a CARD -- 1px border, surface fill, 8px radius, 10/14 padding --
+   which is right in a content column and too heavy four-deep in a 260px nav. These strip it back to
+   navigation: no fill, no border but a hairline between groups, and header padding pulled in to sit
+   over the items it reveals.
+   ID SELECTORS, deliberately. The rules being overridden are Disclosure's own scoped ones, so they
+   carry its scope attribute: `.aether-disclosure[data-v-x]` is (0,2,0). This sheet is global CSS
+   with no scope, so a plain `.g-rail .aether-disclosure` is also (0,2,0) and the winner would be decided
+   by bundle order -- which is not something to hang a layout on. `#g-rail` makes it (1,1,0) and
+   settles it. `:deep()` is not the answer here either: it is only transformed inside a `scoped`
+   block, and in a global one it survives as a literal selector the browser cannot parse, so the
+   whole rule is dropped without a warning. (It was written that way first, and every override
+   silently did nothing.) */
+#g-rail .aether-disclosure {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  /* Disclosure clips its own corners so the 0fr reveal can animate. Kept -- nothing in the rail
+     escapes its panel -- but with the radius gone it is now doing only the clipping. */
+  border-bottom: 1px solid var(--aether-line);
+  /* Without this, opening a group when the rail is already tight on height did not reveal a
+     scrollbar -- it silently squeezed the panel that just opened down to a few px instead,
+     while every OTHER open group kept its full size. Textbook flexbox: .g-rail is a fixed-
+     height flex COLUMN, .aether-disclosure is an ordinary flex item (flex-shrink: 1 by
+     default), and its own overflow: hidden descendant gives the flex algorithm's automatic
+     minimum size nothing to protect -- so once the column's combined content exceeds what the
+     rail can show, later items get compressed toward zero rather than the CONTAINER scrolling
+     past them, even though #g-rail is `overflow-y: auto` and very much willing to. flex-shrink:
+     0 is what makes each group keep the height its own content asked for, so the rail is what
+     ends up too tall; this is exactly the case overflow-y: auto is already there to handle. */
+  flex-shrink: 0;
+}
+#g-rail .aether-disclosure:last-child {
+  border-bottom: 0;
+}
+#g-rail .aether-disclosure__head {
+  padding: 7px 10px;
+  border-radius: 7px;
+}
+/* The whole head lights up: at this size the toggle and its jump link read as one row, and hovering
+   half a row is a worse signal than hovering none. */
+@media (hover: hover) {
+  #g-rail .aether-disclosure__head:hover {
+    background: var(--aether-panel);
+  }
+}
+#g-rail .aether-disclosure__label {
+  font-family: var(--g-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+#g-rail .aether-disclosure__meta {
+  font-size: 11px;
+}
+/* The body holds a link list, so it wants no padding beyond a small inset, and no top border --
+   the hairline between GROUPS is the separator here, and a second one under every open header
+   would double it. */
+#g-rail .aether-disclosure__body {
+  border-top: 0;
+  padding: 0 0 6px 8px;
+}
+/* Quiet by default, and never the thing the eye lands on first -- it sits beside a group name and
+   is worth exactly one glance. Sized to the coarse-pointer floor so it is tappable on the sheet,
+   where the rail actually gets used with a thumb. */
+.g-rail__jump {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--aether-faint);
+  font-size: 13px;
+  line-height: 1;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .g-rail__jump:hover {
+    color: var(--aether-cool);
+    background: var(--aether-surface);
+  }
+}
+.g-rail__jump:focus-visible {
+  outline: 2px solid var(--aether-cool);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .g-rail__jump {
+    width: var(--aether-touch-dense);
+    height: var(--aether-touch-dense);
+  }
+}
+.g-rail__item {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 13px;
+  color: var(--aether-ink-soft);
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .g-rail__item:hover {
+    background: var(--aether-panel);
+    color: var(--aether-cool);
+  }
+}
+
+
+.gallery {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 44px 24px 90px;
+}
+
+/* ── hero ── */
+.g-hero h1 {
+  font-family: var(--g-display);
+  font-size: 42px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+}
+.g-hero__lede {
+  font-size: 17px;
+  line-height: 1.6;
+  max-width: 62ch;
+  margin: 0 0 12px;
+}
+.g-hero__sub {
+  font-size: 14.5px;
+  line-height: 1.65;
+  max-width: 62ch;
+  color: var(--aether-ink-soft);
+  margin: 0 0 26px;
+}
+.g-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 0;
+}
+.g-stats div {
+  flex: 1 1 150px;
+  border: 1px solid var(--aether-line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: var(--aether-surface);
+}
+.g-stats dt {
+  font-family: var(--g-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--aether-ink-soft);
+}
+.g-stats dd {
+  margin: 4px 0 0;
+  font-family: var(--g-display);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+}
+.g-hero__meta {
+  font-family: var(--g-mono);
+  font-size: 11.5px;
+  color: var(--aether-ink-soft);
+  margin: 0;
+}
+.g-hero__meta code {
+  font-family: inherit;
+}
+
+/* ── token contract ── */
+.g-contract {
+  margin: 40px 0 8px;
+  padding: 22px 24px;
+  border: 1px solid var(--aether-line);
+  border-left: 3px solid var(--aether-cool);
+  border-radius: 10px;
+  background: var(--aether-surface);
+}
+.g-contract h2 {
+  font-family: var(--g-display);
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 10px;
+}
+.g-contract p {
+  font-size: 14px;
+  line-height: 1.65;
+  max-width: 68ch;
+  margin: 0 0 12px;
+  color: var(--aether-ink-soft);
+}
+.g-contract strong {
+  color: var(--aether-ink);
+}
+.g-contract__warn {
+  font-size: 13px;
+  margin-bottom: 0 !important;
+}
+.g-contract pre,
+.g-foot pre {
+  margin: 0 0 12px;
+  padding: 13px 15px;
+  background: var(--g-code);
+  border: 1px solid var(--aether-line);
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.g-contract code,
+.g-foot code {
+  font-family: var(--g-mono);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ── group heading ── */
+.g-group {
+  font-family: var(--g-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--aether-ink-soft);
+  margin: 46px 0 0;
+  scroll-margin-top: 70px;
+}

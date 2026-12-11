@@ -1,0 +1,323 @@
+.g-pe {
+  width: 100%;
+  max-width: 380px;
+}
+.g-fill {
+  width: 100%;
+  min-width: 0;
+}
+/* ChatPanel is height:100% internally (it's meant to fill a tab pane) -- the demo needs to
+   BE that bounded box, or the log has nothing to scroll within. */
+.g-chat {
+  width: 100%;
+  max-width: 480px;
+  height: 360px;
+  border: 1px solid var(--aether-line-strong);
+  border-radius: var(--aether-radius);
+  overflow: hidden;
+}
+/* The rich demo holds more than bubbles, so it is taller, capped at the viewport so the whole box is
+   always on one screen and the log scrolls inside it when the screen is short. */
+.g-chat--rich {
+  max-width: 600px;
+  height: min(640px, 92vh);
+}
+.g-chat-notice {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--aether-line);
+  border-radius: var(--aether-radius);
+  font-size: 12.8px;
+}
+.g-chat-busy {
+  margin: 0;
+  padding: 4px 16px 0;
+  color: var(--aether-ink-soft);
+  font-size: 12px;
+}
+/* A note on how to use the demo beside it. It sits in the demo as an example does, so the demo's gap
+   is its distance from the next thing. */
+.g-hint {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--aether-ink-soft);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+/* The graph's hover card. Fixed, because it is positioned from the client coordinates
+   NetworkGraph hands over; this is host chrome, deliberately not part of the component. */
+.g-hovcard {
+  position: fixed;
+  z-index: 40;
+  pointer-events: none;
+  max-width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 11px;
+  border: 1px solid var(--aether-line-strong);
+  border-radius: 9px;
+  background: var(--aether-surface);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  font-size: 12px;
+}
+.g-hovcard span {
+  font-family: var(--g-mono);
+  font-size: 10.5px;
+  color: var(--aether-faint);
+}
+.g-mini {
+  border: 1px solid var(--aether-line-strong);
+  background: var(--aether-surface);
+  color: var(--aether-ink);
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-family: var(--g-mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .g-mini:hover {
+    border-color: var(--aether-cool);
+    color: var(--aether-cool);
+  }
+}
+/* Caption naming which variant an instance is. It was 10.5px in --aether-faint, a token that
+   measures 3.03:1 against the panel and so fails WCAG AA -- present in the DOM and invisible in
+   practice, which is why two labelled FilterRail orientations read as one component rendered
+   twice. --aether-ink-soft clears AA, and 11.5px is small without being decorative. */
+/* The nav's two Buttons take the DENSE floor, not the full one. They are chrome in a top bar,
+   where height is the scarcest thing on a phone: at 44px each the bar came to 64px before any
+   content. 32px keeps them equal to each other, keeps them past WCAG 2.2 AA's 24px minimum, and
+   returns 12px of the viewport. Higher specificity than the kit's own coarse rule, so order does
+   not matter here. */
+@media (pointer: coarse) {
+  .g-nav .aether-button {
+    min-height: var(--aether-touch-dense);
+  }
+}
+
+/* ---- example-file chrome ----
+   These live in a global sheet on purpose: the examples are separate .vue files
+   (src/gallery/examples/), and a scoped block in App.vue would not reach them. They are the only
+   gallery-owned classes an example file may use, so an example stays copy-pasteable apart from
+   this thin labelling layer. */
+
+/* ── THE SPACING RULE, for every example, and the only place it is set ──
+   Four distances, smallest first, so a caption sits nearer the control it names than anything else:
+     --g-cap   a caption to its control
+     --g-row   a row to the next row inside one example
+     --g-pair  a caption that starts a new pair inside one example, and whatever follows a field
+     the demo's own gap   one example (or tile) to the next
+   A tile's own padding is --g-tile-pad. An example file sets none of these and carries no gap of its
+   own between captions, rows or examples: when one looks wrong, the fix is here, for every page.
+   Margins between children rather than a flex `gap`, because the distance depends on what the two
+   neighbours are, and a gap is one number for all of them. */
+.g-demo {
+  --g-cap: 6px;
+  --g-row: 10px;
+  --g-pair: 20px;
+  --g-tile-pad: 12px;
+  padding: 20px;
+  gap: 24px 20px;
+}
+.g-ex {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.g-ex > * + * {
+  margin-top: var(--g-row);
+}
+.g-ex > .g-variant + * {
+  margin-top: var(--g-cap);
+}
+.g-ex > * + .g-variant,
+.g-ex > * + .g-field,
+.g-ex > .g-field + * {
+  margin-top: var(--g-pair);
+}
+/* A part with no frame whose first line is a label of its own (FilterRail's group label, a property
+   sheet's first field label): at a caption's distance the two lines of words read as one heading, so
+   the caption sits a row away from it. */
+.g-ex > .g-variant + :is(.aether-rail--vertical, :has(> .aether-property-editor:not(.aether-property-editor--inside))) {
+  margin-top: var(--g-row);
+}
+/* A caption and the one field it labels, as a <label>: the caption is the field's name, and a field
+   takes the width of its example, as a form field does. */
+.g-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--g-cap);
+  align-self: stretch;
+  min-width: 0;
+}
+/* Full-width, so a caption cannot be misread as belonging to the block beside it. .g-demo is a
+   wrapping flex row, so by default several labelled examples sit shoulder to shoulder and the
+   labels stop being attributable -- which is exactly how one section became unreadable. */
+.g-ex--full {
+  flex-basis: 100%;
+  /* A flex item does not shrink below its content by default; this one takes the demo box's width,
+     so a part wider than the box (RecordTable at a phone's width) scrolls inside itself. */
+  min-width: 0;
+}
+/* Variants whose CONTROL is far narrower than its caption. Button's buttons measure 27-88px under
+   captions of 129-493px, so the caption set the block width and consecutive buttons ended up
+   separated by the length of the previous label -- read as gaps in a row of buttons, which is
+   exactly what it was. A tile gives every block the same width, wraps the caption inside it, and
+   lets the controls pack left on a grid instead of drifting with the caption.
+   A tile is framed and padded, so the frame draws where one variant ends and the next begins. It
+   reads top down: its caption, then the control right under it.
+   GIVEN UP: tiles used to push every caption's slack above it, so the controls of one tile row sat
+   on a common bottom line; the price was a caption up to 200px above the control it named. A
+   caption beside its control is the thing this page cannot do without, and the line is not.
+   A tile starts at the top of its row and its frame ends where its content ends. Drawn the height of
+   the row, a short tile beside a tall one was a frame mostly empty. */
+.g-ex--tile,
+.g-ex--tile-wide {
+  /* 146px of content, measured: the narrowest width that keeps every caption in these sections to
+     two or three lines. The padding and the frame are added to it, so the caption's measure does
+     not shrink when the padding changes. */
+  --g-tile: calc(146px + 2 * var(--g-tile-pad) + 2px);
+  flex: 0 0 auto;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: var(--g-tile-pad);
+  border: 1px solid var(--aether-line);
+  border-radius: 8px;
+}
+.g-ex--tile {
+  width: var(--g-tile);
+}
+/* Two columns and the gap between them, so it still lands on the same grid. For a variant whose
+   demo is a .g-ex-row: that class exists to keep siblings SIDE BY SIDE, and a one-column tile
+   stacks them without saying so -- which is the exact misrepresentation .g-ex-row was added to
+   prevent. Derived from --g-tile and the demo's column gap, so the three cannot drift. */
+.g-ex--tile-wide {
+  width: calc(var(--g-tile) * 2 + 20px);
+}
+/* siblings that belong side by side -- e.g. two pill capsules that share a header in real use,
+   where stacking them would misrepresent the pattern. A row that wraps keeps the row-to-row
+   distance between its lines. */
+.g-ex-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--g-row);
+  align-items: center;
+}
+/* the live state readout, when it belongs to the example rather than the section shell */
+/* a read-out: monospace so digits do not reflow, and visibly not editable */
+.g-ex-readout {
+  font-family: var(--g-mono);
+  font-size: 12.5px;
+  color: var(--aether-ink);
+  background: var(--aether-panel);
+  border-radius: 6px;
+  padding: 4px 8px;
+  min-width: 56px;
+  text-align: right;
+}
+/* A read-out takes the width of its example. JSON holds no spaces, so it may break anywhere to fit
+   a narrow demo. */
+.g-ex-state {
+  flex-basis: 100%;
+  font-family: var(--g-mono);
+  font-size: 11.5px;
+  color: var(--aether-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* A caption. Its distance from what it names is set by the spacing rule. */
+.g-variant {
+  display: block;
+  font-family: var(--g-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: var(--aether-ink-soft);
+}
+
+/* Text inside a demo. Nothing styled a bare <p> here, so it fell all the way to the UA default --
+   16px with `line-height: normal` and 1em margins -- on a page whose largest body text is 14px. The
+   unset line-height is what made it read as a different TYPEFACE.
+   `:not([class])` deliberately: `.g-hint` is also a <p> inside .g-demo and sets its own smaller
+   size, and a bare `.g-demo p` would be (0,1,1) and quietly outrank it. A scoped example's
+   `data-v-*` is an attribute, not a class, so a scoped example's paragraphs still match.
+   Selecting the element rather than a class an example must add keeps example files
+   copy-pasteable, and makes any future demo with paragraph text right without touching it. */
+.g-demo p:not([class]) {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  max-width: 68ch;
+}
+.g-demo p:not([class]):last-child {
+  margin-bottom: 0;
+}
+
+/* ── footer ── */
+.g-foot {
+  margin-top: 56px;
+  border-top: 1px solid var(--aether-line);
+  padding-top: 28px;
+}
+.g-foot h2 {
+  font-family: var(--g-display);
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+.g-foot p {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--aether-ink-soft);
+  max-width: 68ch;
+}
+.g-badge-inline {
+  font-family: var(--g-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--aether-line-strong);
+}
+
+@media (max-width: 720px) {
+  .g-hero h1 {
+    font-size: 32px;
+  }
+  /* the `.g-nav__links { display: none }` that used to live here is gone with the strip
+     itself -- it left a phone with no component navigation whatsoever */
+}
+
+/* ── rail: docked ──
+   1180px is where a 980px column and a 260px rail both fit without overlapping; below it the
+   rail stays a sheet, so neither is squeezed.
+   Deliberately the LAST block in this stylesheet: `.gallery` and `.g-nav__in` both set the
+   `margin` SHORTHAND (`0 auto`), which resets margin-left wholesale. Declared any earlier,
+   this loses at equal specificity and the content renders underneath the rail -- which is
+   exactly what it did when it sat next to the other rail rules. */
+@media (min-width: 1180px) {
+  /* Above this the rail is permanently docked, so the toggle has nothing to toggle. Targets
+     .g-nav__railtoggle, a class passed THROUGH Button -- when this button stopped being a
+     hand-rolled <button class="g-nav__trigger"> the old selector silently stopped matching and
+     the button reappeared on desktop. */
+  .g-nav__railtoggle {
+    display: none;
+  }
+  .g-rail {
+    display: flex;
+    top: 51px;
+    box-shadow: none;
+    background: transparent;
+  }
+  .g-rail__scrim {
+    display: none;
+  }
+  .g-nav__in,
+  .gallery {
+    margin-left: 260px;
+  }
+}

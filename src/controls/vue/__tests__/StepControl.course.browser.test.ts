@@ -10,7 +10,7 @@ import { axProp, bundle, partPath, withPage, type Ax } from './browserPage'
 
 /* The gallery's two themes, read from its own stylesheet, as FileDrop's test reads them: a bar is measured on its surface
    in the kit's palette and in each. */
-const GALLERY = readFileSync(fileURLToPath(new URL('../../../gallery/App.vue', import.meta.url)), 'utf8')
+const GALLERY = readFileSync(fileURLToPath(new URL('../../../gallery/styles/theme.css', import.meta.url)), 'utf8')
 const themeOf = (block: RegExp): Record<string, string> =>
   Object.fromEntries([...(block.exec(GALLERY)?.[1] ?? '').matchAll(/(--aether-[a-z0-9-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1]!, m[2]!.trim()]))
 const THEMES = {

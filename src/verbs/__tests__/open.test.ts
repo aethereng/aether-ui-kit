@@ -141,8 +141,10 @@ describe('opening another state', () => {
     expect(store.run([open({ entities: { crate: crates }, counters: {} })], person)).toMatchObject({ ok: true, changed: true })
     expect(store.undo('person').ok).toBe(true)
     expect(store.redo('person').ok).toBe(true)
-    // measured at well under a quarter of a second; a bound this wide only trips on a cost that grows with the square of the size
-    expect(performance.now() - started).toBeLessThan(5000)
+    // Measured on 2026-12-11 at da9c9e6: 306 to 415 ms over three runs of this test alone, and 6247 ms in one full run of
+    // the suite on the same machine. The bound is that loaded figure with 60% headroom, for a cost that grows faster than
+    // the size.
+    expect(performance.now() - started).toBeLessThan(10000)
     expect([store.ids('box').length, store.ids('crate').length, store.ids('crate')[19999]]).toEqual([0, 20000, 'c20000'])
   })
   it('is named for the kind, targets it, is flagged as opening, is open to the person, and carries a schema the checker reads', () => {

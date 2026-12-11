@@ -489,31 +489,6 @@ export const COMPONENTS: CompMeta[] = [
     exposed: [{ name: 'open()', type: '() => void', note: "opens the chooser; call it inside the user's press" }],
   },
   {
-    id: 'disclosure',
-    name: 'Disclosure',
-    subpath: '@aether/ui-kit/controls/disclosure',
-    group: 'Controls',
-    blurb: 'A collapsible panel whose header row can hold its own controls.',
-    detail:
-      'A panel that collapses. It draws its own card, so it is the surface rather than a header inside one. `open` belongs to the caller, and the `#aside` slot holds controls that stay reachable while it is closed. Find-in-page still reaches collapsed text.',
-    props: [
-      { name: 'label', type: 'string', note: 'header text, and the toggle’s accessible name' },
-      { name: 'open', type: 'boolean?', note: 'controlled by the caller; the panel never self-toggles' },
-      { name: 'meta', type: 'string?', note: 'quieter second line: a filename, a count, what is inside' },
-      { name: 'disabled', type: 'boolean?', note: 'the toggle emits nothing' },
-    ],
-    emits: [{ name: 'update:open', type: '[boolean]', note: 'also fired by find-in-page reveal' }],
-    slots: [
-      { name: 'default', type: 'no props', note: 'the collapsible region' },
-      { name: 'head', type: 'no props', note: 'drawn content in the toggle in place of label and meta; label stays its accessible name' },
-      {
-        name: 'aside',
-        type: 'no props',
-        note: 'header controls that stay reachable while COLLAPSED: a link, a menu, a badge. Rendered as a sibling of the toggle, never inside it, so each is its own tab stop',
-      },
-    ],
-  },
-  {
     id: 'filter-rail',
     name: 'FilterRail',
     subpath: '@aether/ui-kit/controls/filter-rail',

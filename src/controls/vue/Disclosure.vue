@@ -8,13 +8,15 @@
  * Emits:
  *   update:open: (boolean) the state the caller should move to
  */
-import { useId } from 'vue'
+import { nextTick, useId, useTemplateRef } from 'vue'
 import type { DisclosureProps } from '../core/types'
 
 const props = withDefaults(defineProps<DisclosureProps>(), {
   open: false,
   meta: undefined,
   disabled: false,
+  variant: 'panel',
+  native: false,
 })
 
 const emit = defineEmits<{
@@ -43,10 +45,60 @@ const slots = defineSlots<{
  * another's region. Vue's remedy is `app.config.idPrefix`, which only the host can set. Every
  * current consumer mounts one app per page, so none of them hits it. */
 const regionId = useId()
+
+/* THE NATIVE RENDERING stays controlled. With script, a press on the summary asks the caller and the
+   browser's own toggle is prevented, as the button asks. A toggle the browser makes itself (find in
+   page opening it) asks too, and the element then takes back what `open` says, so the caller's
+   answer decides both ways. With no script nothing intercepts, and the element opens by itself. */
+const details = useTemplateRef<HTMLDetailsElement>('details')
+function press() {
+  if (!props.disabled) emit('update:open', !props.open)
+}
+function onToggle() {
+  const el = details.value
+  if (!el || el.open === props.open) return
+  emit('update:open', el.open)
+  nextTick(() => {
+    if (el.open !== props.open) el.open = props.open
+  })
+}
 </script>
 
 <template>
-  <div class="aether-disclosure" :class="{ 'aether-disclosure--open': open }">
+  <details
+    v-if="native"
+    ref="details"
+    class="aether-disclosure aether-disclosure--native"
+    :class="{ 'aether-disclosure--open': open, 'aether-disclosure--quiet': variant === 'quiet' }"
+    :open="open"
+    @toggle="onToggle"
+  >
+    <!-- A summary is the details element's own toggle, in the tab order, and Enter and Space reach it
+         as a click; the lint rules do not count it among the interactive elements. -->
+    <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
+    <summary
+      class="aether-disclosure__head aether-disclosure__toggle"
+      :aria-disabled="disabled || undefined"
+      :tabindex="disabled ? -1 : undefined"
+      :aria-label="slots.head ? label : undefined"
+      @click.prevent="press"
+    >
+      <span class="aether-disclosure__chev" aria-hidden="true"></span>
+      <span v-if="slots.head" class="aether-disclosure__content"><slot name="head" /></span>
+      <span v-else class="aether-disclosure__labels">
+        <span class="aether-disclosure__label">{{ label }}</span>
+        <span v-if="props.meta" class="aether-disclosure__meta">{{ props.meta }}</span>
+      </span>
+    </summary>
+    <div class="aether-disclosure__region">
+      <div class="aether-disclosure__body"><slot /></div>
+    </div>
+  </details>
+  <div
+    v-else
+    class="aether-disclosure"
+    :class="{ 'aether-disclosure--open': open, 'aether-disclosure--quiet': variant === 'quiet' }"
+  >
     <div class="aether-disclosure__head">
       <button
         class="aether-disclosure__toggle"
@@ -245,6 +297,86 @@ const regionId = useId()
   padding: 12px 14px;
 }
 
+/* ---- the native rendering ---- */
+/* The summary is the head and the toggle at once, so it takes back the head's padding the toggle's
+   rule cleared, and the browser's marker gives way to the chevron. The open state is read off the
+   element's own `open`, not the class: with no script the element opens by itself and the class
+   stays as it was drawn.
+   A shut <details> lends its hidden content no width, where the button's region still measures its
+   text, so in a holder that sizes its items by their content (a flex column at flex-start) the card
+   drew as narrow as its head and widened as it opened. It fills its holder's width instead. */
+.aether-disclosure--native:not(.aether-disclosure--quiet) {
+  box-sizing: border-box;
+  width: 100%;
+}
+.aether-disclosure--native > summary.aether-disclosure__head {
+  padding: 10px 14px;
+  margin: 0;
+  list-style: none;
+}
+.aether-disclosure--native > summary::-webkit-details-marker {
+  display: none;
+}
+.aether-disclosure--native > .aether-disclosure__region {
+  max-height: none;
+}
+.aether-disclosure--native[open] .aether-disclosure__chev {
+  transform: rotate(90deg);
+}
+.aether-disclosure--native:not([open]) .aether-disclosure__chev {
+  transform: none;
+}
+.aether-disclosure--native > summary[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.55;
+}
+/* The card clips at its border, so the row's ring is drawn inside it. */
+.aether-disclosure--native:not(.aether-disclosure--quiet) > summary:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ---- the quiet look ---- */
+/* No card: the toggle is a line of small words in the faint ink, as wide as its words, and the region
+   opens under it with no rule above. The chevron takes the words' ink. */
+.aether-disclosure--quiet {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+.aether-disclosure--quiet .aether-disclosure__head,
+.aether-disclosure--quiet.aether-disclosure--native > summary.aether-disclosure__head {
+  padding: 0;
+}
+@media (hover: hover) {
+  .aether-disclosure--quiet .aether-disclosure__head:hover {
+    background: none;
+  }
+  .aether-disclosure--quiet .aether-disclosure__toggle:hover {
+    color: var(--aether-ink);
+  }
+}
+.aether-disclosure--quiet .aether-disclosure__toggle {
+  flex: 0 1 auto;
+  width: max-content;
+  max-width: 100%;
+  min-height: 0;
+  gap: 6px;
+  color: var(--aether-faint);
+  font-size: 12.5px;
+}
+.aether-disclosure--quiet .aether-disclosure__label {
+  font-size: inherit;
+  font-weight: 500;
+}
+.aether-disclosure--quiet .aether-disclosure__chev {
+  color: inherit;
+}
+.aether-disclosure--quiet .aether-disclosure__body {
+  border-top: 0;
+  padding: 6px 0 0;
+}
+
 /* ---- touch targets ---- */
 /* Last block in the file on purpose: `min-height` clamps the used height regardless of order, but
    these rules are a same-specificity contest with the ones above, so source order decides. */
@@ -267,6 +399,22 @@ const regionId = useId()
     align-self: stretch;
     margin-block: -10px;
     padding-block: 10px;
+  }
+  /* The quiet line keeps its height in the text, and its 44px is an area past it, above and below,
+     as Player's buttons take theirs; nothing clips it, as the quiet look draws no card. */
+  .aether-disclosure--quiet .aether-disclosure__head {
+    min-height: 0;
+  }
+  .aether-disclosure--quiet .aether-disclosure__toggle {
+    position: relative;
+    margin-block: 0;
+    padding-block: 0;
+  }
+  .aether-disclosure--quiet .aether-disclosure__toggle::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block: min(0px, calc((100% - var(--aether-touch)) / 2));
   }
 }
 </style>

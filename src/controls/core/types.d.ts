@@ -222,6 +222,15 @@ export interface DisclosureProps {
     meta?: string;
     /** Disable the toggle. The region stays in whatever state `open` says. */
     disabled?: boolean;
+    /** 'panel' (default) draws the card. 'quiet' draws no card, border or fill: the toggle is a line of
+     *  small words in the faint ink, as wide as its words, and the region opens under it in the text's
+     *  flow. */
+    variant?: 'panel' | 'quiet';
+    /** Draws a `<details>` and its `<summary>`, which open and close with no script: a page saved as
+     *  HTML, or drawn before its script runs, still opens. With script the summary asks the caller, as
+     *  the button does. A `<summary>` can hold no control and what follows it is hidden while closed,
+     *  so `#aside` is not drawn here. */
+    native?: boolean;
 }
 export interface SelectOption {
     value: string;

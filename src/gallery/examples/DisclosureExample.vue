@@ -16,6 +16,8 @@ const options = ref(true)
 const limits = ref(false)
 const diagnostics = ref(false)
 const moment = ref(false)
+const how = ref(false)
+const saved = ref(false)
 </script>
 
 <template>
@@ -58,6 +60,21 @@ const moment = ref(false)
     </Disclosure>
   </div>
 
+  <div class="g-ex g-ex--full">
+    <span class="g-variant">variant="quiet": a line of small words under a paragraph</span>
+    <p class="g-quiet-text">The solver answered at degree 4, in 12 ms.</p>
+    <Disclosure v-model:open="how" variant="quiet" label="How it was solved">
+      <p class="g-quiet-text">Gauss quadrature at three points per element, then one back substitution.</p>
+    </Disclosure>
+  </div>
+
+  <div class="g-ex g-ex--full">
+    <span class="g-variant">native: a details element, which opens with no script</span>
+    <Disclosure v-model:open="saved" native label="Assumptions" meta="opens in a page saved as HTML">
+      <p>A page saved with its script left out still opens this panel: the browser opens a details element itself.</p>
+    </Disclosure>
+  </div>
+
   <!-- A shut panel is hidden with hidden="until-found", so find-in-page still reaches its text and
        fires beforematch, which the component turns into update:open. -->
   <p class="g-hint">Find-in-page opens a shut panel: shut the first, then Ctrl+F for “measures”.</p>
@@ -66,6 +83,10 @@ const moment = ref(false)
 <style scoped>
 /* The head's content is the caller's markup too: a ramp of the kit's two marks and a value at the row's end. */
 .g-head-name {
+  font-size: 14px;
+}
+.g-quiet-text {
+  margin: 0;
   font-size: 14px;
 }
 .g-head-ramp {

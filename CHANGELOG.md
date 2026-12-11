@@ -57,6 +57,13 @@ described by their tag messages (`git tag -n`).
 - CopyButton's `labelShown` draws its label beside the icon, for a copy action in a row of labelled actions; the words
   say the outcome in their place, and there is no tooltip repeating them.
 
+- Disclosure's `variant: 'quiet'` draws no card, border or fill: the toggle is a line of small words in the faint ink,
+  as wide as its words, and the region opens under it in the text's flow, for a short explanation under a paragraph.
+- Disclosure's `native` draws a `<details>` and its `<summary>`, which a page saved as HTML, or drawn before its script
+  runs, still opens. With script the summary asks the caller, as the button does, and a toggle the browser makes itself
+  (find in page) asks too. `#aside` is not drawn there: a summary can hold no control, and what follows it is hidden
+  while it is shut.
+
 ### Fixed
 
 - A Dialog dims the page behind it in the theme's `--aether-scrim`, the tint a theme sets for the ground behind a

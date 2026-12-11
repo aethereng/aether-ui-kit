@@ -4,6 +4,14 @@ export interface MenuItem {
     disabled?: boolean;
     /** Renders as a divider; never focusable, never activatable, skipped by every movement. */
     separator?: boolean;
+    /** Makes the item a link: an `<a role="menuitem">` that Enter follows. A disabled one has none. */
+    href?: string;
+    /** The link's `target`, as the caller gives it. Read only with `href`. */
+    target?: string;
+    /** The link's `rel`, as the caller gives it. Read only with `href`. */
+    rel?: string;
+    /** A quieter second line under the label, saying what is behind the item: read as its description. */
+    line?: string;
     /** Whatever the caller dispatches on. The kit never reads it. */
     data?: unknown;
 }

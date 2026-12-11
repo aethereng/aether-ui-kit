@@ -32,6 +32,10 @@ described by their tag messages (`git tag -n`).
   in the button look opens it by pointer, and `open()` opens it from elsewhere. A drop emits the same `choose` as a choice,
   the first file only unless `multiple`, and the zone takes the selection colour while files are held over it. A polite
   live region reads the names given.
+- A Menu item given `href` renders an `<a role="menuitem">` with the caller's `target` and `rel`: the arrows and typing
+  reach it as any item, Enter follows it and fires `select`, Space is held so the page does not scroll. A disabled one has
+  no `href` and is `aria-disabled`. An item's `line` draws a second line under its label in Listbox's second-line look,
+  read as the item's description while its name stays its label.
 
 ### Fixed
 

@@ -21,6 +21,28 @@ const items = ref<MenuItem[]>([
   { id: 'export', label: 'Export CSV' },
 ])
 
+/* A menu of places: each item a link with a second line saying what is there. Enter follows the
+   link; the line is read as the item's description. A disabled link has no href. */
+const places: MenuItem[] = [
+  {
+    id: 'apg',
+    label: 'Menu button pattern',
+    line: 'The keyboard model this menu follows',
+    href: 'https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/',
+    target: '_blank',
+    rel: 'noopener',
+  },
+  {
+    id: 'popover',
+    label: 'The popover attribute',
+    line: 'How the surface reaches the top layer and closes on a press outside',
+    href: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/popover',
+    target: '_blank',
+    rel: 'noopener',
+  },
+  { id: 'guide', label: 'Guide', line: 'Not written yet', href: 'guide.html', disabled: true },
+]
+
 const last = ref<string | null>(null)
 function onSelect(id: string) {
   last.value = id
@@ -47,6 +69,13 @@ const views: RadioOption[] = [
       <Menu :items="items" label="Aligned right" align="end" @select="onSelect" />
 
       <code class="g-ex-state">last selected = {{ last ?? '∅' }}</code>
+    </div>
+
+    <div class="g-field">
+      <span class="g-variant">Items that are links, each with a second line</span>
+      <div class="g-ex-row">
+        <Menu :items="places" label="Documentation" @select="onSelect" />
+      </div>
     </div>
 
     <div class="g-field">

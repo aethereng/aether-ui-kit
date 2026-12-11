@@ -386,12 +386,16 @@ export const COMPONENTS: CompMeta[] = [
     detail:
       'A popup list of actions. Arrows move, typing jumps, Escape closes and returns focus. Items are data (separators and disabled entries included) and the caller handles what a pick does. The trigger draws at the kit\'s button height, so it lines up with Buttons in a toolbar, and on a touch screen its tap area is 44 px tall, as a Button\'s is.',
     props: [
-      { name: 'items', type: 'MenuItem[]', note: '{ id, label, disabled?, separator?, data? }' },
+      {
+        name: 'items',
+        type: 'MenuItem[]',
+        note: '{ id, label, disabled?, separator?, href?, target?, rel?, line?, data? }. `href` makes the item an `<a role="menuitem">` that Enter follows (Space is held, so the page does not scroll); a disabled one has no href and is aria-disabled. `line` draws a quieter second line, read as the item\'s description',
+      },
       { name: 'label', type: 'string?', note: 'trigger text; #trigger replaces the button' },
       { name: 'placement', type: "'bottom' | 'top'?" },
       { name: 'align', type: "'start' | 'end'?", note: "which trigger edge the surface aligns to" },
     ],
-    emits: [{ name: 'select', type: '[id: string]', note: 'never fires for a disabled item' }],
+    emits: [{ name: 'select', type: '[id: string]', note: 'never fires for a disabled item; fires for a link as it is followed' }],
     slots: [
       { name: 'trigger', type: '{ open, toggle }', note: 'replaces the default button' },
       { name: 'item', type: '{ item: MenuItem }', note: 'per-row content, e.g. an icon' },

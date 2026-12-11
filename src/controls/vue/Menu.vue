@@ -113,6 +113,13 @@ function onSurfaceKey(e: KeyboardEvent) {
     return
   }
   if (r.kind === 'activate') {
+    /* A link item is followed by the browser: Enter on an <a> clicks it, and the click selects it
+       below. Space follows no link, as on a Button given an href; it is held so the page does not
+       scroll under the open menu. */
+    if (props.items.find((i) => i.id === r.id)?.href !== undefined) {
+      if (e.key === ' ') e.preventDefault()
+      return
+    }
     e.preventDefault()
     select(r.id!)
     return
@@ -139,6 +146,15 @@ function select(itemId: string) {
   if (!item || item.disabled || item.separator) return
   emit('select', itemId)
   hide()
+}
+
+/* An item's element and its attributes: a <button> for an action, an <a> for a link. A disabled link
+   keeps the <a> and loses its href, so nothing follows it, and says so with aria-disabled, as a
+   disabled Button given an href does. */
+function itemAttrs(item: MenuItem): Record<string, string | boolean | undefined> {
+  if (item.href === undefined) return { type: 'button', disabled: item.disabled }
+  if (item.disabled) return { 'aria-disabled': 'true' }
+  return { href: item.href, target: item.target, rel: item.rel }
 }
 
 /* The browser can close an `auto` popover on its own: a click outside, or another popover opening.
@@ -195,20 +211,30 @@ watch(() => props.items, () => {
       @keydown="onSurfaceKey"
       @toggle="onToggle"
     >
-      <template v-for="item in items" :key="item.id">
+      <template v-for="(item, i) in items" :key="item.id">
         <hr v-if="item.separator" class="aether-menu__sep" role="separator" />
-        <button
+        <!-- An item with a second line is named by its label and described by the line, so a reader
+             hears the place first; one without keeps the single text it always had. -->
+        <component
+          :is="item.href === undefined ? 'button' : 'a'"
           v-else
-          type="button"
+          v-bind="itemAttrs(item)"
           role="menuitem"
           class="aether-menu__item"
           :data-mid="item.id"
-          :disabled="item.disabled"
           :tabindex="cursor === item.id ? 0 : -1"
+          :aria-labelledby="item.line ? `${id}-${i}-l` : undefined"
+          :aria-describedby="item.line ? `${id}-${i}-d` : undefined"
           @click="select(item.id)"
         >
-          <slot name="item" :item="item">{{ item.label }}</slot>
-        </button>
+          <span v-if="item.line" class="aether-menu__text">
+            <span :id="`${id}-${i}-l`" class="aether-menu__label">
+              <slot name="item" :item="item">{{ item.label }}</slot>
+            </span>
+            <span :id="`${id}-${i}-d`" class="aether-menu__line">{{ item.line }}</span>
+          </span>
+          <slot v-else name="item" :item="item">{{ item.label }}</slot>
+        </component>
       </template>
     </div>
   </span>
@@ -294,11 +320,14 @@ watch(() => props.items, () => {
     inset-block: min(0px, calc((100% - var(--aether-touch)) / 2));
   }
 }
+/* A link item draws as a button item: the same box, no underline. */
 .aether-menu__item {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 8px;
   width: 100%;
+  text-decoration: none;
   padding: 6px 9px;
   border: 0;
   border-radius: 6px;
@@ -316,15 +345,42 @@ watch(() => props.items, () => {
   outline: none;
 }
 @media (hover: hover) {
-  .aether-menu__item:hover:not(:disabled) {
+  .aether-menu__item:hover:not(:disabled, [aria-disabled='true']) {
     background: var(--aether-selected-wash);
     color: var(--aether-selected);
     outline: none;
   }
 }
-.aether-menu__item:disabled {
+.aether-menu__item:disabled,
+.aether-menu__item[aria-disabled='true'] {
   color: var(--aether-faint);
   cursor: default;
+}
+/* An item's label over its second line. The column is held to the width of a documentation menu's
+   panel, so a long line wraps under its label and the surface does not run across the page. */
+.aether-menu__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  max-width: 280px;
+}
+/* The label lays out what the #item slot gives it (an icon and words) as the item does. */
+.aether-menu__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* The line has Listbox's second-line look: the soft ink, a step under the label's size. A disabled
+   item draws it in the item's faint ink. */
+.aether-menu__line {
+  color: var(--aether-ink-soft);
+  font-size: calc(var(--aether-field-font-size) - 1.5px);
+  line-height: 1.35;
+}
+.aether-menu__item:disabled .aether-menu__line,
+.aether-menu__item[aria-disabled='true'] .aether-menu__line {
+  color: inherit;
 }
 .aether-menu__sep {
   margin: 4px 2px;

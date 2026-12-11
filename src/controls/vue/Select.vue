@@ -55,7 +55,7 @@ function onChange(e: Event) {
          field with appearance: base-select draws this button; the select keeps the focus, the keys
          and the role, and the button is disabled with it. A row's subtitle is in its text, flat or
          grouped, so the clone carries it. -->
-    <button type="button" class="aether-select__button" :disabled="disabled"><component is="selectedcontent" /></button>
+    <button type="button" class="aether-select__button" :disabled="disabled"><component :is="'selectedcontent'" /></button>
     <option
       v-for="opt in options"
       :key="opt.value"

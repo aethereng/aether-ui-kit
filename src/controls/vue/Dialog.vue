@@ -177,10 +177,11 @@ onBeforeUnmount(release)
   box-shadow: var(--aether-shadow-hover);
 }
 .aether-dialog::backdrop {
-  /* Deliberately a literal rather than a token: ::backdrop cannot see custom properties inherited
-     from the page, because it inherits from the originating element's ORIGINATING tree only in
-     newer engines and from nothing in older ones. A token here silently resolves to nothing. */
-  background: rgba(10, 12, 14, 0.44);
+  /* The theme's scrim, the tint every dimmed ground behind a panel takes: a literal was the same in a
+     light and a dark theme and left a dark page all but undimmed. ::backdrop inherits from its dialog
+     in current engines, so the token reaches it; an older engine gives it nothing to inherit, and
+     there the literal after the comma applies. */
+  background: var(--aether-scrim, rgba(10, 12, 14, 0.44));
 }
 .aether-dialog__head {
   display: flex;

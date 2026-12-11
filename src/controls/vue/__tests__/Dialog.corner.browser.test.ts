@@ -1,8 +1,9 @@
 // @vitest-environment node
 // A Dialog placed in the top end corner, mounted live in a browser: it stands under the header's height with the gutter at
 // the window's end, as tall as its content; it is modal as a centred one is (the page behind inert, a dialog named by its
-// title); Escape closes it and so does a press outside it. A centred one stays centred. See browserPage.ts for why this
-// runs in Chrome.
+// title); Escape closes it and so does a press outside it. A centred one stays centred. The page behind is dimmed in the
+// theme's --aether-scrim, and a theme that sets the token moves the dim with it. See browserPage.ts for why this runs in
+// Chrome.
 import { beforeAll, describe, expect, it } from 'vitest'
 import { bundle, partPath, withPage, type Ax } from './browserPage'
 
@@ -27,7 +28,13 @@ window.K = '.aether-dialog--top-end'
 window.M = '.aether-dialog:not(.aether-dialog--top-end)'
 `
 type Box = { left: number; right: number; top: number; bottom: number; width: number }
-type Read = { win: { w: number; h: number }; corner: Box; mid: Box; modal: boolean; behindFocus: string; ax: Ax; after: { esc: boolean; outside: boolean }; log: string[] }
+type Dim = { backdrop: string; scrim: string }
+type Read = { win: { w: number; h: number }; corner: Box; mid: Box; modal: boolean; behindFocus: string; ax: Ax; after: { esc: boolean; outside: boolean }; log: string[]; dim: Dim[] }
+
+/** In the page: the open corner dialog's backdrop colour, and the colour --aether-scrim resolves to on the page's root. */
+const DIM = `(() => { const probe = document.createElement('i'); probe.style.color = 'var(--aether-scrim)'; document.body.append(probe)
+  const read = { backdrop: getComputedStyle(document.querySelector(K), '::backdrop').backgroundColor, scrim: getComputedStyle(probe).color }
+  probe.remove(); return read })()`
 
 describe('a Dialog in the top end corner, mounted in a browser', () => {
   let read: Read
@@ -39,6 +46,10 @@ describe('a Dialog in the top end corner, mounted in a browser', () => {
       const modal = (await page.evaluate(`document.querySelector(K).matches(':modal')`)) as boolean
       const behindFocus = (await page.evaluate(`(() => { document.getElementById('behind').focus(); return document.activeElement?.id ?? '' })()`)) as string
       const ax = await page.ax('.aether-dialog--top-end')
+      // the kit's own scrim, then a dark theme's, set on the root as a host's theme block sets it
+      const dim = [(await page.evaluate(DIM)) as Dim]
+      await page.evaluate(`document.documentElement.style.setProperty('--aether-scrim', 'rgba(3, 7, 7, 0.55)'); true`)
+      dim.push((await page.evaluate(DIM)) as Dim)
       await page.key('Escape')
       const esc = (await page.evaluate(`document.querySelector(K).open`)) as boolean
       await page.evaluate(`window.openKeys()`)
@@ -50,7 +61,7 @@ describe('a Dialog in the top end corner, mounted in a browser', () => {
       await page.evaluate(`window.openMid()`)
       await page.evaluate(`new Promise((r) => requestAnimationFrame(() => r(0)))`)
       const mid = (await page.evaluate(`(${box})(M)`)) as Box
-      return { win, corner, mid, modal, behindFocus, ax, after: { esc, outside }, log: (await page.evaluate('window.log')) as string[] }
+      return { win, corner, mid, modal, behindFocus, ax, after: { esc, outside }, log: (await page.evaluate('window.log')) as string[], dim }
     })
   }, 90_000)
 
@@ -66,6 +77,12 @@ describe('a Dialog in the top end corner, mounted in a browser', () => {
     expect(read.modal).toBe(true)
     expect(read.behindFocus).not.toBe('behind')
     expect([read.ax?.role?.value, read.ax?.name?.value]).toEqual(['dialog', 'Keyboard shortcuts'])
+  })
+
+  it('dims the page behind in the theme’s --aether-scrim, which a dark theme moves', () => {
+    expect(read.dim.map((d) => d.backdrop)).toEqual(read.dim.map((d) => d.scrim))
+    expect(read.dim[1]!.backdrop).toBe('rgba(3, 7, 7, 0.55)')
+    expect(read.dim[0]!.backdrop).not.toBe(read.dim[1]!.backdrop)
   })
 
   it('closes on Escape and on a press outside it, each asking the parent once', () => {

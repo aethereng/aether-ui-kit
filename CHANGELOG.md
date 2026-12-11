@@ -36,6 +36,9 @@ described by their tag messages (`git tag -n`).
   reach it as any item, Enter follows it and fires `select`, Space is held so the page does not scroll. A disabled one has
   no `href` and is `aria-disabled`. An item's `line` draws a second line under its label in Listbox's second-line look,
   read as the item's description while its name stays its label.
+- Tooltip's `term` draws its slot as a term in running text: an inline span that wraps with its sentence, a tab stop with
+  no role, described by the tip, with a dotted underline in `--aether-ink-soft` and the kit's focus ring. The tip shows on
+  hover, keyboard focus and a tap, and hides on Escape with focus staying and when focus leaves. Attributes go to the term.
 
 ### Fixed
 

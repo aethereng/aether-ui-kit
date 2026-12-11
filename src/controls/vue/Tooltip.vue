@@ -29,9 +29,16 @@ const props = withDefaults(
      *  keyboard and awkward to reach by touch. Anything interactive belongs in a Menu or a Dialog. */
     text: string
     placement?: 'top' | 'bottom' | 'left' | 'right'
+    /** The slot is a term in running text rather than a control: the tooltip draws it as an inline
+     *  span the keyboard reaches (tabindex 0, no role), with a dotted underline and the kit's focus
+     *  ring, and the caller's attributes go to that span. */
+    term?: boolean
   }>(),
-  { placement: 'bottom' },
+  { placement: 'bottom', term: false },
 )
+/* The caller's attributes go where the caller's element is: to the wrapper as before, or to the term
+   the tooltip draws, so a data attribute or a class set on a term lands on the term. */
+defineOptions({ inheritAttrs: false })
 
 /** Dwell before showing on hover, in ms. Fine pointer only: keyboard focus shows immediately, because a
  *  keyboard user has already committed by landing on the control, and a tap shows immediately too. */
@@ -274,6 +281,7 @@ onBeforeUnmount(() => {
   <span
     ref="anchor"
     class="aether-tooltip__anchor"
+    v-bind="term ? {} : $attrs"
     @pointerenter="onPointerEnter"
     @pointerleave="onPointerLeave"
     @pointerdown="onPointerDown"
@@ -283,7 +291,11 @@ onBeforeUnmount(() => {
     @focusout="hide"
     @keydown="onKey"
   >
-    <slot />
+    <!-- A term is not a control: a tab stop with no role, which the tip describes. A tap on it opens
+         the tip, as on any trigger that is not a control. -->
+    <!-- eslint-disable-next-line vuejs-accessibility/no-noninteractive-tabindex -->
+    <span v-if="term" class="aether-tooltip__term" tabindex="0" v-bind="$attrs"><slot /></span>
+    <slot v-else />
     <div
       :id="id"
       ref="tip"
@@ -301,6 +313,17 @@ onBeforeUnmount(() => {
 <style scoped>
 .aether-tooltip__anchor {
   display: contents;
+}
+/* Inline, so a term of several words wraps with its sentence; the underline is drawn on each line. */
+.aether-tooltip__term {
+  cursor: help;
+  text-decoration: underline dotted var(--aether-ink-soft);
+  text-underline-offset: 3px;
+}
+.aether-tooltip__term:focus-visible {
+  outline: 2px solid var(--aether-cool);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 .aether-tooltip {
   /* The UA default for a popover is centred in the viewport with a border and padding; all of it

@@ -352,12 +352,13 @@ export const COMPONENTS: CompMeta[] = [
     group: 'Overlays',
     blurb: 'Hover, focus and tap tooltip that escapes any ancestor clipping it.',
     detail:
-      'Explanatory text on hover after 400 ms, on keyboard focus at once, and on a tap. It uses the platform\'s top layer, so no ancestor\'s `overflow` or transform can clip it and there is nothing to portal. `placement` picks a side, and it flips when there is no room. A tap on a touch screen opens it and a second tap closes it; a tap elsewhere or Escape closes it too. A tap on a trigger that is itself a control (a button, a link, a field) only runs the control and opens nothing; a control that has something to say afterwards calls `show()`.',
+      'Explanatory text on hover after 400 ms, on keyboard focus at once, and on a tap. It uses the platform\'s top layer, so no ancestor\'s `overflow` or transform can clip it and there is nothing to portal. `placement` picks a side, and it flips when there is no room. A tap on a touch screen opens it and a second tap closes it; a tap elsewhere or Escape closes it too. A tap on a trigger that is itself a control (a button, a link, a field) only runs the control and opens nothing; a control that has something to say afterwards calls `show()`. With `term` the slot is words in a sentence: the tooltip draws them inline, wrapping with the line, with a dotted underline in the soft ink, and makes them a tab stop that the tip describes.',
     props: [
       { name: 'text', type: 'string', note: 'plain text; rich content is awkward to reach by touch' },
       { name: 'placement', type: "'top' | 'bottom' | 'left' | 'right'?", note: "default 'bottom'" },
+      { name: 'term', type: 'boolean?', note: 'default false; the slot is a term in running text: drawn inline with a dotted underline, a tab stop with no role, described by the tip; attributes go to the term' },
     ],
-    slots: [{ name: 'default', type: 'no props', note: 'the trigger element' }],
+    slots: [{ name: 'default', type: 'no props', note: 'the trigger element, or with `term` the words of the term' }],
     exposed: [
       { name: 'show()', type: '() => void', note: 'opens the tooltip; for a control that speaks after its own action' },
       { name: 'hide()', type: '() => void', note: 'closes it' },

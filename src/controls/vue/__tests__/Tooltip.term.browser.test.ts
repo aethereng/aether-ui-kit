@@ -17,13 +17,31 @@ createApp({
       h(Tooltip, { term: true, text: 'Governed by bending about the major axis.', 'data-term': 'u' }, () => 'utilisation 0.92 at member fourteen'),
       ' on the worst member.',
     ]),
+    h('p', { id: 'short', style: 'font-size: 14px' }, [
+      'It passes with ',
+      h(Tooltip, { term: true, text: 'At member fourteen.', 'data-term': 's' }, () => '0.92'),
+      ' on the worst member.',
+    ]),
     h('button', { id: 'after' }, 'after'),
   ]),
 }).mount('#app')
 `
 type Look = { tag: string; tabindex: string | null; role: string | null; display: string; lines: number; deco: string; style: string; color: string; soft: string; inP: boolean }
 type Step = { step: string; focused: string; open: boolean }
-type Read = { look: Look; ax: Ax & { description?: { value: string } }; tip: { role: string | null; id: string; describedby: string | null }; steps: Step[] }
+type Ring = { focusVisible: boolean; width: number; before: number; after: number }
+type Read = { look: Look; ax: Ax & { description?: { value: string } }; tip: { role: string | null; id: string; describedby: string | null }; steps: Step[]; ring: Ring }
+
+/** In the page: the focused term's ring, and the room between the ring's outer edge and the nearest glyph of the words
+ *  before and after it on its line, read from the glyphs' own boxes. */
+const RING = `(() => { const t = document.querySelector('[data-term="s"]'), s = getComputedStyle(t), r = t.getBoundingClientRect()
+  const reach = parseFloat(s.outlineOffset) + parseFloat(s.outlineWidth)
+  const glyph = (node, last) => { const i = last ? node.data.trimEnd().length - 1 : node.data.length - node.data.trimStart().length
+    const g = document.createRange(); g.setStart(node, i); g.setEnd(node, i + 1); return g.getBoundingClientRect() }
+  const words = (node, step) => { while (node && !(node.nodeType === 3 && node.data.trim())) node = node[step]; return node }
+  const anchor = t.parentElement
+  return { focusVisible: t.matches(':focus-visible'), width: parseFloat(s.outlineWidth),
+    before: r.left - reach - glyph(words(anchor.previousSibling, 'previousSibling'), true).right,
+    after: glyph(words(anchor.nextSibling, 'nextSibling'), false).left - (r.right + reach) } })()`
 
 const TERM = '[data-term]'
 
@@ -58,7 +76,11 @@ describe('a Tooltip given term, mounted in a browser', () => {
       await state('tap')
       await page.evaluate(tap)
       await state('tap again')
-      return { look, ax, tip, steps }
+      // the short term, reached by the keyboard so its ring is drawn
+      await page.evaluate(`document.getElementById('after').focus()`)
+      await page.key('Tab', 8)
+      const ring = (await page.evaluate(RING)) as Ring
+      return { look, ax, tip, steps, ring }
     })
   }, 90_000)
 
@@ -73,6 +95,12 @@ describe('a Tooltip given term, mounted in a browser', () => {
     expect(read.ax?.description?.value).toBe('Governed by bending about the major axis.')
     expect(read.tip.role).toBe('tooltip')
     expect(read.tip.describedby).toBe(read.tip.id)
+  })
+
+  it('leaves room between its focus ring and the words before and after it', () => {
+    expect([read.ring.focusVisible, read.ring.width]).toEqual([true, 2])
+    expect(read.ring.before).toBeGreaterThanOrEqual(2)
+    expect(read.ring.after).toBeGreaterThanOrEqual(2)
   })
 
   it('draws a dotted underline in the soft ink', () => {

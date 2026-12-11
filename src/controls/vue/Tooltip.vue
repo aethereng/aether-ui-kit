@@ -314,15 +314,18 @@ onBeforeUnmount(() => {
 .aether-tooltip__anchor {
   display: contents;
 }
-/* Inline, so a term of several words wraps with its sentence; the underline is drawn on each line. */
+/* Inline, so a term of several words wraps with its sentence; the underline is drawn on each line. The inline margin
+   leaves room for the focus ring between the term and the words beside it: a space alone is narrower than the ring's
+   reach, and the ring sat flush against them. */
 .aether-tooltip__term {
+  margin-inline: 0.2em;
   cursor: help;
   text-decoration: underline dotted var(--aether-ink-soft);
   text-underline-offset: 3px;
 }
 .aether-tooltip__term:focus-visible {
   outline: 2px solid var(--aether-cool);
-  outline-offset: 2px;
+  outline-offset: 1px;
   border-radius: 2px;
 }
 .aether-tooltip {

@@ -165,7 +165,8 @@ describe('Button count', () => {
     const w = mountButton({ label: 'warnings', count: 3 })
     const count = w.get('.aether-button__count')
     expect(count.text()).toBe('3')
-    expect(w.text()).toBe('3warnings') // two boxes; the gap between them is the sheet's
+    // two boxes with a space between them in the text; the gap drawn between them is the sheet's (Button.height.browser.test.ts)
+    expect(w.element.textContent).toBe('3 warnings')
     expect(w.attributes('aria-label')).toBe('3 warnings')
     expect(w.classes()).toContain('aether-button--count')
     // the count is the first thing drawn, ahead of the words
@@ -192,6 +193,11 @@ describe('Button count', () => {
     const rich = mountButton({ label: 'notes', count: 12 }, { default: '<em>notes</em>' })
     expect(rich.attributes('aria-label')).toBe('12 notes')
     expect(rich.find('em').exists()).toBe(true)
+    expect(rich.element.textContent).toBe('12 notes')
+  })
+
+  it('puts no space in the text of a button without a count', () => {
+    expect(mountButton({ label: 'Fit' }).element.textContent).toBe('Fit')
   })
 
   it('is a chip in each tone, on, and disabled, and a disabled chip emits nothing', async () => {

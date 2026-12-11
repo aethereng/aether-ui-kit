@@ -61,8 +61,11 @@ async function page(): Promise<string> {
   return `<!doctype html><html><head><style>${CSS}</style><style>${[...styles.values()].join('\n')}</style></head><body>${rows.join('')}</body></html>`
 }
 
-/** Opens the page in a headless Chrome and returns each case's drawn height. */
-async function heights(html: string): Promise<Record<string, number>> {
+/** A counting button as drawn: the room between its count and its words, the gap its row sets, and its text. */
+type Count = { between: number; gap: number; text: string }
+
+/** Opens the page in a headless Chrome and returns each case's drawn height, and each counting button's count and words. */
+async function heights(html: string): Promise<{ heights: Record<string, number>; counts: Record<string, Count> }> {
   if (!CHROME) throw new Error('no Chrome found; set CHROME to its path')
   const port = 9300 + Math.floor(Math.random() * 600)
   removeLeftProfiles()
@@ -97,8 +100,14 @@ async function heights(html: string): Promise<Record<string, number>> {
     const read = (await evaluate(
       `Object.fromEntries([...document.querySelectorAll('[data-case]')].map((d) => [d.dataset.case, d.querySelector(d.dataset.read).getBoundingClientRect().height]))`,
     )) as Record<string, number>
+    const counts = (await evaluate(
+      `Object.fromEntries([...document.querySelectorAll('[data-case^="count in "]')].map((d) => {
+        const b = d.querySelector('button'), c = b.querySelector('.aether-button__count'), words = [...b.children].find((e) => e.textContent === 'warnings')
+        return [d.dataset.case, { between: words.getBoundingClientRect().left - c.getBoundingClientRect().right, gap: parseFloat(getComputedStyle(b).columnGap), text: b.textContent }]
+      }))`,
+    )) as Record<string, Count>
     ws.send(JSON.stringify({ id: ++id, method: 'Browser.close' }))
-    return read
+    return { heights: read, counts }
   } finally {
     // Chrome holds its profile folder until it has exited, which on a loaded machine takes seconds.
     const exited = new Promise((r) => (proc.exitCode !== null ? r(null) : proc.once('exit', r)))
@@ -144,11 +153,21 @@ function removeLeftProfiles(): void {
 
 describe('the height of a Button, and of the parts beside one in a toolbar, drawn', () => {
   let read: Record<string, number>
+  let counts: Record<string, Count>
   const kit = Number(/--aether-button-height:\s*(\d+(?:\.\d+)?)px/.exec(CSS)?.[1])
   const cases = (kinds: string[]) => Object.entries(read).filter(([label]) => kinds.some((k) => label.startsWith(`${k} in the `)))
   beforeAll(async () => {
-    read = await heights(await page())
+    ;({ heights: read, counts } = await heights(await page()))
   }, 60_000)
+
+  it("draws a counting button's count and words the row's gap apart, the space between them in its text drawing nothing", () => {
+    expect(Object.keys(counts)).toHaveLength(Object.keys(FONTS).length)
+    for (const [label, c] of Object.entries(counts)) {
+      expect(c.gap, label).toBeGreaterThan(0)
+      expect(c.between, label).toBeCloseTo(c.gap, 1)
+      expect(c.text, label).toBe('3 warnings')
+    }
+  })
 
   it('draws every case', () => {
     expect(Object.keys(read)).toHaveLength(Object.keys(FONTS).length * Object.keys(PARTS).length)

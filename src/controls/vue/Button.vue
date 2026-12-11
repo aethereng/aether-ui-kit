@@ -91,6 +91,10 @@ const slots = defineSlots<{
   >
     <span v-if="slots.icon" class="aether-button__icon" aria-hidden="true"><slot name="icon" /></span>
     <span v-if="count !== undefined" class="aether-button__count">{{ countText }}</span>
+    <!-- The count and the words are two boxes, so a space between them keeps the button's text "3 errors"
+         where it read "3errors". A button with a count is a flex row, which draws no text that is only a
+         space, so the gap between them is the row's own. -->
+    <template v-if="count !== undefined">{{ ' ' }}</template>
     <!-- labelHidden is honoured only alongside an icon: hiding the label of a button with no
          icon would render an empty control. -->
     <span v-if="slots.default" class="aether-button__content"><slot /></span>

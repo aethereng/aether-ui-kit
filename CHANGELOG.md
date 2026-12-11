@@ -15,6 +15,8 @@ described by their tag messages (`git tag -n`).
 
 ### Fixed
 
+- A Button with a `count` has a space between the count and its label in its text, which read "3warnings" and now reads
+  "3 warnings". The button draws as before, the two the row's gap apart; its accessible name is unchanged.
 - Select's open list that does not fit to the right of its field but fits whole to its left grows leftward from the field,
   whatever side of the middle the field is on, where a field left of the middle had its list capped on the right and its
   longest row cut. A list that fits neither side whole is capped leftward from a field whose left edge is no more than

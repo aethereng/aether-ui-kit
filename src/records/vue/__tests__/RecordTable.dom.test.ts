@@ -60,7 +60,8 @@ describe('RecordTable, many rows', () => {
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400)
   }
   it('draws every row below the count that needs a window', () => {
-    const w = table(PARTS, many(99)).w
+    // The count alone decides the window, so a kind of four columns draws the 99 rows: those of PARTS took 14 a row.
+    const w = table(STOCKS, Array.from({ length: 99 }, (_, i) => row(`p${i}`, { grade: 'S355' }))).w
     expect(ids(w)).toHaveLength(99)
     expect(w.find('[data-table-gap]').exists()).toBe(false)
   })

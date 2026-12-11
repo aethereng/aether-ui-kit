@@ -19,6 +19,10 @@ described by their tag messages (`git tag -n`).
   ink and the focus ring is drawn as on any Button; a primary button keeps its fill.
 - A Button given `href` renders an `<a>` in the same look, every option included: read as a link, followed by Enter, the
   caller's `target` and `rel` reaching it. A disabled one has no `href`, is `aria-disabled` and is not in the tab order.
+- A RadioGroup option's `tone` (`info`, `success`, `warning` or `danger`) draws the option in that tone when it is chosen,
+  where it took the selection colour: its edge, wash and mark in the separate and tiles looks, its tone's wash in the
+  joined strip, its dot in the dots look. A toned option of the separate look keeps its words in the ink, as the warm tone
+  on its wash measures under 4.5:1. Roles and keys are the group's own.
 
 ### Fixed
 

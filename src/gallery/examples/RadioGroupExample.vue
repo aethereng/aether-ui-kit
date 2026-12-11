@@ -37,6 +37,13 @@ const points: RadioOption[] = ['7', '8', '9', '4', '5', '6', '1', '2', '3'].map(
 
 /* TILES, for a choice whose options each want a second line: a unit system, and the units it holds. */
 const units = ref('si')
+const standing = ref('shortlist')
+const standings = [
+  { value: 'promote', label: 'Promote', tone: 'info' as const },
+  { value: 'shortlist', label: 'Shortlist', tone: 'warning' as const },
+  { value: 'reject', label: 'Reject', tone: 'danger' as const },
+  { value: 'park', label: 'Park' },
+]
 const systems: RadioOption[] = [
   { value: 'si', label: 'SI', line: 'kN, m' },
   { value: 'us', label: 'US', line: 'kip, ft' },
@@ -87,6 +94,11 @@ const systems: RadioOption[] = [
     <div class="g-field">
       <span id="g-rg-units" class="g-variant">Units: tiles, a line under each title</span>
       <RadioGroup v-model="units" variant="tiles" :options="systems" aria-labelledby="g-rg-units" class="g-rg-tiles" />
+    </div>
+
+    <div class="g-field">
+      <span id="g-rg-standing" class="g-variant">Standing: each option in its tone when chosen</span>
+      <RadioGroup v-model="standing" :options="standings" aria-labelledby="g-rg-standing" />
     </div>
 
     <code class="g-ex-state">smoothing = {{ smoothing }} · source = {{ source }} · page = {{ page }} · point = {{ point }} · units = {{ units }}</code>

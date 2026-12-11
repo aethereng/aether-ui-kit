@@ -322,6 +322,12 @@
   color: var(--aether-ink);
   font-weight: 600;
 }
+/* A toned option, chosen, takes its tone's wash where the others take the panel grey; RadioGroup points the selection
+   tokens at the tone on that option. */
+.aether-radiogroup--joined button.on[data-tone] {
+  background: var(--aether-selected-wash);
+  box-shadow: inset 0 -2px 0 var(--aether-selected);
+}
 
 /* ---- Button group (controls) ---- */
 /* A joined row of ACTIONS -- zoom out / in / fit, export / import / copy. It looks like a joined

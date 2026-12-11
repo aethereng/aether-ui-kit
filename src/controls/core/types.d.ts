@@ -9,6 +9,10 @@ export type RadioOption<V extends string = string> = {
     /** The tiles look only: a second line under the label, smaller and quieter, saying what the option
      *  holds. It is read after the label in the option's accessible name. */
     line?: string;
+    /** One of the kit's tones, in which the option is drawn when it is chosen, in place of the selection colour: a standing
+     *  whose options each carry a meaning of their own. Its text keeps the ink where the tone on its wash would fall under
+     *  the contrast text needs. */
+    tone?: 'info' | 'success' | 'warning' | 'danger';
 };
 export interface RadioGroupProps<V extends string = string> {
     options: RadioOption<V>[];

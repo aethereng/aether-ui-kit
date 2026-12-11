@@ -61,6 +61,13 @@ function tabIndexFor(value: V): number {
   return !anyChecked && props.options[0]?.value === value ? 0 : -1
 }
 
+/* An option's tone is drawn by pointing the selection tokens at it, on that option alone, so every look that draws its
+   chosen option in the selection colour draws a toned one in its tone with no rule of its own. */
+function toneStyle(opt: RadioOption<V>): Record<string, string> | undefined {
+  if (!opt.tone) return undefined
+  return { '--aether-selected': `var(--aether-tone-${opt.tone})`, '--aether-selected-wash': `var(--aether-tone-${opt.tone}-wash)` }
+}
+
 function select(opt: RadioOption<V>) {
   if (opt.disabled || opt.value === props.modelValue) return
   emit('update:modelValue', opt.value)
@@ -130,6 +137,8 @@ function onKey(e: KeyboardEvent) {
         :tabindex="tabIndexFor(opt.value)"
         :disabled="opt.disabled"
         :class="{ on: opt.value === modelValue }"
+        :data-tone="opt.tone"
+        :style="toneStyle(opt)"
         :aria-label="variant === 'dots' ? opt.label : undefined"
         @click="select(opt)"
       >
@@ -200,6 +209,12 @@ function onKey(e: KeyboardEvent) {
      set it: weight is the part of "chosen" that survives when colour does not: a monochrome
      print, a high-contrast mode, or an option whose own colour is close to the ink. */
   font-weight: 600;
+}
+/* A toned option's words stay in the ink: a tone on its own wash measures under 4.5:1 for the warm one in the light
+   palette, and the weight and the edge still say which is chosen. */
+.aether-radiogroup--separate button.on[data-tone] {
+  color: var(--aether-ink);
+  border-color: var(--aether-selected);
 }
 .aether-radiogroup--separate button:disabled {
   cursor: default;

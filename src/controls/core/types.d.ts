@@ -102,7 +102,11 @@ export type ChipOption<V extends string = string> = {
      *  is zero but keeps it clickable, so a user can still see the axis exists. Distinct from
      *  `disabled`, which removes the interaction entirely. */
     muted?: boolean;
+    /** Refuses a press. A disabled chip with a `hint` stays a tab stop, `aria-disabled`, so its hint still opens on
+     *  keyboard focus; one without a hint is a disabled button, out of the tab order. */
     disabled?: boolean;
+    /** The kit's tone the chip takes when it is on: its edge and a wash of the tone, the words staying in the ink. */
+    tone?: 'info' | 'success' | 'warning' | 'danger';
     /** Per-option explanatory text, rendered as the native `title` attribute.
      *
      *  KNOWN TRADEOFF: native `title` has no touch equivalent. On a phone or
@@ -119,8 +123,12 @@ export type ChipOption<V extends string = string> = {
 };
 export interface ChipProps<V extends string = string> {
     options: ChipOption<V>[];
-    modelValue: V | Set<V>;
+    /** The chip that is on, or a Set of those on. Not needed by `command` chips. */
+    modelValue?: V | Set<V>;
     ariaLabel?: string;
+    /** The chips are commands, not toggles: no `aria-pressed` and no on look, and a press emits `toggle` with the
+     *  chip's value for the caller to act on. */
+    command?: boolean;
     /** 'pill' is the bordered inline chip of a filter bar; 'row' is the borderless full-width list
      *  row of a sidebar rail, with its count aligned right. Both exist in the surfaces this came
      *  from, and a rail rendered as wrapping pills reads as the wrong control.

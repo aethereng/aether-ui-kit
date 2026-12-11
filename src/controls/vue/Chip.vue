@@ -10,11 +10,24 @@ import { OptionHint } from './optionHint'
 /* Props come from the EXPORTED ChipProps rather than an inline literal, so the public type and what
    this accepts cannot diverge. They had: `variant` was declared here and never reached ChipProps,
    which index.ts points consumers at: the same defect, on the same prop, that the joined RadioGroup was once fixed for. */
-withDefaults(defineProps<ChipProps<V>>(), {
+const props = withDefaults(defineProps<ChipProps<V>>(), {
+  modelValue: undefined,
   variant: 'pill',
   ariaLabel: undefined,
   hintPlacement: 'top',
+  command: false,
 })
+
+/** On, for a toggle chip; a command chip is never on. */
+const isOn = (opt: ChipOption<V>) => !props.command && props.modelValue !== undefined && isChipActive(opt.value, props.modelValue)
+/* A disabled chip with a hint keeps its tab stop, so keyboard focus still opens the hint that says why it is disabled;
+   it says it is disabled with aria-disabled and the press is refused below. One without a hint is a disabled button. */
+const focusableDisabled = (opt: ChipOption<V>) => !!opt.disabled && !!opt.hint
+/* An option's tone is drawn by pointing the selection tokens at it, on that chip alone, as RadioGroup does. */
+function toneStyle(opt: ChipOption<V>): Record<string, string> | undefined {
+  const tone = opt.tone ? { '--aether-selected': `var(--aether-tone-${opt.tone})`, '--aether-selected-wash': `var(--aether-tone-${opt.tone}-wash)` } : undefined
+  return opt.color ? { ...tone, color: opt.color } : tone
+}
 
 /* `aria-pressed` on each chip, and it is not decoration: the on-state was carried by `class="on"`
  * alone, so a chip group was visibly a set of toggles and audibly a row of plain buttons -- a
@@ -40,15 +53,17 @@ function click(opt: ChipOption<V>) {
     <OptionHint v-for="opt in options" :key="opt.value" :text="opt.hint" :placement="hintPlacement">
       <button
         type="button"
-        :disabled="opt.disabled"
+        :disabled="opt.disabled && !focusableDisabled(opt)"
+        :aria-disabled="focusableDisabled(opt) ? 'true' : undefined"
         :title="opt.title"
-        :aria-pressed="isChipActive(opt.value, modelValue)"
+        :aria-pressed="command ? undefined : isOn(opt)"
         :class="[
           'aether-chip',
           'aether-chip--' + variant,
-          { on: isChipActive(opt.value, modelValue), muted: !!opt.muted },
+          { on: isOn(opt), muted: !!opt.muted },
         ]"
-        :style="opt.color ? { color: opt.color } : undefined"
+        :data-tone="opt.tone"
+        :style="toneStyle(opt)"
         @click="click(opt)"
       >
         <span v-if="opt.swatch" class="sw" :style="opt.swatch"></span>

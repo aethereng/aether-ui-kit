@@ -208,12 +208,14 @@
 }
 /* all three original chip variants define a hover; this had none */
 @media (hover: hover) {
-  .aether-chip:hover:not(:disabled) {
+  .aether-chip:hover:not(:disabled):not([aria-disabled='true']) {
     border-color: var(--aether-ink-soft);
     color: var(--aether-ink);
   }
 }
-.aether-chip:disabled {
+/* A disabled chip with a hint is aria-disabled and keeps its tab stop; it looks as a disabled one does. */
+.aether-chip:disabled,
+.aether-chip[aria-disabled='true'] {
   opacity: 0.5;
   cursor: default;
 }
@@ -225,6 +227,12 @@
      above, so the default is unchanged. */
   border-color: currentColor;
   font-weight: 600;
+}
+/* A toned chip, on: Chip points the selection tokens at the tone on that chip, so the wash above is the tone's. Its words
+   stay in the ink, since the warm tone on its own wash measures under 4.5:1; the edge and the weight say it is on. */
+.aether-chip.on[data-tone] {
+  color: var(--aether-ink);
+  border-color: var(--aether-selected);
 }
 /* de-emphasised but still clickable (see ChipOption.muted) */
 .aether-chip.muted {
@@ -276,7 +284,7 @@
   transition: background 0.18s;
 }
 @media (hover: hover) {
-  .aether-chip--row:hover:not(:disabled) {
+  .aether-chip--row:hover:not(:disabled):not([aria-disabled='true']) {
     background: var(--aether-panel);
     border-color: transparent;
   }
@@ -286,12 +294,16 @@
   color: var(--aether-ink);
   border-color: transparent;
 }
+/* A toned row, on, takes its tone's wash where the others take the panel grey. */
+.aether-chip--row.on[data-tone] {
+  background: var(--aether-selected-wash);
+}
 /* An on row hovered. Without this it had NONE: `.on` and `:hover` both resolved to --aether-panel,
    so pointing at an already-selected filter changed nothing and the row read as dead. Not a taste
    question -- a control that does not answer the pointer looks broken. The accent wash is the
    answer rather than a darker panel, because it also says WHICH state is being hovered. */
 @media (hover: hover) {
-  .aether-chip--row.on:hover:not(:disabled) {
+  .aether-chip--row.on:hover:not(:disabled):not([aria-disabled='true']) {
     background: var(--aether-selected-wash);
     color: var(--aether-selected);
   }

@@ -46,6 +46,11 @@ described by their tag messages (`git tag -n`).
   ends. The chosen tab is `aria-selected` and underlined in `--aether-cool`. A tab's `count` is drawn after its label and
   read after it. The panel is the default slot, given the chosen tab's id and labelled by that tab; `#end` draws after the
   tabs, outside the tablist; `fill` shares the strip's width between the tabs. A tab is the touch floor tall on touch.
+- A Chip option's `tone` (`info`, `success`, `warning` or `danger`) draws it on in that tone: its edge, and its tone's
+  wash, the words staying in the ink; a row takes the wash where the others take the panel grey. A disabled chip with a
+  `hint` keeps its tab stop and is `aria-disabled`, so the hint opens on keyboard focus; a press on it does nothing.
+  Chip's `command` makes its chips commands: no `aria-pressed` and no on look, and a press emits `toggle` with the
+  chip's value. `modelValue` is optional, for command chips.
 
 ### Fixed
 

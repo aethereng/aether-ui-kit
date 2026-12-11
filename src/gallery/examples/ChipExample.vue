@@ -62,6 +62,23 @@ function toggleRow(v: string) {
   else next.add(v)
   rows.value = next
 }
+
+/* tone: each option is drawn on in its own tone. */
+const disposition = ref('amend')
+const dispositionOptions: ChipOption[] = [
+  { value: 'accept', label: 'Accept', tone: 'success' },
+  { value: 'amend', label: 'Amend', tone: 'warning' },
+  { value: 'reject', label: 'Reject', tone: 'danger' },
+]
+
+/* command: chips that each run something, with no pressed state. A disabled one with a hint keeps its tab
+   stop, so the hint saying why opens on keyboard focus. */
+const ran = ref('nothing yet')
+const findingOptions: ChipOption[] = [
+  { value: 'material', label: 'Material', count: 2, dotColor: 'var(--aether-warm)', hint: 'Opens the first material named.' },
+  { value: 'combination', label: 'Combination', count: 1, hint: 'Opens the combination named.' },
+  { value: 'grade', label: 'Grade', count: 1, disabled: true, hint: 'The grade has no record of its own.' },
+]
 </script>
 
 <template>
@@ -80,8 +97,19 @@ function toggleRow(v: string) {
     <Chip variant="row" :options="rowOptions" :model-value="rows" aria-label="Status" hint-placement="right" @toggle="toggleRow" />
   </div>
 
+  <div class="g-ex">
+    <span class="g-variant">tone: the chosen one in its own tone</span>
+    <Chip :options="dispositionOptions" :model-value="disposition" aria-label="Disposition" @toggle="disposition = $event" />
+  </div>
+
+  <div class="g-ex">
+    <span class="g-variant">command: no pressed state; a disabled one keeps its hint</span>
+    <Chip command :options="findingOptions" aria-label="What was found" @toggle="ran = $event" />
+    <code class="g-ex-state">ran = {{ ran }}</code>
+  </div>
+
   <code class="g-ex-state">
-    active = [{{ [...active].join(', ') || '∅' }}] · single = "{{ single }}" · rows = [{{
+    active =[{{ [...active].join(', ') || '∅' }}] · single = "{{ single }}" · rows = [{{
       [...rows].join(', ') || '∅'
     }}]
   </code>

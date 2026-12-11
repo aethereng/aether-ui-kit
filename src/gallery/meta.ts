@@ -133,14 +133,15 @@ export const COMPONENTS: CompMeta[] = [
     core: '@aether/ui-kit/controls/core',
     blurb: 'Toggle chips with an optional count and colour dot. Multi-select via a Set.',
     detail:
-      'Toggle buttons, for filtering. `modelValue` takes one value or a `Set` for multi-select. An option can carry a count, a colour dot or a swatch, and `muted` dims one without disabling it, so an empty facet stays visible and still clickable.',
+      'Toggle buttons, for filtering. `modelValue` takes one value or a `Set` for multi-select. An option can carry a count, a colour dot or a swatch, and `muted` dims one without disabling it, so an empty facet stays visible and still clickable. An option\'s `tone` draws it on in that tone. A disabled chip with a `hint` stays a tab stop, `aria-disabled`, so the hint saying why opens on keyboard focus. With `command` the chips are commands: no pressed state, and a press reports the chip.',
     props: [
       {
         name: 'options',
         type: 'ChipOption<V>[]',
-        note: '{ value, label, count?, dotColor?, swatch?, color?, muted?, disabled?, title?, hint? }; hint opens in the kit Tooltip on a resting pointer or keyboard focus',
+        note: "{ value, label, count?, dotColor?, swatch?, color?, muted?, disabled?, tone?, title?, hint? }; hint opens in the kit Tooltip on a resting pointer or keyboard focus, and a disabled chip with a hint keeps its tab stop for it; tone ('info' | 'success' | 'warning' | 'danger') draws the chip on in that tone",
       },
-      { name: 'modelValue', type: 'V | Set<V>', note: 'single value or a Set for multi-select' },
+      { name: 'modelValue', type: 'V | Set<V>?', note: 'single value or a Set for multi-select; command chips need none' },
+      { name: 'command', type: 'boolean?', note: 'the chips are commands: no aria-pressed and no on look; a press emits toggle' },
       { name: 'variant', type: "'pill' | 'row'?", note: 'inline filter chip vs sidebar list row' },
       { name: 'hintPlacement', type: "'top' | 'bottom' | 'left' | 'right'?", note: "where a chip's hint opens; default 'top'" },
       { name: 'ariaLabel', type: 'string?' },

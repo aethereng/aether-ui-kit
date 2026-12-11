@@ -41,6 +41,7 @@ const props = withDefaults(defineProps<ButtonProps>(), {
   block: false,
   size: undefined,
   variant: undefined,
+  href: undefined,
 })
 
 /** The count as drawn: grouped in the reader's locale, so 1200 reads as 1,200 where that is the custom. */
@@ -49,6 +50,8 @@ const countText = computed(() => (props.count === undefined ? '' : props.count.t
  *  alone, rich content, or a count, whose figure and words are two boxes a reader could run together. */
 const name = computed(() => (props.count === undefined ? props.label : `${countText.value} ${props.label}`))
 
+/* A link when given an href: an <a> takes no type and no disabled, so a disabled link drops its href and says so with
+ * aria-disabled; with no href it is not in the tab order. */
 const emit = defineEmits<{
   click: []
 }>()
@@ -72,8 +75,11 @@ const slots = defineSlots<{
 </script>
 
 <template>
-  <button
-    :type="type"
+  <component
+    :is="href === undefined ? 'button' : 'a'"
+    :type="href === undefined ? type : undefined"
+    :href="href === undefined || disabled ? undefined : href"
+    :aria-disabled="href !== undefined && disabled ? 'true' : undefined"
     :class="{
       'aether-button': true,
       'aether-button--primary': tone === 'primary',
@@ -88,7 +94,7 @@ const slots = defineSlots<{
       'aether-button--trailing': !!slots.trailing,
       'aether-button--icon-only': !!slots.icon && labelHidden,
     }"
-    :disabled="disabled"
+    :disabled="href === undefined ? disabled : undefined"
     :title="title"
     :aria-label="(slots.icon && labelHidden) || slots.default || count !== undefined ? name : undefined"
     @click="emit('click')"
@@ -106,5 +112,5 @@ const slots = defineSlots<{
     <span v-if="slots.trailing" class="aether-button__trailing" aria-hidden="true"
       ><slot name="trailing"
     /></span>
-  </button>
+  </component>
 </template>

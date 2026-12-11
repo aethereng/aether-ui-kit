@@ -172,6 +172,9 @@ export interface ButtonProps {
   /** 'quiet' draws it without its border, background and shadow, a wash on hover and when `on`: a close button in a
    *  panel's head, and with `block` a frameless row in a list. A tone keeps its ink; a primary button keeps its fill. */
   variant?: 'quiet'
+  /** Renders a link (`<a href>`) in the button's look, for an action that goes somewhere; `type` does not apply. The
+   *  caller's `target` and `rel` reach it. Disabled, it has no `href` and is `aria-disabled`. */
+  href?: string
 }
 
 /* One choice in a list, on or off, or a group some of whose members are on. The caller owns the value

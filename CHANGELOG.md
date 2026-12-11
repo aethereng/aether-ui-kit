@@ -17,6 +17,8 @@ described by their tag messages (`git tag -n`).
 - Button's `variant: 'quiet'` draws it without its border, background and shadow, with a wash of the ink on hover and the
   on look's wash when `on`: a close button in a panel's head, and with `block` a frameless row in a list. A tone keeps its
   ink and the focus ring is drawn as on any Button; a primary button keeps its fill.
+- A Button given `href` renders an `<a>` in the same look, every option included: read as a link, followed by Enter, the
+  caller's `target` and `rel` reaching it. A disabled one has no `href`, is `aria-disabled` and is not in the tab order.
 
 ### Fixed
 

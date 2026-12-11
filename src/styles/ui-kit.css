@@ -749,6 +749,11 @@
     color: var(--aether-ink);
   }
 }
+/* A Button given an href is an <a>, which is inline and would take no height: it stands as a button does. :where keeps
+   this at the class's own weight, so the icon, count and block rules below still choose its display. */
+:where(a).aether-button {
+  display: inline-block;
+}
 /* Only applied when a #icon slot is actually supplied, so a plain Button keeps its existing box
    model untouched -- inline-flex on every Button would have changed the layout of every existing
    consumer for the benefit of the ones using an icon. */
@@ -904,7 +909,8 @@
 .aether-button--quiet.aether-button--on:not(.aether-button--primary) {
   background: color-mix(in srgb, var(--aether-cool) 12%, var(--aether-surface));
 }
-.aether-button:disabled {
+.aether-button:disabled,
+.aether-button[aria-disabled='true'] {
   opacity: 0.5;
   cursor: default;
 }

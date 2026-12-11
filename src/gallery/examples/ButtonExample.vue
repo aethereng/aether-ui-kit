@@ -75,6 +75,15 @@ const chips = [
     </div>
   </div>
 
+  <div class="g-ex g-ex--tile-wide" data-g-button-links>
+    <span class="g-variant">href: a link in the button's look</span>
+    <div class="g-ex-row">
+      <Button href="#button" label="Read the notes" />
+      <Button href="https://github.com/aethereng/aether-ui-kit" target="_blank" rel="noopener" label="Source" tone="primary" />
+      <Button href="#button" label="Not yet" disabled />
+    </div>
+  </div>
+
   <div class="g-ex g-ex--tile-wide" data-g-button-counts>
     <span class="g-variant">count: chips that select what they count</span>
     <div class="g-ex-row">

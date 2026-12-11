@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /* THIS FILE IS THE EXAMPLE: rendered as the demo and sliced for the Template/Script tabs. */
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import StepControl from '@aether/ui-kit/controls/step-control'
 import type { StepItem } from '@aether/ui-kit/controls/core'
 
@@ -19,6 +19,13 @@ const steps: StepItem[] = [
    count keep their size. */
 const many = ref('s1')
 const twelve: StepItem[] = Array.from({ length: 12 }, (_, i) => ({ id: `s${i + 1}`, label: `Step ${i + 1}` }))
+
+/* A lesson's pager: the page keeps which steps were seen, and each step it shows is seen from then on. */
+const lesson = ref('load')
+const seen = ref<string[]>(['model', 'load'])
+watch(lesson, (id) => {
+  if (!seen.value.includes(id)) seen.value = [...seen.value, id]
+})
 </script>
 
 <template>
@@ -45,6 +52,30 @@ const twelve: StepItem[] = Array.from({ length: 12 }, (_, i) => ({ id: `s${i + 1
       <StepControl model-value="run" :steps="steps" back-label="Back" next-label="Next" aria-label="Step, disabled" disabled />
     </div>
 
-    <code class="g-ex-state">step = {{ step }} · many = {{ many }}</code>
+    <div class="g-field">
+      <span class="g-variant">layout="apart", dots="bars", seen and a primary Next: a lesson's pager</span>
+      <StepControl
+        v-model="lesson"
+        :steps="steps"
+        :seen="seen"
+        back-label="Back"
+        next-label="Next"
+        aria-label="Lesson steps"
+        dots="bars"
+        layout="apart"
+        next-primary
+      >
+        <p class="g-step-text">{{ steps.find((s) => s.id === lesson)?.label }}: what this step shows goes here.</p>
+      </StepControl>
+    </div>
+
+    <code class="g-ex-state">step = {{ step }} · many = {{ many }} · lesson = {{ lesson }}</code>
   </div>
 </template>
+
+<style scoped>
+.g-step-text {
+  margin: 0;
+  font-size: 14px;
+}
+</style>

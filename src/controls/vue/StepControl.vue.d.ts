@@ -5,7 +5,10 @@ declare const _default: <I extends string = string>(__VLS_props: NonNullable<Awa
     } & import("vue").VNodeProps & import("vue").AllowedComponentProps & import("vue").ComponentCustomProps, never>, "onUpdate:modelValue"> & StepControlProps<I> & Partial<{}>> & import("vue").PublicProps;
     expose(exposed: import("vue").ShallowUnwrapRef<{}>): void;
     attrs: any;
-    slots: {};
+    slots: {
+        /** The step itself, drawn between the dots and the buttons with `layout: 'apart'`. */
+        default?: () => unknown;
+    };
     emit: (evt: "update:modelValue", id: I) => void;
 }>) => import("vue").VNode & {
     __ctx?: Awaited<typeof __VLS_setup>;

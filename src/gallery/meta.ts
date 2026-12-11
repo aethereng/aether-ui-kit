@@ -75,12 +75,12 @@ export const COMPONENTS: CompMeta[] = [
     core: '@aether/ui-kit/controls/core',
     blurb: 'One choice out of a few, as separate buttons, a joined strip, a row of dots or tiles.',
     detail:
-      'One choice out of a few, drawn as buttons. A `radiogroup`: one tab stop, arrows that move and select, disabled options skipped. `modelValue` may be null for "nothing matches", which a preset picker over continuous state needs. `variant: \'joined\'` draws the options as one strip; `variant: \'dots\'` draws a dot per option, its label the dot\'s accessible name; `variant: \'tiles\'` draws a card per option, its label a title over its `line`, with a mark in the corner filled on the chosen one. `wrap: false` stops the arrows at the ends.',
+      'One choice out of a few, drawn as buttons. A `radiogroup`: one tab stop, arrows that move and select, disabled options skipped. `modelValue` may be null for "nothing matches", which a preset picker over continuous state needs. `variant: \'joined\'` draws the options as one strip; `variant: \'dots\'` draws a dot per option, its label the dot\'s accessible name; `variant: \'tiles\'` draws a card per option, its label a title over its `line`, with a mark in the corner filled on the chosen one; `variant: \'bars\'` draws the dots as bars sharing the row, and an option\'s `seen` marks its dot or bar as visited. `wrap: false` stops the arrows at the ends.',
     props: [
-      { name: 'options', type: 'RadioOption<V>[]', note: '{ value, label, disabled?, hint?, line?, tone? }; hint opens in the kit Tooltip on a resting pointer or keyboard focus; line is the tiles look\'s second line; tone (info, success, warning, danger) draws the option in that tone when it is chosen' },
+      { name: 'options', type: 'RadioOption<V>[]', note: '{ value, label, disabled?, hint?, line?, tone?, seen? }; hint opens in the kit Tooltip on a resting pointer or keyboard focus; line is the tiles look\'s second line; tone (info, success, warning, danger) draws the option in that tone when it is chosen; seen marks a dot or bar as a step visited' },
       { name: 'modelValue', type: 'V | null', note: 'controlled; v-model; null = nothing chosen' },
       { name: 'ariaLabel', type: 'string?', note: 'the group\'s accessible name' },
-      { name: 'variant', type: "'separate' | 'joined' | 'dots' | 'tiles'?", note: 'separate buttons (default), one strip at the button height, a dot per option, or a card per option' },
+      { name: 'variant', type: "'separate' | 'joined' | 'dots' | 'tiles' | 'bars'?", note: 'separate buttons (default), one strip at the button height, a dot per option, a card per option, or a bar per option sharing the row' },
       { name: 'wrap', type: 'boolean?', note: 'default true: an arrow past the last goes to the first' },
       { name: 'columns', type: 'number?', note: 'the separate and tiles looks: the options in a grid of this many equal columns, in their order; tiles take a column each without it' },
       { name: 'hintPlacement', type: "'top' | 'bottom' | 'left' | 'right'?", note: "where an option's hint opens; default 'top'" },
@@ -88,26 +88,6 @@ export const COMPONENTS: CompMeta[] = [
     emits: [
       { name: 'update:modelValue', type: '[value: V]', note: 'v-model, and the only event it emits' },
     ],
-  },
-  {
-    id: 'step-control',
-    name: 'StepControl',
-    subpath: '@aether/ui-kit/controls/step-control',
-    group: 'Controls',
-    core: '@aether/ui-kit/controls/core',
-    blurb: 'Steps in order, one at a time: Back, a dot per step, the count, Next.',
-    detail:
-      'Steps in order, one at a time. Built on RadioGroup\'s dots and on Button: Back is disabled on the first step and Next on the last, and the dots\' arrows stop at the ends. It takes no key outside its own focus; a page that turns its steps on keys of its own does so itself. In a narrow holder the dots wrap onto further lines and the buttons and the count keep their size.',
-    props: [
-      { name: 'steps', type: 'StepItem<I>[]', note: '{ id, label }; the label names the step\'s dot' },
-      { name: 'modelValue', type: 'I', note: 'the id of the step shown; v-model' },
-      { name: 'backLabel', type: 'string', note: 'the words on Back' },
-      { name: 'nextLabel', type: 'string', note: 'the words on Next' },
-      { name: 'countLabel', type: '(n: number, total: number) => string?', note: 'the count; default "n of N"' },
-      { name: 'ariaLabel', type: 'string', note: 'the dots\' accessible name; required, so the group always has one' },
-      { name: 'disabled', type: 'boolean?', note: 'Back, the dots and Next' },
-    ],
-    emits: [{ name: 'update:modelValue', type: '[id: I]', note: 'v-model, and the only event it emits' }],
   },
   {
     id: 'figure-line',

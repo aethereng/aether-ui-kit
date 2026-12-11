@@ -24,17 +24,28 @@ import type { RadioOption, StepControlProps } from '../core/types'
 const props = withDefaults(defineProps<StepControlProps<I>>(), {
   countLabel: (n: number, total: number) => `${n} of ${total}`,
   disabled: false,
+  seen: () => [],
+  nextPrimary: false,
+  dots: 'round',
+  layout: 'row',
 })
 
 const emit = defineEmits<{ 'update:modelValue': [id: I] }>()
+
+defineSlots<{
+  /** The step itself, drawn between the dots and the buttons with `layout: 'apart'`. */
+  default?: () => unknown
+}>()
 
 const root = useTemplateRef<HTMLElement>('root')
 const back = useTemplateRef<{ $el: HTMLButtonElement }>('back')
 const next = useTemplateRef<{ $el: HTMLButtonElement }>('next')
 
 const at = computed(() => props.steps.findIndex((s) => s.id === props.modelValue))
+// the seen mark and the bars are RadioGroup's to draw: this part passes them on and draws nothing
+const seenIds = computed(() => new Set<string>(props.seen))
 const options = computed<RadioOption<I>[]>(() =>
-  props.steps.map((s) => ({ value: s.id, label: s.label, disabled: props.disabled })),
+  props.steps.map((s) => ({ value: s.id, label: s.label, disabled: props.disabled, seen: seenIds.value.has(s.id) })),
 )
 const backOff = computed(() => props.disabled || at.value <= 0)
 const nextOff = computed(() => props.disabled || at.value >= props.steps.length - 1)
@@ -57,11 +68,15 @@ function go(by: 1 | -1) {
 </script>
 
 <template>
-  <div ref="root" class="aether-step-control">
-    <Button ref="back" :label="backLabel" :disabled="backOff" @click="go(-1)" />
+  <div
+    ref="root"
+    class="aether-step-control"
+    :class="[`aether-step-control--${layout}`, { 'aether-step-control--bars': dots === 'bars' }]"
+  >
+    <Button v-if="layout === 'row'" ref="back" :label="backLabel" :disabled="backOff" @click="go(-1)" />
     <RadioGroup
       class="aether-step-control__dots"
-      variant="dots"
+      :variant="dots === 'bars' ? 'bars' : 'dots'"
       :wrap="false"
       :options="options"
       :model-value="modelValue"
@@ -69,7 +84,27 @@ function go(by: 1 | -1) {
       @update:model-value="emit('update:modelValue', $event)"
     />
     <span class="aether-step-control__count" aria-live="polite">{{ countLabel(at + 1, steps.length) }}</span>
-    <Button ref="next" :label="nextLabel" :disabled="nextOff" @click="go(1)" />
+    <Button
+      v-if="layout === 'row'"
+      ref="next"
+      :label="nextLabel"
+      :tone="nextPrimary ? 'primary' : undefined"
+      :disabled="nextOff"
+      @click="go(1)"
+    />
+    <template v-else>
+      <div v-if="$slots.default" class="aether-step-control__body"><slot /></div>
+      <div class="aether-step-control__pager">
+        <Button ref="back" :label="backLabel" :disabled="backOff" @click="go(-1)" />
+        <Button
+          ref="next"
+          :label="nextLabel"
+          :tone="nextPrimary ? 'primary' : undefined"
+          :disabled="nextOff"
+          @click="go(1)"
+        />
+      </div>
+    </template>
   </div>
 </template>
 
@@ -98,5 +133,31 @@ function go(by: 1 | -1) {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: var(--aether-ink-soft);
+}
+
+/* ---- apart ---- */
+/* The dots and the count on top, the step under them, and Back and Next at the foot's two ends. Bars
+   share the row's width, so a row of bars, and a control apart, fill their holder. */
+.aether-step-control--bars,
+.aether-step-control--apart {
+  width: 100%;
+}
+.aether-step-control--apart {
+  flex-wrap: wrap;
+  row-gap: 12px;
+}
+.aether-step-control__body,
+.aether-step-control__pager {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+.aether-step-control__pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.aether-step-control__pager > .aether-button {
+  flex: none;
+  white-space: nowrap;
 }
 </style>

@@ -21,6 +21,9 @@ export type RadioOption<V extends string = string> = {
    *  whose options each carry a meaning of their own. Its text keeps the ink where the tone on its wash would fall under
    *  the contrast text needs. */
   tone?: 'info' | 'success' | 'warning' | 'danger'
+  /** The dots and bars looks only: the option was visited already, a step seen. Its dot or bar is drawn
+   *  in the cool ink; the chosen option keeps the chosen look. */
+  seen?: boolean
 }
 
 export interface RadioGroupProps<V extends string = string> {
@@ -37,8 +40,10 @@ export interface RadioGroupProps<V extends string = string> {
    *  'dots':     a dot per option, the chosen one filled; each option's label is its dot's accessible name.
    *  'tiles':    each option a card: its label as a title, its `line` under it and a mark in the corner,
    *              the chosen one in the selection colour with its mark filled; in equal columns, one per
-   *              option unless `columns` sets their count. */
-  variant?: 'separate' | 'joined' | 'dots' | 'tiles'
+   *              option unless `columns` sets their count.
+   *  'bars':     the dots drawn as a bar per option, the bars sharing the row's width: a progress line
+   *              of steps. Roles, names and keys are the dots'. */
+  variant?: 'separate' | 'joined' | 'dots' | 'tiles' | 'bars'
   /** Whether an arrow past the last option goes on to the first, and back past the first to the last.
    *  Default true. False stops at the ends, for options in an order: steps, pages. */
   wrap?: boolean
@@ -73,6 +78,18 @@ export interface StepControlProps<I extends string = string> {
    *  a list of step names with nothing saying what they choose. */
   ariaLabel: string
   disabled?: boolean
+  /** The ids of the steps already seen. Each one's dot draws a seen mark in the cool ink; the step
+   *  shown keeps the chosen look. The caller keeps the list, as it keeps the step. */
+  seen?: I[]
+  /** Draws Next in the primary tone: the way on through a lesson. */
+  nextPrimary?: boolean
+  /** 'round' (default) draws a dot per step. 'bars' draws a bar per step, the bars sharing the row's
+   *  width, so the row reads as a progress line. */
+  dots?: 'round' | 'bars'
+  /** 'row' (default) draws Back, the dots, the count and Next on one line. 'apart' draws the dots and
+   *  the count on top, the default slot under them (the step itself), and Back and Next at the foot,
+   *  at its two ends. */
+  layout?: 'row' | 'apart'
 }
 
 /** A value in a FigureLine: a number, drawn by the line's `format`; or a number with the text drawn

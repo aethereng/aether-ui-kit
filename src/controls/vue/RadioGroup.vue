@@ -120,7 +120,7 @@ function onKey(e: KeyboardEvent) {
     :class="[
       'aether-radiogroup',
       `aether-radiogroup--${variant}`,
-      { 'aether-radiogroup--grid': grid },
+      { 'aether-radiogroup--grid': grid, 'aether-radiogroup--dots': variant === 'bars' },
     ]"
     :style="grid ? { gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` } : undefined"
     role="radiogroup"
@@ -139,7 +139,8 @@ function onKey(e: KeyboardEvent) {
         :class="{ on: opt.value === modelValue }"
         :data-tone="opt.tone"
         :style="toneStyle(opt)"
-        :aria-label="variant === 'dots' ? opt.label : undefined"
+        :aria-label="variant === 'dots' || variant === 'bars' ? opt.label : undefined"
+        :data-seen="opt.seen || undefined"
         @click="select(opt)"
       >
         <!-- A tile's title and line are two boxes, so a space between them keeps the name read from its
@@ -154,7 +155,7 @@ function onKey(e: KeyboardEvent) {
             </svg>
           </span>
         </template>
-        <template v-else-if="variant !== 'dots'">{{ opt.label }}</template>
+        <template v-else-if="variant !== 'dots' && variant !== 'bars'">{{ opt.label }}</template>
       </button>
     </OptionHint>
   </div>
@@ -274,6 +275,49 @@ function onKey(e: KeyboardEvent) {
 .aether-radiogroup--dots button:focus-visible {
   outline: 2px solid var(--aether-cool);
   outline-offset: -2px;
+}
+/* A step already seen (`seen`): its ring in the cool ink, which keeps the ring's 3:1, and a wash of
+   the softer cool inside it. The chosen dot keeps the chosen look over it, filled. */
+.aether-radiogroup--dots button[data-seen]:not(.on)::before {
+  border-color: var(--aether-cool);
+  background: color-mix(in srgb, var(--aether-cool-soft) 45%, transparent);
+}
+/* THE BARS LOOK is the dots drawn as bars (the root carries both classes): a bar per option, sharing
+   the row's width, the button the bar's box at the dot's height and the bar a line across it.
+   Unseen, the line is the faint ink at 70%, FileDrop's edge, which keeps 3:1 on the light and the
+   timber surfaces (the strong line measures 1.65:1 on timber). Seen, it is the cool and the softer
+   cool mixed half and half: the softer cool alone measures 2.7:1 on the light surface. Chosen, it is
+   the selection colour and 6px where the rest are 4px, so it differs in shape as a chosen dot does,
+   and from a seen bar in the dark theme, where the two colours are close. StepControl's course test
+   paints each on its surface in the kit's palette and the gallery's two themes. */
+.aether-radiogroup--bars {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+.aether-radiogroup--bars button {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 12px;
+  border-radius: 6px;
+}
+.aether-radiogroup--bars button::before {
+  width: 100%;
+  height: 4px;
+  border: 0;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--aether-faint) 70%, transparent);
+}
+.aether-radiogroup--bars button[data-seen]:not(.on)::before {
+  background: color-mix(in srgb, var(--aether-cool) 50%, var(--aether-cool-soft));
+}
+.aether-radiogroup--bars button.on::before {
+  height: 6px;
+  background: var(--aether-selected);
+}
+@media (hover: hover) {
+  .aether-radiogroup--bars button:hover:not(.on):not(:disabled)::before {
+    background: var(--aether-ink-soft);
+  }
 }
 /* THE TILES LOOK: a card per option, its label a title in the display face and its line under it,
    with a round mark in the top corner. Chosen is the selection colour, as in the separate look: the

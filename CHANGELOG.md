@@ -63,6 +63,14 @@ described by their tag messages (`git tag -n`).
   runs, still opens. With script the summary asks the caller, as the button does, and a toggle the browser makes itself
   (find in page) asks too. `#aside` is not drawn there: a summary can hold no control, and what follows it is hidden
   while it is shut.
+- RadioGroup's `variant: 'bars'` draws the dots as bars sharing the row's width, with the dots' roles, names and keys:
+  unseen in the faint ink at 70%, which keeps 3:1 on the light and timber surfaces, the chosen bar 6px tall in the
+  selection colour where the rest are 4px. An option's `seen` marks its dot or bar as a step visited, in the cool ink;
+  a seen bar keeps 3:1 on the light and timber surfaces too. The chosen option keeps its look.
+- StepControl takes `seen` (the ids of the steps seen), `nextPrimary` (Next in the primary tone), `dots: 'bars'` and
+  `layout: 'apart'`: the dots and the count on top, the default slot under them, and Back and Next at the foot's two
+  ends, the keys reaching them in that order. It passes the seen marks and the bars to RadioGroup and draws nothing of
+  its own.
 
 ### Fixed
 

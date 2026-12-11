@@ -59,6 +59,9 @@ described by their tag messages (`git tag -n`).
 
 ### Fixed
 
+- A Dialog dims the page behind it in the theme's `--aether-scrim`, the tint a theme sets for the ground behind a
+  floating panel, where its `::backdrop` was one literal in every theme and left a dark page barely dimmed. The literal
+  stays as the fallback for an engine whose `::backdrop` inherits nothing.
 - A Dialog closed by Escape, or closed by its parent, asks the parent once: `update:open` was emitted by `cancel` and
   again by the `close` that followed.
 - A Slider sends a caller's `id` and `aria-*` attributes to its range, where they landed on its wrapper and left the

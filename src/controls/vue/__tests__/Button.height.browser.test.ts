@@ -67,15 +67,14 @@ type Count = { between: number; gap: number; text: string }
 /** Opens the page in a headless Chrome and returns each case's drawn height, and each counting button's count and words. */
 async function heights(html: string): Promise<{ heights: Record<string, number>; counts: Record<string, Count> }> {
   if (!CHROME) throw new Error('no Chrome found; set CHROME to its path')
-  const port = 9300 + Math.floor(Math.random() * 600)
   removeLeftProfiles()
   const profile = mkdtempSync(join(tmpdir(), PROFILE_PREFIX))
-  const proc = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' })
+  const proc = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' })
   try {
     let target: { webSocketDebuggerUrl: string } | undefined
     for (let i = 0; i < 100 && !target; i++) {
       try {
-        target = ((await (await fetch(`http://127.0.0.1:${port}/json`)).json()) as { type: string; webSocketDebuggerUrl: string }[]).find((t) => t.type === 'page')
+        target = ((await (await fetch(`http://127.0.0.1:${devToolsPort(profile)}/json`)).json()) as { type: string; webSocketDebuggerUrl: string }[]).find((t) => t.type === 'page')
       } catch {
         // not listening yet
       }
@@ -115,6 +114,13 @@ async function heights(html: string): Promise<{ heights: Record<string, number>;
     proc.kill()
     await removeWhenFree(profile)
   }
+}
+
+/** The DevTools port this run's Chrome took. Asked for port 0, Chrome picks a free one and writes it on the first line of
+ *  DevToolsActivePort in its profile folder. A port chosen at random here could be one another browser test's Chrome
+ *  already held, running at the same time: this run then drove that test's page, and the two broke each other. */
+function devToolsPort(profile: string): string {
+  return readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]!.trim()
 }
 
 /** Removes a folder, trying again while another process still holds a file in it, for 20 seconds at

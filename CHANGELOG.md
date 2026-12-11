@@ -54,6 +54,8 @@ described by their tag messages (`git tag -n`).
 - Dialog's `placement: 'top-end'` stands it in the window's top end corner, `--aether-dialog-corner-top` (56 px) below
   the top and the gutter from the end, as tall as its content: a small sheet such as a list of keyboard shortcuts. It is
   modal as a centred one is.
+- CopyButton's `labelShown` draws its label beside the icon, for a copy action in a row of labelled actions; the words
+  say the outcome in their place, and there is no tooltip repeating them.
 
 ### Fixed
 

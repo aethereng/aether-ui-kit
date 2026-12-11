@@ -12,6 +12,8 @@ const words = 'Combination 6: utilisation 0.92 at member 14, station 0.5, govern
       <span class="g-cb-label" tabindex="0">Combination 6: 0.92</span>
     </Tooltip>
     <CopyButton :words="words" label="Copy the words" />
+    <!-- labelShown: the words drawn beside the icon, in a row of labelled actions -->
+    <CopyButton :words="words" label="Copy path" label-shown />
   </div>
 </template>
 

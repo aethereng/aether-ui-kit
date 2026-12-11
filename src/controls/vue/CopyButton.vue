@@ -13,7 +13,7 @@
  *
  * On a coarse pointer the tap area is a 44 px square about the icon, drawn as a transparent
  * pseudo-element: the icon keeps its size and the square takes no room in the line it ends. */
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, type FunctionalComponent } from 'vue'
 import Button from './Button.vue'
 import Tooltip from './Tooltip.vue'
 
@@ -24,7 +24,14 @@ const props = defineProps<{
   words: string
   /** What the control copies, said at rest: its tooltip and its accessible name. */
   label: string
+  /** Draws the label beside the icon, for a copy action in a row of labelled actions ("Copy path"). The words then say
+   *  the outcome where they stand, so there is no tooltip. */
+  labelShown?: boolean
 }>()
+
+/* The tooltip, or for a shown label the button alone: a tooltip would only repeat the words beside the icon. */
+const Bare: FunctionalComponent<{ text?: string; placement?: string }> = (_, { slots }) => slots.default?.()
+Bare.props = ['text', 'placement']
 
 /** How long the control shows how the copy went, in ms. */
 const SHOWN_MS = 1500
@@ -78,13 +85,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Tooltip ref="tip" :text="said" placement="top">
+  <component :is="labelShown ? Bare : Tooltip" ref="tip" :text="said" placement="top">
     <Button
       v-bind="$attrs"
       :label="said"
-      label-hidden
+      :label-hidden="!labelShown"
       class="aether-copy"
-      :class="{ 'aether-copy--done': state === 'copied', 'aether-copy--refused': state === 'refused' }"
+      :class="{ 'aether-copy--done': state === 'copied', 'aether-copy--refused': state === 'refused', 'aether-copy--labelled': labelShown }"
       @pointerdown="onPointerDown"
       @click="copy"
     >
@@ -101,7 +108,7 @@ onBeforeUnmount(() => {
         </svg>
       </template>
     </Button>
-  </Tooltip>
+  </component>
   <span class="aether-copy-status" role="status">{{ state === 'rest' ? '' : said }}</span>
 </template>
 
@@ -131,6 +138,17 @@ onBeforeUnmount(() => {
 }
 .aether-copy--refused {
   color: var(--aether-tone-danger);
+}
+/* With its label drawn: the icon and the words in the control's font, as wide as they are. */
+.aether-copy--labelled {
+  padding: 3px 8px 3px 6px;
+  font-size: var(--aether-control-font-size);
+}
+@media (pointer: coarse) {
+  /* two classes, so it outranks the square below whatever their order */
+  .aether-copy.aether-copy--labelled::after {
+    width: 100%;
+  }
 }
 @media (pointer: coarse) {
   .aether-copy::after {

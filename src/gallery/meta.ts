@@ -379,6 +379,7 @@ export const COMPONENTS: CompMeta[] = [
     props: [
       { name: 'words', type: 'string', note: 'what a press puts on the clipboard' },
       { name: 'label', type: 'string', note: 'what the control copies, said at rest' },
+      { name: 'labelShown', type: 'boolean?', note: 'draws the label beside the icon, the outcome in its place; no tooltip' },
     ],
   },
   {

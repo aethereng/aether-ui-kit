@@ -3,7 +3,7 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
-## Unreleased
+## 0.35.0 (2026-12-11)
 
 ### Added
 

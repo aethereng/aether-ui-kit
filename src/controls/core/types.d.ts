@@ -283,4 +283,16 @@ export interface FilterGroup<V extends string = string> {
     options: ChipOption<V>[];
     selected: Set<V>;
 }
+export interface PlayerLabels {
+    play: string;
+    pause: string;
+    replay: string;
+    /** The seek line. */
+    seek: string;
+    /** The speed button, or the group of speed presets. */
+    speed: string;
+    stop: string;
+    /** The captions toggle, drawn when `captions` is bound. */
+    captions: string;
+}
 export type { ChatMessage } from './chat';

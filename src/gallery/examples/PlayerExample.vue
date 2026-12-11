@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /* THIS FILE IS THE EXAMPLE: rendered as the demo and sliced for the Template/Script tabs. */
-import { ref, onBeforeUnmount } from 'vue'
+import { computed, ref, onBeforeUnmount } from 'vue'
 import Player from '@aether/ui-kit/controls/player'
 
 /* The CALLER owns the clock. Player renders a position and emits intent; it never advances
@@ -54,6 +54,17 @@ function onScrubEnd() {
 }
 
 onBeforeUnmount(() => cancelAnimationFrame(raf))
+
+/* A spoken text on the same clock: each sentence starts at a second, the seek line's arrows go from
+   one to the next, and the caller draws the sentence under way while captions are on. */
+const sentences = [
+  { at: 0, text: 'A beam carries its load to two supports.' },
+  { at: 2, text: 'The moment is largest at mid-span.' },
+  { at: 4, text: 'Halve the span and the moment falls by four.' },
+]
+const captions = ref(true)
+const said = computed(() => [...sentences].reverse().find((s) => s.at <= current.value)?.text ?? '')
+const clock = (t: number) => `0:${String(Math.floor(t)).padStart(2, '0')}`
 </script>
 
 <template>
@@ -108,6 +119,29 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
       stoppable
       @stop="() => {}"
     />
+  </div>
+
+  <div class="g-ex g-ex--full">
+    <!-- marks: the arrows on the seek line go from sentence to sentence. A bound v-model:captions
+         draws the toggle; the caller draws the caption itself. speed-mode="none" draws no speed. -->
+    <span class="g-variant">a spoken text: sentence marks, captions, the caller's words</span>
+    <Player
+      v-model:captions="captions"
+      :current="current"
+      :duration="duration"
+      :playing="playing"
+      :marks="sentences.map((s) => s.at)"
+      :format="clock"
+      :value-text="(t, d) => `${clock(t)} of ${clock(d)}`"
+      :labels="{ seek: 'Position in the explanation', captions: 'Captions' }"
+      :stoppable="false"
+      speed-mode="none"
+      @toggle="onToggle"
+      @seek="onSeek"
+      @scrub-start="onScrubStart"
+      @scrub-end="onScrubEnd"
+    />
+    <p v-if="captions" class="g-ex-state">{{ said }}</p>
   </div>
 
 

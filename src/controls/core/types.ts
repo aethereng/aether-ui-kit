@@ -353,6 +353,21 @@ export interface FilterGroup<V extends string = string> {
   selected: Set<V>
 }
 
+/* The words a Player says, each the accessible name of one of its controls. The caller gives them in
+   its own language; any it leaves out keep the kit's English. */
+export interface PlayerLabels {
+  play: string
+  pause: string
+  replay: string
+  /** The seek line. */
+  seek: string
+  /** The speed button, or the group of speed presets. */
+  speed: string
+  stop: string
+  /** The captions toggle, drawn when `captions` is bound. */
+  captions: string
+}
+
 // ChatMessage is defined in ./chat, beside the rest of the message union, and re-exported here so
 // that imports through this module resolve.
 export type { ChatMessage } from './chat'

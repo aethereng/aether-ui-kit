@@ -1,5 +1,6 @@
 export type { ChipOption, FilterGroup, ChipProps, ButtonProps, FileDropProps, TabItem, TabsProps, DisclosureProps, SelectOption, SelectGroup, ListboxProps, SliderTick, RadioOption, RadioGroupProps, StepItem, StepControlProps, FigureValue, FigureLineProps, } from './types';
 export type { CheckboxProps } from './types';
+export type { PlayerLabels } from './types';
 export type { MenuItem, MenuKeyResult } from './menu';
 export { focusableItems, firstItem, lastItem, menuKey, isTypeaheadKey, typeahead } from './menu';
 export type { NumberBox, NumberCommit } from './numberCommit';
@@ -7,6 +8,7 @@ export { holdsTyped, numberCommit, readNumber } from './numberCommit';
 export { valueSet, nearestIndex, neighbour } from './valueSet';
 export declare function isChipActive<V extends string>(value: V, active: V | Set<V>): boolean;
 export { DEFAULT_SPEEDS, cycleSpeed, isAtEnd, beginScrub, endScrub } from './player';
+export { stepToMark } from './player';
 export type { ScrubHandle } from './player';
 export type { ChatMessage, ChatMark, ChatOwnEntry, ChatEntry, ChatSegment, BareNumeralSpan, RefSourceKind, RefChipData, RefChipText, } from './chat';
 export { isTextMessage, usableMarks, splitReferences, findBareNumerals, describeRef, REF_HASH_LENGTH, UNRESOLVED_TEXT, REDUCED_TEXT, STREAM_FOLLOW_THRESHOLD, CHIP_TEXT_LIMIT, } from './chat';

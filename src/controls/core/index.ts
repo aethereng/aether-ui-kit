@@ -30,6 +30,7 @@ export type {
   FigureLineProps,
 } from './types'
 export type { CheckboxProps } from './types'
+export type { PlayerLabels } from './types'
 
 /* Menu's keyboard model, exported so a caller building its own menu surface can reuse its rules
    for which keys wrap and which items are skipped. */
@@ -70,6 +71,7 @@ export function isChipActive<V extends string>(value: V, active: V | Set<V>): bo
 // identically; leaving it reachable only from inside the kit meant the one consumer that
 // needed it wrote its own copy, which is the duplication this package exists to end.
 export { DEFAULT_SPEEDS, cycleSpeed, isAtEnd, beginScrub, endScrub } from './player'
+export { stepToMark } from './player'
 export type { ScrubHandle } from './player'
 
 // The ChatPanel core: the message union, the `{{scope:path}}` reference grammar and the bare-numeral

@@ -513,7 +513,7 @@ export const COMPONENTS: CompMeta[] = [
     blurb:
       'Controlled playback bar: play/pause/replay, scrub, speed presets, position readout.',
     detail:
-      'Playback controls: play and pause, a scrub bar, a speed cycle and a time read-out. Unit-agnostic: the same bar drives simulation seconds or calendar days. Scrubbing pauses and resumes around the drag, so a drag and a running clock never both write the playhead.',
+      'Playback controls: play and pause, a scrub bar, a speed cycle and a time read-out. Unit-agnostic: the same bar drives simulation seconds or calendar days. Scrubbing pauses and resumes around the drag, so a drag and a running clock never both write the playhead. For a spoken text, `marks` takes the seek line\'s arrows from one sentence to the next, `valueText` says where the playhead is, a bound `captions` draws a captions toggle, and `labels` names every control in the caller\'s words.',
     props: [
       { name: 'current', type: 'number', note: 'playhead position: caller owns the clock' },
       { name: 'duration', type: 'number' },
@@ -525,13 +525,18 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'format', type: '(t: number) => string?', note: 'override the readout formatting' },
       {
         name: 'speedMode',
-        type: "'cycle' | 'presets'?",
-        note: 'one stepping button vs the whole ladder',
+        type: "'cycle' | 'presets' | 'none'?",
+        note: "one stepping button vs the whole ladder; 'none' draws no speed control",
       },
       { name: 'speedLabel', type: '(s: number) => string?', note: 'e.g. ½× instead of 0.5×' },
       { name: 'stoppable', type: 'boolean?', note: 'render the dismiss button; default true' },
       { name: 'computeLabel', type: 'string?', note: 'text beside the precompute bar' },
       { name: 'disabled', type: 'boolean?', note: 'every button and the scrubber; a drag already begun still ends with scrub-end' },
+      { name: 'labels', type: 'Partial<PlayerLabels>?', note: "the controls' accessible names in the caller's words: play, pause, replay, seek, speed, stop, captions" },
+      { name: 'captions', type: 'boolean?', note: 'v-model:captions; bound, a captions toggle is drawn, pressed while on' },
+      { name: 'marks', type: 'number[]?', note: "the starts of the timeline's parts; the seek line's arrows go from one to the next, Home and End to the ends" },
+      { name: 'markGrace', type: 'number?', note: "default 1; how far into a part a back arrow goes to its start rather than the part before" },
+      { name: 'valueText', type: '(current: number, duration: number) => string?', note: 'the seek line\'s value as read out: "0:12 of 1:00"' },
     ],
     emits: [
       { name: 'toggle', type: '[]' },
@@ -540,6 +545,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'stop', type: '[]' },
       { name: 'scrub-start', type: '[]' },
       { name: 'scrub-end', type: '[]' },
+      { name: 'update:captions', type: '[on: boolean]', note: 'the captions toggle' },
     ],
     slots: [
       {
@@ -548,6 +554,7 @@ export const COMPONENTS: CompMeta[] = [
         note: 'replaces the ▶/❚❚/⟲ glyph. Scoped, so the caller renders the right icon for the state without tracking it',
       },
       { name: 'stop', type: 'no props', note: 'replaces the ✕ glyph' },
+      { name: 'captions', type: 'no props', note: 'replaces the CC on the captions toggle' },
     ],
   },
   {

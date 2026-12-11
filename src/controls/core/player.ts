@@ -27,3 +27,17 @@ export function beginScrub(playing: boolean): ScrubHandle {
 export function endScrub(h: ScrubHandle, playing: boolean): boolean {
   return h.resume && !playing
 }
+
+/** Where an arrow key takes the playhead on a seek line with marks: the starts of the parts the
+ *  caller's timeline is made of, such as a spoken text's sentences. Forward goes to the first mark
+ *  past the playhead by more than `eps`, or to the end. Back goes to the start of the part the
+ *  playhead is in when it is more than `grace` into it, else to the start of the part before, or 0. */
+export function stepToMark(marks: readonly number[], current: number, duration: number, dir: 1 | -1, grace = 1, eps = 1e-6): number {
+  const sorted = [...marks].sort((a, b) => a - b)
+  if (dir > 0) return sorted.find((m) => m > current + eps) ?? duration
+  let k = -1
+  for (let i = 0; i < sorted.length; i++) if (sorted[i]! <= current + eps) k = i
+  if (k < 0) return 0
+  if (current - sorted[k]! > grace) return sorted[k]!
+  return k > 0 ? sorted[k - 1]! : 0
+}

@@ -13,9 +13,11 @@
  *   set-speed: (s:number) cycle/choose speed
  *   stop: dismiss the player
  *   scrub-start / scrub-end: caller pauses on start, resumes on end (one playhead rule)
+ *   update:captions: (on:boolean) the captions toggle, drawn only when `captions` is bound
  */
 import { computed, onBeforeUnmount } from 'vue'
-import { DEFAULT_SPEEDS, cycleSpeed, isAtEnd } from '../core/player'
+import { DEFAULT_SPEEDS, cycleSpeed, isAtEnd, stepToMark } from '../core/player'
+import type { PlayerLabels } from '../core/types'
 
 const props = withDefaults(
   defineProps<{
@@ -31,7 +33,7 @@ const props = withDefaults(
      *  row of toggles. Both real consumers exist: the editor diagnostic cycles, the viewer
      *  shows the ladder; so this is the interaction axis they differ on, and one component draws
      *  both. */
-    speedMode?: 'cycle' | 'presets'
+    speedMode?: 'cycle' | 'presets' | 'none'
     /** Label a speed. Defaults to `1×`; a host wanting `½×` supplies its own. */
     speedLabel?: (s: number) => string
     /** Render the dismiss button. The editor diagnostic has no stop affordance of its own;
@@ -43,8 +45,26 @@ const props = withDefaults(
      *  controls are. A drag already under way still ends with `scrub-end`, so a caller that paused on
      *  `scrub-start` is never left paused. */
     disabled?: boolean
+    /** The accessible names of the controls, in the caller's words. Any left out keep the kit's English. */
+    labels?: Partial<PlayerLabels>
+    /** Captions on or off, for `v-model:captions`. Bound, the bar draws a captions toggle, pressed while on; left out, it
+     *  draws none. The caller draws the captions. */
+    captions?: boolean
+    /** The starts of the parts of the timeline, such as a spoken text's sentences. Given, the seek line's arrow keys go from
+     *  one to the next (see `stepToMark`), and Home and End go to 0 and the end. */
+    marks?: number[]
+    /** How far into a part the playhead must be for a back arrow to go to its start rather than to the part before, in the
+     *  caller's units. */
+    markGrace?: number
+    /** The seek line's value as read out, such as "0:12 of 1:00". Left out, a screen reader reads the number. */
+    valueText?: (current: number, duration: number) => string
   }>(),
   {
+    labels: () => ({}),
+    captions: undefined,
+    marks: undefined,
+    markGrace: 1,
+    valueText: undefined,
     speed: 1,
     speeds: () => DEFAULT_SPEEDS,
     phase: 'play',
@@ -65,6 +85,7 @@ const emit = defineEmits<{
   stop: []
   'scrub-start': []
   'scrub-end': []
+  'update:captions': [on: boolean]
 }>()
 
 /* Optional icon slots. Every glyph below is a TEXT character by default -- the kit ships no icon
@@ -75,7 +96,11 @@ const emit = defineEmits<{
 defineSlots<{
   play?: (props: { playing: boolean; atEnd: boolean }) => unknown
   stop?: () => unknown
+  captions?: () => unknown
 }>()
+
+const DEFAULT_LABELS: PlayerLabels = { play: 'Play', pause: 'Pause', replay: 'Replay', seek: 'Scrub', speed: 'Playback speed', stop: 'Stop', captions: 'Captions' }
+const L = computed<PlayerLabels>(() => ({ ...DEFAULT_LABELS, ...props.labels }))
 
 const atEnd = computed(() => isAtEnd(props.current, props.duration))
 const pct = computed(() => Math.round(props.precomputePct))
@@ -90,6 +115,21 @@ function onToggle() {
 }
 function onSpeed() {
   emit('set-speed', cycleSpeed(props.speeds, props.speed))
+}
+
+/* With marks, the seek line's keys go from mark to mark in place of the range's own small steps. Only the keys named here
+   are taken; Page Up and Page Down keep the range's own steps. */
+function onSeekKey(e: KeyboardEvent) {
+  if (!props.marks) return
+  const k = e.key
+  let to: number
+  if (k === 'ArrowRight' || k === 'ArrowUp') to = stepToMark(props.marks, props.current, props.duration, 1, props.markGrace)
+  else if (k === 'ArrowLeft' || k === 'ArrowDown') to = stepToMark(props.marks, props.current, props.duration, -1, props.markGrace)
+  else if (k === 'Home') to = 0
+  else if (k === 'End') to = props.duration
+  else return
+  e.preventDefault()
+  emit('seek', to)
 }
 
 /* The scrub handshake has to survive the pointer leaving the slider. A release outside the
@@ -130,8 +170,8 @@ onBeforeUnmount(() => {
         v-if="stoppable"
         class="at-btn at-stop"
         :disabled="disabled"
-        title="Stop"
-        aria-label="Stop"
+        :title="L.stop"
+        :aria-label="L.stop"
         @click="emit('stop')"
       >
         <slot name="stop">✕</slot>
@@ -142,7 +182,7 @@ onBeforeUnmount(() => {
       <button
         class="at-btn at-play"
         :disabled="disabled"
-        :aria-label="atEnd ? 'Replay' : playing ? 'Pause' : 'Play'"
+        :aria-label="atEnd ? L.replay : playing ? L.pause : L.play"
         @click="onToggle"
       >
         <slot name="play" :playing="playing" :at-end="atEnd">{{
@@ -158,15 +198,29 @@ onBeforeUnmount(() => {
         :max="Math.max(duration, 1e-6)"
         :step="step"
         :value="current"
-        aria-label="Scrub"
+        :aria-label="L.seek"
+        :aria-valuetext="valueText?.(current, duration)"
         @pointerdown="onScrubStart"
+        @keydown="onSeekKey"
         @input="emit('seek', +($event.target as HTMLInputElement).value)"
       />
 
       <span class="at-time">{{ format(current) }} / {{ format(duration) }}</span>
 
+      <button
+        v-if="captions !== undefined"
+        class="at-btn at-cc"
+        :class="{ on: captions }"
+        :disabled="disabled"
+        :aria-pressed="captions"
+        :aria-label="L.captions"
+        @click="emit('update:captions', !captions)"
+      >
+        <slot name="captions">CC</slot>
+      </button>
+
       <template v-if="speedMode === 'presets'">
-        <div class="at-speeds" role="group" aria-label="Playback speed">
+        <div class="at-speeds" role="group" :aria-label="L.speed">
           <button
             v-for="s in speeds"
             :key="s"
@@ -180,7 +234,7 @@ onBeforeUnmount(() => {
           </button>
         </div>
       </template>
-      <button v-else class="at-btn at-speed" aria-label="Playback speed" :disabled="disabled" @click="onSpeed">
+      <button v-else-if="speedMode !== 'none'" class="at-btn at-speed" :aria-label="L.speed" :disabled="disabled" @click="onSpeed">
         {{ speedLabel(speed) }}
       </button>
 
@@ -188,8 +242,8 @@ onBeforeUnmount(() => {
         v-if="stoppable"
         class="at-btn at-stop"
         :disabled="disabled"
-        title="Stop"
-        aria-label="Stop"
+        :title="L.stop"
+        :aria-label="L.stop"
         @click="emit('stop')"
       >
         <slot name="stop">✕</slot>
@@ -273,7 +327,9 @@ onBeforeUnmount(() => {
   padding: 0 5px;
   font-size: 11px;
 }
-.at-speed-opt.on {
+/* A chosen speed preset, and the captions toggle while captions are on. */
+.at-speed-opt.on,
+.at-cc.on {
   background: var(--aether-cool-wash);
   color: var(--aether-cool);
   border-color: currentColor;

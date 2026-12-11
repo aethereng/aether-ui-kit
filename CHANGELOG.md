@@ -71,6 +71,12 @@ described by their tag messages (`git tag -n`).
   `layout: 'apart'`: the dots and the count on top, the default slot under them, and Back and Next at the foot's two
   ends, the keys reaching them in that order. It passes the seen marks and the bars to RadioGroup and draws nothing of
   its own.
+- Player takes `labels`, the accessible names of its controls in the caller's words; `captions` with `update:captions`
+  (`v-model:captions`), which draws a captions toggle, pressed while on, only when bound; `speedMode: 'none'`, which
+  draws no speed control; `marks`, the starts of a timeline's parts, which take the seek line's arrows from one part to
+  the next and Home and End to the ends, back going to the start of the part under way once `markGrace` (default 1) into
+  it; and `valueText`, the seek line's `aria-valuetext`. The core's `stepToMark` holds the arrows' rule. A Player given
+  none of these draws as before.
 
 ### Fixed
 

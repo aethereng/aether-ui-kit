@@ -84,6 +84,22 @@ const chips = [
     </div>
   </div>
 
+  <div class="g-ex g-ex--tile-wide" data-g-button-link-list>
+    <span class="g-variant">href with variant="quiet" and block: a list of links, the current page on and aria-current</span>
+    <nav aria-label="Model" style="display: grid; gap: 2px; max-width: 320px">
+      <Button
+        v-for="p in ['Loads', 'Members', 'Checks']"
+        :key="p"
+        href="#button"
+        variant="quiet"
+        block
+        :label="p"
+        :on="p === 'Members'"
+        :aria-current="p === 'Members' ? 'page' : undefined"
+      />
+    </nav>
+  </div>
+
   <div class="g-ex g-ex--tile-wide" data-g-button-counts>
     <span class="g-variant">count: chips that select what they count</span>
     <div class="g-ex-row">

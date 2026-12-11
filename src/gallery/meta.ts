@@ -442,7 +442,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'on', type: 'boolean?', note: 'a look, for an opener while what it opens is open; the caller sets aria-expanded' },
       { name: 'block', type: 'boolean?', note: 'a bar the full width it is given; with the default slot, a summary bar or a list row' },
       { name: 'size', type: "'small'?", note: 'the smaller button height, for actions in a dense pane; the touch tap area stays 44px' },
-      { name: 'href', type: 'string?', note: 'renders a link in the same look; target and rel reach it; disabled drops the href' },
+      { name: 'href', type: 'string?', note: 'renders a link in the same look; target and rel reach it; disabled drops the href; with quiet and block, a list of links whose current one is `on` with aria-current="page"' },
       { name: 'variant', type: "'quiet'?", note: 'no border, background or shadow; a wash on hover and when on; with block, a frameless list row' },
     ],
     slots: [

@@ -138,8 +138,10 @@ const countText = (n: number) => n.toLocaleString()
 .aether-tabs--fill .aether-tabs__tab {
   flex: 1 1 0;
 }
-.aether-tabs__tab:hover:not(:disabled):not(.aether-tabs__tab--on) {
-  color: var(--aether-ink-soft);
+@media (hover: hover) {
+  .aether-tabs__tab:hover:not(:disabled):not(.aether-tabs__tab--on) {
+    color: var(--aether-ink-soft);
+  }
 }
 .aether-tabs__tab--on {
   color: var(--aether-cool);

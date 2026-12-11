@@ -102,6 +102,8 @@ export async function withPage<T>(app: { js: string; css: string }, use: (page: 
       for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 })
       await evaluate(frames)
     }
+    // Chrome holds a window to 500 px or wider, so a phone's width is the page's viewport, emulated
+    if (size.width < 500) await send('Emulation.setDeviceMetricsOverride', { width: size.width, height: size.height, deviceScaleFactor: 1, mobile: false })
     await evaluate(`document.open(); document.write(${JSON.stringify(html)}); document.close(); true`)
     // the script after the page is written, so #app is there when it mounts
     await evaluate(`(() => { const s = document.createElement('script'); s.textContent = ${JSON.stringify(app.js)}; document.body.appendChild(s); return document.fonts.ready.then(() => true) })()`)

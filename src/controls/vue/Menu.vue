@@ -357,13 +357,15 @@ watch(() => props.items, () => {
   cursor: default;
 }
 /* An item's label over its second line. The column is held to the width of a documentation menu's
-   panel, so a long line wraps under its label and the surface does not run across the page. */
+   panel, so a long line wraps under its label and the surface does not run across the page. On a
+   phone 280px is the whole window: there the column is held to 65% of it, and the surface leaves
+   the page's gutters in view. */
 .aether-menu__text {
   display: flex;
   flex-direction: column;
   gap: 1px;
   min-width: 0;
-  max-width: 280px;
+  max-width: min(280px, 65vw);
 }
 /* The label lays out what the #item slot gives it (an icon and words) as the item does. */
 .aether-menu__label {

@@ -72,7 +72,8 @@ const dispositionOptions: ChipOption[] = [
 ]
 
 /* command: chips that each run something, with no pressed state. A disabled one with a hint keeps its tab
-   stop, so the hint saying why opens on keyboard focus. */
+   stop, so the hint saying why opens on keyboard focus. The hints open below: on a phone the row wraps,
+   and a hint above the last chip lay over the chip above it. */
 const ran = ref('nothing yet')
 const findingOptions: ChipOption[] = [
   { value: 'material', label: 'Material', count: 2, dotColor: 'var(--aether-warm)', hint: 'Opens the first material named.' },
@@ -104,7 +105,7 @@ const findingOptions: ChipOption[] = [
 
   <div class="g-ex">
     <span class="g-variant">command: no pressed state; a disabled one keeps its hint</span>
-    <Chip command :options="findingOptions" aria-label="What was found" @toggle="ran = $event" />
+    <Chip command :options="findingOptions" aria-label="What was found" hint-placement="bottom" @toggle="ran = $event" />
     <code class="g-ex-state">ran = {{ ran }}</code>
   </div>
 

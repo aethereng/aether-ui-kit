@@ -44,6 +44,21 @@ const chips = [
     </div>
   </div>
 
+  <div class="g-ex g-ex--tile-wide" data-g-button-small>
+    <span class="g-variant">size="small": the actions at the foot of a detail pane</span>
+    <div class="g-ex-row">
+      <Button size="small" label="Open" @click="clicks++" />
+      <Button size="small" label="Edit" :on="true" @click="clicks++" />
+      <Button size="small" label="Save" tone="primary" @click="clicks++" />
+      <Button size="small" label="Delete" tone="danger" @click="clicks++" />
+      <Button size="small" label="Close" label-hidden @click="clicks++">
+        <template #icon>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+        </template>
+      </Button>
+    </div>
+  </div>
+
   <div class="g-ex g-ex--tile-wide" data-g-button-counts>
     <span class="g-variant">count: chips that select what they count</span>
     <div class="g-ex-row">

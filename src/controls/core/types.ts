@@ -166,6 +166,9 @@ export interface ButtonProps {
   /** Fills the width it is given, its content spread from the start edge to the end edge: a summary
    *  bar over a panel, a row in a list. */
   block?: boolean
+  /** 'small' draws it at `--aether-button-height-small` with tighter padding: an action in a dense pane or beside a line
+   *  of text. Its touch tap area stays 44px. */
+  size?: 'small'
 }
 
 /* One choice in a list, on or off, or a group some of whose members are on. The caller owns the value

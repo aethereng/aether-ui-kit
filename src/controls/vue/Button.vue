@@ -39,6 +39,7 @@ const props = withDefaults(defineProps<ButtonProps>(), {
   type: 'button',
   on: false,
   block: false,
+  size: undefined,
 })
 
 /** The count as drawn: grouped in the reader's locale, so 1200 reads as 1,200 where that is the custom. */
@@ -79,6 +80,7 @@ const slots = defineSlots<{
       'aether-button--danger': tone === 'danger',
       'aether-button--on': on,
       'aether-button--block': block,
+      'aether-button--small': size === 'small',
       'aether-button--icon': !!slots.icon,
       'aether-button--count': count !== undefined,
       'aether-button--trailing': !!slots.trailing,

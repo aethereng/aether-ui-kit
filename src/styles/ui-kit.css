@@ -878,6 +878,16 @@
   gap: 6px;
   min-width: 0;
 }
+/* SMALL: the kit's smaller button height, for an action in a dense pane or beside a line of text. The padding is what
+   that height leaves round one line of the control font; an icon alone is a square of it. */
+.aether-button--small {
+  min-height: var(--aether-button-height-small);
+  padding: 2px 8px;
+}
+.aether-button--small.aether-button--icon-only {
+  padding: 2px;
+  min-width: var(--aether-button-height-small);
+}
 .aether-button:disabled {
   opacity: 0.5;
   cursor: default;

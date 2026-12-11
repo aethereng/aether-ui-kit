@@ -106,6 +106,7 @@ export async function withPage<T>(app: { js: string; css: string }, use: (page: 
     await evaluate(`(() => { const s = document.createElement('script'); s.textContent = ${JSON.stringify(app.js)}; document.body.appendChild(s); return document.fonts.ready.then(() => true) })()`)
     await evaluate(frames)
     const doc = await send('DOM.getDocument', { depth: 0 })
+    let axQueue: Promise<Ax> = Promise.resolve(undefined)
     const page: Page = {
       evaluate,
       async key(name, modifiers = 0) {
@@ -120,12 +121,17 @@ export async function withPage<T>(app: { js: string; css: string }, use: (page: 
         if (!r) throw new Error(`nothing to click at ${selector}`)
         await click(r[0], r[1])
       },
-      async ax(selector) {
-        // a fresh document node each time, as a part that re-renders leaves the first one's ids stale
-        const root = (await send('DOM.getDocument', { depth: 0 })) ?? doc
-        const found = await send('DOM.querySelector', { nodeId: root!.root!.nodeId, selector })
-        if (!found?.nodeId) return undefined
-        return (await send('Accessibility.getPartialAXTree', { nodeId: found.nodeId, fetchRelatives: false }))?.nodes?.[0]
+      ax(selector) {
+        // a fresh document node each time, as a part that re-renders leaves the first one's ids stale; one read at a time,
+        // because asking for the document again voids the node ids a read still in flight holds
+        const read = axQueue.then(async () => {
+          const root = (await send('DOM.getDocument', { depth: 0 })) ?? doc
+          const found = await send('DOM.querySelector', { nodeId: root!.root!.nodeId, selector })
+          if (!found?.nodeId) return undefined
+          return (await send('Accessibility.getPartialAXTree', { nodeId: found.nodeId, fetchRelatives: false }))?.nodes?.[0]
+        })
+        axQueue = read.catch(() => undefined)
+        return read
       },
     }
     const result = await use(page)

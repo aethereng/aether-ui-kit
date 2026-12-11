@@ -12,6 +12,8 @@ described by their tag messages (`git tag -n`).
   takes the selection colour, as the separate look does. The tiles stand in equal columns, one per option unless
   `columns` sets their count. Roles, keys and the single tab stop are the group's own. A tile's accessible name is its
   title and its line, with a space between them in its text.
+- Button's `size: 'small'` draws it at `--aether-button-height-small` (22 px) with tighter padding, an icon alone a square of
+  that height: the actions at the foot of a dense pane. Every tone, `on` and `count` take it; the touch tap area stays 44 px.
 
 ### Fixed
 

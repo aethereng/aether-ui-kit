@@ -435,6 +435,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'type', type: "'button' | 'submit'?", note: "default 'button'; 'submit' presses on Enter in its form" },
       { name: 'on', type: 'boolean?', note: 'a look, for an opener while what it opens is open; the caller sets aria-expanded' },
       { name: 'block', type: 'boolean?', note: 'a bar the full width it is given; with the default slot, a summary bar or a list row' },
+      { name: 'size', type: "'small'?", note: 'the smaller button height, for actions in a dense pane; the touch tap area stays 44px' },
     ],
     slots: [
       {

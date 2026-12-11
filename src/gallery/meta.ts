@@ -13,7 +13,10 @@
  *
  * `core` names the framework-free module a component sits on, when it has one. That split is
  * the kit's whole architecture: mechanics in a plain-TS core, a thin wrapper per framework.
+ *
+ * The parts added after this file neared 1,000 lines have their pages in metaParts.ts beside it.
  */
+import { PART_PAGES } from './metaParts'
 
 export type Group = 'Controls' | 'Overlays' | 'Forms' | 'Visualization'
 
@@ -960,6 +963,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'update:ticked', type: '[ticked: ReadonlySet<string>]', note: 'v-model:ticked' },
     ],
   },
+  ...PART_PAGES,
 ]
 
 export const GROUPS: Group[] = ['Controls', 'Overlays', 'Forms', 'Visualization']

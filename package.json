@@ -118,6 +118,10 @@
       "types": "./src/controls/vue/FileDrop.vue.d.ts",
       "import": "./src/controls/vue/FileDrop.vue"
     },
+    "./controls/tabs": {
+      "types": "./src/controls/vue/Tabs.vue.d.ts",
+      "import": "./src/controls/vue/Tabs.vue"
+    },
     "./controls/disclosure": {
       "types": "./src/controls/vue/Disclosure.vue.d.ts",
       "import": "./src/controls/vue/Disclosure.vue"

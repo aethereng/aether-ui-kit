@@ -180,6 +180,23 @@ export interface FileDropProps {
     /** Out of the tab order; a drop gives nothing and the zone draws no drag-over look. */
     disabled?: boolean;
 }
+export interface TabItem {
+    id: string;
+    label: string;
+    /** A number drawn after the label, in a pip: the messages waiting behind an Agent tab. Read after the label. */
+    count?: number;
+    /** Skipped by the arrows and refused by a press. */
+    disabled?: boolean;
+}
+export interface TabsProps {
+    tabs: TabItem[];
+    /** The id of the chosen tab (v-model). */
+    modelValue: string;
+    /** The strip's accessible name: 'Detail'. */
+    label: string;
+    /** The tabs share the strip's width equally, where they take their words' width. */
+    fill?: boolean;
+}
 export interface CheckboxProps {
     modelValue: boolean;
     /** A group partly on. It wins over `modelValue`, and a press asks for all of it on. */

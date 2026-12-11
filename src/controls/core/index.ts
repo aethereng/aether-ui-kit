@@ -15,6 +15,8 @@ export type {
   ChipProps,
   ButtonProps,
   FileDropProps,
+  TabItem,
+  TabsProps,
   DisclosureProps,
   SelectOption,
   SelectGroup,

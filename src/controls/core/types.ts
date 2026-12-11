@@ -197,6 +197,28 @@ export interface FileDropProps {
   disabled?: boolean
 }
 
+/* One tab of a Tabs strip. `id` is the value the strip's v-model holds while this tab is chosen. */
+export interface TabItem {
+  id: string
+  label: string
+  /** A number drawn after the label, in a pip: the messages waiting behind an Agent tab. Read after the label. */
+  count?: number
+  /** Skipped by the arrows and refused by a press. */
+  disabled?: boolean
+}
+
+/* A strip of tabs over one panel. The arrows choose as they move, Home and End reach the ends, and the strip
+   is one tab stop. The panel is the default slot, given the chosen tab's id. */
+export interface TabsProps {
+  tabs: TabItem[]
+  /** The id of the chosen tab (v-model). */
+  modelValue: string
+  /** The strip's accessible name: 'Detail'. */
+  label: string
+  /** The tabs share the strip's width equally, where they take their words' width. */
+  fill?: boolean
+}
+
 /* One choice in a list, on or off, or a group some of whose members are on. The caller owns the value
    and works out `mixed` from its rows; the control draws them and says what a press asks for. */
 export interface CheckboxProps {

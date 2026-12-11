@@ -41,6 +41,11 @@ described by their tag messages (`git tag -n`).
 - Tooltip's `term` draws its slot as a term in running text: an inline span that wraps with its sentence, a tab stop with
   no role, described by the tip, with a dotted underline in `--aether-ink-soft` and the kit's focus ring. The tip shows on
   hover, keyboard focus and a tap, and hides on Escape with focus staying and when focus leaves. Attributes go to the term.
+- Tabs (`controls/tabs`) is a strip of tabs over one panel. Each tab is a `role="tab"` button and the strip is one tab
+  stop, on the chosen tab; the arrows choose as they move and wrap, skipping a disabled tab, and Home and End reach the
+  ends. The chosen tab is `aria-selected` and underlined in `--aether-cool`. A tab's `count` is drawn after its label and
+  read after it. The panel is the default slot, given the chosen tab's id and labelled by that tab; `#end` draws after the
+  tabs, outside the tablist; `fill` shares the strip's width between the tabs. A tab is the touch floor tall on touch.
 
 ### Fixed
 

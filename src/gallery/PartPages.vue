@@ -6,6 +6,8 @@ import GSection from './GSection.vue'
 import type { CompMeta } from './meta'
 import FileDropExample from './examples/FileDropExample.vue'
 import FileDropExampleSrc from './examples/FileDropExample.vue?raw'
+import TabsExample from './examples/TabsExample.vue'
+import TabsExampleSrc from './examples/TabsExample.vue?raw'
 
 defineProps<{ c: CompMeta }>()
 </script>
@@ -13,5 +15,8 @@ defineProps<{ c: CompMeta }>()
 <template>
   <GSection v-if="c.id === 'file-drop'" :meta="c" :source="FileDropExampleSrc">
     <FileDropExample />
+  </GSection>
+  <GSection v-else-if="c.id === 'tabs'" :meta="c" :source="TabsExampleSrc">
+    <TabsExample />
   </GSection>
 </template>

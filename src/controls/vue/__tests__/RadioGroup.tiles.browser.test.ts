@@ -12,8 +12,9 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build, type Rollup } from 'vite'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { kitSheet } from '../../../__tests__/kitSheet'
 
-const CSS = readFileSync(fileURLToPath(new URL('../../../styles/ui-kit.css', import.meta.url)), 'utf8')
+const CSS = kitSheet()
 const GROUP = fileURLToPath(new URL('../RadioGroup.vue', import.meta.url)).replaceAll('\\', '/')
 /** The prefix of the Chrome profile folder each run makes in the system's temp folder. */
 const PROFILE_PREFIX = 'kit-radio-tiles-'

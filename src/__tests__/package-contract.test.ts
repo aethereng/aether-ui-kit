@@ -4,6 +4,7 @@ import { readFileSync, existsSync, globSync } from 'node:fs'
 import { dirname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { COMPONENTS } from '../gallery/meta'
+import { kitSheet } from './kitSheet'
 
 /* The package's PUBLIC CONTRACT, tested the way a consumer meets it.
  *
@@ -113,7 +114,7 @@ describe('token contract', () => {
 
      Top-level rules only. Inside @media or @supports a second value IS the point. */
   it('never declares one property twice for the same selector', () => {
-    const shared = readFileSync(resolve(root, 'src/styles/ui-kit.css'), 'utf8')
+    const shared = kitSheet()
     // strip comments, then drop any at-rule block wholesale so its overrides are not compared
     const flat = shared.replace(/\/\*[\s\S]*?\*\//g, '')
     let depth = 0
@@ -161,7 +162,7 @@ describe('token contract', () => {
   it('has no bare hex colours outside the fallback palette block', () => {
     // a hardcoded colour cannot be themed: this is how .aether-button--primary ended up
     // unreadable on a dark host
-    const shared = readFileSync(resolve(root, 'src/styles/ui-kit.css'), 'utf8')
+    const shared = kitSheet()
     const body = shared.slice(shared.indexOf('}', shared.indexOf(':root')))
     const hexes = body.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []
     expect(hexes, `hardcoded colours outside :root: ${hexes.join(', ')}`).toEqual([])
@@ -196,7 +197,7 @@ describe('components that set their own dimensions state their own box model', (
    * depends on the host having a reset. The boolean switch did exactly that: 38x22 in the
    * gallery (which resets), 60x36 for anyone else, because it inherited the text-input
    * padding and border. */
-  const shared = readFileSync(resolve(root, 'src/styles/ui-kit.css'), 'utf8')
+  const shared = kitSheet()
 
   it('ships no global reset, so this file stays safe to import anywhere', () => {
     expect(/\*\s*\{[^}]*box-sizing/.test(shared)).toBe(false)
@@ -322,7 +323,7 @@ describe('components that set their own dimensions state their own box model', (
 })
 
 describe('interactive controls give feedback before they are clicked', () => {
-  const shared = readFileSync(resolve(root, 'src/styles/ui-kit.css'), 'utf8')
+  const shared = kitSheet()
 
   it.each([
     ['.aether-button', '.aether-button:hover'],

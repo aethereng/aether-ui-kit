@@ -1,0 +1,124 @@
+/* ==========================================================================================
+   TOUCH TARGETS AND INPUT SIZING: the file's only @media block, and it must stay last.
+   ==========================================================================================
+
+   Everything above this line is an unconditional cascade, and @media contributes ZERO
+   specificity: a rule inside `@media (pointer: coarse)` is cascade-identical to the same
+   selector outside it and wins only by being LATER IN THE FILE. Placed anywhere earlier, three
+   existing blocks would silently revert parts of this -- the `font-size: 13.5px` /
+   `padding: 7px 9px` re-declaration of the PropertyEditor fields, the `padding: 3px 10px`
+   re-declaration of the enum buttons, and the checkbox's explicit width/height. So: append
+   only. Do not insert a new rule after this block; put it above the comment.
+
+   Why it exists: every interactive control the kit ships is under the 44px touch minimum,
+   from 15px to about 32px. Not one passes. And every text field is under 16px, which makes
+   iOS Safari zoom the whole page on focus and leave it scrolled and oversized -- so the input
+   font-size here is a layout fix.
+
+   `pointer: coarse` rather than a width breakpoint on purpose: the problem is the input
+   device. A touch laptop at 1400px needs these; a 380px desktop window does not.
+*/
+@media (pointer: coarse) {
+  /* Every one-line field is the full touch floor tall, from the one value they all read, and its
+     text is 16px, below which iOS zooms the page on focus. */
+  :root {
+    --aether-field-height: var(--aether-touch);
+    --aether-field-font-size: 16px;
+  }
+
+  /* This rule sets the touch target for .aether-button, which is also every ChatPanel compose
+     button (ChatPanel renders three <Button>s and carries no button CSS of its own) and every
+     .aether-button-group child; --primary and .danger change colour only, so they take it too.
+     The tap area is 44px and the drawn box keeps its content height: a ::before reaches
+     past the border by half of whatever the button lacks, so a toolbar of buttons stays as tall as
+     it is on a mouse. `100%` in an inset is the box's own height, so `(100% - 44px) / 2` is
+     negative exactly when the button is shorter than the floor; min() with 0 leaves a taller
+     button alone. Block axis only, as the floor was. Two buttons closer than 16px vertically share
+     the strip between them, and the one later in the document takes a tap there. */
+  .aether-button {
+    position: relative;
+  }
+  .aether-button::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block: min(0px, calc((100% - var(--aether-touch)) / 2));
+  }
+
+  /* The DENSE floor. These repeat: a segmented control is 3 buttons, a filter bar is ten chips, a
+     rail is a column of them. At 44px each, a 10-chip bar became 94px of header and every surface
+     lost about a third of its chrome budget. 32px still clears the 24px that WCAG 2.2 AA actually
+     asks for. */
+  .aether-radiogroup--joined button,
+  .aether-property-editor__buttons button {
+    min-height: var(--aether-touch-dense);
+  }
+
+  /* A .aether-button-group is a joined row of repeated commands -- zoom out / in / fit -- so it
+     is dense by the same test as a joined RadioGroup, even though its children are .aether-button. This has to
+     come AFTER the .aether-button rule above at equal specificity to win; the child combinator
+     does not raise specificity enough to matter here, source order does the work. A button
+     standing on its own keeps the full floor. */
+  .aether-button-group > .aether-button {
+    min-height: var(--aether-touch-dense);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* .aether-chip--row already declares align-items: center; the base chip does not, so it
+     needs it here or the label sits high in the grown box. */
+  .aether-chip,
+  .aether-chip--row {
+    min-height: var(--aether-touch-dense);
+    align-items: center;
+  }
+
+  /* 16px is the iOS zoom threshold, exactly. The kit's fields take it from
+     --aether-field-font-size above: a rule here loses to a part's own scoped rule, and this one
+     left Select and the number box at 13.5px. What is left is what draws its own text: the
+     form's read-only reference and placement inputs, the search box and the chat's compose box. */
+  .aether-property-editor__field > input[readonly],
+  .aether-search input,
+  .aether-chat__compose textarea {
+    font-size: 16px;
+  }
+
+  /* The fields take their touch height from --aether-field-height above. What is left here is the
+     form's read-only reference and placement inputs, which are no kit field and draw no box. This
+     reached the inner input of a number or date box too, and stood that box 60px tall. */
+  .aether-property-editor__field > input[readonly] {
+    min-height: var(--aether-touch);
+  }
+
+  /* The search clear button deliberately does NOT take a min-height. It is
+     `position: absolute; right: 7px; top: 50%` inside a field, so a 44px floor
+     would burst the field it sits in. Grow the HIT AREA instead and leave the painted 20px
+     circle where it is -- free, because the button is already positioned. */
+  .aether-search__clear::after {
+    content: '';
+    position: absolute;
+    inset: -12px;
+  }
+
+  /* NOT FIXED HERE, deliberately, so nobody assumes this block covered them:
+
+     - The boolean switch, `input[type='checkbox']`, stays 38x22. Its ::after knob is 18x18 at
+       top/left 2px with translateX(16px) when checked -- every number tuned to a 22px track,
+       and a floor here rewrites the track without the knob. It has been broken that way once
+       already. Reaching 44px needs a padded wrapper in PropertyEditor.vue, not CSS.
+     - Gantt's marks (.ag-ev, .ag-ev .h, .ag-ms, .ag-canchor .dia, .ag-dday) are fixed-geometry
+       and absolutely placed inside JS-computed bands (LANE_ROW = 34 in viz/core/gantt.ts), and
+       a bar can be as narrow as one ppd -- two 44px handles do not fit inside it. Needs the
+       layout maths, not a media query.
+     - NetworkGraph's nodes are SVG <circle>; min-width/min-height do not apply to them at all.
+       Their size is the `r` geometry attribute, so it is a props/render change.
+     - Player's .at-* buttons are not fixed here, and the reason is specificity rather than
+       reach: a global sheet CAN match a scoped component's elements by class -- scoping only
+       raises the specificity of the component's OWN rules -- so `.at-btn { min-height: 44px }`
+       here would match and then lose to `.at-btn[data-v-hash] { height: 28px }` in Player.vue.
+       Growing those targets requires an edit inside that component; no global rule can do it.
+       Worth knowing because a consumer may render Player and nothing else here, and a
+       player bar floating over a live 3-D canvas is precisely the tablet case this block does
+       not improve. (Player got its own coarse block in 0.5.0, so this is now closed there.) */
+}

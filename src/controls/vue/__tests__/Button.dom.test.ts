@@ -1,9 +1,8 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import Button from '../Button.vue'
 import { declared } from '../../../__tests__/sfcRules'
+import { kitSheet } from '../../../__tests__/kitSheet'
 
 /* The icon slot's failure modes are all silent: an icon-only button with no accessible name, a
  * plain Button whose box model changed because icon layout was applied unconditionally, or
@@ -237,7 +236,7 @@ describe('Button #trailing', () => {
     /* The slot can hold a word ("Results"), not only a caret, so it is text and needs 4.5:1. Measured
      * from the shipped stylesheet: the button's ink at the slot's opacity over the button's ground. */
     const el = document.createElement('style')
-    el.textContent = readFileSync(resolve(__dirname, '../../../styles/ui-kit.css'), 'utf8')
+    el.textContent = kitSheet()
     document.head.append(el)
     const sheet = el.sheet!
     const button = declared(sheet, '.aether-button')

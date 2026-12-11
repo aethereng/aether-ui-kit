@@ -1,0 +1,183 @@
+:root {
+  --aether-surface: #fbf8f2;
+  --aether-panel: #e5dfd2;
+  --aether-ink: #1b1e23;
+  --aether-ink-soft: #4a4f57;
+  /* The most recessed text colour, and it must still clear WCAG AA. #8a857a measured 3.47:1 on
+     --aether-surface and only 2.77:1 on --aether-panel, and it carries the SMALLEST text the kit
+     draws -- rail labels, chip counts, field captions -- so the 4.5:1 small-text floor applies to
+     every one of them, not the 3:1 large-text exemption.
+     #666250 is the minimal value that clears 4.5 against BOTH backgrounds (5.78 / 4.61), chosen to
+     stay as faint as accessibility permits. The ladder survives: --aether-ink-soft is 6.21 on
+     panel, so this is still visibly the recessed step. */
+  --aether-faint: #666250;
+  --aether-line: rgba(27, 30, 35, 0.14);
+  --aether-line-strong: rgba(27, 30, 35, 0.26);
+  --aether-warm: #a9591b;
+  --aether-warm-soft: #c8742e;
+  /* Foreground for text sitting ON --aether-warm. A host with a dark theme usually inverts
+     --aether-warm to a light amber, at which point a near-white foreground is unreadable;
+     so this is a token. */
+  --aether-warm-ink: #fbf8f2;
+  --aether-rose: #a33b52;
+  --aether-rose-wash: rgba(163, 59, 82, 0.12);
+  /* The affirmative tone, and the only one the palette was missing: warm, rose and cool cover
+     caution, failure and accent, and nothing said "passed". Deliberately NOT --aether-cool, which
+     is what --aether-selected resolves to; a success marker rendered in the selection colour makes
+     "this passed" and "this is selected" the same pixels, which is the bug that made Player
+     stop telling two host apps apart. */
+  --aether-ok: #3f6b3a;
+  /* SEMANTIC TONES: what a colour MEANS, as opposed to which colour it is.
+     Everything above is a hue: warm, rose, ok, cool. The kit has shipped those since the start and
+     has never said what any of them stands for, so every consumer needing to render "this failed"
+     picked a hue itself and the library standardised structure while leaving meaning unshared. For
+     a firm whose product is verification verdicts, that is the wrong thing to leave to each app.
+
+     Named to match Badge's EXISTING prop union (success / warning / danger) rather than
+     error/warn/info. Two names for one tone is the condition being fixed: a kit that says
+     `danger` in one component and `error` in another has standardised nothing. `info` is the
+     one addition, because nothing in the kit meant "a note" and a callout needs it.
+
+     ALIASES of the hues above. A host that re-themes --aether-rose moves the danger tone with it and
+     needs to know nothing about tones; a host that wants danger to be something other than its rose
+     overrides the tone alone. Both themes come free, because the hues already invert.
+
+     The washes are derived with color-mix rather than written per theme, so a re-themed hue carries
+     its own wash. No static fallback beneath it: the kit's own contract test forbids declaring a
+     property twice for one selector, and that guard is right; a duplicate is far more often a
+     mistake than a deliberate cascade. color-mix has been in every browser this kit supports since
+     2023, so the fallback would buy nothing and cost an exemption. --aether-rose-wash and --aether-cool-wash keep their hand-written values (a host
+     may already set them) and the two hues that never had one get a derived default. */
+  --aether-tone-danger: var(--aether-rose);
+  --aether-tone-danger-wash: var(--aether-rose-wash);
+  --aether-tone-warning: var(--aether-warm);
+  --aether-tone-warning-wash: color-mix(in srgb, var(--aether-tone-warning) 12%, transparent);
+  --aether-tone-info: var(--aether-cool);
+  --aether-tone-info-wash: var(--aether-cool-wash);
+  --aether-tone-success: var(--aether-ok);
+  --aether-tone-success-wash: color-mix(in srgb, var(--aether-ok) 12%, transparent);
+  --aether-cool: #2f6f6b;
+  --aether-cool-soft: #5fa4a0;
+  --aether-cool-wash: rgba(95, 164, 160, 0.15);
+  /* The SELECTED state, split out from --aether-cool.
+     One token used to drive both a component's accent (Player's scrub and focus ring) and the
+     active state of RadioGroup/Chip. A host that wants those to differ (an accent on one brand colour and
+     selection on another) could not express it, because setting the accent moved the selection with
+     it. These default to the cool accent, so a host that does not care sees no change at all; a host
+     that does maps them separately. */
+  --aether-selected: var(--aether-cool);
+  --aether-selected-wash: var(--aether-cool-wash);
+  /* The scrollbar thumb, split out for the same reason --aether-selected was: it defaults to the
+     cool accent so a host that does not care sees no change; a host whose UI already reads
+     teal everywhere else (focus rings, selection) can point this at a second
+     accent instead, so the scrollbar does not blend into "this is also a selection" visually. */
+  --aether-scrollbar: var(--aether-cool);
+  /* The two ends of the gradient Checkbox lights in: a host's mark, where it has one. They default to
+     the warm and cool accents, so a host that does not set them gets ends that invert with its theme. */
+  --aether-mark-warm: var(--aether-warm);
+  --aether-mark-cool: var(--aether-cool);
+
+  /* The small text and the smallest gap of the parts that set a line of small print beside a
+     drawing. */
+  --aether-text-sm: 11px;
+  --aether-space-1: 4px;
+  --aether-weight-strong: 600;
+  /* The display face, which a title set large is in. A host with a brand face points this at it. */
+  --aether-font-display: ui-sans-serif, system-ui, sans-serif;
+
+  /* Control typography. Hardcoded 12.5px until now, which a host on a different type scale could
+     only fight with an override; kit controls sat visibly smaller beside a 14px list. */
+  --aether-control-font-size: 12.5px;
+  /* The height of a button: a labelled Button, an icon-only one and one holding a count all draw at it,
+     and so do Menu's trigger and a joined RadioGroup's strip, so a toolbar row of them lines up. It is
+     the least height, so a larger font or content of two lines still grows it; the line height inside
+     is set from the kit's font size, so the surrounding font does not move it. */
+  --aether-button-height: 29px;
+  /* The one smaller size, for a button that sits in a line of text or a heading: CopyButton, and the
+     toggle of a Disclosure's head. Touch keeps its 44px tap area either way (the block at the end). */
+  --aether-button-height-small: 22px;
+
+  --aether-shadow: 0 1px 2px rgba(27, 30, 35, 0.06);
+  /* lift on hover, and the faint stripe that separates alternating chart lanes */
+  --aether-shadow-hover: 0 2px 6px rgba(27, 30, 35, 0.14);
+  --aether-lane-alt: rgba(27, 30, 35, 0.012);
+  --aether-radius: 8px;
+  /* The radius above is the CONTROL radius: chips, buttons, fields. A SURFACE is a different
+     scale of thing and gets its own, because a host retuning its controls should not silently
+     reshape its panels: one consumer sets --aether-radius to 6px, and its cards should not follow.
+     It existed as a literal 8px in Disclosure and again in Card, so the two agreed by luck and
+     a host could tune neither. Same default, so nothing moves by adding it. */
+  --aether-radius-surface: 8px;
+  /* Touch-target floors, applied only under `pointer: coarse` (see the block at the end of this
+     file). TWO floors, and the split is the whole point.
+       --aether-touch       44px, the WCAG 2.1 AAA / Apple HIG figure. For controls that stand
+                            alone or where a mis-tap costs something: actions, tabs, nav, fields.
+       --aether-touch-dense 32px, for controls that repeat in a row or a rail -- chips, segment
+                            buttons, enum pickers. Still comfortably past WCAG 2.2 AA's 24px
+                            minimum (2.5.8), which is the level that is actually required.
+     A single 44px floor everywhere was tried first and inflated real headers by 30-35% -- a
+     10-chip filter bar became 94px of chrome -- so density is a first-class input here. A host
+     wanting the enhanced figure throughout can set both to 44px. */
+  --aether-touch: 44px;
+  --aether-touch-dense: 32px;
+  /* The drawn height of every one-line field: TextField, Select, NumberField, DateField, SearchField,
+     and the boxes RecordField and RecordTable draw with them. Each part reads it as its min-height,
+     so a field with a label inside it, or with larger text, still grows. Under a coarse pointer it
+     becomes --aether-touch (the block at the end of this file), so a host sets the mouse figure
+     here and the touch figure there. */
+  --aether-field-height: 32px;
+  /* The text in those fields; 16px under a coarse pointer (the same block). */
+  --aether-field-font-size: 13.5px;
+  /* The corner of those fields' boxes. SearchField keeps --aether-radius: it is a filled box. */
+  --aether-field-radius: 7px;
+  /* NOTE: there is deliberately no --aether-color-scheme token. `color-scheme` decides how the
+     native widgets the kit does not draw are rendered: the system's date picker on touch, and a
+     Select's list in a browser without `appearance: base-select`. (NumberField draws its own
+     arrows and the kit themes the scrollbars, so neither follows it.) It is an INHERITED
+     property, so a host that declares it on
+     html/body is already correct and the kit must not restate it. Two attempts at tokenising it
+     both failed: `light` as a default forced a dark host's calendar back to white, and `inherit`
+     is a CSS-wide keyword that on a custom property means "inherit the property from my parent" --
+     on :root that resolves to nothing, so the token read as empty and did nothing at all.
+     A themed host must declare `color-scheme: light` / `dark` alongside its palette. */
+  /* The monospace face. A host with a brand mono points
+     this at it; the default keeps the kit dependency-free. */
+  --aether-font-mono: ui-monospace, monospace;
+  /* Player surface. Both real consumers float it over a live 3-D canvas, where an
+     opaque background is wrong; they need a transparent, blurred bar. These are tokens
+     precisely so a host can make that swap without forking the component's CSS. */
+  --aether-player-bg: var(--aether-surface);
+  --aether-player-backdrop: none;
+  --aether-player-radius: 999px;
+  --aether-player-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+  /* Inverse of the graph's current zoom. NetworkGraph writes it inline on every scale change so
+     type inside the transformed group can divide the scale back out and hold its size; the
+     value here is the identity fallback for an unzoomed graph. */
+  --aether-network-graph-label-scale: 1;
+  /* A Scrim's tint: the dimmed ground behind a floating panel, which a theme sets beside its palette.
+     Its inset and layer are the caller's, set on the scrim itself: by default it covers the whole
+     viewport and stacks in document order. */
+  --aether-scrim: rgba(10, 12, 14, 0.4);
+  --aether-scrim-inset: 0;
+  --aether-scrim-layer: auto;
+  /* A progress overlay's tints, which a theme sets beside its palette: the scrim over what it covers, the
+     card's shadow, the glow of the sweeping bar, and the filter its mark breathes between. `none` is a
+     mark that does not glow. The other two are the space at the card's foot and above its stop button. */
+  --aether-progress-overlay-scrim: rgba(27, 30, 35, 0.28);
+  --aether-progress-overlay-scrim-filter: blur(6px) saturate(105%);
+  --aether-progress-overlay-shadow: 0 18px 44px -14px rgba(27, 30, 35, 0.22), 0 3px 10px -4px rgba(27, 30, 35, 0.16);
+  --aether-progress-overlay-comet-glow: 0 0 6px color-mix(in srgb, var(--aether-cool-soft) 35%, transparent);
+  --aether-progress-overlay-mark-glow-low: none;
+  --aether-progress-overlay-mark-glow-high: none;
+  --aether-progress-overlay-card-end: 26px;
+  --aether-progress-overlay-stop-gap: 18px;
+  /* The colour a gallery's picture stands on: the ground it was taken on. */
+  --aether-gallery-ground: var(--aether-panel);
+  /* The colour a record table sits on, which it paints its fixed head and first columns in so that the rows scrolled
+     under them do not show through. A host whose table sits on another colour sets it there. */
+  --aether-record-table-ground: var(--aether-surface);
+  /* The tint a part takes while a finger or the mouse holds it down: its own text colour, faint, over
+     its background, so it shows on a plain, a filled and a dark part alike (the press rule below). */
+  --aether-press: color-mix(in srgb, currentColor 16%, transparent);
+}
+

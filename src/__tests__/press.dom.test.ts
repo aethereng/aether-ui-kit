@@ -12,6 +12,7 @@ import Disclosure from '../controls/vue/Disclosure.vue'
 import Player from '../controls/vue/Player.vue'
 import RadioGroup from '../controls/vue/RadioGroup.vue'
 import Switch from '../controls/vue/Switch.vue'
+import { kitSheet } from './kitSheet'
 
 /* What a finger gets while it holds a part down. A touch browser paints its own tap colour over
  * whatever is touched (Chrome's is a semi-transparent blue rectangle); ui-kit.css clears it once at
@@ -19,10 +20,7 @@ import Switch from '../controls/vue/Switch.vue'
  * painted over the part's background. jsdom has no :active and no paint, so these read the rule and
  * ask the selector engine which rendered parts it reaches; the drawn look was measured in Chrome. */
 
-const SHEET = readFileSync(
-  resolve(dirname(fileURLToPath(import.meta.url)), '../styles/ui-kit.css'),
-  'utf8',
-)
+const SHEET = kitSheet()
 
 function styleRules(): CSSStyleRule[] {
   const el = document.createElement('style')

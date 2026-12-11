@@ -1,11 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import Chip from '../Chip.vue'
 import RadioGroup from '../RadioGroup.vue'
 import { declared, stylesOf } from '../../../__tests__/sfcRules'
+import { kitSheet } from '../../../__tests__/kitSheet'
 
 /* An option's `hint` (Chip, RadioGroup) stands it in the kit's Tooltip, and an option without one
  * renders as it did before hints existed: the negative arm below, since a wrapper on every option would
@@ -147,7 +146,7 @@ describe('RadioGroup: columns', () => {
 describe('the joined strip ends its separators at the last segment, hinted or not', () => {
   it('lists both forms of the last segment in the rule that clears its separator', () => {
     const el = document.createElement('style')
-    el.textContent = readFileSync(resolve(__dirname, '../../../styles/ui-kit.css'), 'utf8')
+    el.textContent = kitSheet()
     document.head.append(el)
     expect(
       declared(el.sheet!, '.aether-radiogroup--joined > button:last-child')['border-right'],

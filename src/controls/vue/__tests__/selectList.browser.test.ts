@@ -14,8 +14,9 @@ import { createSSRApp, h } from 'vue'
 import { compileStyle, parse } from 'vue/compiler-sfc'
 import { renderToString } from 'vue/server-renderer'
 import Select from '../Select.vue'
+import { kitSheet } from '../../../__tests__/kitSheet'
 
-const CSS = readFileSync(fileURLToPath(new URL('../../../styles/ui-kit.css', import.meta.url)), 'utf8')
+const CSS = kitSheet()
 /** The prefix of the Chrome profile folder each run makes in the system's temp folder. */
 const PROFILE_PREFIX = 'kit-select-width-'
 const CHROME = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => p && existsSync(p))

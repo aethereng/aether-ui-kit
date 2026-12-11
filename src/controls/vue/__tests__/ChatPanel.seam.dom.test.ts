@@ -7,6 +7,7 @@ import ChatPanel from '../ChatPanel.vue'
 import ChatRefChip from '../ChatRefChip.vue'
 import { usableMarks, type ChatEntry, type ChatMessage } from '../../core'
 import { declared, stylesOf } from '../../../__tests__/sfcRules'
+import { kitSheet } from '../../../__tests__/kitSheet'
 
 /* What a caller adds around the panel: its own entries, an addition to a text message, a part above the
  * box, its own actions and shortcut, the word over a reply and a line to the live region. Each is held
@@ -241,7 +242,7 @@ describe('the parts a caller\'s entry draws with', () => {
 
   it('a mark and the hidden text beside it take their rules from the shared sheet, which a caller\'s entry can reach', () => {
     const el = document.createElement('style')
-    el.textContent = readFileSync(resolve(__dirname, '../../../styles/ui-kit.css'), 'utf8')
+    el.textContent = kitSheet()
     document.head.append(el)
     expect(declared(el.sheet!, '.aether-chat__mark')['text-decoration']).toContain('wavy')
     expect(declared(el.sheet!, '.aether-chat__sr')['position']).toBe('absolute')

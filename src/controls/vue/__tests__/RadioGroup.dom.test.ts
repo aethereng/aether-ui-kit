@@ -9,6 +9,7 @@ import { declared, stylesOf } from '../../../__tests__/sfcRules'
 import PropertyEditor from '../../../property-editor/vue/PropertyEditor.vue'
 import type { RadioOption } from '../../core/types'
 import type { FieldDescriptor, FieldValues } from '../../../property-editor/core/types'
+import { kitSheet } from '../../../__tests__/kitSheet'
 
 /* These pin what the group SAYS and how it is operated, because neither is visible on screen: it
  * shipped as a bare <div> of <button>s with an `on` class and LOOKED correct the whole time it was
@@ -322,14 +323,14 @@ describe('RadioGroup looks', () => {
   })
 
   it('the joined look is in the shared sheet, with an inset focus ring', () => {
-    const css = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../../styles/ui-kit.css'), 'utf8')
+    const css = kitSheet()
     expect(css).toContain('.aether-radiogroup--joined button.on {')
     expect(css).toMatch(/\.aether-radiogroup--joined button:focus-visible,[^{]*\{[^}]*outline-offset: -2px/)
   })
 
   it('dims a disabled option in the joined look as the separate look does', () => {
     const here = dirname(fileURLToPath(import.meta.url))
-    const css = readFileSync(resolve(here, '../../../styles/ui-kit.css'), 'utf8')
+    const css = kitSheet()
     const own = readFileSync(resolve(here, '../RadioGroup.vue'), 'utf8')
     const opacityIn = (text: string, selector: string) =>
       text.slice(text.indexOf(selector + ' {')).match(/opacity: ([0-9.]+)/)?.[1]

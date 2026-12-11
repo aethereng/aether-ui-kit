@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { declared, stylesOf } from './sfcRules'
 import { SERIES_COLORS } from '../viz/core/plot'
+import { kitSheet as kitCss } from './kitSheet'
 
 /* The palette clears WCAG AA by a hair, and that is a design decision: `--aether-faint` was tuned
  * to land just over the 4.5 floor on `--aether-panel`, which is the tightest pairing the kit paints.
@@ -17,7 +18,7 @@ import { SERIES_COLORS } from '../viz/core/plot'
  * kept here would drift and then guard nothing.
  */
 
-const css = readFileSync(resolve(__dirname, '../styles/ui-kit.css'), 'utf8')
+const css = kitCss()
 
 /** The `:root` block only; later blocks redefine tokens for other contexts. */
 function rootTokens(): Record<string, string> {

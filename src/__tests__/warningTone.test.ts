@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { stylesOf } from './sfcRules'
+import { kitSheet } from './kitSheet'
 
 /* The warning tone is its own token. A host whose `--aether-warm` is its brand colour, the primary
  * action's fill, sets `--aether-tone-warning` apart from it, and every warning look must follow that
@@ -14,7 +13,7 @@ import { stylesOf } from './sfcRules'
  * file changing. */
 function sharedSheet(): CSSStyleSheet {
   const el = document.createElement('style')
-  el.textContent = readFileSync(resolve(__dirname, '../styles/ui-kit.css'), 'utf8')
+  el.textContent = kitSheet()
   document.head.append(el)
   return el.sheet!
 }
@@ -39,7 +38,7 @@ describe('every warning look reads the warning tone, not the primary action’s 
   }
 
   it('mixes the warning wash from the warning tone', () => {
-    const css = readFileSync(resolve(__dirname, '../styles/ui-kit.css'), 'utf8')
+    const css = kitSheet()
     const wash = /--aether-tone-warning-wash:\s*([^;]+);/.exec(css)?.[1]
     expect(wash).toContain('var(--aether-tone-warning)')
     expect(wash).not.toContain('var(--aether-warm)')

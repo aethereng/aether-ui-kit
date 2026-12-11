@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { declared, stylesOf } from './sfcRules'
+import { kitSheet } from './kitSheet'
 
 /* The danger tone is its own token, `--aether-tone-danger`, and Callout, CopyButton and RecordTable
  * draw their failures in it. Button's and Badge's danger looks read `--aether-rose`, the hue beneath
@@ -15,7 +14,7 @@ import { declared, stylesOf } from './sfcRules'
  * this file changing. */
 function sharedSheet(): CSSStyleSheet {
   const el = document.createElement('style')
-  el.textContent = readFileSync(resolve(__dirname, '../styles/ui-kit.css'), 'utf8')
+  el.textContent = kitSheet()
   document.head.append(el)
   return el.sheet!
 }

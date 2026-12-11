@@ -1,12 +1,11 @@
 import { describe, it, expect, afterEach } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { defineComponent, h, nextTick, reactive } from 'vue'
 import ChatPanel from '../ChatPanel.vue'
 import ChatRefChip from '../ChatRefChip.vue'
 import { STREAM_FOLLOW_THRESHOLD } from '../../core'
 import type { ChatEntry, ChatMessage, RefChipData } from '../../core'
+import { kitSheet } from '../../../__tests__/kitSheet'
 
 /* A rich log: reference chips, marks, the live region and the follow-the-stream rule.
  * ChatPanel.dom.test.ts holds the plain contract; the first block here is its counterpart, proving
@@ -376,7 +375,7 @@ describe('the follow threshold', () => {
   })
 
   it('is one line of the log text, rounded up to a whole pixel', () => {
-    const css = readFileSync(resolve(__dirname, '../../../styles/ui-kit.css'), 'utf8')
+    const css = kitSheet()
     const line = lineHeightPx(css)
     expect(line, 'the .aether-chat__msg rule needs a font-size and a line-height').not.toBeNull()
     expect(STREAM_FOLLOW_THRESHOLD).toBe(Math.ceil(line!))

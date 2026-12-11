@@ -1,0 +1,379 @@
+/* ---- Scrim ----
+   The click-away layer behind a floating panel (Scrim.vue). The caller places it: the inset it
+   covers, the whole viewport by default, and the layer it stacks on, under the panel it serves. The
+   UA button's border, padding, radius and margin are cleared, since any of them shows at its edge.
+   Its focus ring is drawn inside, where a viewport edge cannot clip it. */
+.aether-scrim {
+  position: fixed;
+  inset: var(--aether-scrim-inset);
+  z-index: var(--aether-scrim-layer);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--aether-scrim);
+  cursor: default;
+}
+.aether-scrim:focus-visible {
+  outline: 2px solid var(--aether-cool);
+  outline-offset: -2px;
+}
+
+/* ---- PropertyEditor (forms) ---- */
+.aether-property-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.aether-property-editor__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.aether-property-editor__field label {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--aether-ink-soft);
+}
+/* The shared box that used to be declared here (and again, differently, further down; the later
+   one won on source order) now lives in each control. Removing it is what makes the controls
+   portable: a box keyed to `.aether-property-editor__field` is a box that only exists in a form. */
+/* The enum button group's styling left with the control (see RadioGroup.vue). Two unconditional
+   `.aether-property-editor__buttons` blocks lived in this file, here and further down, and the
+   later one won on source order: this block's radius, padding and its entire accent `.on` state
+   had never rendered. Measured on the running consumer before the move, so what the component
+   carries is what shipped. */
+/* The label's swatch. Same construction as Chip's, so the two read as one encoding across the kit:
+   a caller-supplied declaration list on a small block, and the kit interprets none of it. */
+.aether-property-editor__swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+.aether-property-editor__field label {
+  display: flex;
+  align-items: center;
+}
+/* Range: the track takes the room, the read-out is a fixed, tabular column so the track does not
+   resize as digits change under it. */
+/* The range and its read-out moved to Slider.vue in 0.13.0, along with the number field's box and
+   suffix (NumberField.vue), the text box (TextField.vue), the select and its base-select theming
+   (Select.vue) and the boolean pill (Switch.vue). What remains in this file is FORM LAYOUT: the
+   field container, the label, the error line; because that is all that was ever specific to a
+   form. The controls were only here because there was nowhere else to put them, which meant they
+   did not exist outside a `FieldDescriptor[]`. */
+
+.aether-property-editor__error {
+  color: var(--aether-tone-danger);
+  font-size: 12px;
+}
+
+/* ---- RadioGroup, the joined look (controls) ---- */
+/* `variant="joined"`: the options drawn as one bordered strip, the chosen one in the panel grey. The
+   separate look is RadioGroup's own scoped style.
+   The strip stands in a toolbar beside Buttons, so the strip, its border included, draws at their
+   height whatever the font around it: the token is its least height, and the segments stretch to
+   fill it, their line height set from the kit's font size as Button's is. A segment is the token
+   less the strip's two border pixels. */
+.aether-radiogroup--joined {
+  box-sizing: border-box;
+  min-height: var(--aether-button-height);
+  display: flex;
+  /* A segmented control is as wide as its segments. Without this it is a BLOCK-level flex container,
+     so it stretches to fill whatever contains it: in a narrow drawer column it painted a bordered
+     box with ~100px of empty space to the right of the last segment, which is what blocked adoption
+     in one consumer.
+     `fit-content` rather than `inline-flex`, deliberately; inline-flex would also let the control
+     share a line with adjacent inline content, which is a second behavioural change nobody asked
+     for. This constrains the width and nothing else.
+     Inside a flex row (how both consumers place it today); this changes NOTHING, because a flex
+     item is already sized by its content. It only bites in a block container, which is exactly the
+     case that was broken. A caller that genuinely wants a full-width control sets `width: 100%` at
+     the call site: opting into stretching is much rarer than opting out of it. */
+  width: fit-content;
+  border: 1px solid var(--aether-line-strong);
+  border-radius: var(--aether-radius);
+  overflow: hidden;
+  box-shadow: var(--aether-shadow);
+}
+.aether-radiogroup--joined button {
+  border: 0;
+  background: var(--aether-surface);
+  color: var(--aether-ink-soft);
+  padding: 6px 11px;
+  font-size: var(--aether-control-font-size);
+  line-height: 1.2;
+  cursor: pointer;
+  font-family: inherit;
+  border-right: 1px solid var(--aether-line);
+}
+/* The last segment, standing alone or as the first child of the Tooltip an option's hint puts it in. */
+.aether-radiogroup--joined > button:last-child,
+.aether-radiogroup--joined > :last-child > button {
+  border-right: 0;
+}
+/* both reference surfaces give a non-active segment a hover; the port had none, so a
+   segmented control was inert until clicked */
+@media (hover: hover) {
+  .aether-radiogroup--joined button:hover:not(.on):not(:disabled) {
+    color: var(--aether-ink);
+  }
+}
+.aether-radiogroup--joined button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.aether-radiogroup--joined button.on {
+  background: var(--aether-panel);
+  color: var(--aether-ink);
+  font-weight: 600;
+}
+/* A toned option, chosen, takes its tone's wash where the others take the panel grey; RadioGroup points the selection
+   tokens at the tone on that option. */
+.aether-radiogroup--joined button.on[data-tone] {
+  background: var(--aether-selected-wash);
+  box-shadow: inset 0 -2px 0 var(--aether-selected);
+}
+
+/* ---- Button group (controls) ---- */
+/* A joined row of ACTIONS -- zoom out / in / fit, export / import / copy. It looks like a joined
+   RadioGroup and is repeatedly mistaken for one, but nothing in it is ever "active": every child is a
+   stateless command. That is why this is a layout class over real .aether-button buttons rather
+   than a variant of RadioGroup -- RadioGroup's whole contract is modelValue + one selected option, and
+   bending it to hold three unrelated commands would make it lie about what it is.
+   Composing Button is the point: hover, cursor and disabled come from Button, once. */
+.aether-button-group {
+  display: inline-flex;
+  flex: none;
+}
+.aether-button-group > .aether-button {
+  border-radius: 0;
+  box-shadow: none;
+  /* collapse the shared border between neighbours so the row reads as one control */
+  margin-left: -1px;
+}
+.aether-button-group > .aether-button:first-child {
+  border-top-left-radius: var(--aether-radius);
+  border-bottom-left-radius: var(--aether-radius);
+  margin-left: 0;
+}
+.aether-button-group > .aether-button:last-child {
+  border-top-right-radius: var(--aether-radius);
+  border-bottom-right-radius: var(--aether-radius);
+}
+/* a hovered/focused button must paint its full outline over its neighbour's */
+.aether-button-group > .aether-button:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+@media (hover: hover) {
+  .aether-button-group > .aether-button:hover:not(:disabled) {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* ---- Chip (controls) ---- */
+.aether-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+/* A sidebar rail is a LIST: one full-width row per option. */
+.aether-chips--row {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 1px;
+  width: 100%;
+}
+.aether-chip {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--aether-radius);
+  border: 1px solid var(--aether-line-strong);
+  /* --- see .aether-chip--pill below for the variant that is actually pill-shaped --- */
+  background: var(--aether-surface);
+  box-shadow: var(--aether-shadow);
+  font-size: 11.5px;
+  color: var(--aether-ink-soft);
+  white-space: nowrap;
+  cursor: pointer;
+  font-family: inherit;
+}
+/* all three original chip variants define a hover; this had none */
+@media (hover: hover) {
+  .aether-chip:hover:not(:disabled) {
+    border-color: var(--aether-ink-soft);
+    color: var(--aether-ink);
+  }
+}
+.aether-chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.aether-chip.on {
+  background: var(--aether-selected-wash);
+  color: var(--aether-selected);
+  /* currentColor, not a fixed accent: when an option carries its own `color`, the active
+     border follows that colour. With no option colour this resolves to the cool accent
+     above, so the default is unchanged. */
+  border-color: currentColor;
+  font-weight: 600;
+}
+/* de-emphasised but still clickable (see ChipOption.muted) */
+.aether-chip.muted {
+  opacity: 0.4;
+}
+.aether-chip .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  align-self: center;
+  flex: none;
+}
+.aether-chip .n {
+  font-weight: 600;
+}
+/* The wider swatch: carries the encoding of the thing being filtered (a dashed border for
+   "planned", a faded fill for "done"), where .dot can only carry a colour. */
+.aether-chip .sw {
+  width: 16px;
+  height: 9px;
+  border-radius: 3px;
+  align-self: center;
+  flex: none;
+  box-sizing: border-box;
+}
+
+/* THE PILL VARIANT IS NOW ACTUALLY A PILL. It was named `pill` and drew an 8px radius on a 26px
+   control: a rounded rectangle. Badge is the kit's pill at 999px, and Chip is Badge's clickable
+   twin ("if it is clickable it is a Chip"), so the two should share one shape.
+   The extra horizontal padding is not decoration: at a full radius the curve eats into the box,
+   and 10px left a label sitting on the bend. */
+.aether-chip--pill {
+  border-radius: 999px;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+/* ---- Chip: row variant (sidebar rail) ---- */
+.aether-chip--row {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  font-size: var(--aether-control-font-size);
+  text-align: left;
+  transition: background 0.18s;
+}
+@media (hover: hover) {
+  .aether-chip--row:hover:not(:disabled) {
+    background: var(--aether-panel);
+    border-color: transparent;
+  }
+}
+.aether-chip--row.on {
+  background: var(--aether-panel);
+  color: var(--aether-ink);
+  border-color: transparent;
+}
+/* An on row hovered. Without this it had NONE: `.on` and `:hover` both resolved to --aether-panel,
+   so pointing at an already-selected filter changed nothing and the row read as dead. Not a taste
+   question -- a control that does not answer the pointer looks broken. The accent wash is the
+   answer rather than a darker panel, because it also says WHICH state is being hovered. */
+@media (hover: hover) {
+  .aether-chip--row.on:hover:not(:disabled) {
+    background: var(--aether-selected-wash);
+    color: var(--aether-selected);
+  }
+}
+/* the count sits in its own right-hand column, which is what makes a rail scannable */
+.aether-chip--row .n {
+  margin-left: auto;
+  font-family: var(--aether-font-mono);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--aether-faint);
+}
+
+/* ---- SearchField (controls) ---- */
+/* Ported from the reference implementations, where both surfaces carried this identically.
+   The clear
+   button is hidden until there is text: an always-visible X on an empty field is a control
+   that does nothing, and it reads as one. */
+.aether-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 80px;
+  max-width: 340px;
+}
+.aether-search input {
+  flex: 1 1 auto;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: var(--aether-field-height);
+  padding: 0 34px 0 11px;
+  background: var(--aether-panel);
+  border: 1px solid var(--aether-line);
+  border-radius: var(--aether-radius);
+  color: var(--aether-ink);
+  font: inherit;
+  font-size: 12.5px;
+}
+.aether-search input:focus {
+  outline: none;
+  border-color: var(--aether-cool-soft);
+}
+/* the UA's own clear affordance would sit beside ours */
+.aether-search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.aether-search__clear {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  translate: 0 -50%;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: var(--aether-line-strong);
+  /* the cross's colour, which the press tint is drawn in */
+  color: var(--aether-surface);
+  cursor: pointer;
+  transition: background 0.18s;
+}
+.aether-search.has .aether-search__clear {
+  display: flex;
+}
+.aether-search__clear svg {
+  display: block;
+  width: 9px;
+  height: 9px;
+  fill: none;
+  stroke: var(--aether-surface);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+@media (hover: hover) {
+  .aether-search__clear:hover {
+    background: var(--aether-cool);
+  }
+}
+

@@ -1,9 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { mount } from '@vue/test-utils'
 import Scrim from '../Scrim.vue'
 import { declared } from '../../../__tests__/sfcRules'
+import { kitSheet } from '../../../__tests__/kitSheet'
 
 /* Scrim's contract with its caller: a named button that asks to close, laid where the caller's
  * custom properties say, tinted by a theme token. jsdom has no layout, so the placement is read from
@@ -11,7 +10,7 @@ import { declared } from '../../../__tests__/sfcRules'
 
 function sharedSheet(): CSSStyleSheet {
   const el = document.createElement('style')
-  el.textContent = readFileSync(resolve(__dirname, '../../../styles/ui-kit.css'), 'utf8')
+  el.textContent = kitSheet()
   document.head.append(el)
   return el.sheet!
 }

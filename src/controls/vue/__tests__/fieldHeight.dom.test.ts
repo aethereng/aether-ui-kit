@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse } from 'vue/compiler-sfc'
 import { stylesOf } from '../../../__tests__/sfcRules'
+import { kitSheet as kitCss } from '../../../__tests__/kitSheet'
 
 /* Every one-line field draws one height: --aether-field-height (ui-kit.css), 32px for a mouse and the
  * touch floor under a coarse pointer. Each part reads that token as the min-height of the box it draws
@@ -16,7 +17,7 @@ const TOKEN = 'var(--aether-field-height)'
 
 function kitSheet(): CSSStyleSheet {
   const el = document.createElement('style')
-  el.textContent = readFileSync(resolve(SRC, 'styles/ui-kit.css'), 'utf8')
+  el.textContent = kitCss()
   document.head.append(el)
   return el.sheet!
 }

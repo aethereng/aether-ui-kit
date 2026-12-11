@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { declared, stylesOf } from '../../../__tests__/sfcRules'
+import { kitSheet } from '../../../__tests__/kitSheet'
 
 /* On a coarse pointer a control keeps a 44px tap area, and the box it DRAWS keeps the height its
  * content gives it. A floor on the box (`min-height: 44px`) raised both at once, so a toolbar, a header
@@ -17,7 +16,7 @@ const COARSE = '(pointer: coarse)'
 
 function sharedSheet(): CSSStyleSheet {
   const el = document.createElement('style')
-  el.textContent = readFileSync(resolve(__dirname, '../../../styles/ui-kit.css'), 'utf8')
+  el.textContent = kitSheet()
   document.head.append(el)
   return el.sheet!
 }

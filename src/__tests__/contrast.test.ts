@@ -579,3 +579,48 @@ describe("LinePlot's series colours clear 3:1 as lines", () => {
     expect(lineFailures(['#123456'], tokens)).toEqual(['#123456 is not one theme token'])
   })
 })
+
+/* The danger wash on the dark theme's surface. A wash is a tone laid thin over its ground, and a thin rose over the
+ * timber theme's teal ground mixes to grey: rgba(224, 143, 164, 0.16) gave rgb(52, 50, 52), and a danger callout read as
+ * a grey box. So the wash is composited on the theme's own surface, read from the theme, and must come out a rose of
+ * some saturation, and a box set apart from the surface. */
+describe('the dark theme’s danger wash reads as rose on its surface', () => {
+  const RGBA = /^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/
+  const hexRgb = (hex: string) => [0, 2, 4].map((i) => parseInt(HEX.exec(hex)![1]!.slice(i, i + 2), 16))
+  /** The wash laid over the ground, as the page paints it. */
+  function composite(wash: string, ground: string): number[] {
+    const m = RGBA.exec(wash)
+    if (!m) throw new Error(`contrast: expected rgba(), got "${wash}"`)
+    const a = Number(m[4])
+    return hexRgb(ground).map((g, i) => Math.round(Number(m[i + 1]) * a + g * (1 - a)))
+  }
+  /** Hue in degrees and HSL saturation, 0 to 1. */
+  function hueSat([r, g, b]: number[]): [number, number] {
+    const max = Math.max(r!, g!, b!), min = Math.min(r!, g!, b!), d = max - min
+    if (d === 0) return [0, 0]
+    const h = max === r ? ((g! - b!) / d + 6) % 6 : max === g ? (b! - r!) / d + 2 : (r! - g!) / d + 4
+    return [h * 60, d / (255 - Math.abs(max + min - 255))]
+  }
+  const toHex = (rgb: number[]) => '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join('')
+  /** Why a wash fails on a ground: not a rose (hue 320 to 360 or 0 to 15), too grey, or too close to the ground. */
+  function washFailures(wash: string, ground: string): string[] {
+    const rgb = composite(wash, ground)
+    const [hue, sat] = hueSat(rgb)
+    const out: string[] = []
+    if (!(hue >= 320 || hue <= 15)) out.push(`hue ${hue.toFixed(0)}`)
+    if (sat < 0.15) out.push(`saturation ${sat.toFixed(2)}`)
+    if (ratio(toHex(rgb), ground) < 1.2) out.push(`apart ${ratio(toHex(rgb), ground).toFixed(2)}`)
+    return out
+  }
+  const timber = resolveTheme(THEMES['gallery dark (timber)'])
+
+  it('timber: the wash on the surface is a rose, set apart from it', () => {
+    const wash = timber['--aether-rose-wash']!, ground = timber['--aether-surface']!
+    expect(washFailures(wash, ground), `${wash} on ${ground} gives rgb(${composite(wash, ground).join(', ')})`).toEqual([])
+  })
+
+  it('sees the grey the old wash gave', () => {
+    expect(composite('rgba(224, 143, 164, 0.16)', timber['--aether-surface']!)).toEqual([52, 50, 52])
+    expect(washFailures('rgba(224, 143, 164, 0.16)', timber['--aether-surface']!)).toEqual(['hue 300', 'saturation 0.02'])
+  })
+})

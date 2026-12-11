@@ -619,7 +619,7 @@ html[data-theme='timber'] {
   /* Timber inverts --aether-warm to a LIGHT amber, so the text sitting on it has to go
      dark. This is the token's whole reason for existing. */
   --aether-warm-ink: #0e1b1a;
-  --aether-rose-wash: rgba(224, 143, 164, 0.16);
+  --aether-rose-wash: rgba(224, 72, 112, 0.26);
   --aether-font-mono: var(--g-mono);
   --aether-font-display: var(--g-display);
   --aether-scrim: rgba(3, 7, 7, 0.55);

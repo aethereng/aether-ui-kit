@@ -24,6 +24,7 @@ const views = [
     <Tabs
       v-model="pane"
       label="Detail"
+      style="align-self: stretch"
       fill
       :tabs="[
         { id: 'file', label: 'File' },
@@ -43,7 +44,7 @@ const views = [
 
   <div class="g-ex g-ex--tile-wide">
     <span class="g-variant">tabs at their words' width, one disabled</span>
-    <Tabs v-slot="{ tab }" v-model="view" label="Model" :tabs="views">
+    <Tabs v-slot="{ tab }" v-model="view" label="Model" :tabs="views" style="align-self: stretch">
       <p class="g-tabs-pane">The {{ tab }} of the model.</p>
     </Tabs>
   </div>

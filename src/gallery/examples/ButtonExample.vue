@@ -70,7 +70,7 @@ const chips = [
       </Button>
       <Button variant="quiet" label="Clear" tone="danger" @click="clicks++" />
     </div>
-    <div style="display: grid; gap: 2px; max-width: 320px">
+    <div style="display: grid; gap: 2px; max-width: 320px; align-self: stretch">
       <Button v-for="c in ['Dead load', 'Imposed load', 'Wind']" :key="c" variant="quiet" block :label="c" :on="openCase === c" :aria-expanded="openCase === c" @click="openCase = openCase === c ? '' : c" />
     </div>
   </div>
@@ -86,7 +86,7 @@ const chips = [
 
   <div class="g-ex g-ex--tile-wide" data-g-button-link-list>
     <span class="g-variant">href with variant="quiet" and block: a list of links, the current page on and aria-current</span>
-    <nav aria-label="Model" style="display: grid; gap: 2px; max-width: 320px">
+    <nav aria-label="Model" style="display: grid; gap: 2px; max-width: 320px; align-self: stretch">
       <Button
         v-for="p in ['Loads', 'Members', 'Checks']"
         :key="p"

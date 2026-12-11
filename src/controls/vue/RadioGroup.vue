@@ -323,7 +323,9 @@ function onKey(e: KeyboardEvent) {
    with a round mark in the top corner. Chosen is the selection colour, as in the separate look: the
    border doubled by an inset ring, the selection wash behind, the title in the colour and the mark
    filled with a tick in the surface colour. The mark differs in fill as well as colour, so the chosen
-   tile still reads where colour does not. The end padding keeps a long title clear of the mark. */
+   tile still reads where colour does not. The end padding keeps a long title clear of the mark. A
+   word wider than that room, as a wide face draws one, breaks inside it rather than running under
+   the mark. */
 .aether-radiogroup--tiles {
   display: grid;
   gap: 10px;
@@ -344,6 +346,7 @@ function onKey(e: KeyboardEvent) {
   color: var(--aether-ink);
   font: inherit;
   text-align: start;
+  overflow-wrap: anywhere;
   cursor: pointer;
   transition:
     border-color 120ms ease,

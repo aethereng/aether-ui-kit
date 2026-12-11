@@ -3,6 +3,13 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
+## Unreleased
+
+### Fixed
+
+- A RadioGroup tile whose title holds a word wider than the room beside the mark breaks that word inside the tile. It ran
+  on under the mark in a wide face such as DejaVu Sans, the sans-serif of many Linux machines.
+
 ## 0.35.0 (2026-12-11)
 
 ### Added

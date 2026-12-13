@@ -512,6 +512,7 @@ const headText = computed(() => {
   fill: var(--aether-ink);
   font-family: var(--aether-font-mono);
   font-size: var(--aether-text-sm);
+  font-weight: var(--aether-weight-strong);
   font-variant-numeric: tabular-nums;
   paint-order: stroke;
   stroke: var(--aether-surface);

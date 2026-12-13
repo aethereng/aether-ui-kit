@@ -38,11 +38,16 @@ const DIM = `(() => { const probe = document.createElement('i'); probe.style.col
 
 describe('a Dialog in the top end corner, mounted in a browser', () => {
   let read: Read
+  let corners: { dialog: string; surface: string }
   beforeAll(async () => {
     read = await withPage(await bundle(ENTRY, 'aether-dialog--top-end'), async (page) => {
       const box = `(id) => { const r = document.querySelector(id).getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width } }`
       const win = (await page.evaluate(`({ w: document.documentElement.clientWidth, h: innerHeight })`)) as Read['win']
       const corner = (await page.evaluate(`(${box})(K)`)) as Box
+      // the dialog's corner beside the surface step it reads, resolved on a probe
+      corners = (await page.evaluate(
+        `(() => { const p = document.createElement('div'); p.style.borderRadius = 'var(--aether-radius-surface)'; document.body.append(p); const surface = getComputedStyle(p).borderTopLeftRadius; p.remove(); return { dialog: getComputedStyle(document.querySelector(K)).borderTopLeftRadius, surface } })()`,
+      )) as { dialog: string; surface: string }
       const modal = (await page.evaluate(`document.querySelector(K).matches(':modal')`)) as boolean
       const behindFocus = (await page.evaluate(`(() => { document.getElementById('behind').focus(); return document.activeElement?.id ?? '' })()`)) as string
       const ax = await page.ax('.aether-dialog--top-end')
@@ -64,6 +69,11 @@ describe('a Dialog in the top end corner, mounted in a browser', () => {
       return { win, corner, mid, modal, behindFocus, ax, after: { esc, outside }, log: (await page.evaluate('window.log')) as string[], dim }
     })
   }, 90_000)
+
+  it('rounds its corner at the surface step, as a card is', () => {
+    expect(corners.surface).toBe('12px')
+    expect(corners.dialog).toBe(corners.surface)
+  })
 
   it('stands under the header’s height at the window’s end, with the gutter, as tall as its content', () => {
     expect(read.corner.top).toBeCloseTo(56, 0)

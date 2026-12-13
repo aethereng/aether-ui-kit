@@ -163,7 +163,7 @@ onBeforeUnmount(release)
   width: calc(100vw - 32px);
   padding: 0;
   border: 1px solid var(--aether-line-strong);
-  border-radius: 10px;
+  border-radius: var(--aether-radius-surface);
   background: var(--aether-surface);
   color: var(--aether-ink);
   box-shadow: var(--aether-shadow);

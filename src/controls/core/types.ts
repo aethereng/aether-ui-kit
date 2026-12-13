@@ -54,6 +54,9 @@ export interface RadioGroupProps<V extends string = string> {
   columns?: number
   /** Where an option's `hint` opens. Default 'top'. */
   hintPlacement?: 'top' | 'bottom' | 'left' | 'right'
+  /** The joined look only. 'tool': the strip at the tool size, --aether-button-height-tool, level with an
+   *  .aether-button-group--tool beside it over a drawing. Without it the strip is at the button height. */
+  size?: 'tool'
 }
 
 /** One step of a StepControl: `id` is the control's value, `label` names the step's dot. */

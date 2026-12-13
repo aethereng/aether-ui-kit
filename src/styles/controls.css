@@ -185,6 +185,15 @@
     border-right-color: var(--aether-line);
   }
 }
+/* The tool size, for a strip of tools over a drawing: taller than a button, so the tool icon has room
+   around it. A joined RadioGroup of size `tool` takes the same height, so the two stand level. */
+.aether-button-group--tool,
+.aether-radiogroup--tool {
+  min-height: var(--aether-button-height-tool);
+}
+.aether-button-group--tool > .aether-button--icon-only {
+  min-width: var(--aether-button-height-tool);
+}
 
 /* ---- Chip (controls) ---- */
 .aether-chips {

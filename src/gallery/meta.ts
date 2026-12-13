@@ -84,6 +84,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'wrap', type: 'boolean?', note: 'default true: an arrow past the last goes to the first' },
       { name: 'columns', type: 'number?', note: 'the separate and tiles looks: the options in a grid of this many equal columns, in their order; tiles take a column each without it' },
       { name: 'hintPlacement', type: "'top' | 'bottom' | 'left' | 'right'?", note: "where an option's hint opens; default 'top'" },
+      { name: 'size', type: "'tool'?", note: 'the joined look: the strip at the tool size, level with an aether-button-group--tool beside it; default the button height' },
     ],
     emits: [
       { name: 'update:modelValue', type: '[value: V]', note: 'v-model, and the only event it emits' },
@@ -417,7 +418,7 @@ export const COMPONENTS: CompMeta[] = [
     group: 'Controls',
     blurb: 'An action button in four tones (neutral, primary, warning, danger), with an optional count.',
     detail:
-      'A compact toolbar button. `tone` picks its colour: `primary` marks the main action, `warning` an action on things that need a look, `danger` a destructive one. `count` draws a number before the label, so a row of chips that each select or open what they count is a row of Buttons. Buttons inside an element of class `aether-button-group` draw as one joined strip, as a joined RadioGroup does, with an icon alone at the tool group size: a row of tools such as Fit and Layers. On a coarse pointer the tap area is 44px and the drawn button keeps the height it has on a mouse.',
+      'A compact toolbar button. `tone` picks its colour: `primary` marks the main action, `warning` an action on things that need a look, `danger` a destructive one. `count` draws a number before the label, so a row of chips that each select or open what they count is a row of Buttons. Buttons inside an element of class `aether-button-group` draw as one joined strip, as a joined RadioGroup does, with an icon alone at the tool group size: a row of tools such as Fit and Layers. With the class `aether-button-group--tool` too, the strip stands at the tool size, for the tools over a drawing, level with a joined RadioGroup of size `tool`. On a coarse pointer the tap area is 44px and the drawn button keeps the height it has on a mouse.',
     props: [
       { name: 'label', type: 'string', note: 'also the accessible name when the label is hidden' },
       { name: 'tone', type: "'primary' | 'warning' | 'danger'?", note: 'none is neutral; primary is filled, warning and danger are an edge and ink in their colour' },

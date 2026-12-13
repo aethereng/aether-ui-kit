@@ -11,6 +11,7 @@ import { mdiContentSave, mdiDelete, mdiFitToScreenOutline, mdiLayersOutline, mdi
 
 const clicks = ref(0)
 const viewKind = ref('scene')
+const toolView = ref('scene')
 const barOpen = ref(false)
 const openCase = ref('Dead load')
 const records = [
@@ -252,6 +253,33 @@ const chips = [
           { value: 'table', label: 'Table' },
         ]"
         aria-label="View kind"
+      />
+    </div>
+  </div>
+
+  <div class="g-ex g-ex--tile-wide" data-g-button-tool>
+    <!-- The tool size, for the tools that float over a drawing: the group takes the class
+         aether-button-group--tool and the joined RadioGroup beside it size="tool". Both stand at
+         --aether-button-height-tool, and an icon alone is a square of it. -->
+    <span class="g-variant">aether-button-group--tool and a joined RadioGroup of size tool: the tools over a drawing</span>
+    <div class="g-ex-row">
+      <span class="aether-button-group aether-button-group--tool" role="group" aria-label="Drawing">
+        <Button label="Fit view" label-hidden title="Fit view" @click="clicks++">
+          <template #icon><svg viewBox="0 0 24 24" fill="currentColor"><path :d="mdiFitToScreenOutline" /></svg></template>
+        </Button>
+        <Button label="Layers" label-hidden title="Layers" @click="clicks++">
+          <template #icon><svg viewBox="0 0 24 24" fill="currentColor"><path :d="mdiLayersOutline" /></svg></template>
+        </Button>
+      </span>
+      <RadioGroup
+        v-model="toolView"
+        variant="joined"
+        size="tool"
+        :options="[
+          { value: 'scene', label: 'Scene' },
+          { value: 'table', label: 'Table' },
+        ]"
+        aria-label="Drawing kind"
       />
     </div>
   </div>

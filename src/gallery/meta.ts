@@ -416,7 +416,7 @@ export const COMPONENTS: CompMeta[] = [
     group: 'Controls',
     blurb: 'An action button in four tones (neutral, primary, warning, danger), with an optional count.',
     detail:
-      'A compact toolbar button. `tone` picks its colour: `primary` marks the main action, `warning` an action on things that need a look, `danger` a destructive one. `count` draws a number before the label, so a row of chips that each select or open what they count is a row of Buttons. On a coarse pointer the tap area is 44px and the drawn button keeps the height it has on a mouse.',
+      'A compact toolbar button. `tone` picks its colour: `primary` marks the main action, `warning` an action on things that need a look, `danger` a destructive one. `count` draws a number before the label, so a row of chips that each select or open what they count is a row of Buttons. Buttons inside an element of class `aether-button-group` draw as one joined strip, as a joined RadioGroup does, with an icon alone at the tool group size: a row of tools such as Fit and Layers. On a coarse pointer the tap area is 44px and the drawn button keeps the height it has on a mouse.',
     props: [
       { name: 'label', type: 'string', note: 'also the accessible name when the label is hidden' },
       { name: 'tone', type: "'primary' | 'warning' | 'danger'?", note: 'none is neutral; primary is filled, warning and danger are an edge and ink in their colour' },

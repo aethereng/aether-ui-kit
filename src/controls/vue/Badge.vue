@@ -44,7 +44,7 @@ withDefaults(
   display: inline-flex;
   align-items: center;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--aether-radius-pill);
   padding: 1px 8px;
   font: inherit;
   font-size: 11px;

@@ -333,7 +333,7 @@ onBeforeUnmount(() => {
      has to be cleared before anything below applies. */
   margin: 0;
   border: 1px solid var(--aether-line-strong);
-  border-radius: 6px;
+  border-radius: var(--aether-radius-small);
   padding: 5px 8px;
   max-width: 260px;
   width: max-content;

@@ -101,13 +101,21 @@
   /* lift on hover, and the faint stripe that separates alternating chart lanes */
   --aether-shadow-hover: 0 2px 6px rgba(27, 30, 35, 0.14);
   --aether-lane-alt: rgba(27, 30, 35, 0.012);
+  /* The corner scale, small to round. Each part reads the step for its kind of thing: a small mark
+     (a tooltip, a plot's read-out), a control (buttons, chips, a joined strip), a surface (cards,
+     callouts, a disclosure, a drop zone) and a pill (a badge, the player's bar). A surface has a step
+     of its own so a host retuning its controls does not reshape its panels: a host that sets
+     --aether-radius to 6px keeps its cards as they were. A field's corner is --aether-field-radius,
+     below. */
+  --aether-radius-small: 6px;
   --aether-radius: 8px;
-  /* The radius above is the CONTROL radius: chips, buttons, fields. A SURFACE is a different
-     scale of thing and gets its own, because a host retuning its controls should not silently
-     reshape its panels: one consumer sets --aether-radius to 6px, and its cards should not follow.
-     It existed as a literal 8px in Disclosure and again in Card, so the two agreed by luck and
-     a host could tune neither. Same default, so nothing moves by adding it. */
-  --aether-radius-surface: 8px;
+  --aether-radius-surface: 12px;
+  --aether-radius-pill: 999px;
+  /* The icon sizes: one inside a control and in a line of text, and the larger one of a tool group,
+     the icon Buttons of an .aether-button-group. Icon's own default stays 1em, so an icon follows
+     the text it sits in until the app asks for a step. */
+  --aether-icon-size: 16px;
+  --aether-icon-size-tool: 20px;
   /* Touch-target floors, applied only under `pointer: coarse` (see the block at the end of this
      file). TWO floors, and the split is the whole point.
        --aether-touch       44px, the WCAG 2.1 AAA / Apple HIG figure. For controls that stand
@@ -148,7 +156,7 @@
      precisely so a host can make that swap without forking the component's CSS. */
   --aether-player-bg: var(--aether-surface);
   --aether-player-backdrop: none;
-  --aether-player-radius: 999px;
+  --aether-player-radius: var(--aether-radius-pill);
   --aether-player-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
   /* Inverse of the graph's current zoom. NetworkGraph writes it inline on every scale change so
      type inside the transformed group can divide the scale back out and hold its size; the

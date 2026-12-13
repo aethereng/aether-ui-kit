@@ -7,6 +7,7 @@
  * components re-theme with it because they read their colours from those tokens. */
 import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
 import GSection from './GSection.vue'
+import TokenScale from './TokenScale.vue'
 /* The nav's two buttons are the kit's own Button. This page is the kit's proof, so its chrome
  * should be built from it: a hand-rolled <button> here would mean a Button regression could not
  * show up on the page that documents Button. It also makes the two the same height on every
@@ -323,6 +324,11 @@ function setGroup(g: Group, open: boolean) {
         Import order matters: load <code>@aether/ui-kit/styles</code> <em>before</em> your own
         tokens. Both define <code>:root</code>, so on equal specificity the last one wins.
       </p>
+      <p>
+        The corner and icon scales are tokens too, so an app's own parts can match the kit's without
+        copying its numbers.
+      </p>
+      <TokenScale />
     </section>
 
     <template v-for="g in GROUPS" :key="g">

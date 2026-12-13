@@ -501,7 +501,7 @@ const headText = computed(() => {
   flex-direction: column;
   padding: 4px 8px;
   border: 1px solid var(--aether-line-strong);
-  border-radius: 6px;
+  border-radius: var(--aether-radius-small);
   background: var(--aether-surface);
   color: var(--aether-ink);
   font-family: var(--aether-font-mono);

@@ -145,35 +145,44 @@
    stateless command. That is why this is a layout class over real .aether-button buttons rather
    than a variant of RadioGroup -- RadioGroup's whole contract is modelValue + one selected option, and
    bending it to hold three unrelated commands would make it lie about what it is.
-   Composing Button is the point: hover, cursor and disabled come from Button, once. */
+   Composing Button is the point: cursor, tones and disabled come from Button, once.
+   It is drawn as the joined RadioGroup's strip is: one bordered box at the button height, its
+   corners clipped, a faint line between the buttons, and a hover that darkens the words only. So a
+   row of tools and a joined RadioGroup beside it read as one family and stand level. A Button with
+   its icon alone draws the icon at the tool group's size, in a square of the button height. */
 .aether-button-group {
+  box-sizing: border-box;
   display: inline-flex;
   flex: none;
+  min-height: var(--aether-button-height);
+  border: 1px solid var(--aether-line-strong);
+  border-radius: var(--aether-radius);
+  overflow: hidden;
+  box-shadow: var(--aether-shadow);
 }
+/* The strip's border is the edge, so a button inside has none of its own but the line after it, and
+   it fills the strip's height less that border. */
 .aether-button-group > .aether-button {
+  min-height: 0;
+  border: 0;
+  border-right: 1px solid var(--aether-line);
   border-radius: 0;
   box-shadow: none;
-  /* collapse the shared border between neighbours so the row reads as one control */
-  margin-left: -1px;
-}
-.aether-button-group > .aether-button:first-child {
-  border-top-left-radius: var(--aether-radius);
-  border-bottom-left-radius: var(--aether-radius);
-  margin-left: 0;
 }
 .aether-button-group > .aether-button:last-child {
-  border-top-right-radius: var(--aether-radius);
-  border-bottom-right-radius: var(--aether-radius);
+  border-right: 0;
 }
-/* a hovered/focused button must paint its full outline over its neighbour's */
-.aether-button-group > .aether-button:focus-visible {
-  position: relative;
-  z-index: 1;
+.aether-button-group > .aether-button--icon-only {
+  padding: 0 4px;
+  min-width: var(--aether-button-height);
+}
+.aether-button-group > .aether-button--icon-only .aether-button__icon svg {
+  width: var(--aether-icon-size-tool);
+  height: var(--aether-icon-size-tool);
 }
 @media (hover: hover) {
   .aether-button-group > .aether-button:hover:not(:disabled) {
-    position: relative;
-    z-index: 1;
+    border-right-color: var(--aether-line);
   }
 }
 

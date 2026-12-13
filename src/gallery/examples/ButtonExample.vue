@@ -2,13 +2,15 @@
 /* THIS FILE IS THE EXAMPLE: rendered as the demo and sliced for the Template/Script tabs. */
 import { ref } from 'vue'
 import Button from '@aether/ui-kit/controls/button'
+import RadioGroup from '@aether/ui-kit/controls/radio-group'
 /* Material Design Icons as PATH STRINGS. `@mdi/js` is tree-shaken, so only the icons named here
    are bundled, and each one drops straight into the #icon slot as an inline <svg>. That is how you
    keep a familiar icon set without the kit gaining an icon dependency -- the kit never learns what
    mdi is. */
-import { mdiContentSave, mdiDelete } from '@mdi/js'
+import { mdiContentSave, mdiDelete, mdiFitToScreenOutline, mdiLayersOutline, mdiMagnifyPlusOutline } from '@mdi/js'
 
 const clicks = ref(0)
+const viewKind = ref('scene')
 const barOpen = ref(false)
 const openCase = ref('Dead load')
 const records = [
@@ -222,6 +224,35 @@ const chips = [
         </template>
       </Button>
       <Button label="Fit" @click="clicks++" />
+    </div>
+  </div>
+
+  <div class="g-ex g-ex--tile-wide" data-g-button-joined>
+    <!-- A joined row of commands is Buttons inside an element of class aether-button-group: no part
+         of its own, and nothing in it is chosen. It is drawn as the joined RadioGroup beside it is,
+         and an icon alone in it is drawn at the tool group's size. -->
+    <span class="g-variant">aether-button-group: a joined row of icon Buttons, beside a joined RadioGroup</span>
+    <div class="g-ex-row">
+      <span class="aether-button-group" role="group" aria-label="View">
+        <Button label="Fit view" label-hidden title="Fit view" @click="clicks++">
+          <template #icon><svg viewBox="0 0 24 24" fill="currentColor"><path :d="mdiFitToScreenOutline" /></svg></template>
+        </Button>
+        <Button label="Layers" label-hidden title="Layers" @click="clicks++">
+          <template #icon><svg viewBox="0 0 24 24" fill="currentColor"><path :d="mdiLayersOutline" /></svg></template>
+        </Button>
+        <Button label="Zoom in" label-hidden title="Zoom in" @click="clicks++">
+          <template #icon><svg viewBox="0 0 24 24" fill="currentColor"><path :d="mdiMagnifyPlusOutline" /></svg></template>
+        </Button>
+      </span>
+      <RadioGroup
+        v-model="viewKind"
+        variant="joined"
+        :options="[
+          { value: 'scene', label: 'Scene' },
+          { value: 'table', label: 'Table' },
+        ]"
+        aria-label="View kind"
+      />
     </div>
   </div>
 

@@ -850,7 +850,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'marks', type: 'readonly PlotMark[]?', note: '{ x, y, label }: a dot with its label' },
       { name: 'references', type: 'readonly PlotReference[]?', note: '{ y, label }: a line across' },
       { name: 'format', type: '(value: number) => string?', note: 'the text of a number on the ticks, in the tip and in the table; default String' },
-      { name: 'height', type: 'number?', note: 'in pixels; without it the height is the width over `aspect`' },
+      { name: 'height', type: 'number?', note: "in pixels; without it the height is the width over `aspect`; in the diagram variant the box's height, default 52" },
       { name: 'aspect', type: 'number?', note: 'width over height; default 1.6' },
       { name: 'at', type: 'PlotPlace | null?', note: '{ series, index }: where the marker stands, held by the app' },
       { name: 'playhead', type: 'number | null?', note: 'v-model:playhead; the place along `playheadSeries` in points, 2.5 halfway from the third to the fourth; null for none' },
@@ -858,6 +858,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'ariaLabel', type: 'string?', note: 'the plot\'s name and its table\'s caption; default "<y label> against <x label>"' },
       { name: 'noValue', type: 'string?', note: 'what the table says for a number that is not one; default "no value"' },
       { name: 'values', type: 'boolean?', note: "default false; prints each line's value at both ends and at its peak, the point of the largest size, beside a dot, in the kit's result figures; the hover read-out is unchanged" },
+      { name: 'variant', type: "'line' | 'diagram'?", note: "default 'line'; 'diagram' is a member diagram with no axes: the label and unit above a box, the zero line across its middle, the area to zero tinted by sign; with values it prints the peak alone, a larger dot in the peak tone with its value in a pill" },
     ],
     emits: [
       { name: 'read', type: '[place: PlotPlace | null]', note: 'the point under the pointer or reached by a key, or null' },

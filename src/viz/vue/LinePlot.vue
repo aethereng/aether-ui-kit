@@ -26,7 +26,7 @@
  *
  * A screen reader gets the name, then a table of every point. */
 import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
-import { axisOf, drawable, linePath, lineStroke, nearestPoint, playheadPoint, playheadStep, printedPlaces, scaleOf, SERIES_COLORS, tickText } from '../core/plot'
+import { areaPath, axisOf, drawable, evenRange, linePath, lineStroke, nearestPoint, peakPlace, pillPlace, playheadPoint, playheadStep, printedPlaces, scaleOf, SERIES_COLORS, tickText } from '../core/plot'
 import type { LinePlotProps, LineSeries, PlotPlace, PlotPoint } from '../core/plot'
 import { largestOf, resultText } from '../../controls/core/results'
 
@@ -42,6 +42,7 @@ const props = withDefaults(defineProps<LinePlotProps>(), {
   ariaLabel: undefined,
   noValue: 'no value',
   values: false,
+  variant: 'line',
 })
 const emit = defineEmits<{
   /** The point read, by pointer, finger or key, or null when none is. */
@@ -72,14 +73,18 @@ onMounted(() => {
   }
 })
 onBeforeUnmount(() => watcher?.disconnect())
+// A diagram's row of label and unit above its box, the box's height where none is given, and a pill's height.
+const HEAD = 20
+const BOX = 52
+const PILL = 22
+const diagram = computed(() => props.variant === 'diagram')
+const asked = computed(() => (props.height !== undefined && props.height > 0 ? props.height : undefined))
 const height = computed(() =>
-  props.height !== undefined && props.height > 0 ? props.height : Math.round(width.value / (props.aspect > 0 ? props.aspect : 1.6)),
+  diagram.value ? (asked.value ?? BOX) + HEAD : (asked.value ?? Math.round(width.value / (props.aspect > 0 ? props.aspect : 1.6))),
 )
 
-// ── axes and scales ──
-const TOP = 22
-const BOTTOM = 40
-const RIGHT = 16
+// ── axes and scales: the room around the lines holds the ticks and titles, or in a diagram a hair of the box ──
+const room = computed(() => (diagram.value ? { top: HEAD + 6, bottom: 6, right: 4 } : { top: 22, bottom: 40, right: 16 }))
 const text = (v: number): string => tickText(v, props.format)
 const withUnit = (v: number, unit?: string): string => (unit ? `${text(v)} ${unit}` : text(v))
 const title = (a: { label: string; unit?: string }): string => (a.unit ? `${a.label} (${a.unit})` : a.label)
@@ -97,18 +102,21 @@ const drawnPoints = computed(() => [...props.series.flatMap((s) => s.points), ..
 const yAxis = computed(() => {
   const ys = [...drawnPoints.value.map((p) => p.y), ...props.references.map((r) => r.y).filter(Number.isFinite)]
   const [lo, hi] = extent(ys)
-  const target = Math.max(2, Math.round((height.value - TOP - BOTTOM) / 48))
-  return axisOf(lo, hi, { target, zero: props.y.zero, range: props.y.range })
+  const target = Math.max(2, Math.round((height.value - room.value.top - room.value.bottom) / 48))
+  const range = diagram.value ? (props.y.range ?? evenRange(ys)) : props.y.range
+  return axisOf(lo, hi, { target, zero: props.y.zero, range })
 })
-// room at the left for the longest tick of the y axis, in the kit's small figures
-const left = computed(() => 12 + 6.5 * Math.max(1, ...yAxis.value.ticks.map((t) => text(t).length)))
+// room at the left for the longest tick of the y axis, in the kit's small figures; a diagram has no ticks
+const left = computed(() => (diagram.value ? room.value.right : 12 + 6.5 * Math.max(1, ...yAxis.value.ticks.map((t) => text(t).length))))
 const xAxis = computed(() => {
   const [lo, hi] = extent(drawnPoints.value.map((p) => p.x))
-  const target = Math.max(2, Math.round((width.value - left.value - RIGHT) / 90))
-  return axisOf(lo, hi, { target, zero: props.x.zero, range: props.x.range })
+  const target = Math.max(2, Math.round((width.value - left.value - room.value.right) / 90))
+  // a diagram's line spans its box, end to end
+  const range = diagram.value && hi > lo ? (props.x.range ?? ([lo, hi] as const)) : props.x.range
+  return axisOf(lo, hi, { target, zero: props.x.zero, range })
 })
-const px = computed(() => scaleOf(xAxis.value, left.value, width.value - RIGHT))
-const py = computed(() => scaleOf(yAxis.value, height.value - BOTTOM, TOP))
+const px = computed(() => scaleOf(xAxis.value, left.value, width.value - room.value.right))
+const py = computed(() => scaleOf(yAxis.value, height.value - room.value.bottom, room.value.top))
 const placed = (p: PlotPoint): PlotPoint => ({ x: px.value(p.x), y: py.value(p.y) })
 
 const colorOf = (s: LineSeries, i: number): string => s.color ?? SERIES_COLORS[i % SERIES_COLORS.length]!
@@ -143,23 +151,35 @@ function beside(own: readonly Spot[], k: number): { x: number; y: number; anchor
   const at = own[k]!.at
   const near = [own[k - 1], own[k + 1]].filter((o): o is Spot => o !== undefined)
   const higher = near.length > 0 && near.reduce((sum, o) => sum + o.at.y, 0) / near.length < at.y
-  const below = higher ? height.value - BOTTOM - at.y > 16 : at.y - TOP < 16
-  const anchor = at.x - left.value < 40 ? 'start' : width.value - RIGHT - at.x < 40 ? 'end' : 'middle'
+  const below = higher ? height.value - room.value.bottom - at.y > 16 : at.y - room.value.top < 16
+  const anchor = at.x - left.value < 40 ? 'start' : width.value - room.value.right - at.x < 40 ? 'end' : 'middle'
   return { x: at.x + (anchor === 'start' ? 5 : anchor === 'end' ? -5 : 0), y: at.y + (below ? 15 : -8), anchor }
+}
+/* A diagram prints a line's peak alone, its value in a pill beside the dot; the pill's place is pillPlace's. */
+function pillAt(at: PlotPoint): Record<string, string> {
+  const p = pillPlace(at, width.value, HEAD, height.value, PILL)
+  const edge = p.side === 'left' ? 'right' : 'left'
+  return { [edge]: `${p.side === 'left' ? width.value - p.x : p.x}px`, top: `${p.top}px`, height: `${PILL}px`, lineHeight: `${PILL - 2}px` }
 }
 const printed = computed(() =>
   props.values
     ? props.series.flatMap((s) => {
         const own = spots.value.filter((o) => o.series === s)
-        const largest = largestOf(own.map((o) => o.point.y))
-        return printedPlaces(own.map((o) => o.point)).map((k) => ({
+        const points = own.map((o) => o.point)
+        const largest = largestOf(points.map((p) => p.y))
+        const places = diagram.value ? [peakPlace(points)].filter((k) => k >= 0) : printedPlaces(points)
+        return places.map((k) => ({
           o: own[k]!,
           text: resultText(own[k]!.point.y, largest),
           ...beside(own, k),
+          pill: diagram.value ? pillAt(own[k]!.at) : {},
         }))
       })
     : [],
 )
+// ── in a diagram: the zero line, and each line's area to it ──
+const zeroY = computed(() => py.value(0))
+const areas = computed(() => (diagram.value ? props.series.map((s) => ({ id: s.id, d: areaPath(s.points, placed, zeroY.value) })) : []))
 const spotOf = (p: PlotPlace | null): number =>
   p === null ? -1 : spots.value.findIndex((o) => o.series.id === p.series && o.index === p.index)
 
@@ -350,15 +370,30 @@ const headText = computed(() => {
     >
       <defs>
         <clipPath :id="clipId">
-          <rect :x="left - 3" :y="TOP - 3" :width="width - RIGHT - left + 6" :height="height - BOTTOM - TOP + 6" />
+          <rect :x="left - 3" :y="room.top - 3" :width="width - room.right - left + 6" :height="height - room.bottom - room.top + 6" />
         </clipPath>
+        <template v-if="diagram">
+          <clipPath :id="`${clipId}-up`"><rect x="0" :y="HEAD" :width="width" :height="Math.max(0, zeroY - HEAD)" /></clipPath>
+          <clipPath :id="`${clipId}-down`"><rect x="0" :y="zeroY" :width="width" :height="Math.max(0, height - zeroY)" /></clipPath>
+        </template>
       </defs>
+      <template v-if="diagram">
+        <text class="aether-line-plot__head" x="0" :y="HEAD - 7" data-axis="y">{{ y.label }}</text>
+        <text v-if="y.unit" class="aether-line-plot__head-unit" :x="width" :y="HEAD - 7" text-anchor="end">{{ y.unit }}</text>
+        <rect class="aether-line-plot__box" x="0.5" :y="HEAD + 0.5" :width="width - 1" :height="height - HEAD - 1" />
+        <g v-for="a in areas" :key="`a-${a.id}`" data-area>
+          <path class="aether-line-plot__area aether-line-plot__area--positive" :d="a.d" :clip-path="`url(#${clipId}-up)`" />
+          <path class="aether-line-plot__area aether-line-plot__area--negative" :d="a.d" :clip-path="`url(#${clipId}-down)`" />
+        </g>
+        <line class="aether-line-plot__zero-line" :x1="left" :x2="width - room.right" :y1="zeroY" :y2="zeroY" />
+      </template>
+      <template v-else>
       <g class="aether-line-plot__grid">
         <line
           v-for="t in yAxis.ticks"
           :key="`gy${t}`"
           :x1="left"
-          :x2="width - RIGHT"
+          :x2="width - room.right"
           :y1="py(t)"
           :y2="py(t)"
           :class="{ 'aether-line-plot__zero': t === 0 }"
@@ -368,14 +403,15 @@ const headText = computed(() => {
         <text v-for="t in yAxis.ticks" :key="`ty${t}`" :x="left - 6" :y="py(t)" text-anchor="end" dominant-baseline="central">
           {{ text(t) }}
         </text>
-        <text v-for="t in xAxis.ticks" :key="`tx${t}`" :x="px(t)" :y="height - BOTTOM + 15" text-anchor="middle">{{ text(t) }}</text>
+        <text v-for="t in xAxis.ticks" :key="`tx${t}`" :x="px(t)" :y="height - room.bottom + 15" text-anchor="middle">{{ text(t) }}</text>
       </g>
-      <text class="aether-line-plot__title" :x="left" :y="TOP - 9" data-axis="y">{{ title(y) }}</text>
-      <text class="aether-line-plot__title" :x="width - RIGHT" :y="height - 6" text-anchor="end" data-axis="x">{{ title(x) }}</text>
+      <text class="aether-line-plot__title" :x="left" :y="room.top - 9" data-axis="y">{{ title(y) }}</text>
+      <text class="aether-line-plot__title" :x="width - room.right" :y="height - 6" text-anchor="end" data-axis="x">{{ title(x) }}</text>
+      </template>
 
       <g v-for="(r, i) in references" :key="`r${i}`" data-reference>
         <template v-if="Number.isFinite(r.y) && r.y >= yAxis.lo && r.y <= yAxis.hi">
-          <line class="aether-line-plot__reference" :x1="left" :x2="width - RIGHT" :y1="py(r.y)" :y2="py(r.y)" />
+          <line class="aether-line-plot__reference" :x1="left" :x2="width - room.right" :y1="py(r.y)" :y2="py(r.y)" />
           <text class="aether-line-plot__reference-label" :x="left + 4" :y="py(r.y) - 4">{{ r.label }}</text>
         </template>
       </g>
@@ -385,6 +421,7 @@ const headText = computed(() => {
           v-for="l in lines"
           :key="l.id"
           class="aether-line-plot__line"
+          :class="{ 'aether-line-plot__line--diagram': diagram }"
           :d="l.d"
           :stroke="l.color"
           v-bind="l.stroke"
@@ -399,19 +436,25 @@ const headText = computed(() => {
       </g>
 
       <g v-for="v in printed" :key="`v-${v.o.series.id}-${v.o.index}`" data-value>
-        <circle class="aether-line-plot__value-dot" :cx="v.o.at.x" :cy="v.o.at.y" r="2.5" :fill="v.o.color" />
-        <text class="aether-line-plot__value" :x="v.x" :y="v.y" :text-anchor="v.anchor">{{ v.text }}</text>
+        <circle v-if="diagram" class="aether-line-plot__peak" :cx="v.o.at.x" :cy="v.o.at.y" r="3" />
+        <template v-else>
+          <circle class="aether-line-plot__value-dot" :cx="v.o.at.x" :cy="v.o.at.y" r="2.5" :fill="v.o.color" />
+          <text class="aether-line-plot__value" :x="v.x" :y="v.y" :text-anchor="v.anchor">{{ v.text }}</text>
+        </template>
       </g>
       <circle v-if="marker" class="aether-line-plot__dot" :cx="marker.at.x" :cy="marker.at.y" r="4.5" :fill="marker.color" data-marker />
       <g v-if="playheadAt" class="aether-line-plot__playhead" data-playhead>
-        <line :x1="playheadAt.at.x" :x2="playheadAt.at.x" :y1="TOP" :y2="height - BOTTOM" />
+        <line :x1="playheadAt.at.x" :x2="playheadAt.at.x" :y1="room.top" :y2="height - room.bottom" />
         <circle :cx="playheadAt.at.x" :cy="playheadAt.at.y" r="6" :stroke="head!.color" />
       </g>
       <g v-if="read" class="aether-line-plot__read" data-read>
-        <line :x1="read.at.x" :x2="read.at.x" :y1="TOP" :y2="height - BOTTOM" />
+        <line :x1="read.at.x" :x2="read.at.x" :y1="room.top" :y2="height - room.bottom" />
         <circle class="aether-line-plot__dot" :cx="read.at.x" :cy="read.at.y" r="4.5" :fill="read.color" />
       </g>
     </svg>
+    <template v-if="diagram">
+      <span v-for="v in printed" :key="`p-${v.o.series.id}`" class="aether-line-plot__pill" :style="v.pill" data-pill>{{ v.text }}</span>
+    </template>
     <div
       v-if="tip"
       class="aether-line-plot__tip"
@@ -563,6 +606,57 @@ const headText = computed(() => {
 }
 .aether-line-plot__dim {
   color: var(--aether-faint);
+}
+/* The diagram variant: the label and unit above the box, the box in a field's colours and corner, the area to the
+   zero line in the tint of its sign, the line in ink, the peak's dot in the peak tone and its value in a pill. */
+.aether-line-plot__head {
+  fill: var(--aether-ink);
+  font-size: var(--aether-control-font-size);
+  font-weight: var(--aether-weight-strong);
+}
+.aether-line-plot__head-unit {
+  fill: var(--aether-ink-soft);
+}
+.aether-line-plot__box {
+  fill: var(--aether-surface);
+  stroke: var(--aether-line-strong);
+  stroke-width: 1;
+  rx: var(--aether-radius-small);
+}
+.aether-line-plot__area--positive {
+  fill: var(--aether-plot-positive);
+  fill-opacity: 0.45;
+}
+.aether-line-plot__area--negative {
+  fill: var(--aether-plot-negative);
+  fill-opacity: 0.35;
+}
+.aether-line-plot__zero-line {
+  stroke: var(--aether-faint);
+  stroke-opacity: 0.6;
+  stroke-width: 0.8;
+}
+.aether-line-plot__line--diagram {
+  stroke: var(--aether-ink);
+  stroke-width: 1.4;
+}
+.aether-line-plot__peak {
+  fill: var(--aether-plot-peak);
+}
+.aether-line-plot__pill {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 1px solid var(--aether-line-strong);
+  border-radius: var(--aether-radius-small);
+  background: var(--aether-surface);
+  color: var(--aether-ink);
+  font-family: var(--aether-font-mono);
+  font-size: var(--aether-text-sm);
+  font-weight: var(--aether-weight-strong);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
 }
 /* Visually hidden, and still read. Display none would take it out of the accessibility tree. */
 .aether-line-plot__sr {

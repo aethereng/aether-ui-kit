@@ -53,6 +53,15 @@ const moment: LineSeries[] = [
     points: [0, 1, 2, 3, 4, 5, 6].map((t) => ({ x: t, y: [-20.04, 4.13, 18.62, 24.31, 21.47, 10.25, -8.416][t]! })),
   },
 ]
+
+/* With variant="diagram", a member's diagrams along its 6 m: compact, no axes, the area to zero tinted by its sign.
+   With `values` a diagram prints its peak alone. */
+const stations = Array.from({ length: 34 }, (_, i) => (6 * i) / 33)
+const diagrams = [
+  { id: 'n', label: 'N', unit: 'kN', points: stations.map((x) => ({ x, y: -20.4 - 0.2 * x })) },
+  { id: 'v', label: 'V', unit: 'kN', points: stations.map((x) => ({ x, y: 17.6 + 0.13 * x })) },
+  { id: 'm', label: 'M', unit: 'kN·m', points: stations.map((x) => ({ x, y: -21 + 7.5 * x + 0.2528 * x * x })) },
+]
 </script>
 
 <template>
@@ -107,5 +116,30 @@ const moment: LineSeries[] = [
         values
       />
     </div>
+
+    <div class="g-field" data-g-line-plot-diagram>
+      <span class="g-variant">variant diagram: a member's N, V and M, compact, the area tinted by sign; M prints its peak</span>
+      <div class="g-diagrams">
+        <LinePlot
+          v-for="d in diagrams"
+          :key="d.id"
+          variant="diagram"
+          :series="[d]"
+          :x="{ label: 'Station', unit: 'm' }"
+          :y="{ label: d.label, unit: d.unit }"
+          :values="d.id === 'm'"
+        />
+      </div>
+    </div>
   </div>
 </template>
+
+<style scoped>
+/* The diagrams stand in a column as wide as an inspector's. */
+.g-diagrams {
+  display: grid;
+  gap: 12px;
+  width: 308px;
+  max-width: 100%;
+}
+</style>

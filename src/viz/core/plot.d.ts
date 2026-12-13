@@ -96,7 +96,8 @@ export interface LinePlotProps {
     references?: readonly PlotReference[];
     /** The text of a number on the ticks, in the tip and in the table. Default `String`. */
     format?: (value: number) => string;
-    /** The height in pixels. Without one the height is the width over `aspect`. */
+    /** The height in pixels. Without one the height is the width over `aspect`. In the diagram variant it is the box's
+     *  height, default 52, and the row of the label and unit above the box adds to it. */
     height?: number;
     /** Width over height, where no `height` is given. Default 1.6. */
     aspect?: number;
@@ -116,10 +117,32 @@ export interface LinePlotProps {
     /** Prints each line's value at its two ends and at its peak, the point of the largest size, beside a dot and in
      *  the kit's result figures, so a value is read without hover. The read-out on hover is unchanged. Default false. */
     values?: boolean;
+    /** 'line' (default): the lines against two axes. 'diagram': a member diagram, compact and with no axes: the y
+     *  label and unit in a row above a box, the zero line across the middle of the box, and the area between each line
+     *  and zero tinted by its sign. The values run even about zero and the line spans the box. With `values` the
+     *  diagram prints each line's peak alone, as a larger dot in the peak tone with its value in a pill. */
+    variant?: 'line' | 'diagram';
 }
 /** Where a line's values are printed: the places in `points` of the first and the last point that are numbers and
  *  of the one of the largest size, each once, in the line's order. Empty where no point is a number. */
 export declare function printedPlaces(points: readonly PlotPoint[]): number[];
+/** The place in `points` of a line's peak: the first of the points of the largest size that are numbers. -1 where
+ *  no point is a number. */
+export declare function peakPlace(points: readonly PlotPoint[]): number;
+/** A member diagram's range of values: even about zero, so its zero line stands at the middle and a value's sign is
+ *  the side it is drawn on. [-1, 1] where no value is a number other than zero. */
+export declare function evenRange(values: readonly number[]): [number, number];
+/** The area between a line and the zero line at `zeroY`: one closed path for each run of points unbroken by a point
+ *  that is not a number. */
+export declare function areaPath(points: readonly PlotPoint[], at: (p: PlotPoint) => PlotPoint, zeroY: number): string;
+/** Where a value's pill stands beside a dot at `at` in a box from `top` to `bottom`: on the side of the dot with the
+ *  more room, its middle `step` pixels off the dot towards the box's middle, and kept inside the box. `x` is the pill's
+ *  near edge, its left edge on the right side and its right edge on the left; `top` is its top edge. */
+export declare function pillPlace(at: PlotPoint, width: number, top: number, bottom: number, pill: number, step?: number): {
+    side: 'left' | 'right';
+    x: number;
+    top: number;
+};
 /** The place in `at` of the point nearest to (`x`, `y`), all in pixels, so that two points at one `x`
  *  are told apart by where the pointer stands; -1 where no point in `at` is a number. */
 export declare function nearestPoint(x: number, y: number, at: readonly PlotPoint[]): number;

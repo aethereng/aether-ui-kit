@@ -76,6 +76,10 @@
      the warm and cool accents, so a host that does not set them gets ends that invert with its theme. */
   --aether-mark-warm: var(--aether-warm);
   --aether-mark-cool: var(--aether-cool);
+  /* A member diagram's tints by sign, and the dot at its peak: LinePlot's diagram variant. */
+  --aether-plot-positive: var(--aether-rose);
+  --aether-plot-negative: var(--aether-cool);
+  --aether-plot-peak: var(--aether-plot-positive);
 
   /* The small text and the smallest gap of the parts that set a line of small print beside a
      drawing. */

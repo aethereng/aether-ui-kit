@@ -20,6 +20,7 @@ declare const __VLS_component: import("vue").DefineComponent<LinePlotProps, {}, 
 }>, {
     values: boolean;
     at: PlotPlace | null;
+    variant: "line" | "diagram";
     height: number;
     marks: readonly import("../core/plot").PlotMark[];
     ariaLabel: string;

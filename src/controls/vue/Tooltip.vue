@@ -310,6 +310,11 @@ function onKey(e: KeyboardEvent) {
 
 onMounted(() => {
   if (!anchor.value) return
+  /* The click a long press ends is held back before the trigger hears it, so this listens in the capture
+     phase. It is the DOM's own listener, not a Vue one: Vue stamps an event with the time its first Vue
+     listener sees it and skips it in a listener attached no earlier, so a Vue listener here would see
+     every click first and could keep the trigger's own handler from running. */
+  anchor.value.addEventListener('click', onClickCapture, true)
   watcher = new MutationObserver(onAnchorChange)
   watcher.observe(anchor.value, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] })
 })
@@ -317,6 +322,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   clear()
   clearPress()
+  anchor.value?.removeEventListener('click', onClickCapture, true)
   listenOutside(false)
   watcher?.disconnect()
   // A popover left open while its element is removed leaves a stranded surface in the top layer.
@@ -340,7 +346,6 @@ onBeforeUnmount(() => {
     @pointerup="onPointerUp"
     @pointercancel="onPointerCancel"
     @contextmenu="onContextMenu"
-    @click.capture="onClickCapture"
     @click="onClick"
     @focusin="onFocusIn"
     @focusout="hide"

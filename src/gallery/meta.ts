@@ -301,6 +301,7 @@ export const COMPONENTS: CompMeta[] = [
         type: "'neutral' | 'success' | 'warning' | 'danger'?",
         note: "default 'neutral'; host maps domain → tone",
       },
+      { name: 'live', type: 'boolean?', note: 'a leading dot that pulses, for a state running now; it stands still with reduced motion' },
     ],
     slots: [{ name: 'default', type: 'string', note: 'the badge text; caller-supplied' }],
   },
@@ -433,6 +434,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'size', type: "'small'?", note: 'the smaller button height, for actions in a dense pane; the touch tap area stays 44px' },
       { name: 'href', type: 'string?', note: 'renders a link in the same look; target and rel reach it; disabled drops the href; with quiet and block, a list of links whose current one is `on` with aria-current="page"' },
       { name: 'variant', type: "'quiet'?", note: 'no border, background or shadow; a wash on hover and when on; with block, a frameless list row' },
+      { name: 'summary', type: 'string?', note: 'a grey line after the label, for a row in a list of records: the label drawn as its id; ignored with the default slot' },
     ],
     slots: [
       {
@@ -750,17 +752,20 @@ export const COMPONENTS: CompMeta[] = [
     group: 'Controls',
     blurb: 'Transient status pill that fades itself out.',
     detail:
-      'A transient message. It clears itself 1700 ms after it is shown, a new message restarting the timer, and the caller owns the message it shows.',
+      'A transient message. It clears itself 1700 ms after it is shown, a new message restarting the timer, and the caller owns the message it shows. With an `action` it is a card on the surface with the message then a button, such as Undo: it takes clicks on itself, stays up 5000 ms, and does not clear while the pointer is on it or the focus is in it.',
     props: [
       { name: 'modelValue', type: 'string', note: 'the message; empty string = hidden' },
+      { name: 'action', type: 'string?', note: 'the label of a button after the message; a press emits `action` and clears the toast' },
     ],
     emits: [
       {
         name: 'update:modelValue',
         type: '[value: string]',
-        note: "emits '' 1700ms after the message arrives, so the caller's state stays authoritative",
+        note: "emits '' when the toast clears (1700 ms, or 5000 ms with an action, after the message arrives), so the caller's state stays authoritative",
       },
+      { name: 'action', type: '[]', note: 'the action button was pressed; the toast then clears' },
     ],
+    slots: [{ name: 'icon', type: 'no props', note: "the action button's leading icon, the caller's own markup" }],
   },
   {
     id: 'gallery',

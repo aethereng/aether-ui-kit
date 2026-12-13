@@ -217,6 +217,9 @@ export interface ButtonProps {
   /** Renders a link (`<a href>`) in the button's look, for an action that goes somewhere; `type` does not apply. The
    *  caller's `target` and `rel` reach it. Disabled, it has no `href` and is `aria-disabled`. */
   href?: string
+  /** A grey line after the label, for a row in a list of records: the label is drawn as the record's id, in the ink and
+   *  the strong weight, and the summary is cut to one line. Both are the accessible name. Ignored with the default slot. */
+  summary?: string
 }
 
 /* A file chooser with a zone that takes dropped files. The control is a real <input type="file">: Tab

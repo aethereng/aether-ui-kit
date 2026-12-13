@@ -35,6 +35,25 @@ describe('a list of records as block buttons', () => {
   })
 })
 
+describe('a record row with a summary', () => {
+  it('draws the label as the id and the summary after it, both in the accessible name, with no aria-label', () => {
+    const w = mount(Button, { props: { label: 'M12', summary: 'beam, IPE 300, 6.0 m', block: true } })
+    expect(w.classes()).toContain('aether-button--summary')
+    expect([w.get('.aether-button__id').text(), w.get('.aether-button__summary').text()]).toEqual(['M12', 'beam, IPE 300, 6.0 m'])
+    expect(w.text()).toBe('M12 beam, IPE 300, 6.0 m')
+    expect(w.attributes('aria-label')).toBeUndefined()
+  })
+
+  it('leaves a button with no summary, and one with the default slot, as they were', () => {
+    const plain = mount(Button, { props: { label: 'Open' } })
+    expect(plain.classes()).not.toContain('aether-button--summary')
+    expect(plain.find('.aether-button__id').exists()).toBe(false)
+    const rich = mount(Button, { props: { label: 'M12, beam', summary: 'ignored' }, slots: { default: '<b>M12</b>' } })
+    expect(rich.classes()).not.toContain('aether-button--summary')
+    expect([rich.find('.aether-button__summary').exists(), rich.attributes('aria-label')]).toEqual([false, 'M12, beam'])
+  })
+})
+
 describe('Button type', () => {
   it('is a plain button by default, and a form default with type submit', () => {
     expect(mount(Button, { props: { label: 'Open' } }).attributes('type')).toBe('button')

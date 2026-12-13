@@ -43,8 +43,9 @@ describe('Badge', () => {
     /* The boundary that matters. There is no `status` prop mapping "singular" or "verified" onto a
      * colour: the host owns domain -> tone, the kit owns tone -> pixels. Same rule as `suffix`,
      * where the kit renders a unit and never knows one. If a domain vocabulary ever appears in
-     * this component's props, this is the test that should have stopped it. */
-    expect(Object.keys(Badge.props ?? {})).toEqual(['tone'])
+     * this component's props, this is the test that should have stopped it. `live` is a look (a
+     * dot that pulses), and which states are running stays the caller's to say. */
+    expect(Object.keys(Badge.props ?? {})).toEqual(['tone', 'live'])
 
     // "verified" is content the caller chose; it changes nothing about the rendering.
     const w = mount(Badge, { props: { tone: 'success' }, slots: { default: 'verified' } })
@@ -56,6 +57,21 @@ describe('Badge', () => {
     // Same reasoning .aether-button-group gets: no shared state, no active member, nothing to model.
     const w = mount(Badge, { slots: { default: 'a' } })
     expect(w.element.children).toHaveLength(0)
+    w.unmount()
+  })
+
+  it('draws a live badge with a leading dot that a reader skips, its words unchanged', () => {
+    const w = mount(Badge, { props: { live: true }, slots: { default: 'Live' } })
+    expect(w.classes()).toEqual(['aether-badge', 'aether-badge--neutral', 'aether-badge--live'])
+    const dot = w.get('.aether-badge__live')
+    expect([dot.element, dot.attributes('aria-hidden'), dot.text()]).toEqual([w.element.firstElementChild, 'true', ''])
+    expect(w.text()).toBe('Live')
+    w.unmount()
+  })
+
+  it('draws no dot on a badge that is not live', () => {
+    const w = mount(Badge, { props: { tone: 'success' }, slots: { default: 'Solved' } })
+    expect([w.find('.aether-badge__live').exists(), w.classes()]).toEqual([false, ['aether-badge', 'aether-badge--success']])
     w.unmount()
   })
 })

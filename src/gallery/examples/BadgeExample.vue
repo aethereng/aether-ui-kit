@@ -29,6 +29,14 @@ const counts = [
     <div class="g-ex-row">
       <Badge v-for="c in counts" :key="c.label" :tone="c.tone">{{ c.label }}</Badge>
     </div>
+
+    <!-- live draws a dot that pulses; its words say what is running. With reduced motion the dot stands still. -->
+    <span class="g-variant">live: a state that is running now</span>
+    <div class="g-ex-row">
+      <Badge live>Live</Badge>
+      <Badge live tone="success">Running</Badge>
+      <Badge live tone="warning">Retrying</Badge>
+    </div>
   </div>
 </template>
 

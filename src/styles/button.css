@@ -158,6 +158,30 @@
   gap: 6px;
   min-width: 0;
 }
+/* A record's id and its summary on one line: the id in the ink and the strong weight, the summary grey and cut with an
+   ellipsis where the row runs out. A flex row draws no text that is only a space, so the gap stands between them and the
+   space stays in the accessible name. */
+.aether-button--summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.aether-button--block.aether-button--summary {
+  display: flex;
+}
+.aether-button__id {
+  flex: none;
+  color: var(--aether-ink);
+  font-weight: var(--aether-weight-strong);
+}
+.aether-button__summary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--aether-ink-soft);
+}
 /* SMALL: the kit's smaller button height, for an action in a dense pane or beside a line of text. The padding is what
    that height leaves round one line of the control font; an icon alone is a square of it. */
 .aether-button--small {

@@ -31,6 +31,24 @@
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+/* With an action: a card on the surface, the message then the action button, which the pointer can reach. The padding
+   is tighter on the button's side, so the button sits in the card's corner radius. */
+.aether-toast--action {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 6px 6px 14px;
+  background: var(--aether-surface);
+  color: var(--aether-ink);
+  border: 1px solid var(--aether-line);
+  border-radius: var(--aether-radius-surface);
+  box-shadow: var(--aether-shadow-float);
+  font-weight: 400;
+  font-size: var(--aether-control-font-size);
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: auto;
+}
 
 /* ---- ChatPanel (controls) ---- */
 .aether-chat {

@@ -42,6 +42,7 @@ const props = withDefaults(defineProps<ButtonProps>(), {
   size: undefined,
   variant: undefined,
   href: undefined,
+  summary: undefined,
 })
 
 /** The count as drawn: grouped in the reader's locale, so 1200 reads as 1,200 where that is the custom. */
@@ -93,6 +94,7 @@ const slots = defineSlots<{
       'aether-button--count': count !== undefined,
       'aether-button--trailing': !!slots.trailing,
       'aether-button--icon-only': !!slots.icon && labelHidden,
+      'aether-button--summary': summary !== undefined && !slots.default,
     }"
     :disabled="href === undefined ? disabled : undefined"
     :title="title"
@@ -108,6 +110,9 @@ const slots = defineSlots<{
     <!-- labelHidden is honoured only alongside an icon: hiding the label of a button with no
          icon would render an empty control. -->
     <span v-if="slots.default" class="aether-button__content"><slot /></span>
+    <template v-else-if="summary !== undefined"
+      ><span class="aether-button__id">{{ label }}</span> <span class="aether-button__summary">{{ summary }}</span></template
+    >
     <span v-else-if="!(slots.icon && labelHidden)">{{ label }}</span>
     <span v-if="slots.trailing" class="aether-button__trailing" aria-hidden="true"
       ><slot name="trailing"

@@ -160,22 +160,21 @@ const chips = [
     </Button>
   </div>
 
-  <!-- A list of records is a column of block buttons: the open one is `on` and carries aria-current,
-       and a refused record says so in its content and its name. -->
+  <!-- A list of records is a column of block buttons, each with its id as the label and a grey summary: the open one is
+       `on` and carries aria-current, and a refused record says so in its summary and with a dot at its end. -->
   <div class="g-ex g-ex--tile-wide">
-    <span class="g-variant">block and on: a list of records, the open one current</span>
+    <span class="g-variant">block, summary and on: a list of records, the open one current</span>
     <ul class="g-records">
       <li v-for="r in records" :key="r.id">
         <Button
-          :label="`${r.id}, ${r.summary}${r.refused ? ', refused' : ''}`"
+          :label="r.id"
+          :summary="r.refused ? `${r.summary}, refused` : r.summary"
           block
           :on="r.id === openRecord"
           :aria-current="r.id === openRecord ? 'true' : undefined"
           @click="openRecord = r.id"
         >
-          <span class="g-record-id">{{ r.id }}</span>
-          <span class="g-record-summary">{{ r.summary }}</span>
-          <span v-if="r.refused" class="g-record-refused">refused</span>
+          <template v-if="r.refused" #trailing><span class="g-record-refused"></span></template>
         </Button>
       </li>
     </ul>
@@ -315,7 +314,7 @@ const chips = [
 </template>
 
 <style scoped>
-/* The list is the caller's: no bullets, the rows touching, the id in a column of one width so the summaries line up. */
+/* The list is the caller's: no bullets, the rows 4px apart. */
 .g-records {
   list-style: none;
   margin: 0;
@@ -323,21 +322,13 @@ const chips = [
   display: grid;
   gap: 4px;
 }
-.g-record-id {
-  flex: none;
-  width: 4ch;
-  font-weight: var(--aether-weight-strong);
-  font-variant-numeric: tabular-nums;
-}
-.g-record-summary {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+/* The refused record's dot, at the row's end: the summary carries the word. */
 .g-record-refused {
-  color: var(--aether-tone-danger);
-  font-size: 11px;
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--aether-tone-danger);
 }
 /* A stand-in for the drawing a floating strip stands over, with room for its shadow. */
 .g-drawing {

@@ -15,8 +15,11 @@ withDefaults(
   defineProps<{
     /** neutral is the default and the quiet one; the three semantic tones are meant to be seen. */
     tone?: 'neutral' | 'success' | 'warning' | 'danger'
+    /** A leading dot that pulses, for a state that is running now, such as playing. It is drawn and not read: the
+     *  badge's words say what is live. With reduced motion the dot stands still. */
+    live?: boolean
   }>(),
-  { tone: 'neutral' },
+  { tone: 'neutral', live: false },
 )
 
 /* No role="status". Most badges are static, and a live region on a count that never changes makes a
@@ -25,7 +28,9 @@ withDefaults(
 </script>
 
 <template>
-  <span :class="['aether-badge', 'aether-badge--' + tone]"><slot /></span>
+  <span :class="['aether-badge', 'aether-badge--' + tone, { 'aether-badge--live': live }]"
+    ><span v-if="live" class="aether-badge__live" aria-hidden="true"></span><slot
+  /></span>
 </template>
 
 <style scoped>
@@ -74,5 +79,35 @@ withDefaults(
 .aether-badge--danger {
   background: var(--aether-tone-danger);
   color: var(--aether-warm-ink);
+}
+
+/* LIVE: a 6px dot with a ring of its own colour, the ring breathing out and back. On the quiet neutral ground the dot is
+   the info tone, so it reads as live beside a row of plain counts; on a filled tone it takes the badge's words' colour,
+   which already clears the fill. */
+.aether-badge--live {
+  gap: 6px;
+  --aether-badge-live: currentColor;
+}
+.aether-badge--neutral.aether-badge--live {
+  --aether-badge-live: var(--aether-tone-info);
+}
+.aether-badge__live {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--aether-badge-live);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--aether-badge-live) 18%, transparent);
+  animation: aether-badge-live 1.6s ease-in-out infinite;
+}
+@keyframes aether-badge-live {
+  50% {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--aether-badge-live) 45%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aether-badge__live {
+    animation: none;
+  }
 }
 </style>

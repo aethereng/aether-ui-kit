@@ -109,6 +109,65 @@ describe('Toast dismissal', () => {
   })
 })
 
+describe('Toast with an action', () => {
+  function mountAction(slots?: Record<string, string>) {
+    const w = mount(Toast, { props: { modelValue: '', action: 'Undo' }, slots, attachTo: document.body })
+    mounted.push(w)
+    return w
+  }
+
+  it('draws the message then the action button, and a press emits `action` and clears the toast', async () => {
+    const w = mountAction({ icon: '<svg class="undo-glyph"></svg>' })
+    await w.setProps({ modelValue: 'Section changed' })
+    const el = w.get('.aether-toast')
+    expect(el.classes()).toContain('aether-toast--action')
+    expect(el.get('.aether-toast__message').text()).toBe('Section changed')
+    const button = el.get('button')
+    expect(button.text()).toBe('Undo')
+    expect(button.find('.aether-button__icon .undo-glyph').exists()).toBe(true)
+    await button.trigger('click')
+    expect(w.emitted('action')).toEqual([[]])
+    expect(w.emitted('update:modelValue')![0]).toEqual([''])
+  })
+
+  it('stays up 5000 ms, and not 1700', async () => {
+    const w = mountAction()
+    await w.setProps({ modelValue: 'Section changed' })
+    vi.advanceTimersByTime(4999)
+    expect(w.emitted('update:modelValue')).toBeUndefined()
+    vi.advanceTimersByTime(2)
+    expect(w.emitted('update:modelValue')![0]).toEqual([''])
+  })
+
+  it('does not clear while hovered or while the focus is in it, and starts its clock again when both let go', async () => {
+    const w = mountAction()
+    await w.setProps({ modelValue: 'Section changed' })
+    const el = w.get('.aether-toast')
+    await el.trigger('pointerenter')
+    await el.get('button').trigger('focusin')
+    vi.advanceTimersByTime(20000)
+    expect(w.emitted('update:modelValue')).toBeUndefined()
+    await el.trigger('pointerleave')
+    vi.advanceTimersByTime(20000)
+    expect(w.emitted('update:modelValue')).toBeUndefined()
+    await el.get('button').trigger('focusout')
+    vi.advanceTimersByTime(4999)
+    expect(w.emitted('update:modelValue')).toBeUndefined()
+    vi.advanceTimersByTime(2)
+    expect(w.emitted('update:modelValue')![0]).toEqual([''])
+  })
+
+  it('leaves a plain toast to clear on its clock under the pointer', async () => {
+    const w = mountToast('')
+    await w.setProps({ modelValue: 'Saved' })
+    const el = w.get('.aether-toast')
+    expect(el.classes()).not.toContain('aether-toast--action')
+    await el.trigger('pointerenter')
+    vi.advanceTimersByTime(1701)
+    expect(w.emitted('update:modelValue')![0]).toEqual([''])
+  })
+})
+
 describe('Toast accessibility and layering', () => {
   it('announces politely without stealing focus', async () => {
     const w = mountToast('Done')

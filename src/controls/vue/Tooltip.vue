@@ -395,7 +395,7 @@ onBeforeUnmount(() => {
 .aether-tooltip__label {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   cursor: help;
 }
 .aether-tooltip__label:focus-visible {

@@ -120,7 +120,8 @@ export interface LinePlotProps {
     /** 'line' (default): the lines against two axes. 'diagram': a member diagram, compact and with no axes: the y
      *  label and unit in a row above a box, the zero line across the middle of the box, and the area between each line
      *  and zero tinted by its sign. The values run even about zero and the line spans the box. With `values` the
-     *  diagram prints each line's peak alone, as a larger dot in the peak tone with its value in a pill. */
+     *  diagram prints each line's peak alone, as a larger dot in the peak tone with its value beside it in the strong
+     *  weight, on the side of the dot with the more room and inside the box. */
     variant?: 'line' | 'diagram';
 }
 /** Where a line's values are printed: the places in `points` of the first and the last point that are numbers and
@@ -135,13 +136,14 @@ export declare function evenRange(values: readonly number[]): [number, number];
 /** The area between a line and the zero line at `zeroY`: one closed path for each run of points unbroken by a point
  *  that is not a number. */
 export declare function areaPath(points: readonly PlotPoint[], at: (p: PlotPoint) => PlotPoint, zeroY: number): string;
-/** Where a value's pill stands beside a dot at `at` in a box from `top` to `bottom`: on the side of the dot with the
- *  more room, its middle `step` pixels off the dot towards the box's middle, and kept inside the box. `x` is the pill's
- *  near edge, its left edge on the right side and its right edge on the left; `top` is its top edge. */
-export declare function pillPlace(at: PlotPoint, width: number, top: number, bottom: number, pill: number, step?: number): {
-    side: 'left' | 'right';
+/** Where a peak's value is printed beside its dot at `at`, in a box `width` wide from `top` to `bottom`: on the side of
+ *  the dot with the more room, `step` pixels off it and anchored there; below the dot when it stands in the upper half
+ *  of the box, its baseline `drop` pixels under the dot, and otherwise above it, its baseline `rise` pixels over the
+ *  dot; kept inside the box. `x` and `y` are the text's anchor and baseline. */
+export declare function peakTextPlace(at: PlotPoint, width: number, top: number, bottom: number, step?: number, drop?: number, rise?: number): {
     x: number;
-    top: number;
+    y: number;
+    anchor: 'start' | 'end';
 };
 /** The place in `at` of the point nearest to (`x`, `y`), all in pixels, so that two points at one `x`
  *  are told apart by where the pointer stands; -1 where no point in `at` is a number. */

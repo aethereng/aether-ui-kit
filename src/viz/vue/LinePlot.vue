@@ -26,7 +26,7 @@
  *
  * A screen reader gets the name, then a table of every point. */
 import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
-import { areaPath, axisOf, drawable, evenRange, linePath, lineStroke, nearestPoint, peakPlace, pillPlace, playheadPoint, playheadStep, printedPlaces, scaleOf, SERIES_COLORS, tickText } from '../core/plot'
+import { areaPath, axisOf, drawable, evenRange, linePath, lineStroke, nearestPoint, peakPlace, peakTextPlace, playheadPoint, playheadStep, printedPlaces, scaleOf, SERIES_COLORS, tickText } from '../core/plot'
 import type { LinePlotProps, LineSeries, PlotPlace, PlotPoint } from '../core/plot'
 import { largestOf, resultText } from '../../controls/core/results'
 
@@ -73,10 +73,9 @@ onMounted(() => {
   }
 })
 onBeforeUnmount(() => watcher?.disconnect())
-// A diagram's row of label and unit above its box, the box's height where none is given, and a pill's height.
+// A diagram's row of label and unit above its box, and the box's height where none is given.
 const HEAD = 20
 const BOX = 52
-const PILL = 22
 const diagram = computed(() => props.variant === 'diagram')
 const asked = computed(() => (props.height !== undefined && props.height > 0 ? props.height : undefined))
 const height = computed(() =>
@@ -155,12 +154,9 @@ function beside(own: readonly Spot[], k: number): { x: number; y: number; anchor
   const anchor = at.x - left.value < 40 ? 'start' : width.value - room.value.right - at.x < 40 ? 'end' : 'middle'
   return { x: at.x + (anchor === 'start' ? 5 : anchor === 'end' ? -5 : 0), y: at.y + (below ? 15 : -8), anchor }
 }
-/* A diagram prints a line's peak alone, its value in a pill beside the dot; the pill's place is pillPlace's. */
-function pillAt(at: PlotPoint): Record<string, string> {
-  const p = pillPlace(at, width.value, HEAD, height.value, PILL)
-  const edge = p.side === 'left' ? 'right' : 'left'
-  return { [edge]: `${p.side === 'left' ? width.value - p.x : p.x}px`, top: `${p.top}px`, height: `${PILL}px`, lineHeight: `${PILL - 2}px` }
-}
+/* A diagram prints a line's peak alone, its value beside the dot in the box; the place is peakTextPlace's. */
+const textPlace = (own: readonly Spot[], k: number): { x: number; y: number; anchor: 'start' | 'middle' | 'end' } =>
+  diagram.value ? peakTextPlace(own[k]!.at, width.value, HEAD, height.value) : beside(own, k)
 const printed = computed(() =>
   props.values
     ? props.series.flatMap((s) => {
@@ -168,12 +164,7 @@ const printed = computed(() =>
         const points = own.map((o) => o.point)
         const largest = largestOf(points.map((p) => p.y))
         const places = diagram.value ? [peakPlace(points)].filter((k) => k >= 0) : printedPlaces(points)
-        return places.map((k) => ({
-          o: own[k]!,
-          text: resultText(own[k]!.point.y, largest),
-          ...beside(own, k),
-          pill: diagram.value ? pillAt(own[k]!.at) : {},
-        }))
+        return places.map((k) => ({ o: own[k]!, text: resultText(own[k]!.point.y, largest), ...textPlace(own, k) }))
       })
     : [],
 )
@@ -436,7 +427,10 @@ const headText = computed(() => {
       </g>
 
       <g v-for="v in printed" :key="`v-${v.o.series.id}-${v.o.index}`" data-value>
-        <circle v-if="diagram" class="aether-line-plot__peak" :cx="v.o.at.x" :cy="v.o.at.y" r="3" />
+        <template v-if="diagram">
+          <circle class="aether-line-plot__peak" :cx="v.o.at.x" :cy="v.o.at.y" r="3" />
+          <text class="aether-line-plot__peak-value" :x="v.x" :y="v.y" :text-anchor="v.anchor">{{ v.text }}</text>
+        </template>
         <template v-else>
           <circle class="aether-line-plot__value-dot" :cx="v.o.at.x" :cy="v.o.at.y" r="2.5" :fill="v.o.color" />
           <text class="aether-line-plot__value" :x="v.x" :y="v.y" :text-anchor="v.anchor">{{ v.text }}</text>
@@ -452,9 +446,6 @@ const headText = computed(() => {
         <circle class="aether-line-plot__dot" :cx="read.at.x" :cy="read.at.y" r="4.5" :fill="read.color" />
       </g>
     </svg>
-    <template v-if="diagram">
-      <span v-for="v in printed" :key="`p-${v.o.series.id}`" class="aether-line-plot__pill" :style="v.pill" data-pill>{{ v.text }}</span>
-    </template>
     <div
       v-if="tip"
       class="aether-line-plot__tip"
@@ -608,7 +599,7 @@ const headText = computed(() => {
   color: var(--aether-faint);
 }
 /* The diagram variant: the label and unit above the box, the box in a field's colours and corner, the area to the
-   zero line in the tint of its sign, the line in ink, the peak's dot in the peak tone and its value in a pill. */
+   zero line in the tint of its sign, the line in ink, the peak's dot in the peak tone and its value beside it in the strong weight. */
 .aether-line-plot__head {
   fill: var(--aether-ink);
   font-size: var(--aether-control-font-size);
@@ -643,20 +634,12 @@ const headText = computed(() => {
 .aether-line-plot__peak {
   fill: var(--aether-plot-peak);
 }
-.aether-line-plot__pill {
-  position: absolute;
-  box-sizing: border-box;
-  padding: 0 8px;
-  border: 1px solid var(--aether-line-strong);
-  border-radius: var(--aether-radius-small);
-  background: var(--aether-surface);
-  color: var(--aether-ink);
+.aether-line-plot__peak-value {
+  fill: var(--aether-ink);
   font-family: var(--aether-font-mono);
   font-size: var(--aether-text-sm);
   font-weight: var(--aether-weight-strong);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  pointer-events: none;
 }
 /* Visually hidden, and still read. Display none would take it out of the accessibility tree. */
 .aether-line-plot__sr {

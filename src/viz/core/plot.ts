@@ -203,7 +203,8 @@ export interface LinePlotProps {
   /** 'line' (default): the lines against two axes. 'diagram': a member diagram, compact and with no axes: the y
    *  label and unit in a row above a box, the zero line across the middle of the box, and the area between each line
    *  and zero tinted by its sign. The values run even about zero and the line spans the box. With `values` the
-   *  diagram prints each line's peak alone, as a larger dot in the peak tone with its value in a pill. */
+   *  diagram prints each line's peak alone, as a larger dot in the peak tone with its value beside it in the strong
+   *  weight, on the side of the dot with the more room and inside the box. */
   variant?: 'line' | 'diagram'
 }
 
@@ -249,21 +250,22 @@ export function areaPath(points: readonly PlotPoint[], at: (p: PlotPoint) => Plo
   return d
 }
 
-/** Where a value's pill stands beside a dot at `at` in a box from `top` to `bottom`: on the side of the dot with the
- *  more room, its middle `step` pixels off the dot towards the box's middle, and kept inside the box. `x` is the pill's
- *  near edge, its left edge on the right side and its right edge on the left; `top` is its top edge. */
-export function pillPlace(
+/** Where a peak's value is printed beside its dot at `at`, in a box `width` wide from `top` to `bottom`: on the side of
+ *  the dot with the more room, `step` pixels off it and anchored there; below the dot when it stands in the upper half
+ *  of the box, its baseline `drop` pixels under the dot, and otherwise above it, its baseline `rise` pixels over the
+ *  dot; kept inside the box. `x` and `y` are the text's anchor and baseline. */
+export function peakTextPlace(
   at: PlotPoint,
   width: number,
   top: number,
   bottom: number,
-  pill: number,
-  step = 10,
-): { side: 'left' | 'right'; x: number; top: number } {
-  const side = at.x > width / 2 ? 'left' : 'right'
-  const middle = at.y < (top + bottom) / 2 ? at.y + step : at.y - step
-  const edge = Math.min(Math.max(middle - pill / 2, top + 2), bottom - pill - 2)
-  return { side, x: side === 'left' ? at.x - 6 : at.x + 6, top: edge }
+  step = 8,
+  drop = 14,
+  rise = 6,
+): { x: number; y: number; anchor: 'start' | 'end' } {
+  const anchor = at.x > width / 2 ? 'end' : 'start'
+  const y = at.y < (top + bottom) / 2 ? at.y + drop : at.y - rise
+  return { x: anchor === 'end' ? at.x - step : at.x + step, y: Math.min(Math.max(y, top + 12), bottom - 4), anchor }
 }
 
 /** The place in `at` of the point nearest to (`x`, `y`), all in pixels, so that two points at one `x`

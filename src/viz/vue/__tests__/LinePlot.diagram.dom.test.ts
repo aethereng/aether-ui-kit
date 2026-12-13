@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import LinePlot from '../LinePlot.vue'
-import { areaPath, evenRange, peakPlace, type LineSeries } from '../../core/plot'
+import { areaPath, evenRange, peakPlace, peakTextPlace, type LineSeries } from '../../core/plot'
 import { resultText } from '../../../controls/core/results'
 
 /* LinePlot's diagram variant: a member diagram with no axes, its zero line across the middle of its box, the area
- * between the line and zero tinted by sign, and with `values` the peak alone, a larger dot with its value in a pill.
+ * between the line and zero tinted by sign, and with `values` the peak alone, a larger dot with its value beside it.
  * The line variant is held by LinePlot.dom.test.ts and LinePlot.values.dom.test.ts; the last case here is its arm. */
 
 /** A moment along a member: below zero at the start, its peak at the end. */
@@ -22,6 +22,15 @@ describe('the parts a diagram is drawn from', () => {
   it('closes each unbroken run of the line on the zero line', () => {
     const at = (p: { x: number; y: number }) => p
     expect(areaPath([{ x: 0, y: 1 }, { x: 1, y: 2 }, { x: 2, y: Number.NaN }, { x: 3, y: 4 }], at, 0)).toBe('M0 0L0 1L1 2L1 0ZM3 0L3 4L3 0Z')
+  })
+
+  it('prints a peak value on the side of the dot with the more room, and inside the box', () => {
+    // a box 300 wide from 20 to 72: a dot high on the right, one low on the left, and one at the box's very top
+    expect(peakTextPlace({ x: 296, y: 26 }, 300, 20, 72)).toEqual({ x: 288, y: 40, anchor: 'end' })
+    expect(peakTextPlace({ x: 4, y: 66 }, 300, 20, 72)).toEqual({ x: 12, y: 60, anchor: 'start' })
+    expect(peakTextPlace({ x: 150, y: 70 }, 300, 20, 72).y).toBe(64)
+    expect(peakTextPlace({ x: 150, y: 21 }, 300, 20, 72)).toEqual({ x: 158, y: 35, anchor: 'start' })
+    expect(peakTextPlace({ x: 150, y: 46 }, 300, 20, 30).y).toBe(26)
   })
 
   it('takes the peak by size, the first of equal ones', () => {
@@ -62,14 +71,22 @@ describe('a LinePlot drawn as a diagram', () => {
     expect(paths[0]!.attributes('clip-path')).not.toBe(paths[1]!.attributes('clip-path'))
   })
 
-  it('prints the peak alone with values: a larger dot, and its value in a pill', () => {
+  it('prints the peak alone with values: a larger dot, and its value beside it as text, with no pill', () => {
     const w = draw({ values: true })
     const dots = w.findAll('circle.aether-line-plot__peak')
     expect(dots.length).toBe(1)
     expect(dots[0]!.attributes('r')).toBe('3')
-    expect(w.findAll('[data-pill]').map((p) => p.text())).toEqual([resultText(33.1, 33.1)])
+    const values = w.findAll('text.aether-line-plot__peak-value')
+    expect(values.map((t) => t.text())).toEqual([resultText(33.1, 33.1)])
+    // the peak stands at the top of the box's end, so its value is anchored at its end, 8 px in and 14 px down
+    const dot = { x: Number(dots[0]!.attributes('cx')), y: Number(dots[0]!.attributes('cy')) }
+    expect(values[0]!.attributes('text-anchor')).toBe('end')
+    expect(Number(values[0]!.attributes('x'))).toBe(dot.x - 8)
+    expect(Number(values[0]!.attributes('y'))).toBe(dot.y + 14)
+    expect(w.find('.aether-line-plot__pill').exists()).toBe(false)
+    expect(w.find('[data-pill]').exists()).toBe(false)
     expect(w.find('text.aether-line-plot__value').exists()).toBe(false)
-    expect(draw().find('[data-pill]').exists()).toBe(false)
+    expect(draw().find('text.aether-line-plot__peak-value').exists()).toBe(false)
   })
 
   it('leaves the line variant as it was: axes, no box, values printed at the ends and the peak in the drawing', () => {

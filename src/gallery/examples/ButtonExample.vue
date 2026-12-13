@@ -284,6 +284,33 @@ const chips = [
     </div>
   </div>
 
+  <div class="g-ex g-ex--tile-wide" data-g-button-float>
+    <!-- The same strip floating over a drawing: the group takes aether-button-group--float too and the
+         RadioGroup `float`, so both lift off the drawing with --aether-shadow-float. -->
+    <span class="g-variant">aether-button-group--float and a joined RadioGroup float: the strip lifts off the drawing</span>
+    <div class="g-ex-row g-drawing">
+      <span class="aether-button-group aether-button-group--tool aether-button-group--float" role="group" aria-label="Drawing, floating">
+        <Button label="Fit view" label-hidden title="Fit view" @click="clicks++">
+          <template #icon><svg viewBox="0 0 24 24" fill="currentColor"><path :d="mdiFitToScreenOutline" /></svg></template>
+        </Button>
+        <Button label="Layers" label-hidden title="Layers" @click="clicks++">
+          <template #icon><svg viewBox="0 0 24 24" fill="currentColor"><path :d="mdiLayersOutline" /></svg></template>
+        </Button>
+      </span>
+      <RadioGroup
+        v-model="toolView"
+        variant="joined"
+        size="tool"
+        float
+        :options="[
+          { value: 'scene', label: 'Scene' },
+          { value: 'table', label: 'Table' },
+        ]"
+        aria-label="Drawing kind, floating"
+      />
+    </div>
+  </div>
+
   <code class="g-ex-state">clicks = {{ clicks }}</code>
 </template>
 
@@ -311,6 +338,12 @@ const chips = [
 .g-record-refused {
   color: var(--aether-tone-danger);
   font-size: 11px;
+}
+/* A stand-in for the drawing a floating strip stands over, with room for its shadow. */
+.g-drawing {
+  padding: 16px 16px 24px;
+  border-radius: var(--aether-radius-surface);
+  background: var(--aether-panel);
 }
 /* A colour ramp, as a field legend draws one beside its name. */
 .g-ramp {

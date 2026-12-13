@@ -37,6 +37,7 @@ const props = withDefaults(defineProps<RadioGroupProps<V>>(), {
   columns: undefined,
   hintPlacement: 'top',
   size: undefined,
+  float: false,
 })
 
 /* A grid is the separate look's when `columns` asks for one, and always the tiles': the joined strip
@@ -125,6 +126,7 @@ function onKey(e: KeyboardEvent) {
         'aether-radiogroup--grid': grid,
         'aether-radiogroup--dots': variant === 'bars',
         'aether-radiogroup--tool': variant === 'joined' && size === 'tool',
+        'aether-radiogroup--float': variant === 'joined' && float,
       },
     ]"
     :style="grid ? { gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` } : undefined"

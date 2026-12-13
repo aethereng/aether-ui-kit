@@ -57,6 +57,9 @@ export interface RadioGroupProps<V extends string = string> {
   /** The joined look only. 'tool': the strip at the tool size, --aether-button-height-tool, level with an
    *  .aether-button-group--tool beside it over a drawing. Without it the strip is at the button height. */
   size?: 'tool'
+  /** The joined look only: the strip floats over a drawing, with the deeper shadow --aether-shadow-float, as an
+   *  .aether-button-group--float beside it does. Without it the strip keeps --aether-shadow. Default false. */
+  float?: boolean
 }
 
 /** One step of a StepControl: `id` is the control's value, `label` names the step's dot. */

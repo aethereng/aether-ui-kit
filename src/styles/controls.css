@@ -194,6 +194,12 @@
 .aether-button-group--tool > .aether-button--icon-only {
   min-width: var(--aether-button-height-tool);
 }
+/* A strip that floats over a drawing lifts off it with the deeper float shadow; a joined RadioGroup
+   with `float` takes the same, so the two read as one layer above the drawing. */
+.aether-button-group--float,
+.aether-radiogroup--float {
+  box-shadow: var(--aether-shadow-float);
+}
 
 /* ---- Chip (controls) ---- */
 .aether-chips {

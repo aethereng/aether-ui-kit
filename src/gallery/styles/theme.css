@@ -25,6 +25,7 @@ html[data-theme='paper'],
   --aether-mark-warm: #a9591b;
   --aether-mark-cool: #2f6f6b;
   --aether-shadow: 0 1px 2px rgba(27, 30, 35, 0.06);
+  --aether-shadow-float: 0 8px 24px rgba(16, 23, 58, 0.12);
   /* The rest of the contract. A host that maps only the obvious tokens silently inherits
      the kit's light fallbacks for the others -- which is precisely how a near-white
      --aether-warm-ink ended up on Timber's light amber at 2.02:1. A host defines the whole
@@ -109,6 +110,7 @@ html[data-theme='timber'] {
      is the whole point of it being a token. */
   --aether-scrollbar: var(--aether-cool);
   --aether-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --aether-shadow-float: 0 8px 28px rgba(3, 6, 24, 0.45);
   --aether-faint: #8fa39a;
   --aether-warm-soft: #c8742e;
   /* Timber inverts --aether-warm to a LIGHT amber, so the text sitting on it has to go

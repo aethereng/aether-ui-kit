@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import Toast from '../Toast.vue'
+import Button from '../Button.vue'
+import { declared } from '../../../__tests__/sfcRules'
+import { kitSheet } from '../../../__tests__/kitSheet'
 
 /* Toast owns exactly two things: a timer, and the two-frame dance that makes the CSS
  * transition actually run. Both are the kind of thing that silently half-works -- a toast
@@ -128,6 +131,39 @@ describe('Toast with an action', () => {
     await button.trigger('click')
     expect(w.emitted('action')).toEqual([[]])
     expect(w.emitted('update:modelValue')![0]).toEqual([''])
+  })
+
+  it('draws its action as a quiet filled button in the ink at weight 500, and a Button elsewhere keeps its default', async () => {
+    const style = document.createElement('style')
+    style.textContent = kitSheet()
+    document.head.append(style)
+    try {
+      const w = mountAction()
+      await w.setProps({ modelValue: 'Section changed' })
+      const SELECTOR = '.aether-toast__action.aether-button'
+      expect(w.get('.aether-toast button').element.matches(SELECTOR)).toBe(true)
+      expect(declared(style.sheet!, SELECTOR)).toMatchObject({
+        'border-color': 'transparent',
+        background: 'color-mix(in srgb, var(--aether-ink) 7%, transparent)',
+        color: 'var(--aether-ink)',
+        'font-weight': '500',
+        'box-shadow': 'none',
+      })
+      expect(declared(style.sheet!, `${SELECTOR}:hover:not(:disabled)`, '(hover: hover)')).toMatchObject({
+        'border-color': 'transparent',
+        color: 'var(--aether-ink)',
+      })
+      // The other arm: the same Button outside a toast does not match, and the default rule keeps its edge and grey words.
+      const plain = mount(Button, { props: { label: 'Undo' }, attachTo: document.body })
+      mounted.push(plain)
+      expect(plain.get('button').element.matches(SELECTOR)).toBe(false)
+      expect(declared(style.sheet!, '.aether-button')).toMatchObject({
+        border: '1px solid var(--aether-line-strong)',
+        color: 'var(--aether-ink-soft)',
+      })
+    } finally {
+      style.remove()
+    }
   })
 
   it('stays up 5000 ms, and not 1700', async () => {

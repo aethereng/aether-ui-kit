@@ -102,7 +102,7 @@ onBeforeUnmount(() => clearTimeout(timer))
   >
     <template v-if="action">
       <span class="aether-toast__message">{{ modelValue }}</span>
-      <Button :label="action" @click="act">
+      <Button class="aether-toast__action" :label="action" @click="act">
         <template v-if="$slots.icon" #icon><slot name="icon" /></template>
       </Button>
     </template>

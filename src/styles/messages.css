@@ -49,6 +49,23 @@
   white-space: nowrap;
   pointer-events: auto;
 }
+/* The action is a quiet filled button: its words in the ink at weight 500, on the quiet button's hover wash at rest, with no
+   edge and no shadow, so it reads as the card's one action without a box drawn round it. The class is the Toast's own, so a
+   Button anywhere else keeps its default look. The hover deepens the wash. */
+.aether-toast__action.aether-button {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--aether-ink) 7%, transparent);
+  color: var(--aether-ink);
+  font-weight: 500;
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .aether-toast__action.aether-button:hover:not(:disabled) {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--aether-ink) 12%, transparent);
+    color: var(--aether-ink);
+  }
+}
 
 /* ---- ChatPanel (controls) ---- */
 .aether-chat {

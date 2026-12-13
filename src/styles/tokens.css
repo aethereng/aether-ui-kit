@@ -100,6 +100,9 @@
   /* The one smaller size, for a button that sits in a line of text or a heading: CopyButton, and the
      toggle of a Disclosure's head. Touch keeps its 44px tap area either way (the block at the end). */
   --aether-button-height-small: 22px;
+  /* A pill Chip's height, its border included: a filter or a toggle in a row of them, lower than a
+     button. The row Chip, a list row, keeps its own height, and touch keeps its floor. */
+  --aether-chip-height: 24px;
   /* The one larger size, for the tools that float over a drawing: an .aether-button-group of class
      aether-button-group--tool and a joined RadioGroup of size `tool` stand at it, side by side, and an
      icon Button in that strip is a square of it around the tool icon. The default strip stays at the

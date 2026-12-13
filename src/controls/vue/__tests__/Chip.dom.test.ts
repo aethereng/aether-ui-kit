@@ -47,6 +47,39 @@ describe('Chip says which chips are on', () => {
   })
 })
 
+describe('a Chip that opens something', () => {
+  /* A chip that shows and hides a panel is a disclosure button: aria-expanded and aria-controls, and no
+   * aria-pressed beside them. A chip with no `controls` beside it stays a toggle, pressed or not. */
+  const opts: ChipOption[] = [
+    { value: 'diagram', label: 'Diagram ×1.0', controls: 'diagram-scale' },
+    { value: 'deflection', label: 'Deflection ×10' },
+  ]
+  const read = (w: ReturnType<typeof mount>, k: number) => {
+    const b = w.findAll('button')[k]!
+    return { expanded: b.attributes('aria-expanded'), controls: b.attributes('aria-controls'), pressed: b.attributes('aria-pressed') }
+  }
+
+  it('says it is expanded while it is on, and names what it opens', async () => {
+    const w = mount(Chip, { props: { options: opts, modelValue: new Set(['diagram']) } })
+    expect(read(w, 0)).toEqual({ expanded: 'true', controls: 'diagram-scale', pressed: undefined })
+    await w.setProps({ modelValue: new Set<string>() })
+    expect(read(w, 0)).toEqual({ expanded: 'false', controls: 'diagram-scale', pressed: undefined })
+    w.unmount()
+  })
+
+  it('takes `expanded` over the on state, so a command chip says whether its panel is open', () => {
+    const w = mount(Chip, { props: { options: [{ ...opts[0]!, expanded: true }], command: true } })
+    expect(read(w, 0)).toEqual({ expanded: 'true', controls: 'diagram-scale', pressed: undefined })
+    w.unmount()
+  })
+
+  it('leaves a chip with no `controls` a toggle: pressed, and neither expanded nor controlling', () => {
+    const w = mount(Chip, { props: { options: opts, modelValue: new Set(['deflection']) } })
+    expect(read(w, 1)).toEqual({ expanded: undefined, controls: undefined, pressed: 'true' })
+    w.unmount()
+  })
+})
+
 describe('Chip renders what an option carries', () => {
   /* ChipOption has seven optional fields and none of them was exercised. They are not decoration:
    * `swatch` is what lets a set of chips replace a legend, and `muted` is what keeps an empty

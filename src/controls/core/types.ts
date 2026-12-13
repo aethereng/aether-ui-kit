@@ -154,6 +154,13 @@ export type ChipOption<V extends string = string> = {
    *  row stands for. A tap toggles the chip and opens no tip, so the tradeoff above still holds for
    *  touch. */
   hint?: string
+  /** The id of the element the chip opens: a panel, a popover, a drawer. The chip then carries
+   *  `aria-controls` with it and `aria-expanded` in place of `aria-pressed`, so it is read as a button
+   *  that shows and hides that element. Open is the chip's on state unless `expanded` says otherwise. */
+  controls?: string
+  /** With `controls`: whether the element it opens is shown, where that is not the chip's on state, as for
+   *  a command chip. */
+  expanded?: boolean
 }
 
 export interface ChipProps<V extends string = string> {

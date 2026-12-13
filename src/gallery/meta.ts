@@ -120,7 +120,7 @@ export const COMPONENTS: CompMeta[] = [
       {
         name: 'options',
         type: 'ChipOption<V>[]',
-        note: "{ value, label, count?, dotColor?, swatch?, color?, muted?, disabled?, tone?, title?, hint? }; hint opens in the kit Tooltip on a resting pointer or keyboard focus, and a disabled chip with a hint keeps its tab stop for it; tone ('info' | 'success' | 'warning' | 'danger') draws the chip on in that tone",
+        note: "{ value, label, count?, dotColor?, swatch?, color?, muted?, disabled?, tone?, title?, hint?, controls?, expanded? }; hint opens in the kit Tooltip on a resting pointer or keyboard focus, and a disabled chip with a hint keeps its tab stop for it; tone ('info' | 'success' | 'warning' | 'danger') draws the chip on in that tone; controls is the id of what the chip opens, and the chip then carries aria-controls and aria-expanded in place of aria-pressed, open while it is on unless expanded says otherwise",
       },
       { name: 'modelValue', type: 'V | Set<V>?', note: 'single value or a Set for multi-select; command chips need none' },
       { name: 'command', type: 'boolean?', note: 'the chips are commands: no aria-pressed and no on look; a press emits toggle' },

@@ -41,6 +41,19 @@ function toggle(v: string) {
 }
 
 /* modelValue also takes a single value instead of a Set, for a one-active-chip filter. */
+/* A chip that opens a panel, as an app's diagram toggle opens its scale: `controls` names the panel. */
+const opens = ref<Set<string>>(new Set(['diagram', 'deflection']))
+const opensOptions: ChipOption[] = [
+  { value: 'diagram', label: 'Diagram ×1.0', controls: 'g-chip-diagram-scale' },
+  { value: 'deflection', label: 'Deflection ×10' },
+]
+function toggleOpens(v: string) {
+  const next = new Set(opens.value)
+  if (next.has(v)) next.delete(v)
+  else next.add(v)
+  opens.value = next
+}
+
 const single = ref('all')
 const singleOptions: ChipOption[] = [
   { value: 'all', label: 'All' },
@@ -88,6 +101,12 @@ const findingOptions: ChipOption[] = [
     <Chip :options="chipOptions" :model-value="active" aria-label="Filter by kind" @toggle="toggle" />
   </div>
 
+  <div class="g-ex" data-g-chip-opens>
+    <span class="g-variant">a chip that opens a panel: aria-expanded and aria-controls in place of aria-pressed</span>
+    <Chip :options="opensOptions" :model-value="opens" aria-label="Drawn over the frame" @toggle="toggleOpens" />
+    <p v-if="opens.has('diagram')" id="g-chip-diagram-scale" class="g-chip-panel">Diagram scale ×1.0</p>
+  </div>
+
   <div class="g-ex">
     <span class="g-variant">one value: one on at a time</span>
     <Chip :options="singleOptions" :model-value="single" aria-label="Scope" @toggle="single = $event" />
@@ -115,3 +134,12 @@ const findingOptions: ChipOption[] = [
     }}]
   </code>
 </template>
+
+<style scoped>
+/* The panel the diagram chip opens, a line under the chips. */
+.g-chip-panel {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  color: var(--aether-ink-soft);
+}
+</style>

@@ -56,7 +56,9 @@ function click(opt: ChipOption<V>) {
         :disabled="opt.disabled && !focusableDisabled(opt)"
         :aria-disabled="focusableDisabled(opt) ? 'true' : undefined"
         :title="opt.title"
-        :aria-pressed="command ? undefined : isOn(opt)"
+        :aria-pressed="command || opt.controls ? undefined : isOn(opt)"
+        :aria-controls="opt.controls"
+        :aria-expanded="opt.controls ? (opt.expanded ?? isOn(opt)) : undefined"
         :class="[
           'aether-chip',
           'aether-chip--' + variant,

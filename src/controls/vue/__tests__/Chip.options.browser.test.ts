@@ -9,6 +9,9 @@ const ENTRY = `
 import { createApp, h, ref } from 'vue'
 import Chip from '${partPath('Chip.vue')}'
 window.log = []
+// A chip's line is its face's own; this one is taller than the test page's face, as a host's face may be, so a
+// chip drawn by its content and padding alone would stand taller than the chip height.
+document.head.insertAdjacentHTML('beforeend', '<style>.aether-chip { line-height: 18px }</style>')
 const pick = ref('amend')
 createApp({
   render: () => h('div', { style: 'padding: 40px 20px' }, [
@@ -20,10 +23,11 @@ createApp({
     h(Chip, { ariaLabel: 'Findings', command: true, modelValue: 'mat', onToggle: (v) => window.log.push('run ' + v),
       options: [{ value: 'mat', label: 'Material', count: 2 }, { value: 'combo', label: 'Combination', count: 1 }] }),
     h('button', { id: 'after' }, 'after'),
+    h(Chip, { ariaLabel: 'Rows', variant: 'row', modelValue: 'row-on', options: [{ value: 'row-on', label: 'Row on' }] }),
   ]),
 }).mount('#app')
 `
-type Look = { label: string; pressed: string | null; disabled: boolean; ariaDisabled: string | null; on: boolean; border: string; background: string; color: string; opacity: string }
+type Look = { label: string; pressed: string | null; disabled: boolean; ariaDisabled: string | null; on: boolean; border: string; background: string; color: string; opacity: string; height: number; chipHeight: number }
 type Step = { step: string; focused: string; tip: boolean }
 type Read = { looks: Look[]; tones: Record<string, string>; steps: Step[]; log: string[]; ax: Record<string, Ax> }
 
@@ -35,7 +39,8 @@ describe("Chip's options, mounted in a browser", () => {
     read = await withPage(await bundle(ENTRY, 'aether-chip'), async (page) => {
       const looks = (await page.evaluate(`[...document.querySelectorAll('.aether-chip')].map((c) => { const s = getComputedStyle(c)
         return { label: c.textContent.trim(), pressed: c.getAttribute('aria-pressed'), disabled: c.disabled, ariaDisabled: c.getAttribute('aria-disabled'), on: c.classList.contains('on'),
-          border: s.borderTopColor, background: s.backgroundColor, color: s.color, opacity: s.opacity } })`)) as Look[]
+          border: s.borderTopColor, background: s.backgroundColor, color: s.color, opacity: s.opacity, height: c.getBoundingClientRect().height,
+          chipHeight: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--aether-chip-height')) } })`)) as Look[]
       const tones = (await page.evaluate(`Object.fromEntries(['--aether-tone-warning', '--aether-tone-warning-wash', '--aether-selected', '--aether-selected-wash', '--aether-ink'].map((v) => {
         const p = document.createElement('i'); p.style.color = 'var(' + v + ')'; document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return [v, c] }))`)) as Record<string, string>
       const steps: Step[] = []
@@ -55,6 +60,14 @@ describe("Chip's options, mounted in a browser", () => {
   }, 90_000)
 
   const look = (l: string) => read.looks.find((x) => x.label.startsWith(l))!
+
+  it('draws a pill chip at the chip height, border included, and leaves a row chip its own height', () => {
+    const pills = read.looks.filter((x) => !x.label.startsWith('Row'))
+    expect(pills.length).toBeGreaterThan(0)
+    expect(pills[0]!.chipHeight).toBe(24)
+    for (const p of pills) expect(p.height, p.label).toBeCloseTo(p.chipHeight, 1)
+    expect(look('Row on').height).not.toBeCloseTo(look('Row on').chipHeight, 1)
+  })
 
   it('draws a chip on in its tone: the edge in the tone, the wash the tone’s, the words in the ink', () => {
     const amend = look('Amend')

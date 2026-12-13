@@ -113,7 +113,13 @@ export interface LinePlotProps {
     ariaLabel?: string;
     /** What the table says for a number that is not one. Default "no value". */
     noValue?: string;
+    /** Prints each line's value at its two ends and at its peak, the point of the largest size, beside a dot and in
+     *  the kit's result figures, so a value is read without hover. The read-out on hover is unchanged. Default false. */
+    values?: boolean;
 }
+/** Where a line's values are printed: the places in `points` of the first and the last point that are numbers and
+ *  of the one of the largest size, each once, in the line's order. Empty where no point is a number. */
+export declare function printedPlaces(points: readonly PlotPoint[]): number[];
 /** The place in `at` of the point nearest to (`x`, `y`), all in pixels, so that two points at one `x`
  *  are told apart by where the pointer stands; -1 where no point in `at` is a number. */
 export declare function nearestPoint(x: number, y: number, at: readonly PlotPoint[]): number;

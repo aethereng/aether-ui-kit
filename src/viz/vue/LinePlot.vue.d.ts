@@ -18,6 +18,7 @@ declare const __VLS_component: import("vue").DefineComponent<LinePlotProps, {}, 
     onRead?: ((place: PlotPlace | null) => any) | undefined;
     "onUpdate:playhead"?: ((position: number) => any) | undefined;
 }>, {
+    values: boolean;
     at: PlotPlace | null;
     height: number;
     marks: readonly import("../core/plot").PlotMark[];

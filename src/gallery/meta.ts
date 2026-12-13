@@ -856,6 +856,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'playheadSeries', type: 'string?', note: 'the id of the series the playhead runs along; default the first' },
       { name: 'ariaLabel', type: 'string?', note: 'the plot\'s name and its table\'s caption; default "<y label> against <x label>"' },
       { name: 'noValue', type: 'string?', note: 'what the table says for a number that is not one; default "no value"' },
+      { name: 'values', type: 'boolean?', note: "default false; prints each line's value at both ends and at its peak, the point of the largest size, beside a dot, in the kit's result figures; the hover read-out is unchanged" },
     ],
     emits: [
       { name: 'read', type: '[place: PlotPlace | null]', note: 'the point under the pointer or reached by a key, or null' },

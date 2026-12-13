@@ -43,6 +43,16 @@ const step = ref(4)
 const share: LineSeries[] = [
   { id: 'share', label: 'Share', points: [0, 1, 2, 3, 4, 5, 6].map((t) => ({ x: 1 + t, y: [0.12, 0.2, 0.31, 0.38, 0.41, 0.47, 0.52][t]! })) },
 ]
+
+/* With `values` the plot prints each line's ends and its peak, the point of the largest size, in the
+   kit's result figures. */
+const moment: LineSeries[] = [
+  {
+    id: 'moment',
+    label: 'Moment',
+    points: [0, 1, 2, 3, 4, 5, 6].map((t) => ({ x: t, y: [-20.04, 4.13, 18.62, 24.31, 21.47, 10.25, -8.416][t]! })),
+  },
+]
 </script>
 
 <template>
@@ -84,6 +94,17 @@ const share: LineSeries[] = [
         :y="{ label: 'Share', range: [0, 1] }"
         :height="180"
         :format="(v: number) => String(Number(v.toPrecision(3)))"
+      />
+    </div>
+
+    <div class="g-field" data-g-line-plot-values>
+      <span class="g-variant">values: both ends and the peak printed, read without hover</span>
+      <LinePlot
+        :series="moment"
+        :x="{ label: 'Station', unit: 'm' }"
+        :y="{ label: 'Moment', unit: 'kN·m' }"
+        :height="200"
+        values
       />
     </div>
   </div>

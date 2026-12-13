@@ -26,8 +26,9 @@
  *
  * A screen reader gets the name, then a table of every point. */
 import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
-import { axisOf, drawable, linePath, lineStroke, nearestPoint, playheadPoint, playheadStep, scaleOf, SERIES_COLORS, tickText } from '../core/plot'
+import { axisOf, drawable, linePath, lineStroke, nearestPoint, playheadPoint, playheadStep, printedPlaces, scaleOf, SERIES_COLORS, tickText } from '../core/plot'
 import type { LinePlotProps, LineSeries, PlotPlace, PlotPoint } from '../core/plot'
+import { largestOf, resultText } from '../../controls/core/results'
 
 const props = withDefaults(defineProps<LinePlotProps>(), {
   marks: () => [],
@@ -40,6 +41,7 @@ const props = withDefaults(defineProps<LinePlotProps>(), {
   playheadSeries: undefined,
   ariaLabel: undefined,
   noValue: 'no value',
+  values: false,
 })
 const emit = defineEmits<{
   /** The point read, by pointer, finger or key, or null when none is. */
@@ -132,6 +134,31 @@ const spots = computed<Spot[]>(() =>
       drawable(point) && within(point) ? [{ series: s, color: colorOf(s, i), index, point, at: placed(point) }] : [],
     ),
   ),
+)
+
+// ── with `values`: each line's ends and peak, printed in the kit's result figures ──
+/* The text beside a printed point goes on the side away from its neighbours on the line, so the line
+   does not run through it, unless that side has no room; and it is anchored away from a near edge. */
+function beside(own: readonly Spot[], k: number): { x: number; y: number; anchor: 'start' | 'middle' | 'end' } {
+  const at = own[k]!.at
+  const near = [own[k - 1], own[k + 1]].filter((o): o is Spot => o !== undefined)
+  const higher = near.length > 0 && near.reduce((sum, o) => sum + o.at.y, 0) / near.length < at.y
+  const below = higher ? height.value - BOTTOM - at.y > 16 : at.y - TOP < 16
+  const anchor = at.x - left.value < 40 ? 'start' : width.value - RIGHT - at.x < 40 ? 'end' : 'middle'
+  return { x: at.x + (anchor === 'start' ? 5 : anchor === 'end' ? -5 : 0), y: at.y + (below ? 15 : -8), anchor }
+}
+const printed = computed(() =>
+  props.values
+    ? props.series.flatMap((s) => {
+        const own = spots.value.filter((o) => o.series === s)
+        const largest = largestOf(own.map((o) => o.point.y))
+        return printedPlaces(own.map((o) => o.point)).map((k) => ({
+          o: own[k]!,
+          text: resultText(own[k]!.point.y, largest),
+          ...beside(own, k),
+        }))
+      })
+    : [],
 )
 const spotOf = (p: PlotPlace | null): number =>
   p === null ? -1 : spots.value.findIndex((o) => o.series.id === p.series && o.index === p.index)
@@ -371,6 +398,10 @@ const headText = computed(() => {
         </g>
       </g>
 
+      <g v-for="v in printed" :key="`v-${v.o.series.id}-${v.o.index}`" data-value>
+        <circle class="aether-line-plot__value-dot" :cx="v.o.at.x" :cy="v.o.at.y" r="2.5" :fill="v.o.color" />
+        <text class="aether-line-plot__value" :x="v.x" :y="v.y" :text-anchor="v.anchor">{{ v.text }}</text>
+      </g>
       <circle v-if="marker" class="aether-line-plot__dot" :cx="marker.at.x" :cy="marker.at.y" r="4.5" :fill="marker.color" data-marker />
       <g v-if="playheadAt" class="aether-line-plot__playhead" data-playhead>
         <line :x1="playheadAt.at.x" :x2="playheadAt.at.x" :y1="TOP" :y2="height - BOTTOM" />
@@ -473,6 +504,21 @@ const headText = computed(() => {
 }
 .aether-line-plot__mark {
   fill: var(--aether-ink-soft);
+  stroke: var(--aether-surface);
+  stroke-width: 1.5;
+}
+/* A printed value, in ink over a halo of the ground, so a line or a grid line under it does not cut it. */
+.aether-line-plot__value {
+  fill: var(--aether-ink);
+  font-family: var(--aether-font-mono);
+  font-size: var(--aether-text-sm);
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: var(--aether-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.aether-line-plot__value-dot {
   stroke: var(--aether-surface);
   stroke-width: 1.5;
 }

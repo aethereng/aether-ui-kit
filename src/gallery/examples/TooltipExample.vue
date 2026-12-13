@@ -81,6 +81,16 @@ const open = ref(true)
       </div>
     </Disclosure>
   </div>
+
+  <div class="g-ex" data-g-tooltip-label>
+    <!-- A label that explains itself: with `label` the words are the trigger, a tab stop with an info
+         mark after it, so the hint needs no native title. A mouse opens it on hover, the keyboard on
+         Tab, and a finger by a tap or by holding the label. -->
+    <span class="g-variant">label: hover it, Tab to it, or hold it on a touch screen</span>
+    <Tooltip label text="Nothing holds this joint against turning, so the frame can swing about it.">
+      Free to turn: joint beam-end
+    </Tooltip>
+  </div>
 </template>
 
 <style scoped>

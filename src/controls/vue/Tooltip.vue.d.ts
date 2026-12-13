@@ -7,19 +7,26 @@ type __VLS_Props = {
      *  span the keyboard reaches (tabindex 0, no role), with a dotted underline and the kit's focus
      *  ring, and the caller's attributes go to that span. */
     term?: boolean;
+    /** The slot is a plain label that explains itself on demand: the tooltip draws it as the label with
+     *  an info mark after it, a span the keyboard reaches as a term is, without the term's underline, and
+     *  the caller's attributes go to that span. Where `term` is set too, the term is drawn. */
+    label?: boolean;
 };
 declare function show(): void;
 declare function hide(): void;
-declare var __VLS_1: {}, __VLS_3: {};
+declare var __VLS_1: {}, __VLS_3: {}, __VLS_5: {};
 type __VLS_Slots = {} & {
     default?: (props: typeof __VLS_1) => any;
 } & {
     default?: (props: typeof __VLS_3) => any;
+} & {
+    default?: (props: typeof __VLS_5) => any;
 };
 declare const __VLS_component: import("vue").DefineComponent<__VLS_Props, {
     show: typeof show;
     hide: typeof hide;
 }, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {}, string, import("vue").PublicProps, Readonly<__VLS_Props> & Readonly<{}>, {
+    label: boolean;
     placement: "top" | "bottom" | "left" | "right";
     term: boolean;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;

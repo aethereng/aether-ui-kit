@@ -13,8 +13,8 @@
  * broadly available), and a small rect-based fallback places it.
  *
  * Three ways in, by who is asking. A fine pointer: hover after a dwell. The keyboard: focus, at once.
- * A finger: a tap on the trigger opens it and a second tap closes it; a tap anywhere else, or Escape,
- * closes it too. A finger has no hover, and the focus a tap gives is not :focus-visible, so before
+ * A finger: a tap on the trigger opens it and a second tap closes it, a finger held on any trigger opens
+ * it, and a tap anywhere else, or Escape, closes it. A finger has no hover, and the focus a tap gives is not :focus-visible, so before
  * this a tooltip could not be opened on a touch screen at all.
  *
  * A tap toggles only where the trigger is not itself a control (a button, a link, a field). A tap on
@@ -33,8 +33,12 @@ const props = withDefaults(
      *  span the keyboard reaches (tabindex 0, no role), with a dotted underline and the kit's focus
      *  ring, and the caller's attributes go to that span. */
     term?: boolean
+    /** The slot is a plain label that explains itself on demand: the tooltip draws it as the label with
+     *  an info mark after it, a span the keyboard reaches as a term is, without the term's underline, and
+     *  the caller's attributes go to that span. Where `term` is set too, the term is drawn. */
+    label?: boolean
   }>(),
-  { placement: 'bottom', term: false },
+  { placement: 'bottom', term: false, label: false },
 )
 /* The caller's attributes go where the caller's element is: to the wrapper as before, or to the term
    the tooltip draws, so a data attribute or a class set on a term lands on the term. */
@@ -58,6 +62,13 @@ let fromFocus = false
 let tapping = false
 let tapWasOpen = false
 let watcher: MutationObserver | null = null
+/** How long a finger holds a trigger before the tip opens, in ms: a press held that long is not a tap. */
+const LONG_PRESS = 500
+let pressTimer: ReturnType<typeof setTimeout> | null = null
+/* Set when a long press opened the tip. The click that may end that press is then held back, so it
+   neither toggles the tip shut nor reaches a control: a long press on a toolbar button asks for its
+   name and does not press it. */
+let longPressed = false
 
 const supportsAnchor =
   typeof CSS !== 'undefined' && CSS.supports?.('position-anchor: --a') === true
@@ -123,16 +134,56 @@ function onPointerLeave(e: PointerEvent) {
 }
 function onPointerDown(e: PointerEvent) {
   tapping = false
-  if (isTouch(e) && !onControl(e.target)) {
-    clear()
-    tapping = true
-    tapWasOpen = shown.value
+  longPressed = false
+  clearPress()
+  if (!isTouch(e)) {
+    hide()
     return
   }
-  hide()
+  pressTimer = setTimeout(onLongPress, LONG_PRESS)
+  if (onControl(e.target)) {
+    hide()
+    return
+  }
+  clear()
+  tapping = true
+  tapWasOpen = shown.value
+}
+function onPointerUp() {
+  clearPress()
 }
 function onPointerCancel() {
   tapping = false
+  clearPress()
+}
+function clearPress() {
+  if (pressTimer) {
+    clearTimeout(pressTimer)
+    pressTimer = null
+  }
+}
+/* A finger held on any trigger, a control included, opens the tip and keeps it open after the finger
+   lifts, until a press elsewhere or Escape. */
+function onLongPress() {
+  clearPress()
+  longPressed = true
+  tapping = false
+  show()
+  if (shown.value) listenOutside(true)
+}
+/* A touch browser answers a held finger with a menu of its own, or by selecting the words under it, and
+   may do so before the timer above. That answer opens the tip at once; on a trigger that is not a control
+   the browser's own menu is not shown. A right click starts no timer, so it stays the page's. */
+function onContextMenu(e: MouseEvent) {
+  if (!pressTimer) return
+  if (!onControl(e.target)) e.preventDefault()
+  onLongPress()
+}
+function onClickCapture(e: MouseEvent) {
+  if (!longPressed) return
+  longPressed = false
+  e.preventDefault()
+  e.stopPropagation()
 }
 function onClick() {
   if (!tapping) return
@@ -265,6 +316,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clear()
+  clearPress()
   listenOutside(false)
   watcher?.disconnect()
   // A popover left open while its element is removed leaves a stranded surface in the top layer.
@@ -281,11 +333,14 @@ onBeforeUnmount(() => {
   <span
     ref="anchor"
     class="aether-tooltip__anchor"
-    v-bind="term ? {} : $attrs"
+    v-bind="term || label ? {} : $attrs"
     @pointerenter="onPointerEnter"
     @pointerleave="onPointerLeave"
     @pointerdown="onPointerDown"
+    @pointerup="onPointerUp"
     @pointercancel="onPointerCancel"
+    @contextmenu="onContextMenu"
+    @click.capture="onClickCapture"
     @click="onClick"
     @focusin="onFocusIn"
     @focusout="hide"
@@ -295,6 +350,14 @@ onBeforeUnmount(() => {
          the tip, as on any trigger that is not a control. -->
     <!-- eslint-disable-next-line vuejs-accessibility/no-noninteractive-tabindex -->
     <span v-if="term" class="aether-tooltip__term" tabindex="0" v-bind="$attrs"><slot /></span>
+    <!-- A label is a tab stop with no role, as a term is; the mark after it says there is more to read. -->
+    <!-- eslint-disable-next-line vuejs-accessibility/no-noninteractive-tabindex -->
+    <span v-else-if="label" class="aether-tooltip__label" tabindex="0" v-bind="$attrs"
+      ><slot /><svg class="aether-tooltip__mark" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="6" />
+        <path d="M8 7.2v4" />
+        <circle class="aether-tooltip__dot" cx="8" cy="4.9" r="0.9" /></svg
+    ></span>
     <slot v-else />
     <div
       :id="id"
@@ -327,6 +390,40 @@ onBeforeUnmount(() => {
   outline: 2px solid var(--aether-cool);
   outline-offset: 1px;
   border-radius: 2px;
+}
+/* A label and its mark, on one line; the mark in the softer ink, at the icon size for a line of text. */
+.aether-tooltip__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: help;
+}
+.aether-tooltip__label:focus-visible {
+  outline: 2px solid var(--aether-cool);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.aether-tooltip__mark {
+  flex: none;
+  width: var(--aether-icon-size);
+  height: var(--aether-icon-size);
+  fill: none;
+  stroke: var(--aether-ink-soft);
+  stroke-width: 1.3;
+}
+.aether-tooltip__dot {
+  fill: var(--aether-ink-soft);
+  stroke: none;
+}
+/* A held finger is the tip's, so it does not select the words of a term or a label, and the browser
+   lays no menu of its own over them. */
+@media (pointer: coarse) {
+  .aether-tooltip__term,
+  .aether-tooltip__label {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
 }
 .aether-tooltip {
   /* The UA default for a popover is centred in the viewport with a border and padding; all of it

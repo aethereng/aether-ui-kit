@@ -21,5 +21,7 @@ export { bindDismiss } from './dismiss';
 export type { DismissTarget, DismissOptions } from './dismiss';
 export { gallerySections } from './gallery';
 export type { GalleryFamily, GalleryItem, GallerySection } from './gallery';
+export { RESULT_FIGURES, NOISE, PLAIN_MIN, PLAIN_MAX, largestOf, isNoise, resultText, copyFullValues } from './results';
+export type { CopyEventLike } from './results';
 export { checkState, ariaChecked, nextChecked, isCheckboxKey, checkboxLengths } from './checkbox';
 export type { CheckState, CheckboxLengths } from './checkbox';

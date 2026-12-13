@@ -5,6 +5,16 @@ described by their tag messages (`git tag -n`).
 
 ## Unreleased
 
+### Added
+
+- `resultText(value, largest)` in `controls/core` formats a computed result for the screen: three significant figures
+  (19.35 prints 19.4); 0 for a value under 10⁻⁹ of `largest`, the largest size among the values of the same quantity
+  (1.388e-20 beside 46.9 prints 0); plain from 0.001 to 99 999, and outside that range a mantissa times ten to a
+  superscript power, never `e` (0.00012 prints 1.2×10⁻⁴). `largestOf` reads the largest size from a list. Inputs keep
+  `numberText` in `records/core`. `copyFullValues`, called from a copy event, puts the full value of each `<data value>`
+  in the selection on the clipboard, so a copied result keeps its precision; FigureLine draws each value so. The
+  gallery's FigureLine page shows them.
+
 ### Fixed
 
 - A RadioGroup tile whose title holds a word wider than the room beside the mark breaks that word inside the tile. It ran

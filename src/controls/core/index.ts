@@ -142,6 +142,11 @@ export type { DismissTarget, DismissOptions } from './dismiss'
 export { gallerySections } from './gallery'
 export type { GalleryFamily, GalleryItem, GallerySection } from './gallery'
 
+// A computed result as the screen shows it (three figures, noise as 0, no `e`) and the copy handler that
+// gives a shown result's full value. Inputs keep records/core's numberText.
+export { RESULT_FIGURES, NOISE, PLAIN_MIN, PLAIN_MAX, largestOf, isNoise, resultText, copyFullValues } from './results'
+export type { CopyEventLike } from './results'
+
 // A checkbox's states, what a press gives and the lengths of its drawing: what Checkbox.vue sits on.
 export { checkState, ariaChecked, nextChecked, isCheckboxKey, checkboxLengths } from './checkbox'
 export type { CheckState, CheckboxLengths } from './checkbox'

@@ -302,6 +302,7 @@ export const COMPONENTS: CompMeta[] = [
         note: "default 'neutral'; host maps domain → tone",
       },
       { name: 'live', type: 'boolean?', note: 'a leading dot that pulses, for a state running now; it stands still with reduced motion' },
+      { name: 'bare', type: 'boolean?', note: 'no pill: the words in the tone, drawn toward the ink, beside the dot; live on neutral is the info tone' },
     ],
     slots: [{ name: 'default', type: 'string', note: 'the badge text; caller-supplied' }],
   },

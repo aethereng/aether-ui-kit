@@ -18,8 +18,11 @@ withDefaults(
     /** A leading dot that pulses, for a state that is running now, such as playing. It is drawn and not read: the
      *  badge's words say what is live. With reduced motion the dot stands still. */
     live?: boolean
+    /** No ground and no edge: the words stand on the page in the tone's colour, drawn toward the ink so they read on the
+     *  surface and the panel. Neutral words are the ink-soft; with `live` they and the dot are the info tone. */
+    bare?: boolean
   }>(),
-  { tone: 'neutral', live: false },
+  { tone: 'neutral', live: false, bare: false },
 )
 
 /* No role="status". Most badges are static, and a live region on a count that never changes makes a
@@ -28,7 +31,7 @@ withDefaults(
 </script>
 
 <template>
-  <span :class="['aether-badge', 'aether-badge--' + tone, { 'aether-badge--live': live }]"
+  <span :class="['aether-badge', 'aether-badge--' + tone, { 'aether-badge--live': live, 'aether-badge--bare': bare }]"
     ><span v-if="live" class="aether-badge__live" aria-hidden="true"></span><slot
   /></span>
 </template>
@@ -109,5 +112,34 @@ withDefaults(
   .aether-badge__live {
     animation: none;
   }
+}
+
+/* BARE: the words and the dot with no pill. With no ground of its own the badge's words are measured against the page,
+   where a tone at full strength can fall under 4.5 (the light palette's warm measures 3.83 on the panel), so the words are
+   the tone drawn a fifth of the way toward the ink, which clears 4.5 on the surface and the panel in both themes
+   (contrast.test.ts reads this percentage). The dot keeps the tone itself. */
+.aether-badge--bare {
+  --aether-badge-tone: var(--aether-ink-soft);
+  background: none;
+  border-color: transparent;
+  padding: 0;
+  font-weight: var(--aether-weight-strong);
+  letter-spacing: normal;
+  color: color-mix(in srgb, var(--aether-badge-tone) 80%, var(--aether-ink));
+}
+.aether-badge--bare.aether-badge--success {
+  --aether-badge-tone: var(--aether-tone-success);
+}
+.aether-badge--bare.aether-badge--warning {
+  --aether-badge-tone: var(--aether-tone-warning);
+}
+.aether-badge--bare.aether-badge--danger {
+  --aether-badge-tone: var(--aether-tone-danger);
+}
+.aether-badge--bare.aether-badge--neutral.aether-badge--live {
+  --aether-badge-tone: var(--aether-tone-info);
+}
+.aether-badge--bare.aether-badge--live {
+  --aether-badge-live: var(--aether-badge-tone);
 }
 </style>

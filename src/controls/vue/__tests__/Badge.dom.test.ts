@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import Badge from '../Badge.vue'
+import { declared, stylesOf } from '../../../__tests__/sfcRules'
 
 /* Badge is almost all CSS, so these pin the two things that are not: the contract with the caller
  * (a tone class and slotted content, nothing else) and the two boundaries it must not cross:
@@ -44,8 +45,8 @@ describe('Badge', () => {
      * colour: the host owns domain -> tone, the kit owns tone -> pixels. Same rule as `suffix`,
      * where the kit renders a unit and never knows one. If a domain vocabulary ever appears in
      * this component's props, this is the test that should have stopped it. `live` is a look (a
-     * dot that pulses), and which states are running stays the caller's to say. */
-    expect(Object.keys(Badge.props ?? {})).toEqual(['tone', 'live'])
+     * dot that pulses), and which states are running stays the caller's to say; `bare` is a look too. */
+    expect(Object.keys(Badge.props ?? {})).toEqual(['tone', 'live', 'bare'])
 
     // "verified" is content the caller chose; it changes nothing about the rendering.
     const w = mount(Badge, { props: { tone: 'success' }, slots: { default: 'verified' } })
@@ -67,6 +68,32 @@ describe('Badge', () => {
     expect([dot.element, dot.attributes('aria-hidden'), dot.text()]).toEqual([w.element.firstElementChild, 'true', ''])
     expect(w.text()).toBe('Live')
     w.unmount()
+  })
+
+  it('draws a bare badge with no pill, its words in the tone drawn toward the ink, and a filled badge keeps its ground', () => {
+    const bare = mount(Badge, { props: { live: true, bare: true }, slots: { default: 'Live' } })
+    expect(bare.classes()).toEqual(['aether-badge', 'aether-badge--neutral', 'aether-badge--live', 'aether-badge--bare'])
+    expect([bare.find('.aether-badge__live').exists(), bare.text()]).toEqual([true, 'Live'])
+    bare.unmount()
+    const sheet = stylesOf('controls/vue/Badge.vue')
+    expect(declared(sheet, '.aether-badge--bare')).toMatchObject({
+      background: 'none',
+      'border-color': 'transparent',
+      padding: '0px',
+      color: 'color-mix(in srgb, var(--aether-badge-tone) 80%, var(--aether-ink))',
+    })
+    expect(declared(sheet, '.aether-badge--bare.aether-badge--neutral.aether-badge--live')).toEqual({
+      '--aether-badge-tone': 'var(--aether-tone-info)',
+    })
+    expect(declared(sheet, '.aether-badge--bare.aether-badge--live')).toEqual({ '--aether-badge-live': 'var(--aether-badge-tone)' })
+    // The other arm: without `bare` the class is absent and the neutral pill keeps its ground and edge.
+    const filled = mount(Badge, { props: { live: true }, slots: { default: 'Live' } })
+    expect(filled.classes()).not.toContain('aether-badge--bare')
+    filled.unmount()
+    expect(declared(sheet, '.aether-badge--neutral')).toMatchObject({
+      background: 'var(--aether-panel)',
+      'border-color': 'var(--aether-line-strong)',
+    })
   })
 
   it('draws no dot on a badge that is not live', () => {

@@ -37,6 +37,14 @@ const counts = [
       <Badge live tone="success">Running</Badge>
       <Badge live tone="warning">Retrying</Badge>
     </div>
+
+    <!-- bare drops the pill: the words stand on the page in the tone, beside the dot. -->
+    <span class="g-variant">bare: the words and the dot with no pill</span>
+    <div class="g-ex-row">
+      <Badge live bare>Live</Badge>
+      <Badge live bare tone="success">Running</Badge>
+      <Badge bare tone="danger">Refused</Badge>
+    </div>
   </div>
 </template>
 

@@ -254,6 +254,55 @@ describe('PropertyEditor’s error line draws at 4.5:1 or more on surface and pa
     })
 })
 
+/* A bare Badge has no ground of its own, so its words are measured against the page: each tone it draws, mixed toward the
+ * ink by the share its rule declares, on the surface and the panel, in every theme. The tones and the share are read from
+ * Badge.vue's rules. */
+describe('a bare Badge’s words draw at 4.5:1 or more on surface and panel', () => {
+  const badge = stylesOf('controls/vue/Badge.vue')
+  const share = Number(
+    /^color-mix\(in srgb, var\(--aether-badge-tone\) (\d+)%, var\(--aether-ink\)\)$/.exec(declared(badge, '.aether-badge--bare')['color']!)?.[1],
+  )
+  const tones = Array.from(badge.cssRules)
+    .filter((r): r is CSSStyleRule => r instanceof CSSStyleRule && r.selectorText.startsWith('.aether-badge--bare'))
+    .map((r) => r.style.getPropertyValue('--aether-badge-tone').trim())
+    .filter(Boolean)
+  const mixed = (tone: string, ink: string, p: number) => {
+    const ch = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
+    const [a, b] = [ch(tone), ch(ink)]
+    return '#' + a.map((v, i) => Math.round((v * p + b[i]! * (100 - p)) / 100).toString(16).padStart(2, '0')).join('')
+  }
+  const failures = (p: number) =>
+    Object.entries(THEMES).flatMap(([name, theme]) => {
+      const map = resolveTheme(theme)
+      return tones.flatMap((tone) => {
+        const fg = mixed(resolveColour(tone, map), resolveColour('var(--aether-ink)', map), p)
+        return GROUNDS.filter((bg) => ratio(fg, map[bg]!) < 4.5).map((bg) => `${name}: ${tone} on ${bg}`)
+      })
+    })
+
+  it('reads a share and the five tones from the component', () => {
+    expect(share).toBeGreaterThan(0)
+    expect(tones).toEqual([
+      'var(--aether-ink-soft)',
+      'var(--aether-tone-success)',
+      'var(--aether-tone-warning)',
+      'var(--aether-tone-danger)',
+      'var(--aether-tone-info)',
+    ])
+  })
+
+  it('every tone, in every theme, on both grounds', () => {
+    expect(failures(share)).toEqual([])
+  })
+
+  it('sees a tone at full strength, under the floor on the light panel', () => {
+    expect(failures(100)).toEqual([
+      'gallery light: var(--aether-tone-warning) on --aether-panel',
+      'gallery light: var(--aether-tone-info) on --aether-panel',
+    ])
+  })
+})
+
 /* MUTATION FIXTURES: tests of the tests.
  *
  * Everything above is green, which proves the palette is currently fine and proves NOTHING about

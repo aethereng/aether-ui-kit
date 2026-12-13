@@ -24,10 +24,12 @@ createApp({
       options: [{ value: 'mat', label: 'Material', count: 2 }, { value: 'combo', label: 'Combination', count: 1 }] }),
     h('button', { id: 'after' }, 'after'),
     h(Chip, { ariaLabel: 'Rows', variant: 'row', modelValue: 'row-on', options: [{ value: 'row-on', label: 'Row on' }] }),
+    h(Chip, { ariaLabel: 'Hues', modelValue: new Set(['hue-on']),
+      options: [{ value: 'hue-on', label: 'Hue on', color: 'rgb(200, 30, 120)' }, { value: 'hue-off', label: 'Hue off', color: 'rgb(200, 30, 120)' }] }),
   ]),
 }).mount('#app')
 `
-type Look = { label: string; pressed: string | null; disabled: boolean; ariaDisabled: string | null; on: boolean; border: string; background: string; color: string; opacity: string; height: number; chipHeight: number }
+type Look = { label: string; pressed: string | null; disabled: boolean; ariaDisabled: string | null; on: boolean; border: string; background: string; color: string; opacity: string; height: number; chipHeight: number; size: string; weight: string }
 type Step = { step: string; focused: string; tip: boolean }
 type Read = { looks: Look[]; tones: Record<string, string>; steps: Step[]; log: string[]; ax: Record<string, Ax> }
 
@@ -39,9 +41,9 @@ describe("Chip's options, mounted in a browser", () => {
     read = await withPage(await bundle(ENTRY, 'aether-chip'), async (page) => {
       const looks = (await page.evaluate(`[...document.querySelectorAll('.aether-chip')].map((c) => { const s = getComputedStyle(c)
         return { label: c.textContent.trim(), pressed: c.getAttribute('aria-pressed'), disabled: c.disabled, ariaDisabled: c.getAttribute('aria-disabled'), on: c.classList.contains('on'),
-          border: s.borderTopColor, background: s.backgroundColor, color: s.color, opacity: s.opacity, height: c.getBoundingClientRect().height,
+          border: s.borderTopColor, background: s.backgroundColor, color: s.color, opacity: s.opacity, height: c.getBoundingClientRect().height, size: s.fontSize, weight: s.fontWeight,
           chipHeight: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--aether-chip-height')) } })`)) as Look[]
-      const tones = (await page.evaluate(`Object.fromEntries(['--aether-tone-warning', '--aether-tone-warning-wash', '--aether-selected', '--aether-selected-wash', '--aether-ink'].map((v) => {
+      const tones = (await page.evaluate(`Object.fromEntries(['--aether-tone-warning', '--aether-tone-warning-wash', '--aether-selected', '--aether-selected-wash', '--aether-ink', '--aether-ink-soft'].map((v) => {
         const p = document.createElement('i'); p.style.color = 'var(' + v + ')'; document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return [v, c] }))`)) as Record<string, string>
       const steps: Step[] = []
       const state = async (step: string) => steps.push({ step, ...((await page.evaluate(`({ focused: document.activeElement?.textContent.trim() || document.activeElement?.id || '',
@@ -77,10 +79,29 @@ describe("Chip's options, mounted in a browser", () => {
     expect(amend.color).toBe(read.tones['--aether-ink'])
   })
 
-  it('draws an untoned chip on in the selection colour, as before', () => {
+  it('draws an untoned pill chip on with its words in the ink at 11 px and weight 500, its edge and wash in the selection colour', () => {
     const on = look('Plain on')
     expect(on.background).toBe(read.tones['--aether-selected-wash'])
-    expect(on.color).toBe(read.tones['--aether-selected'])
+    expect(on.border).toBe(read.tones['--aether-selected'])
+    expect([on.color, on.size, on.weight]).toEqual([read.tones['--aether-ink'], '11px', '500'])
+  })
+
+  it('draws a pill chip off at the size and weight of one on, its words in the soft ink', () => {
+    const off = look('Plain')
+    expect([off.label, off.on]).toEqual(['Plain', false])
+    expect([off.color, off.size, off.weight]).toEqual([read.tones['--aether-ink-soft'], '11px', '500'])
+  })
+
+  it('edges a chip on in its option colour, and leaves the same chip off with the plain edge', () => {
+    const [on, off] = [look('Hue on'), look('Hue off')]
+    expect([on.on, on.border, on.color]).toEqual([true, 'rgb(200, 30, 120)', 'rgb(200, 30, 120)'])
+    expect([off.on, off.color]).toEqual([false, 'rgb(200, 30, 120)'])
+    expect(off.border).not.toBe('rgb(200, 30, 120)')
+  })
+
+  it('leaves a row chip on in the ink at weight 600', () => {
+    const row = look('Row on')
+    expect([row.color, row.weight]).toEqual([read.tones['--aether-ink'], '600'])
   })
 
   it('keeps a disabled chip with a hint in the tab order, aria-disabled, its hint opening on focus; one without is out', () => {

@@ -294,6 +294,16 @@
   align-items: center;
   border-radius: 999px;
   padding: 0 12px;
+  /* One size and weight on or off, so a press does not resize the label. */
+  font-size: 11px;
+  font-weight: 500;
+}
+/* A pill chip on keeps its words in the ink and says it is on with its edge and its wash. The edge is
+   --aether-selected, which Chip points at an option's tone or its own colour on that chip. */
+.aether-chip--pill.on {
+  color: var(--aether-ink);
+  border-color: var(--aether-selected);
+  font-weight: 500;
 }
 
 /* ---- Chip: row variant (sidebar rail) ---- */

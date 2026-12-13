@@ -23,10 +23,11 @@ const isOn = (opt: ChipOption<V>) => !props.command && props.modelValue !== unde
 /* A disabled chip with a hint keeps its tab stop, so keyboard focus still opens the hint that says why it is disabled;
    it says it is disabled with aria-disabled and the press is refused below. One without a hint is a disabled button. */
 const focusableDisabled = (opt: ChipOption<V>) => !!opt.disabled && !!opt.hint
-/* An option's tone is drawn by pointing the selection tokens at it, on that chip alone, as RadioGroup does. */
+/* An option's tone is drawn by pointing the selection tokens at it, on that chip alone, as RadioGroup does. An option's
+   own colour takes the words and, where no tone is set, the selection edge, so a chip on is edged in its colour. */
 function toneStyle(opt: ChipOption<V>): Record<string, string> | undefined {
   const tone = opt.tone ? { '--aether-selected': `var(--aether-tone-${opt.tone})`, '--aether-selected-wash': `var(--aether-tone-${opt.tone}-wash)` } : undefined
-  return opt.color ? { ...tone, color: opt.color } : tone
+  return opt.color ? { '--aether-selected': opt.color, ...tone, color: opt.color } : tone
 }
 
 /* `aria-pressed` on each chip, and it is not decoration: the on-state was carried by `class="on"`

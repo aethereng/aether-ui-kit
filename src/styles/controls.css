@@ -269,6 +269,16 @@
   color: var(--aether-ink);
   border-color: var(--aether-selected);
 }
+/* A toned chip at rest is edged in its tone and its count drawn in it, so a row of count chips says what each counts
+   before any is on, and a command chip, never on, says it too. The count takes the share of the tone a bare Badge's words
+   take, so it clears 4.5:1 on the surface; contrast.test.ts reads that share. A row has no edge, so only its count shows
+   the tone. */
+.aether-chip[data-tone] {
+  border-color: var(--aether-selected);
+}
+.aether-chip[data-tone] .n {
+  color: color-mix(in srgb, var(--aether-selected) var(--aether-badge-bare-share), var(--aether-ink));
+}
 /* de-emphasised but still clickable (see ChipOption.muted) */
 .aether-chip.muted {
   opacity: 0.4;

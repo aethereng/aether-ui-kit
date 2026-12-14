@@ -128,6 +128,20 @@ const findingOptions: ChipOption[] = [
     <code class="g-ex-state">ran = {{ ran }}</code>
   </div>
 
+  <div class="g-ex" data-g-chip-counts>
+    <span class="g-variant">count first: a refusal's count chips, edged in their tone at rest</span>
+    <Chip
+      command
+      count-first
+      :options="[
+        { value: 'joint', label: 'joint', count: 1, tone: 'danger' },
+        { value: 'member', label: 'member', count: 1, tone: 'danger' },
+      ]"
+      aria-label="What the refusal names"
+      @toggle="ran = $event"
+    />
+  </div>
+
   <code class="g-ex-state">
     active =[{{ [...active].join(', ') || '∅' }}] · single = "{{ single }}" · rows = [{{
       [...rows].join(', ') || '∅'

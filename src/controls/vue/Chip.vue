@@ -16,6 +16,7 @@ const props = withDefaults(defineProps<ChipProps<V>>(), {
   ariaLabel: undefined,
   hintPlacement: 'top',
   command: false,
+  countFirst: false,
 })
 
 /** On, for a toggle chip; a command chip is never on. */
@@ -66,13 +67,15 @@ function click(opt: ChipOption<V>) {
           { on: isOn(opt), muted: !!opt.muted },
         ]"
         :data-tone="opt.tone"
+        :data-value="opt.value"
         :style="toneStyle(opt)"
         @click="click(opt)"
       >
         <span v-if="opt.swatch" class="sw" :style="opt.swatch"></span>
         <span v-else-if="opt.dotColor" class="dot" :style="{ background: opt.dotColor }"></span>
+        <span v-if="countFirst && opt.count !== undefined" class="n">{{ opt.count.toLocaleString() }}</span>
         <span>{{ opt.label }}</span>
-        <span v-if="opt.count !== undefined" class="n">{{ opt.count }}</span>
+        <span v-if="!countFirst && opt.count !== undefined" class="n">{{ opt.count }}</span>
       </button>
     </OptionHint>
   </div>

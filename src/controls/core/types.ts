@@ -145,7 +145,8 @@ export type ChipOption<V extends string = string> = {
   /** Refuses a press. A disabled chip with a `hint` stays a tab stop, `aria-disabled`, so its hint still opens on
    *  keyboard focus; one without a hint is a disabled button, out of the tab order. */
   disabled?: boolean
-  /** The kit's tone the chip takes when it is on: its edge and a wash of the tone, the words staying in the ink. */
+  /** The kit's tone of what the chip counts or filters. At rest the chip is edged in it and its count drawn in it; on, it
+   *  takes a wash of the tone too, the words staying in the ink. A command chip shows it at rest. */
   tone?: 'info' | 'success' | 'warning' | 'danger'
   /** Per-option explanatory text, rendered as the native `title` attribute.
    *
@@ -188,6 +189,9 @@ export interface ChipProps<V extends string = string> {
   variant?: 'pill' | 'row'
   /** Where a chip's `hint` opens. Default 'top'. */
   hintPlacement?: 'top' | 'bottom' | 'left' | 'right'
+  /** Draws each chip's count before its label, as a count chip reads ("3 errors"), grouped in the reader's locale.
+   *  Each chip's button carries its option's value as `data-value`, a hook for the caller's own tests and styles. */
+  countFirst?: boolean
 }
 
 export interface ButtonProps {

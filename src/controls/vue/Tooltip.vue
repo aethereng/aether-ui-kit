@@ -463,6 +463,8 @@ onBeforeUnmount(() => {
   padding: 5px 8px;
   max-width: 260px;
   width: max-content;
+  /* A word longer than the widest line, such as a path or an id, breaks inside the bubble. */
+  overflow-wrap: anywhere;
   background: var(--aether-panel);
   color: var(--aether-ink);
   font: inherit;

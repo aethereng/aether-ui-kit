@@ -39,6 +39,8 @@ described by their tag messages (`git tag -n`).
   the button's words (12.5px), the kit's own Icon included; an icon in a tool group keeps `--aether-icon-size-tool`. A
   button holding an icon, a count or a trailing slot keeps `--aether-button-height` with the larger icon: its inset above
   and below is 2px, where a 16px icon drew it 30px.
+- DEFAULT MOVED: a Tooltip breaks a word longer than its widest line, such as a path or a digest, inside the bubble,
+  where the word ran past its edge.
 
 ## 0.40.0 (2026-12-14)
 

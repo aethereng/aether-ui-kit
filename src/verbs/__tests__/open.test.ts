@@ -147,13 +147,17 @@ describe('opening another state', () => {
     }
     // Both sizes in one run, so the load of a full run slows them alike and their ratio holds where a time in ms does not.
     // The small size is the least of three after a first that warms the code, as its few ms move most with the machine.
+    // The large size is the least of two, so one pause of a loaded machine during a single run does not decide the ratio.
     cycle(2000)
     const small = Math.min(...[0, 1, 2].map(() => cycle(2000).ms))
-    const { ms: large, store } = cycle(20000)
+    const first = cycle(20000).ms
+    const { ms: second, store } = cycle(20000)
+    const large = Math.min(first, second)
     // Ten times the size took 10.6 to 12.2 times as long over three runs alone on 2026-12-11 (2000 entities 25 to 32 ms,
-    // 20000 entities 311 to 342 ms). A cost growing with the square of the size would take about 100 times as long; the
-    // bound is two and a half times the highest ratio measured, for the noise of a loaded run.
-    expect(large / small).toBeLessThan(30)
+    // 20000 entities 311 to 342 ms), and 31 and 36 times as long in two full runs under load on 2026-12-15. A cost growing
+    // with the square of the size would take about 100 times as long, and a spin of n * n / 1e5 ms seeded in cycle read 75
+    // and 76: the bound lies between the loaded ratios and those.
+    expect(large / small).toBeLessThan(50)
     expect([store.ids('box').length, store.ids('crate').length, store.ids('crate')[19999]]).toEqual([0, 20000, 'c20000'])
   })
   it('is named for the kind, targets it, is flagged as opening, is open to the person, and carries a schema the checker reads', () => {

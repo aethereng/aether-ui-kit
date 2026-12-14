@@ -3,7 +3,7 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
-## Unreleased
+## 0.41.0 (2026-12-15)
 
 ### Added
 
@@ -37,7 +37,6 @@ described by their tag messages (`git tag -n`).
 - DEFAULT MOVED: a pill Chip with a `tone` and a `count` (a count chip) sets its words at `--aether-weight-strong` (600),
   as its count is, where they were at the pill's 500.
 - DEFAULT MOVED: a primary Button's words are at `--aether-weight-strong` (600), where they took the page's weight.
-
 - DEFAULT MOVED: a Button's `#icon` and `#trailing` slots draw at `--aether-icon-size` (16px) where they drew at 1em of
   the button's words (12.5px), the kit's own Icon included; an icon in a tool group keeps `--aether-icon-size-tool`. A
   button holding an icon, a count or a trailing slot keeps `--aether-button-height` with the larger icon: its inset above

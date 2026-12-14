@@ -67,6 +67,12 @@
     justify-content: center;
   }
 
+  /* A row of chips takes the dense floor as its line, the height a pill now draws at, so every line stays one height. */
+  .aether-chip-row {
+    --aether-chip-row-line: max(var(--aether-button-height), var(--aether-touch-dense));
+    --aether-chip-row-pill: var(--aether-touch-dense);
+  }
+
   /* .aether-chip--row already declares align-items: center; the base chip does not, so it
      needs it here or the label sits high in the grown box. */
   .aether-chip,

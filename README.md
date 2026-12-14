@@ -230,7 +230,8 @@ All under `@aether/ui-kit/…`. Framework-free cores, importable on their own: `
 
 `verbs` is framework-free too, and has no Vue part at all: see [Verbs](#verbs-the-edit-layer-under-an-editor) below.
 
-There is also one plain CSS class, `.aether-button-group`, for a joined row of `Button`s. It is not a component because nothing in it is ever *active*: a row of commands only looks like a joined `RadioGroup`, and bending its `modelValue` contract to hold three unrelated actions would make it lie about what it is.
+There are also two plain CSS classes. `.aether-chip-row` lays pill `Chip`s, `Badge`s and `Button`s in one wrap whose
+every line is a button tall. `.aether-button-group` is for a joined row of `Button`s. It is not a component because nothing in it is ever *active*: a row of commands only looks like a joined `RadioGroup`, and bending its `modelValue` contract to hold three unrelated actions would make it lie about what it is.
 
 ### PropertyEditor: where the labels sit
 

@@ -2,6 +2,8 @@
 /* THIS FILE IS THE EXAMPLE: rendered as the demo and sliced for the Template/Script tabs. */
 import { ref } from 'vue'
 import Chip from '@aether/ui-kit/controls/chip'
+import Badge from '@aether/ui-kit/controls/badge'
+import Button from '@aether/ui-kit/controls/button'
 import type { ChipOption } from '@aether/ui-kit/controls/core'
 
 /* Multi-select: the caller owns the Set, the chip only reports a toggle. */
@@ -142,6 +144,31 @@ const findingOptions: ChipOption[] = [
     />
   </div>
 
+  <!-- aether-chip-row: a CSS class, as aether-button-group is. Count chips, a Badge that selects nothing and the list's
+       toggle share one wrap, and every line is a button tall, so a box of three lines is three lines and two gaps. -->
+  <div class="g-ex" data-g-chip-row>
+    <span class="g-variant">aether-chip-row: chips, a Badge and a Button on lines of the button height</span>
+    <div class="aether-chip-row g-chip-row-box">
+      <Chip
+        command
+        count-first
+        :options="[{ value: 'joint', label: 'joint', count: 1, tone: 'danger' }]"
+        aria-label="Joints the refusal names"
+        @toggle="ran = $event"
+      />
+      <Chip
+        command
+        count-first
+        :options="[{ value: 'member', label: 'member', count: 1, tone: 'danger' }]"
+        aria-label="Members the refusal names"
+        @toggle="ran = $event"
+      />
+      <Badge tone="warning">2 held</Badge>
+      <Badge>4 read</Badge>
+      <Button label="Show the list" />
+    </div>
+  </div>
+
   <code class="g-ex-state">
     active =[{{ [...active].join(', ') || '∅' }}] · single = "{{ single }}" · rows = [{{
       [...rows].join(', ') || '∅'
@@ -151,6 +178,10 @@ const findingOptions: ChipOption[] = [
 
 <style scoped>
 /* The panel the diagram chip opens, a line under the chips. */
+/* A narrow box, so the row wraps to lines. */
+.g-chip-row-box {
+  max-width: 220px;
+}
 .g-chip-panel {
   margin: 6px 0 0;
   font-size: 11.5px;

@@ -116,7 +116,7 @@ export const COMPONENTS: CompMeta[] = [
     core: '@aether/ui-kit/controls/core',
     blurb: 'Toggle chips with an optional count and colour dot. Multi-select via a Set.',
     detail:
-      'Toggle buttons, for filtering. `modelValue` takes one value or a `Set` for multi-select. An option can carry a count, a colour dot or a swatch, and `muted` dims one without disabling it, so an empty facet stays visible and still clickable. An option\'s `tone` draws it on in that tone. A disabled chip with a `hint` stays a tab stop, `aria-disabled`, so the hint saying why opens on keyboard focus. With `command` the chips are commands: no pressed state, and a press reports the chip.',
+      'Toggle buttons, for filtering. `modelValue` takes one value or a `Set` for multi-select. An option can carry a count, a colour dot or a swatch, and `muted` dims one without disabling it, so an empty facet stays visible and still clickable. An option\'s `tone` draws it on in that tone. A disabled chip with a `hint` stays a tab stop, `aria-disabled`, so the hint saying why opens on keyboard focus. With `command` the chips are commands: no pressed state, and a press reports the chip. Pill Chips, Badges and Buttons inside an element of class `aether-chip-row` share one wrap whose every line is a button tall, each item mid-line, so the row stands level with a Button and a box of n lines is n lines and their gaps tall.',
     props: [
       {
         name: 'options',

@@ -218,6 +218,34 @@
   flex-wrap: wrap;
   gap: 6px;
 }
+/* A ROW OF CHIPS: pill Chips, Badges and Buttons in one wrap, each line a button tall with every item mid-line, so the
+   row stands level with a Button and a box of n lines is n lines and their gaps tall. A pill Chip group lends its pills
+   to the row's lines. Each item takes a margin above and below of half what it lacks of the line; a Badge's height is
+   its line, its 1px padding and its 1px edge (Badge.vue). A hinted item stands in the Tooltip's anchor, which draws no
+   box. */
+.aether-chip-row {
+  --aether-chip-row-line: var(--aether-button-height);
+  --aether-chip-row-pill: var(--aether-chip-height);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.aether-chip-row > .aether-chips--pill {
+  display: contents;
+}
+.aether-chip-row > .aether-chips--pill > .aether-chip,
+.aether-chip-row > .aether-chips--pill > .aether-tooltip__anchor > .aether-chip {
+  margin-block: max(0px, calc((var(--aether-chip-row-line) - var(--aether-chip-row-pill)) / 2));
+}
+.aether-chip-row > .aether-badge,
+.aether-chip-row > .aether-tooltip__anchor > .aether-badge {
+  margin-block: max(0px, calc((var(--aether-chip-row-line) - 1lh - 4px) / 2));
+}
+.aether-chip-row > .aether-button,
+.aether-chip-row > .aether-tooltip__anchor > .aether-button {
+  margin-block: max(0px, calc((var(--aether-chip-row-line) - var(--aether-button-height)) / 2));
+}
 /* A sidebar rail is a LIST: one full-width row per option. */
 .aether-chips--row {
   flex-direction: column;

@@ -18,6 +18,9 @@ described by their tag messages (`git tag -n`).
   Badge `wrap` lets its words break onto more lines in a narrow box, the dot on the first.
 - Card `accent` (`'info' | 'success' | 'warning' | 'danger'`) draws a 3px rule of the tone down its start edge, its
   start corners square so the rule runs straight, for a notice; Card `dashed` draws its edge dashed in the strong line, for a place something is dropped.
+- A `.aether-chip-row` holds pill Chips, Badges and Buttons in one wrap whose every line is a button tall, each item
+  mid-line, so a row of count chips stands level with the Button beside it. On a coarse pointer a line is the dense
+  floor, the height a pill draws at there.
 - Button `size="touch"` draws it at `--aether-touch` (44px) with 16px each side, its content centred; an icon alone is a
   square of it.
 

@@ -8,6 +8,8 @@ import type { SelectGroup } from '@aether/ui-kit/controls/core'
 const solvent = ref('etoh')
 const channel = ref('t-2')
 const analysis = ref('linear')
+/* An analysis runs on every pick: another one on update:modelValue, and the shown one again on repick. */
+const runs = ref(0)
 
 const analyses = [
   { value: 'linear', label: 'Linear static' },
@@ -59,10 +61,11 @@ const channelGroups: SelectGroup[] = [
       <Select v-model="solvent" :options="solvents" disabled />
     </label>
 
-    <!-- compact: a button's height, text and corner, so it stands level with the icon Button beside it. -->
+    <!-- compact: a button's height, text and corner, so it stands level with the icon Button beside it. Picking the
+         shown analysis again emits repick, which runs it again. -->
     <div class="g-field" data-g-select-compact><span class="g-variant">Compact: in a row of buttons</span>
       <div class="g-sel-row">
-        <Select v-model="analysis" size="compact" :options="analyses" aria-label="Analysis" />
+        <Select v-model="analysis" size="compact" :options="analyses" aria-label="Analysis" @update:model-value="runs++" @repick="runs++" />
         <Button label="Analysis settings" label-hidden>
           <template #icon>
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="2.2" /><path d="M8 1.6v2M8 12.4v2M1.6 8h2M12.4 8h2" /></svg>
@@ -71,7 +74,7 @@ const channelGroups: SelectGroup[] = [
       </div>
     </div>
 
-    <code class="g-ex-state">solvent = {{ solvent }} · channel = {{ channel }} · analysis = {{ analysis }}</code>
+    <code class="g-ex-state">solvent = {{ solvent }} · channel = {{ channel }} · analysis = {{ analysis }} · runs = {{ runs }}</code>
   </div>
 </template>
 

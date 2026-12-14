@@ -219,7 +219,14 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'disabled', type: 'boolean?' },
       { name: 'size', type: "'compact'?", note: "a button's height, text and corner, for a row of buttons; its list opens at that size; a field's touch size under a coarse pointer" },
     ],
-    emits: [{ name: 'update:modelValue', type: '[value: string]' }],
+    emits: [
+      { name: 'update:modelValue', type: '[value: string]', note: 'a pick that moves the value' },
+      {
+        name: 'repick',
+        type: '[value: string]',
+        note: 'the shown row picked again, by a click or by Enter or Space in the open list; update:modelValue stays silent. Read where the browser draws the list with appearance: base-select; a list the platform draws gives the page no event for its rows',
+      },
+    ],
   },
   {
     id: 'listbox',

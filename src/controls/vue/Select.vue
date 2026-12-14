@@ -31,7 +31,7 @@ const props = withDefaults(
   { options: () => [], groups: () => [], disabled: false, size: undefined },
 )
 
-const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
+const emit = defineEmits<{ 'update:modelValue': [value: string]; repick: [value: string] }>()
 
 /* The browser has already moved the selection when `change` fires, and `:value` is patched only
  * when modelValue moves or the component renders. A parent that refuses, or answers with the value
@@ -45,6 +45,26 @@ function onChange(e: Event) {
     select.value = props.modelValue
   })
 }
+
+/* The shown row picked again emits `repick`, and `update:modelValue` stays silent, as the value did not move. The browser
+ * fires `change` only when the value moves, so Select reads the pick itself where the list is its own (appearance:
+ * base-select). The shown row is armed where the browser is about to pick it, before `change` could fire: at the mouse's
+ * release on it, or at Enter or Space pressed on it. The pick is read at the click or at the key's release that follows,
+ * once the browser has made it: the list closed, the value unmoved. A list the platform draws gives the page no event for
+ * its rows, so there a row picked again emits nothing. */
+let again: string | null = null
+const picks = (e: MouseEvent | KeyboardEvent) => (e instanceof KeyboardEvent ? e.key === 'Enter' || e.key === ' ' : e.button === 0)
+function armPick(e: MouseEvent | KeyboardEvent) {
+  const row = (e.target as Element).closest('option')
+  again = row && picks(e) && !row.disabled && row.value === props.modelValue ? row.value : null
+}
+function endPick(e: MouseEvent | KeyboardEvent) {
+  if (!picks(e)) return
+  const select = e.currentTarget as HTMLSelectElement
+  const value = again
+  again = null
+  if (value !== null && select.value === value && !select.matches(':open')) emit('repick', value)
+}
 </script>
 
 <template>
@@ -53,6 +73,10 @@ function onChange(e: Event) {
     :value="modelValue"
     :disabled="disabled"
     @change="onChange"
+    @mouseup="armPick"
+    @keydown="armPick"
+    @click="endPick"
+    @keyup="endPick"
   >
     <!-- The closed field's content: the browser clones the chosen option's text into <selectedcontent>,
          which Vue does not know as an element, hence <component is>. Only a browser that draws the

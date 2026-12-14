@@ -21,6 +21,9 @@ described by their tag messages (`git tag -n`).
   `--aether-icon-size`, at the height of a button of its size. It is a button to a screen reader, and a link where it has an `href`. A tone is not drawn on it.
 - Player `live` draws a live mark at the start of the playing bar, 16px from its edge and 10px before its first button:
   a pulsing dot and the word `labels.live` (default Live), as a bare live Badge draws them. `PlayerLabels` gains `live`.
+- Select emits `repick` with the value when the shown row is picked again, by a click or by Enter or Space in the open
+  list, and `update:modelValue` stays silent, as the value did not move. It is read where the browser draws the list
+  with `appearance: base-select`; a list the platform draws gives the page no event for its rows.
 
 ### Changed
 

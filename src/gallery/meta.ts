@@ -878,7 +878,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'ariaLabel', type: 'string?', note: 'the plot\'s name and its table\'s caption; default "<y label> against <x label>"' },
       { name: 'noValue', type: 'string?', note: 'what the table says for a number that is not one; default "no value"' },
       { name: 'values', type: 'boolean?', note: "default false; prints each line's value at both ends and at its peak, the point of the largest size, beside a dot, in the kit's result figures; the hover read-out is unchanged" },
-      { name: 'variant', type: "'line' | 'diagram'?", note: "default 'line'; 'diagram' is a member diagram with no axes: the label and unit above a box, the zero line across its middle, the area to zero tinted by sign; with values it prints the peak alone, a larger dot in the peak tone with its value beside it in bold" },
+      { name: 'variant', type: "'line' | 'diagram'?", note: "default 'line'; 'diagram' is a member diagram with no axes: the label and unit above a box, the zero line across its middle, the area to zero tinted by sign; with values it prints the peak in the box, a larger dot in the peak tone with its value beside it in bold, and the two end values under the box, an end that is the peak in both places" },
     ],
     emits: [
       { name: 'read', type: '[place: PlotPlace | null]', note: 'the point under the pointer or reached by a key, or null' },

@@ -16,6 +16,10 @@ described by their tag messages (`git tag -n`).
 - Select draws its disclosure as a 16px chevron in `--aether-ink-soft` where the browser draws the field with
   `appearance: base-select`, in place of the triangle that appearance gave it. It still turns over while the list is
   open.
+- LinePlot's `diagram` variant with `values` prints each line's two end values in a row under its box, the start's
+  under the left edge and the end's under the right, in the soft ink and the kit's result figures; the peak keeps its
+  place in the box. An end that is the peak is printed in both places. The row adds about 17px under the box, and a
+  screen reader reads the values from the plot's table, as before.
 
 ## 0.38.0 (2026-12-14)
 

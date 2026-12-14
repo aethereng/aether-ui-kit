@@ -89,6 +89,28 @@ describe('a LinePlot drawn as a diagram', () => {
     expect(draw().find('text.aether-line-plot__peak-value').exists()).toBe(false)
   })
 
+  it('prints both end values under its box with values, the start on the left and the end on the right', () => {
+    const shear: LineSeries = { id: 'v', label: 'V', points: [12.4, 30, -8, -11.6].map((y, x) => ({ x, y })) }
+    const w = draw({ values: true, series: [shear] })
+    const row = w.findAll('[data-ends]')
+    expect(row).toHaveLength(1)
+    expect(row[0]!.findAll('span').map((s) => s.text())).toEqual([resultText(12.4, 30), resultText(-11.6, 30)])
+    expect(row[0]!.attributes('aria-hidden')).toBe('true')
+    // the peak inside the end values is printed in the box alone
+    expect(w.findAll('text.aether-line-plot__peak-value').map((t) => t.text())).toEqual([resultText(30, 30)])
+  })
+
+  it('prints an end that is the peak in both places: by its dot in the box, and in the row', () => {
+    const w = draw({ values: true })
+    expect(w.findAll('text.aether-line-plot__peak-value').map((t) => t.text())).toEqual([resultText(33.1, 33.1)])
+    expect(w.find('[data-ends]').findAll('span').map((s) => s.text())).toEqual([resultText(-21, 33.1), resultText(33.1, 33.1)])
+  })
+
+  it('prints no end values without values, nor under the line variant', () => {
+    expect(draw().find('[data-ends]').exists()).toBe(false)
+    expect(draw({ variant: undefined, values: true }).find('[data-ends]').exists()).toBe(false)
+  })
+
   it('leaves the line variant as it was: axes, no box, values printed at the ends and the peak in the drawing', () => {
     const w = draw({ variant: undefined, values: true })
     expect(w.find('.aether-line-plot__ticks').exists()).toBe(true)

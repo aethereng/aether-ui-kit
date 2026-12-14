@@ -154,7 +154,8 @@ function beside(own: readonly Spot[], k: number): { x: number; y: number; anchor
   const anchor = at.x - left.value < 40 ? 'start' : width.value - room.value.right - at.x < 40 ? 'end' : 'middle'
   return { x: at.x + (anchor === 'start' ? 5 : anchor === 'end' ? -5 : 0), y: at.y + (below ? 15 : -8), anchor }
 }
-/* A diagram prints a line's peak alone, its value beside the dot in the box; the place is peakTextPlace's. */
+/* In its box a diagram prints a line's peak alone, its value beside the dot; the place is peakTextPlace's. Its ends are
+   printed under the box (ends, below). */
 const textPlace = (own: readonly Spot[], k: number): { x: number; y: number; anchor: 'start' | 'middle' | 'end' } =>
   diagram.value ? peakTextPlace(own[k]!.at, width.value, HEAD, height.value) : beside(own, k)
 const printed = computed(() =>
@@ -165,6 +166,18 @@ const printed = computed(() =>
         const largest = largestOf(points.map((p) => p.y))
         const places = diagram.value ? [peakPlace(points)].filter((k) => k >= 0) : printedPlaces(points)
         return places.map((k) => ({ o: own[k]!, text: resultText(own[k]!.point.y, largest), ...textPlace(own, k) }))
+      })
+    : [],
+)
+/* A diagram also prints each line's two end values under its box: the start's under the left edge, the end's under the
+   right, in the same figures as the peak. The peak keeps its place in the box, so an end that is the peak is printed in
+   both: once by its dot, and once in the row with the other end. */
+const ends = computed(() =>
+  diagram.value && props.values
+    ? props.series.flatMap((s) => {
+        const own = spots.value.filter((o) => o.series === s)
+        const largest = largestOf(own.map((o) => o.point.y))
+        return own.length > 0 ? [{ id: s.id, first: resultText(own[0]!.point.y, largest), last: resultText(own[own.length - 1]!.point.y, largest) }] : []
       })
     : [],
 )
@@ -446,6 +459,10 @@ const headText = computed(() => {
         <circle class="aether-line-plot__dot" :cx="read.at.x" :cy="read.at.y" r="4.5" :fill="read.color" />
       </g>
     </svg>
+    <!-- Hidden from a screen reader, which reads every value in the table below. -->
+    <div v-for="e in ends" :key="`e-${e.id}`" class="aether-line-plot__ends" aria-hidden="true" data-ends>
+      <span>{{ e.first }}</span><span>{{ e.last }}</span>
+    </div>
     <div
       v-if="tip"
       class="aether-line-plot__tip"
@@ -639,6 +656,17 @@ const headText = computed(() => {
   font-family: var(--aether-font-mono);
   font-size: var(--aether-text-sm);
   font-weight: var(--aether-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+/* A diagram's end values, each under its end of the box, in the soft ink of the unit above it. */
+.aether-line-plot__ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  color: var(--aether-ink-soft);
+  font-family: var(--aether-font-mono);
+  font-size: var(--aether-text-sm);
+  line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
 /* Visually hidden, and still read. Display none would take it out of the accessibility tree. */

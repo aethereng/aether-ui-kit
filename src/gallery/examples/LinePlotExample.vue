@@ -55,7 +55,7 @@ const moment: LineSeries[] = [
 ]
 
 /* With variant="diagram", a member's diagrams along its 6 m: compact, no axes, the area to zero tinted by its sign.
-   With `values` a diagram prints its peak alone. */
+   With `values` a diagram prints its peak in its box and its two end values under it. */
 const stations = Array.from({ length: 34 }, (_, i) => (6 * i) / 33)
 const diagrams = [
   { id: 'n', label: 'N', unit: 'kN', points: stations.map((x) => ({ x, y: -20.4 - 0.2 * x })) },
@@ -118,7 +118,7 @@ const diagrams = [
     </div>
 
     <div class="g-field" data-g-line-plot-diagram>
-      <span class="g-variant">variant diagram: a member's N, V and M, compact, the area tinted by sign; M prints its peak</span>
+      <span class="g-variant">variant diagram: a member's N, V and M, compact, the area tinted by sign; with values, the peak in the box and the end values under it</span>
       <div class="g-diagrams">
         <LinePlot
           v-for="d in diagrams"
@@ -127,7 +127,7 @@ const diagrams = [
           :series="[d]"
           :x="{ label: 'Station', unit: 'm' }"
           :y="{ label: d.label, unit: d.unit }"
-          :values="d.id === 'm'"
+          values
         />
       </div>
     </div>

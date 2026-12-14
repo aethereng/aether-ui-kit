@@ -3,9 +3,10 @@
  *
  * The input is the control, so the attributes that name, describe and set up a control reach it: `id`
  * (a <label for> points at it), every `aria-*`, and the attributes only a form control reads:
- * `inputmode` and `enterkeyhint`, which choose the keyboard a phone shows, and `name` and
- * `autocomplete`. The rest (a class, a style, data-* and listeners) stay on the wrapper, which is the
- * box a caller lays out; a listener there still hears what the input does, by bubbling.
+ * `inputmode` and `enterkeyhint`, which choose the keyboard a phone shows, `name`, `autocomplete`,
+ * `readonly`, `required`, `form` and `list`, each of which does nothing on the wrapper. The rest (a
+ * class, a style, data-* and listeners) stay on the wrapper, which is the box a caller lays out; a
+ * listener there still hears what the input does, by bubbling.
  *
  * THE LAYOUT SPLIT. A field whose input, without its wrapper, is the whole field (TextField, whose
  * wrapper is there only for a suffix) asks for `'layout'`: the wrapper keeps `class` and `style`, the
@@ -15,7 +16,7 @@
  * A component that calls this sets `defineOptions({ inheritAttrs: false })` and binds both halves. */
 import { computed, useAttrs, type ComputedRef } from 'vue'
 
-const FOR_INPUT = new Set(['id', 'inputmode', 'enterkeyhint', 'name', 'autocomplete'])
+const FOR_INPUT = new Set(['id', 'inputmode', 'enterkeyhint', 'name', 'autocomplete', 'readonly', 'required', 'form', 'list'])
 const FOR_LAYOUT = new Set(['class', 'style'])
 
 const forInput = (key: string): boolean =>

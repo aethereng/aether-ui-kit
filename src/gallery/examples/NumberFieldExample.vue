@@ -44,6 +44,11 @@ const sizes = [6, 8, 10, 12, 16, 20, 25, 32]
       <NumberField :model-value="65" suffix="°C" disabled />
     </label>
 
+    <!-- Read-only: the number can be selected and copied, and typing, the wheel and the arrows leave it. -->
+    <label class="g-field"><span class="g-variant">Read-only</span>
+      <NumberField :model-value="210" suffix="kN" readonly />
+    </label>
+
     <label class="g-field"><span class="g-variant">Bar size: one of a set</span>
       <NumberField v-model="size" :values="sizes" suffix="mm" />
     </label>

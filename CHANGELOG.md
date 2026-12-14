@@ -42,6 +42,13 @@ described by their tag messages (`git tag -n`).
 - DEFAULT MOVED: a Tooltip breaks a word longer than its widest line, such as a path or a digest, inside the bubble,
   where the word ran past its edge.
 
+### Fixed
+
+- NumberField `readonly`, as a prop or as the attribute, makes its input read-only: it takes no typing, the wheel and
+  the arrow keys do not step it, a press on its arrows does nothing, and the arrows are drawn disabled. The attribute
+  stayed on the box, where the input took typing and the arrows stepped. NumberField and SearchField send a caller's
+  `readonly`, `required`, `form` and `list` to their input.
+
 ## 0.40.0 (2026-12-14)
 
 ### Added

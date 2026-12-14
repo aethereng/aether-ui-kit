@@ -60,6 +60,10 @@ export interface Page {
    *  accessibility subtree that are not ignored, in document order. Ask it of an element the tree keeps: one with
    *  `role="none"` is ignored, and Chrome answers an empty list for it. */
   axTexts(selector: string): Promise<string[]>
+  /** Types words into what holds focus, a key pressed and released for each character, then two frames. */
+  type(text: string): Promise<void>
+  /** Turns the mouse wheel at a point by `deltaY` pixels, down when positive, then two frames. */
+  wheel(x: number, y: number, deltaY: number): Promise<void>
   /** Moves the mouse to a point with no button held, then two frames: what puts a part under :hover. */
   hover(x: number, y: number): Promise<void>
   /** Presses the left button at one point, moves to another in `steps` moves with it held, releases it there, then two frames. */
@@ -198,6 +202,17 @@ export async function withPage<T>(app: { js: string; css: string }, use: (page: 
         })
         axQueue = read.then(() => undefined, () => undefined)
         return read
+      },
+      async type(text) {
+        for (const ch of text) {
+          await send('Input.dispatchKeyEvent', { type: 'keyDown', key: ch, text: ch })
+          await send('Input.dispatchKeyEvent', { type: 'keyUp', key: ch })
+        }
+        await evaluate(frames)
+      },
+      async wheel(x, y, deltaY) {
+        await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: 0, deltaY })
+        await evaluate(frames)
       },
       async hover(x, y) {
         await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'none', buttons: 0 })

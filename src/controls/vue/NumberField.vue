@@ -43,6 +43,10 @@ const props = withDefaults(
     suffix?: string
     placeholder?: string
     disabled?: boolean
+    /** Shows a number that cannot be changed here: it takes no typing, the wheel and the arrow keys do
+     *  not step it, and its arrows are drawn disabled. It still takes focus, so the number can be
+     *  selected and copied, and a reader is told the field is read-only. */
+    readonly?: boolean
     /** When the number typed is given. 'leave' (the default): on Enter or on leaving the box, once,
      *  and only when it differs from the number held. 'typing': each complete number as it is typed,
      *  for a parent that acts on the number before the box is left (a button the number enables, a
@@ -61,6 +65,7 @@ const props = withDefaults(
     suffix: undefined,
     placeholder: undefined,
     disabled: false,
+    readonly: false,
     commit: 'leave',
     values: undefined,
   },
@@ -174,10 +179,13 @@ function onEscape(e: KeyboardEvent) {
  * and step, and the input then fires `input` and `change` as it does for the browser's pair. Holding
  * the mouse down steps again after 400 ms, then every 60 ms, until it is let go or leaves the arrow.
  * The arrow keys step the input itself and are unchanged. The pair is not in the accessibility tree,
- * as the browser's is not: the input stays a spin button with its own value. */
+ * as the browser's is not: the input stays a spin button with its own value. A read-only field is
+ * not stepped: `stepUp` and `stepDown` ignore `readonly`, so the pair checks it here, and the input's
+ * own `readonly` stops typing, the wheel and its own arrow keys. */
 let repeat: ReturnType<typeof setTimeout> | undefined
+const fixed = () => props.disabled || props.readonly
 function stepOnce(dir: 1 | -1) {
-  if (!box || props.disabled) return
+  if (!box || fixed()) return
   if (inSet.value) {
     const to = memberFrom(box, dir)
     if (to === undefined) return
@@ -208,7 +216,7 @@ function stopRepeat() {
   window.removeEventListener('pointercancel', stopRepeat)
 }
 function onArrowDown(e: PointerEvent, dir: 1 | -1) {
-  if (e.button !== 0 || props.disabled) return
+  if (e.button !== 0 || fixed()) return
   // The caret stays in the input, so Enter and leaving the box commit as they do after typing.
   e.preventDefault()
   box?.focus()
@@ -226,7 +234,11 @@ onBeforeUnmount(stopRepeat)
 </script>
 
 <template>
-  <div class="aether-numberfield" :class="{ 'aether-numberfield--disabled': disabled }" v-bind="rootAttrs">
+  <div
+    class="aether-numberfield"
+    :class="{ 'aether-numberfield--disabled': disabled, 'aether-numberfield--readonly': readonly }"
+    v-bind="rootAttrs"
+  >
     <input
       :ref="holdBox"
       v-bind="inputAttrs"
@@ -237,6 +249,7 @@ onBeforeUnmount(stopRepeat)
       :step="stepAttr"
       :placeholder="placeholder"
       :disabled="disabled"
+      :readonly="readonly"
       @input="onInput"
       @keydown.enter="onEnter"
       @keydown.escape="onEscape"
@@ -349,6 +362,16 @@ onBeforeUnmount(stopRepeat)
     background: var(--aether-panel);
     color: var(--aether-ink);
   }
+  .aether-numberfield--readonly .aether-numberfield__arrow:hover {
+    background: none;
+    color: var(--aether-ink-soft);
+  }
+}
+/* A read-only field's pair is drawn disabled: dimmed, and with no fill under the mouse (above), since a
+   press does not step it. It still shows where the live pair shows, so the field reads as a number it
+   cannot change. */
+.aether-numberfield--readonly .aether-numberfield__arrow {
+  opacity: 0.4;
 }
 /* None on touch, where the browser drew none: a finger types the number. */
 @media (pointer: coarse) {

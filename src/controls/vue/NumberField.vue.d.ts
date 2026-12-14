@@ -9,6 +9,10 @@ type __VLS_Props = {
     suffix?: string;
     placeholder?: string;
     disabled?: boolean;
+    /** Shows a number that cannot be changed here: it takes no typing, the wheel and the arrow keys do
+     *  not step it, and its arrows are drawn disabled. It still takes focus, so the number can be
+     *  selected and copied, and a reader is told the field is read-only. */
+    readonly?: boolean;
     /** When the number typed is given. 'leave' (the default): on Enter or on leaving the box, once,
      *  and only when it differs from the number held. 'typing': each complete number as it is typed,
      *  for a parent that acts on the number before the box is left (a button the number enables, a
@@ -28,6 +32,7 @@ declare const _default: import("vue").DefineComponent<__VLS_Props, {}, {}, {}, {
     max: number;
     min: number;
     disabled: boolean;
+    readonly: boolean;
     step: number;
     precision: number;
     placeholder: string;

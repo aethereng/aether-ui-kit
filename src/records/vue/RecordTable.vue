@@ -13,6 +13,10 @@
 // What stays the app's: the head (which kind is shown, the counts), the table's place on screen, and what a change calls.
 // `ticked` is a model the app may hold, for its counts and for anything it does with the rows ticked.
 //
+// A table that takes no change (`editable` false, or no `run` to take it) shows rows only, as a table of results is read:
+// every cell is its text, a number set right in figures, and there is no tick column unless `ticks` asks for one. The Id
+// column stays fixed while the rest scroll sideways, and a press on an id still opens its record.
+//
 // Of a table of many rows only those in sight and a screenful each side are drawn, the rest being a gap of their height, so that a
 // thousand rows open and scroll as ten do. A cell scrolled out of the drawn rows is left first, which gives what is typed in it.
 import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch } from 'vue'
@@ -51,16 +55,19 @@ const props = withDefaults(
     kind: KindDecl
     /** Every record of the kind, those the search hides among them. */
     rows: readonly Row[]
-    /** Takes the values a change gives a field, one per row: null where every one is taken, else the refusal. */
-    run: (field: string, values: readonly RowValue[]) => CellRefusal | null
+    /** Takes the values a change gives a field, one per row: null where every one is taken, else the refusal. With none the
+     *  table takes no change. */
+    run?: (field: string, values: readonly RowValue[]) => CellRefusal | null
     units?: Units
     /**
      * The values a choice column offers: the ids of the kind a reference names, or the column's own values. Given a row, those
      * its cell offers, where a record's own value limits them; with none, every value of the column, which its width reads.
      */
     optionsOf?: (column: TableColumn, row?: Row) => readonly string[]
-    /** Cells take changes. */
+    /** Cells take changes, where there is a `run` to take them. False shows every cell as its text. */
     editable?: boolean
+    /** The tick column. By default a table that takes changes has one and a table that shows rows only has none. */
+    ticks?: boolean
     /** The row open in the app, marked and brought into sight. */
     openId?: string | null
     query?: string
@@ -69,8 +76,22 @@ const props = withDefaults(
     /** Free-text columns are edited in their cells; false shows them as text. */
     textEdited?: boolean
   }>(),
-  { units: () => STORED, optionsOf: (column: TableColumn) => column.values ?? [], editable: true, openId: null, query: '', empty: undefined, textEdited: true },
+  {
+    run: undefined,
+    units: () => STORED,
+    optionsOf: (column: TableColumn) => column.values ?? [],
+    editable: true,
+    ticks: undefined,
+    openId: null,
+    query: '',
+    empty: undefined,
+    textEdited: true,
+  },
 )
+/** The cells take changes: the app asks for it and gives the `run` that takes them. */
+const edits = computed(() => props.editable && props.run !== undefined)
+/** The tick column is drawn. */
+const ticking = computed(() => props.ticks ?? edits.value)
 const emit = defineEmits<{ open: [id: string] }>()
 /** The rows ticked, by id, shown or hidden by the search. Cleared when the table shows another kind. */
 const ticked = defineModel<ReadonlySet<string>>('ticked', { default: () => new Set<string>() })
@@ -205,6 +226,13 @@ function shownText(row: Row, column: TableColumn): string {
   const text = textOf(row.record, column)
   return text === '' ? text : (choiceOptions(column, row).find((o) => o.value === text)?.label ?? text)
 }
+/** A cell's text where the table shows rows only: a choice and a text in the words their field declares, a flag as yes or no. */
+function readText(row: Row, column: TableColumn): string {
+  if (column.kind === 'choice') return shownText(row, column)
+  if (column.kind !== 'flag') return declaredText(row.record, column)
+  const v = cellValue(row.record, column)
+  return v === true ? 'yes' : v === false ? 'no' : ''
+}
 /** The words a text shown only holds: those its field declares for the value, else the value. */
 function declaredText(record: Fields, column: TableColumn): string {
   const text = textOf(record, column)
@@ -227,6 +255,7 @@ const titleOf = (text: string, column: TableColumn): string | undefined =>
 
 /** Gives the values to the app's `run`, and shows its refusal beside the cell. */
 function take(at: string, column: TableColumn, values: RowValue[]): void {
+  if (props.run === undefined) return
   const refused = props.run(column.field, values)
   if (refused !== null) {
     problem.value = { at, row: refused.row, words: values.length > 1 ? `Refused for ${refused.row}: ${refused.words}` : refused.words }
@@ -237,7 +266,7 @@ function take(at: string, column: TableColumn, values: RowValue[]): void {
 
 /** A cell left, or Enter pressed in it: its value goes to its row, or to every ticked row (cellChange). */
 function commit(row: Row, column: TableColumn, typed: string | boolean): void {
-  if (!props.editable) return
+  if (!edits.value) return
   const at = cellId(row.id, column)
   letGo(row, column)
   const out = cellChange(props.kind, row, column, typed, tickedRows.value, shown.value, props.units)
@@ -251,7 +280,7 @@ function commit(row: Row, column: TableColumn, typed: string | boolean): void {
 
 /** Several lines pasted into a cell: one to a row, from this row down (pasteRows). One line is an ordinary paste. */
 function paste(event: ClipboardEvent, row: Row, column: TableColumn): void {
-  if (!props.editable) return
+  if (!edits.value) return
   const out = pasteRows(props.kind, event.clipboardData?.getData('text/plain') ?? '', row, column, shownRows.value, props.rows, props.units)
   if (out === null) return
   event.preventDefault()
@@ -289,46 +318,60 @@ watch(() => props.openId, bringIn)
 </script>
 
 <template>
-  <div ref="body" class="aether-record-table" @scroll.passive="scrolled">
+  <div ref="body" :class="{ 'aether-record-table': true, 'aether-record-table--read': !edits, 'aether-record-table--no-ticks': !ticking }" @scroll.passive="scrolled">
     <table class="aether-record-table__table" :aria-rowcount="manyRows ? shownRows.length + 1 : undefined">
       <thead>
         <tr>
-          <th class="aether-record-table__tick" scope="col">
+          <th v-if="ticking" class="aether-record-table__tick" scope="col">
             <Checkbox :model-value="allTicked" :mixed="someTicked" label="Tick every row" data-table-tick-all @update:model-value="tickAll" /><span class="aether-record-table__tickword">Select</span>
           </th>
           <th scope="col" class="aether-record-table__idhead">Id</th>
-          <th v-for="c in columns" :key="c.key" scope="col" :title="c.head === c.label ? undefined : c.label" :data-column="c.key">
+          <th
+            v-for="c in columns"
+            :key="c.key"
+            scope="col"
+            :class="{ 'aether-record-table__number': !edits && c.kind === 'number' }"
+            :title="c.head === c.label ? undefined : c.label"
+            :data-column="c.key"
+          >
             {{ c.head }}<span v-if="headUnit(c)" class="aether-record-table__unit"> ({{ headUnit(c) }})</span>
           </th>
         </tr>
       </thead>
       <tbody>
         <tr v-if="drawn.from > 0" class="aether-record-table__gap" aria-hidden="true" :style="gap(drawn.from)" data-table-gap>
-          <td :colspan="columns.length + 2" />
+          <td :colspan="columns.length + (ticking ? 2 : 1)" />
         </tr>
         <tr
           v-for="(r, i) in drawnRows"
           :key="r.id"
           :aria-rowindex="manyRows ? drawn.from + i + 2 : undefined"
-          :class="{ 'aether-record-table__row--open': openId === r.id, 'aether-record-table__row--ticked': ticked.has(r.id) }"
+          :class="{ 'aether-record-table__row--open': openId === r.id, 'aether-record-table__row--ticked': ticking && ticked.has(r.id) }"
           :aria-current="openId === r.id || undefined"
           :data-table-row="r.id"
         >
-          <td class="aether-record-table__tick">
+          <td v-if="ticking" class="aether-record-table__tick">
             <Checkbox :model-value="ticked.has(r.id)" :label="`Tick ${r.id}`" :data-table-tick="r.id" @update:model-value="tick(r.id, $event)" />
           </td>
           <th scope="row" class="aether-record-table__id">
             <button type="button" class="aether-record-table__open" :data-table-open="r.id" @click="emit('open', r.id)">{{ r.id }}</button>
           </th>
-          <td v-for="c in columns" :key="c.key" :class="{ 'aether-record-table__cell--refused': problem?.at === cellId(r.id, c) }">
+          <td
+            v-for="c in columns"
+            :key="c.key"
+            :class="{ 'aether-record-table__cell--refused': problem?.at === cellId(r.id, c), 'aether-record-table__number': !edits && c.kind === 'number' }"
+          >
             <template v-if="takesField(kind, r.record, c.field)">
+              <span v-if="!edits" class="aether-record-table__text" :style="{ maxWidth: `${TEXT_CEILING}px` }" :title="c.kind === 'number' ? undefined : readText(r, c)" :data-cell="cellId(r.id, c)">{{
+                readText(r, c)
+              }}</span>
               <TextField
-                v-if="c.kind === 'number' || (c.kind === 'string' && textEdited)"
+                v-else-if="c.kind === 'number' || (c.kind === 'string' && textEdited)"
                 class="aether-record-table__input"
                 :inputmode="c.kind === 'number' ? 'decimal' : undefined"
                 autocomplete="off"
                 :model-value="shownInCell(r, c)"
-                :disabled="!editable || c.readonly === true"
+                :disabled="c.readonly === true"
                 :style="widthOf(c)"
                 :title="titleOf(textOf(r.record, c), c)"
                 :aria-label="`${c.label} of ${r.id}`"
@@ -347,7 +390,7 @@ watch(() => props.openId, bringIn)
                 :model-value="textOf(r.record, c)"
                 :options="looseOptions(c, r)"
                 :groups="choiceGroups(c, r)"
-                :disabled="!editable || c.readonly === true"
+                :disabled="c.readonly === true"
                 :style="widthOf(c)"
                 :title="titleOf(shownText(r, c), c)"
                 :aria-label="`${c.label} of ${r.id}`"
@@ -358,7 +401,7 @@ watch(() => props.openId, bringIn)
               <Switch
                 v-else-if="c.kind === 'flag'"
                 :model-value="cellValue(r.record, c) === true"
-                :disabled="!editable || c.readonly === true"
+                :disabled="c.readonly === true"
                 :aria-label="`${c.label} of ${r.id}`"
                 :data-cell="cellId(r.id, c)"
                 @update:model-value="commit(r, c, $event)"
@@ -372,7 +415,7 @@ watch(() => props.openId, bringIn)
           </td>
         </tr>
         <tr v-if="drawn.to < shownRows.length" class="aether-record-table__gap" aria-hidden="true" :style="gap(shownRows.length - drawn.to)" data-table-gap>
-          <td :colspan="columns.length + 2" />
+          <td :colspan="columns.length + (ticking ? 2 : 1)" />
         </tr>
       </tbody>
     </table>
@@ -474,6 +517,26 @@ watch(() => props.openId, bringIn)
 .aether-record-table__table thead .aether-record-table__tick,
 .aether-record-table__table thead .aether-record-table__idhead {
   z-index: 2;
+}
+/* No tick column: Id is the first column, fixed at the start edge. */
+.aether-record-table.aether-record-table--no-ticks {
+  --aether-record-table-tick: 0px;
+}
+/* A table that shows rows only holds text where the fields were, so each cell and its head keep 12px each side in place of
+   a field's own inset. */
+.aether-record-table--read .aether-record-table__table th,
+.aether-record-table--read .aether-record-table__table td {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+/* There a number column is set right, its head with it, and its figures are the mono face's, each one wide, so a column of
+   results lines up by place. */
+.aether-record-table__table .aether-record-table__number {
+  text-align: right;
+}
+.aether-record-table__table td.aether-record-table__number {
+  font-family: var(--aether-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 /* A row's id, which opens the record: a native button drawn as a link, since the kit has no link control.
    The padding is room round the letters for the pressed tint (ui-kit.css), which paints over it with

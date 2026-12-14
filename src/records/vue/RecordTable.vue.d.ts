@@ -3,16 +3,19 @@ type __VLS_Props = {
     kind: KindDecl;
     /** Every record of the kind, those the search hides among them. */
     rows: readonly Row[];
-    /** Takes the values a change gives a field, one per row: null where every one is taken, else the refusal. */
-    run: (field: string, values: readonly RowValue[]) => CellRefusal | null;
+    /** Takes the values a change gives a field, one per row: null where every one is taken, else the refusal. With none the
+     *  table takes no change. */
+    run?: (field: string, values: readonly RowValue[]) => CellRefusal | null;
     units?: Units;
     /**
      * The values a choice column offers: the ids of the kind a reference names, or the column's own values. Given a row, those
      * its cell offers, where a record's own value limits them; with none, every value of the column, which its width reads.
      */
     optionsOf?: (column: TableColumn, row?: Row) => readonly string[];
-    /** Cells take changes. */
+    /** Cells take changes, where there is a `run` to take them. False shows every cell as its text. */
     editable?: boolean;
+    /** The tick column. By default a table that takes changes has one and a table that shows rows only has none. */
+    ticks?: boolean;
     /** The row open in the app, marked and brought into sight. */
     openId?: string | null;
     query?: string;
@@ -32,7 +35,9 @@ declare const _default: import("vue").DefineComponent<__VLS_PublicProps, {}, {},
     onOpen?: ((id: string) => any) | undefined;
     "onUpdate:ticked"?: ((value: ReadonlySet<string>) => any) | undefined;
 }>, {
+    run: (field: string, values: readonly RowValue[]) => CellRefusal | null;
     empty: string;
+    ticks: boolean;
     units: Units;
     optionsOf: (column: TableColumn, row?: Row) => readonly string[];
     editable: boolean;

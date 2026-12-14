@@ -933,14 +933,15 @@ export const COMPONENTS: CompMeta[] = [
     core: '@aether/ui-kit/records/core',
     blurb: 'The records of one kind as a table, for changing many at once.',
     detail:
-      "A row per record and a column per field it can edit in a cell, numbers in the app's units. A cell gives its value on Enter or on leaving it. Rows ticked in the first column change together, and lines pasted into a cell go one to a row; the app's `run` takes the values, one per row, and answers null where it took them all, or the row and the words of its refusal. A change goes to every row or to none. Only the rows in sight are drawn, so a thousand rows scroll as ten do.",
+      "A row per record and a column per field it can edit in a cell, numbers in the app's units. A cell gives its value on Enter or on leaving it. Rows ticked in the first column change together, and lines pasted into a cell go one to a row; the app's `run` takes the values, one per row, and answers null where it took them all, or the row and the words of its refusal. A change goes to every row or to none. With no `run`, or `editable` false, it shows rows only, as a table of results: each cell its text, numbers set right in figures, and no tick column unless `ticks` asks for one. Only the rows in sight are drawn, so a thousand rows scroll as ten do.",
     props: [
       { name: 'kind', type: 'KindDecl', note: "the app's declaration of the kind; its fields make the columns" },
       { name: 'rows', type: 'readonly Row[]', note: '{ id, record }, every record of the kind, those the search hides among them' },
-      { name: 'run', type: '(field, values: readonly RowValue[]) => CellRefusal | null', note: 'takes a change, one value per row; null, or { row, words }' },
+      { name: 'run', type: '(field, values: readonly RowValue[]) => CellRefusal | null?', note: 'takes a change, one value per row; null, or { row, words }. With none the table shows rows only' },
       { name: 'units', type: 'Units?', note: 'how a quantity is shown and stored' },
       { name: 'optionsOf', type: '(column, row?) => readonly string[]?', note: "what a choice column offers; default the column's own values" },
-      { name: 'editable', type: 'boolean?', note: 'cells take changes; default true' },
+      { name: 'editable', type: 'boolean?', note: 'cells take changes, where `run` is given; default true. False shows every cell as its text, numbers set right' },
+      { name: 'ticks', type: 'boolean?', note: 'the tick column; default on where the cells take changes, off where the table shows rows only' },
       { name: 'openId', type: 'string | null?', note: 'the row open in the app, marked and brought into sight' },
       { name: 'query', type: 'string?', note: 'narrows the rows shown' },
       { name: 'empty', type: 'string?', note: 'what the table says where it shows no row' },

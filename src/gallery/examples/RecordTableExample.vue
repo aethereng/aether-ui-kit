@@ -27,11 +27,41 @@ const MEMBERS: KindDecl = {
     note: { schema: { type: 'string' }, optional: true, label: 'Note' },
   },
 }
+const UNIT_LABELS: Record<string, string> = { length: 'mm', force: 'kN', moment: 'kN·m' }
 const UNITS: Units = {
-  label: (q) => (q === 'length' ? 'mm' : undefined),
-  shown: (v, q) => (q === 'length' ? v * 1000 : v),
-  stored: (v, q) => (q === 'length' ? v / 1000 : v),
+  label: (q) => UNIT_LABELS[q],
+  shown: (v, q) => (q === 'length' ? v * 1000 : q === 'force' || q === 'moment' ? v / 1000 : v),
+  stored: (v, q) => (q === 'length' ? v / 1000 : q === 'force' || q === 'moment' ? v * 1000 : v),
 }
+
+/* Results: a table with no `run` shows its rows only, each cell its text and each number set right, with no tick column.
+   The Id column stays fixed while the rest scroll sideways, and an id still opens its record. */
+const force = (label: string, short: string): KindDecl['fields'][string] => ({ schema: num, label, short, quantity: 'force' })
+const moment = (label: string, short: string): KindDecl['fields'][string] => ({ schema: num, label, short, quantity: 'moment' })
+const PEAKS: KindDecl = {
+  name: 'peaks',
+  word: 'member',
+  fields: {
+    n: force('Axial force', 'N'),
+    vy: force('Shear force y', 'Vy'),
+    vz: force('Shear force z', 'Vz'),
+    t: moment('Torsion', 'T'),
+    my: moment('Bending moment y', 'My'),
+    mz: moment('Bending moment z', 'Mz'),
+    governs: { schema: { enum: ['bending', 'shear', 'axial'] }, label: 'Governs', options: [
+      { value: 'bending', label: 'Bending' },
+      { value: 'shear', label: 'Shear' },
+      { value: 'axial', label: 'Axial' },
+    ] },
+    passes: { schema: { type: 'boolean' }, label: 'Passes' },
+  },
+}
+const peaks: Row[] = [
+  { id: 'B1', record: { n: -20000, vy: 0, vz: 46800, t: 0, my: -46900, mz: 0, governs: 'bending', passes: true } },
+  { id: 'B2', record: { n: -20000, vy: 0, vz: 73200, t: 0, my: -46900, mz: 0, governs: 'shear', passes: true } },
+  { id: 'B3', record: { n: 1250, vy: 310, vz: 58400, t: 120, my: 61300, mz: -540, governs: 'bending', passes: false } },
+  { id: 'C1', record: { n: -120000, vy: 4200, vz: 0, t: 0, my: 0, mz: 8900, governs: 'axial', passes: true } },
+]
 
 const rows = ref<Row[]>([
   { id: 'B1', record: { ends: 'n1, n2', section: 'HEA 300', depth: 0.3, grade: 'S355', zx: 0, zy: 0, zz: 1, braced: true } },
@@ -73,6 +103,10 @@ const openId = ref<string | null>(null)
       @open="openId = $event"
     />
     <code class="g-ex-state">ticked = {{ [...ticked].join(', ') || 'none' }} · open = {{ openId ?? 'none' }}</code>
+    <span class="g-variant">no run: results, shown only</span>
+    <div class="g-rt-results">
+      <RecordTable :kind="PEAKS" :rows="peaks" :units="UNITS" :open-id="openId" @open="openId = $event" />
+    </div>
   </div>
 </template>
 
@@ -80,5 +114,9 @@ const openId = ref<string | null>(null)
 /* The table takes the example's width. */
 .g-rt {
   align-items: stretch;
+}
+/* The results in a narrower box, so the columns past it scroll sideways under the fixed Id. */
+.g-rt-results {
+  max-width: 440px;
 }
 </style>

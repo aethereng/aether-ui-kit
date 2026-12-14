@@ -573,7 +573,7 @@ describe('a cell changed', () => {
 
   it('takes no change where the table is not editable, nor in a field declared read only', async () => {
     const { w, runs } = table(SHELVES, [row('h1', { hung: 'wall', width: 1, held: 500 })], { editable: false })
-    expect([cell(w, 'h1:width'), cell(w, 'h1:held')].map((c) => (c.element as HTMLInputElement).disabled)).toEqual([true, true])
+    expect([cell(w, 'h1:width'), cell(w, 'h1:held')].map((c) => c.element.tagName), 'not editable: text, no field').toEqual(['SPAN', 'SPAN'])
     expect([await paste(cell(w, 'h1:width'), '1\n2'), runs], 'a paste where the table is not editable').toEqual([false, []])
     await w.setProps({ editable: true })
     expect([cell(w, 'h1:width'), cell(w, 'h1:held')].map((c) => (c.element as HTMLInputElement).disabled), 'editable: the read-only field alone').toEqual([false, true])
@@ -735,6 +735,75 @@ describe('lines pasted into a cell', () => {
   })
 })
 
+describe('a table that shows rows only', () => {
+  const STOCK = (): Row[] => [row('s1', { grade: 'S355', coat: 'zinc', mill: 'north', rolled: true }), row('s2', { grade: 'S275', rolled: false })]
+  const stockOptions = (c: TableColumn) => c.values ?? []
+  /** The same rows with no `run`: a table of results. */
+  const bare = (kind: KindDecl, rows: Row[], more: Record<string, unknown> = {}) =>
+    mount(RecordTable, { props: { kind, rows, units: UNITS, optionsOf: stockOptions, ...more }, attachTo: document.body })
+  const fields = (w: VueWrapper) => w.findAll('tbody input, tbody select, tbody button:not([data-table-open]), tbody [role="switch"]').length
+  const ticks = (w: VueWrapper) => w.findAll('[data-table-tick], [data-table-tick-all]').length
+
+  it('shows each cell as its text where it has no run, or is not editable, and as a field where it takes changes', () => {
+    const edit = table(STOCKS, STOCK(), { optionsOf: stockOptions }).w
+    expect(fields(edit), 'the positive arm: a table that takes changes draws fields').toBeGreaterThan(0)
+    for (const [name, w] of [
+      ['no run', bare(STOCKS, STOCK())],
+      ['editable false', table(STOCKS, STOCK(), { optionsOf: stockOptions, editable: false }).w],
+      ['editable true and no run', bare(STOCKS, STOCK(), { editable: true })],
+    ] as const) {
+      expect([name, fields(w)]).toEqual([name, 0])
+      expect([name, ['s1:grade', 's1:coat', 's1:rolled', 's2:rolled', 's2:coat'].map((at) => cell(w, at).text())]).toEqual([
+        name,
+        ['S355', 'Galvanised steel', 'yes', 'no', ''],
+      ])
+    }
+  })
+
+  it('shows a number as the field of a table that takes changes holds it, in the unit of its head', () => {
+    const edit = table(PARTS, parts()).w
+    const read = bare(PARTS, parts())
+    expect(['p1:size', 'p2:size', 'p1:at.y'].map((at) => cell(read, at).text())).toEqual(['p1:size', 'p2:size', 'p1:at.y'].map((at) => valueOf(edit, at)))
+    expect(valueOf(edit, 'p1:size'), 'precondition: a number that is not blank').not.toBe('')
+  })
+
+  it('has no tick column unless asked, and a table that takes changes has one unless asked not to', () => {
+    const read = bare(STOCKS, STOCK())
+    expect(ticks(read)).toBe(0)
+    expect(read.find('thead th').classes()).toContain('aether-record-table__idhead')
+    expect(read.find('[data-table-row="s1"] > *').element.tagName, 'Id first in the row').toBe('TH')
+    expect(read.classes()).toContain('aether-record-table--no-ticks')
+    expect(ticks(bare(STOCKS, STOCK(), { ticks: true })), 'asked for').toBe(3)
+    expect(ticks(table(STOCKS, STOCK(), { optionsOf: stockOptions }).w), 'the positive arm: changes taken').toBe(3)
+    expect(ticks(table(STOCKS, STOCK(), { optionsOf: stockOptions, ticks: false }).w), 'changes taken, asked for none').toBe(0)
+  })
+
+  it('does not mark a row ticked where there is no tick column', () => {
+    const read = bare(STOCKS, STOCK(), { ticked: new Set(['s1']) })
+    expect(read.find('[data-table-row="s1"]').classes()).not.toContain('aether-record-table__row--ticked')
+    expect(bare(STOCKS, STOCK(), { ticked: new Set(['s1']), ticks: true }).find('[data-table-row="s1"]').classes(), 'with ticks').toContain(
+      'aether-record-table__row--ticked',
+    )
+  })
+
+  it('marks a number column to be set right, its head with it, and no other column, nor any in a table that takes changes', () => {
+    const read = bare(PARTS, parts())
+    const numbered = (w: VueWrapper, sel: string) => w.findAll(sel).filter((e) => e.classes('aether-record-table__number')).length
+    const sizeAt = tableColumns(PARTS).findIndex((c) => c.key === 'size')
+    expect(read.findAll('[data-table-row="p1"] td')[sizeAt]!.classes()).toContain('aether-record-table__number')
+    expect(read.find('thead [data-column="size"]').classes()).toContain('aether-record-table__number')
+    expect(read.find('thead [data-column="stock"]').classes()).not.toContain('aether-record-table__number')
+    expect(numbered(read, 'thead th'), 'every number column, and nothing else').toBe(tableColumns(PARTS).filter((c) => c.kind === 'number').length)
+    expect(numbered(table(PARTS, parts()).w, 'td, th'), 'a table that takes changes').toBe(0)
+  })
+
+  it('opens a record from its id', async () => {
+    const read = bare(STOCKS, STOCK())
+    await read.find('[data-table-open="s2"]').trigger('click')
+    expect(read.emitted('open')).toEqual([['s2']])
+  })
+})
+
 describe('the names a table is read by', () => {
   it('names every cell by its field and row, and every tick, and marks the heads of columns and rows', () => {
     const { w } = table(PARTS, parts())
@@ -825,6 +894,20 @@ describe('RecordTable: the rules jsdom does not apply', () => {
     for (const at of ['.aether-record-table__id', '.aether-record-table__idhead']) {
       expect(declared(sheet, at)['box-shadow']?.replace(/\s+/g, ' '), at).toBe('1px 0 0 var(--aether-line), 6px 0 10px -6px rgba(0, 0, 0, 0.5)')
     }
+  })
+
+  it('fixes Id at the start edge where there is no tick column', () => {
+    expect(declared(sheet, '.aether-record-table.aether-record-table--no-ticks')['--aether-record-table-tick']).toBe('0px')
+  })
+
+  it('gives a table that shows rows only 12px each side of a cell, and sets its numbers right in figures of one width', () => {
+    for (const at of ['th', 'td']) {
+      const cellRule = declared(sheet, `.aether-record-table--read .aether-record-table__table ${at}`)
+      expect([at, cellRule['padding-left'], cellRule['padding-right']]).toEqual([at, '12px', '12px'])
+    }
+    expect(declared(sheet, '.aether-record-table__table .aether-record-table__number')['text-align']).toBe('right')
+    const figures = declared(sheet, '.aether-record-table__table td.aether-record-table__number')
+    expect([figures['font-family'], figures['font-variant-numeric']]).toEqual(['var(--aether-font-mono)', 'tabular-nums'])
   })
 
   it('sets the head in small muted type 36px high, and each row 38px high', () => {

@@ -10,8 +10,17 @@ described by their tag messages (`git tag -n`).
 - Select `size="compact"` draws the field at a button's height, text and corner (`--aether-button-height`,
   `--aether-control-font-size`, `--aether-radius`), so it stands level with the buttons beside it, and opens its list
   at that size. Under a coarse pointer it keeps a field's touch size.
+- RecordTable shows rows only where it is given no `run`, or `editable` is false: each cell is its text (a choice and a
+  text in the words their field declares, a flag as yes or no), a number column is set right in mono figures of one width,
+  its head with it, and each cell keeps 12px each side. The Id column stays fixed while the rest scroll sideways, and a
+  press on an id still emits `open`.
+- RecordTable `ticks` draws or hides the tick column. By default a table that takes changes has one and a table that shows
+  rows only has none; with none, Id is the first column.
 
 ### Changed
+
+- RecordTable `run` is optional. `editable` false draws each cell as its text where it drew a disabled field, and drops
+  the tick column unless `ticks` is set.
 
 - Select draws its disclosure as a 16px chevron in `--aether-ink-soft` where the browser draws the field with
   `appearance: base-select`, in place of the triangle that appearance gave it. It still turns over while the list is

@@ -160,10 +160,16 @@ describe('the record field on the site', () => {
 })
 
 describe('the record table on the site', () => {
-  it('draws a row per member, and refuses a depth of 0 where the app does', async () => {
+  it('draws a row per member, refuses a depth of 0 where the app does, and shows the results with no field', async () => {
     const w = mount(RecordTableExample, { attachTo: document.body })
-    expect(w.findAll('[data-table-open]').map((b) => b.text())).toEqual(['B1', 'B2', 'B3', 'C1'])
-    const cell = w.find('[data-cell="B2:depth"]')
+    const [edit, results] = w.findAll('.aether-record-table')
+    expect([edit, results].map((t) => t?.findAll('[data-table-open]').map((b) => b.text()))).toEqual([
+      ['B1', 'B2', 'B3', 'C1'],
+      ['B1', 'B2', 'B3', 'C1'],
+    ])
+    expect(results!.findAll('input, select').length, 'the results: text, no field').toBe(0)
+    expect(edit!.findAll('input, select').length, 'the edited table: fields').toBeGreaterThan(0)
+    const cell = edit!.find('[data-cell="B2:depth"]')
     ;(cell.element as HTMLInputElement).value = '0'
     await cell.trigger('change')
     expect(cell.element.closest('td')!.querySelector('[data-cell-issue]')?.textContent).toContain('A depth is more than 0')

@@ -161,30 +161,37 @@
   box-shadow: var(--aether-shadow);
 }
 /* The strip's border is the edge, so a button inside has none of its own but the line after it, and
-   it fills the strip's height less that border. */
-.aether-button-group > .aether-button {
+   it fills the strip's height less that border. A button the kit's Tooltip wraps is a button of the
+   strip too: the wrapper draws no box of its own, so the button stands in the strip's row. */
+.aether-button-group > .aether-button,
+.aether-button-group > .aether-tooltip__anchor >.aether-button {
   min-height: 0;
   border: 0;
   border-right: 1px solid var(--aether-line);
   border-radius: 0;
   box-shadow: none;
 }
-.aether-button-group > .aether-button:last-child {
+.aether-button-group > .aether-button:last-child,
+.aether-button-group > .aether-tooltip__anchor:last-child > .aether-button {
   border-right: 0;
 }
-.aether-button-group > .aether-button--icon-only {
+.aether-button-group > .aether-button--icon-only,
+.aether-button-group > .aether-tooltip__anchor >.aether-button--icon-only {
   padding: 0 4px;
   min-width: var(--aether-button-height);
 }
-.aether-button-group > .aether-button--icon-only .aether-button__icon {
+.aether-button-group > .aether-button--icon-only .aether-button__icon,
+.aether-button-group > .aether-tooltip__anchor >.aether-button--icon-only .aether-button__icon {
   font-size: var(--aether-icon-size-tool);
 }
-.aether-button-group > .aether-button--icon-only .aether-button__icon svg {
+.aether-button-group > .aether-button--icon-only .aether-button__icon svg,
+.aether-button-group > .aether-tooltip__anchor >.aether-button--icon-only .aether-button__icon svg {
   width: var(--aether-icon-size-tool);
   height: var(--aether-icon-size-tool);
 }
 @media (hover: hover) {
-  .aether-button-group > .aether-button:hover:not(:disabled) {
+  .aether-button-group > .aether-button:hover:not(:disabled),
+  .aether-button-group > .aether-tooltip__anchor >.aether-button:hover:not(:disabled) {
     border-right-color: var(--aether-line);
   }
 }
@@ -194,7 +201,8 @@
 .aether-radiogroup--tool {
   min-height: var(--aether-button-height-tool);
 }
-.aether-button-group--tool > .aether-button--icon-only {
+.aether-button-group--tool > .aether-button--icon-only,
+.aether-button-group--tool > .aether-tooltip__anchor >.aether-button--icon-only {
   min-width: var(--aether-button-height-tool);
 }
 /* A strip that floats over a drawing lifts off it with the deeper float shadow; a joined RadioGroup

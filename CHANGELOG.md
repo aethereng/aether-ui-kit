@@ -10,6 +10,8 @@ described by their tag messages (`git tag -n`).
 - Button `variant="filled"` draws the neutral button on a raised ground, `--aether-button-fill` (a step of the ink over
   the surface), edged in `--aether-line`, its words in the ink at weight 500: the actions of an app's bar. A toned
   button keeps its tone's look.
+- An `.aether-button-group` joins a Button the kit's Tooltip wraps as it joins a bare one: no edge, corner or shadow of
+  its own, the line after it, the tool size and the focus ring inside the strip.
 - Button `size="touch"` draws it at `--aether-touch` (44px) with 16px each side, its content centred; an icon alone is a
   square of it.
 

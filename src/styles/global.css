@@ -19,6 +19,7 @@
 }
 .aether-radiogroup--joined button:focus-visible,
 .aether-button-group > .aether-button:focus-visible,
+.aether-button-group > .aether-tooltip__anchor >.aether-button:focus-visible,
 .aether-chip--row:focus-visible {
   outline: 2px solid var(--aether-cool);
   outline-offset: -2px;

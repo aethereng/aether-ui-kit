@@ -59,7 +59,8 @@
      come AFTER the .aether-button rule above at equal specificity to win; the child combinator
      does not raise specificity enough to matter here, source order does the work. A button
      standing on its own keeps the full floor. */
-  .aether-button-group > .aether-button {
+  .aether-button-group > .aether-button,
+  .aether-button-group > .aether-tooltip__anchor >.aether-button {
     min-height: var(--aether-touch-dense);
     display: inline-flex;
     align-items: center;

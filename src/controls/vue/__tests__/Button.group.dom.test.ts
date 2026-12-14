@@ -44,13 +44,13 @@ describe('a joined row of Buttons', () => {
     expect(alone['border-radius']).toBe('var(--aether-radius)')
   })
 
-  it("draws an icon alone at the tool group's size, and one in a Button standing alone at the button's font size", () => {
+  it("draws an icon alone at the tool group's size, and one in a Button standing alone at the kit's icon size", () => {
     const tool = declared(
       s,
       '.aether-button-group > .aether-button--icon-only .aether-button__icon svg',
     )
     expect(tool.width).toBe('var(--aether-icon-size-tool)')
-    expect(declared(s, '.aether-button__icon svg').width).toBe('1em')
+    expect(declared(s, '.aether-button__icon svg').width).toBe('var(--aether-icon-size)')
   })
 
   it('rings a focused Button inside, where the clip would hide a ring outside', () => {

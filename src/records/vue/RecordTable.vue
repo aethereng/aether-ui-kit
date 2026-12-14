@@ -538,7 +538,8 @@ watch(() => props.openId, bringIn)
   font-family: var(--aether-font-mono);
   font-variant-numeric: tabular-nums;
 }
-/* A row's id, which opens the record: a native button drawn as a link, since the kit has no link control.
+/* A row's id, which opens the record: a native button drawn as a link in the row's own ink and weight, where Button's link
+   look would draw it in the primary tone.
    The padding is room round the letters for the pressed tint (ui-kit.css), which paints over it with
    rounded corners; the margin takes the padding back, so the letters and the row do not move. */
 .aether-record-table__open {

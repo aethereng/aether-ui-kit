@@ -296,6 +296,19 @@ describe('a bare Badge’s words draw at 4.5:1 or more on surface and panel', ()
     ])
   })
 
+  it('a link Button’s words, the primary tone at the same share, in every theme on both grounds', () => {
+    const link = declared(sheetOf(readFileSync(resolve(__dirname, '../styles/button.css'), 'utf8')), '.aether-button--link')['color']
+    const tone = /^color-mix\(in srgb, (var\(--aether-[a-z-]+\)) var\(--aether-badge-bare-share\), var\(--aether-ink\)\)$/.exec(link ?? '')?.[1]
+    expect(tone, 'the rule mixes a tone toward the ink at the bare share').toBe('var(--aether-warm)')
+    const failingAt = (p?: number) =>
+      resolved.flatMap(([name, map]) => {
+        const fg = mixed(resolveColour(tone!, map), resolveColour('var(--aether-ink)', map), p ?? shareIn(map))
+        return GROUNDS.filter((bg) => ratio(fg, map[bg]!) < 4.5).map((bg) => `${name}: link on ${bg}`)
+      })
+    expect(failingAt(100).length, 'the negative arm: the tone at full strength falls under the floor somewhere').toBeGreaterThan(0)
+    expect(failingAt()).toEqual([])
+  })
+
   it('every tone, in every theme, on both grounds, at the share that theme sets', () => {
     expect(failures()).toEqual([])
   })

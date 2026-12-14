@@ -208,6 +208,32 @@
 .aether-button--quiet.aether-button--on:not(.aether-button--primary) {
   background: color-mix(in srgb, var(--aether-cool) 12%, var(--aether-surface));
 }
+/* LINK: an action drawn as a link in a line of text, as "Stations in the table" under a member's diagrams. No box, 2px each
+   side where a button has its inset, and the primary tone's ink, underlined on hover. The ink takes the share of the tone
+   a bare Badge's words take (--aether-badge-bare-share), so it clears 4.5:1 where the tone at full strength does not;
+   contrast.test.ts reads it in each theme. The button's height for its size stays, so it stands level with a button
+   beside it. A tone is not drawn on it. */
+.aether-button--link {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  padding-left: 2px;
+  padding-right: 2px;
+  color: color-mix(in srgb, var(--aether-warm) var(--aether-badge-bare-share), var(--aether-ink));
+}
+/* Its icon at the kit's icon size, whatever its font: at 1em of a small button's words it read small beside them. */
+.aether-button--link .aether-button__icon svg {
+  width: var(--aether-icon-size);
+  height: var(--aether-icon-size);
+}
+@media (hover: hover) {
+  .aether-button--link:hover:not(:disabled) {
+    border-color: transparent;
+    background: transparent;
+    color: color-mix(in srgb, var(--aether-warm) var(--aether-badge-bare-share), var(--aether-ink));
+    text-decoration: underline;
+  }
+}
 .aether-button:disabled,
 .aether-button[aria-disabled='true'] {
   opacity: 0.5;

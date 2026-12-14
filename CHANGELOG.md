@@ -16,6 +16,9 @@ described by their tag messages (`git tag -n`).
   press on an id still emits `open`.
 - RecordTable `ticks` draws or hides the tick column. By default a table that takes changes has one and a table that shows
   rows only has none; with none, Id is the first column.
+- Button `variant="link"` draws an action as a link in a line of text: no border, background or shadow, 2px each side, the
+  words in `--aether-warm` at `--aether-badge-bare-share` toward the ink, underlined on hover, its icon at
+  `--aether-icon-size`, at the height of a button of its size. It is a button to a screen reader, and a link where it has an `href`. A tone is not drawn on it.
 
 ### Changed
 

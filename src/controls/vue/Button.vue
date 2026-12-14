@@ -90,6 +90,7 @@ const slots = defineSlots<{
       'aether-button--block': block,
       'aether-button--small': size === 'small',
       'aether-button--quiet': variant === 'quiet',
+      'aether-button--link': variant === 'link',
       'aether-button--icon': !!slots.icon,
       'aether-button--count': count !== undefined,
       'aether-button--trailing': !!slots.trailing,

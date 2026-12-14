@@ -7,7 +7,7 @@ import RadioGroup from '@aether/ui-kit/controls/radio-group'
    are bundled, and each one drops straight into the #icon slot as an inline <svg>. That is how you
    keep a familiar icon set without the kit gaining an icon dependency -- the kit never learns what
    mdi is. */
-import { mdiContentSave, mdiDelete, mdiFitToScreenOutline, mdiLayersOutline, mdiMagnifyPlusOutline } from '@mdi/js'
+import { mdiContentSave, mdiDelete, mdiFitToScreenOutline, mdiLayersOutline, mdiMagnifyPlusOutline, mdiTable } from '@mdi/js'
 
 const clicks = ref(0)
 const viewKind = ref('scene')
@@ -21,6 +21,7 @@ const records = [
 ]
 const openRecord = ref('M12')
 const listOpen = ref(false)
+const stationsOpen = ref(false)
 const picked = ref('')
 
 /* A closed tone set: one `tone`, so two cannot be asked for at once.
@@ -75,6 +76,22 @@ const chips = [
     </div>
     <div style="display: grid; gap: 2px; max-width: 320px; align-self: stretch">
       <Button v-for="c in ['Dead load', 'Imposed load', 'Wind']" :key="c" variant="quiet" block :label="c" :on="openCase === c" :aria-expanded="openCase === c" @click="openCase = openCase === c ? '' : c" />
+    </div>
+  </div>
+
+  <div class="g-ex g-ex--tile-wide" data-g-button-link-look>
+    <span class="g-variant">variant="link": an action in a line of text, a button unless it has an href</span>
+    <div style="align-self: stretch" data-g-button-stations>
+      <div>Deflection 19.4 mm, at station 8 of 33</div>
+      <Button variant="link" size="small" label="Stations in the table" :aria-expanded="stationsOpen" @click="stationsOpen = !stationsOpen">
+        <template #icon>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path :d="mdiTable" /></svg>
+        </template>
+      </Button>
+    </div>
+    <div class="g-ex-row">
+      <Button variant="link" href="#button" label="Read the notes" />
+      <Button variant="link" label="Not yet" disabled />
     </div>
   </div>
 

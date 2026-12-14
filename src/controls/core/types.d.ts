@@ -205,8 +205,10 @@ export interface ButtonProps {
      *  of text. Its touch tap area stays 44px. */
     size?: 'small';
     /** 'quiet' draws it without its border, background and shadow, a wash on hover and when `on`: a close button in a
-     *  panel's head, and with `block` a frameless row in a list. A tone keeps its ink; a primary button keeps its fill. */
-    variant?: 'quiet';
+     *  panel's head, and with `block` a frameless row in a list. A tone keeps its ink; a primary button keeps its fill.
+     *  'link' draws it as a link in a line of text: no box, the primary tone's ink, 2px each side, underlined on hover, as
+     *  "Stations in the table" under a member's diagrams. It stays a button to a screen reader unless it has an `href`. */
+    variant?: 'quiet' | 'link';
     /** Renders a link (`<a href>`) in the button's look, for an action that goes somewhere; `type` does not apply. The
      *  caller's `target` and `rel` reach it. Disabled, it has no `href` and is `aria-disabled`. */
     href?: string;

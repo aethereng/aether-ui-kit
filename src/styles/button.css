@@ -39,6 +39,16 @@
   align-items: center;
   gap: 6px;
 }
+/* A row centres its content in the least height, so its inset above and below is only what a taller content needs: a 16px
+   icon inside the 6px a line of words takes drew the button 30px, past its 29px token. Button.height.browser.test.ts reads
+   it with an icon. */
+.aether-button--icon,
+.aether-button--count,
+.aether-button--trailing,
+.aether-button--icon-only {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
 /* The count before the label: strong, in figures of one width, so a row of counts that change keeps its place. */
 .aether-button__count {
   font-weight: var(--aether-weight-strong);
@@ -50,8 +60,9 @@
   /* Sizes the caller's SVG without dictating its markup: an <svg> with width/height of its own
      keeps them, one without inherits a sane square. */
   line-height: 0;
-  /* The button's own size, so anything in the slot that INHERITS its size lands at the right scale. */
-  font-size: 1em;
+  /* The kit's icon size, so anything in the slot that INHERITS its size lands at it: the kit's Icon, drawn at 1em, and a
+     font glyph. */
+  font-size: var(--aether-icon-size);
 }
 /* Any <svg>, at ANY depth; the descendant combinator is load-bearing. This was `> svg`, which
    matched only the bare inline <svg> the gallery example passes, and that was the only thing ever
@@ -60,12 +71,12 @@
    inside a ~28px button. The gallery demo passing was not evidence the contract worked. */
 .aether-button__icon svg,
 .aether-button__trailing svg {
-  width: 1em;
-  height: 1em;
+  width: var(--aether-icon-size);
+  height: var(--aether-icon-size);
   display: block;
 }
 /* FONT icons are the case this cannot reach. A component that sets its own `font-size` (Vuetify's
-   <v-icon> does) wins over the inherited 1em above, and overriding it would mean naming that
+   <v-icon> does) wins over the inherited size above, and overriding it would mean naming that
    library's classes here; the kit deliberately does not know them. Size those at the call site
    instead: `<v-icon size="16">`. */
 /* The trailing slot mirrors __icon, and shares its svg sizing rule above.
@@ -77,12 +88,13 @@
   display: inline-flex;
   flex: none;
   line-height: 0;
-  font-size: 1em;
+  font-size: var(--aether-icon-size);
   margin-right: -3px;
 }
 /* Icon-only: a square of the button's height, so it stands level with a labelled one beside it. */
 .aether-button--icon-only {
-  padding: 6px;
+  padding-left: 6px;
+  padding-right: 6px;
   min-width: var(--aether-button-height);
   justify-content: center;
 }
@@ -220,11 +232,6 @@
   padding-left: 2px;
   padding-right: 2px;
   color: color-mix(in srgb, var(--aether-warm) var(--aether-badge-bare-share), var(--aether-ink));
-}
-/* Its icon at the kit's icon size, whatever its font: at 1em of a small button's words it read small beside them. */
-.aether-button--link .aether-button__icon svg {
-  width: var(--aether-icon-size);
-  height: var(--aether-icon-size);
 }
 @media (hover: hover) {
   .aether-button--link:hover:not(:disabled) {

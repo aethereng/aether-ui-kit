@@ -13,6 +13,7 @@ import { createSSRApp, h, type VNode } from 'vue'
 import { compileStyle, parse } from 'vue/compiler-sfc'
 import { renderToString } from 'vue/server-renderer'
 import Button from '../Button.vue'
+import Icon from '../Icon.vue'
 import Menu from '../Menu.vue'
 import RadioGroup from '../RadioGroup.vue'
 import { kitSheet } from '../../../__tests__/kitSheet'
@@ -28,6 +29,9 @@ const PARTS: Record<string, { draw: () => VNode; read: string; file?: string }> 
   labelled: { draw: () => h(Button, { label: 'Fit' }), read: 'button' },
   'icon-only': { draw: () => h(Button, { label: 'Undo', labelHidden: true }, { icon: ICON }), read: 'button' },
   count: { draw: () => h(Button, { label: 'warnings', count: 3, tone: 'warning' }), read: 'button' },
+  'icon and label': { draw: () => h(Button, { label: 'Share' }, { icon: ICON }), read: 'button' },
+  'kit Icon and label': { draw: () => h(Button, { label: 'Share' }, { icon: () => h(Icon, { path: 'M3 12h18' }) }), read: 'button', file: '../Icon.vue' },
+  'kit Icon sized 16 and label': { draw: () => h(Button, { label: 'Share' }, { icon: () => h(Icon, { path: 'M3 12h18', size: 16 }) }), read: 'button', file: '../Icon.vue' },
   'Menu trigger': { draw: () => h(Menu, { items: [{ id: 'save', label: 'Save' }], label: 'File' }), read: '.aether-menu__trigger', file: '../Menu.vue' },
   'joined RadioGroup': {
     draw: () => h(RadioGroup, { variant: 'joined', options: [{ value: 'plan', label: 'Plan' }, { value: '3d', label: '3D' }], modelValue: 'plan', ariaLabel: 'View' }),
@@ -35,7 +39,9 @@ const PARTS: Record<string, { draw: () => VNode; read: string; file?: string }> 
     file: '../RadioGroup.vue',
   },
 }
-const BUTTONS = ['labelled', 'icon-only', 'count']
+const BUTTONS = ['labelled', 'icon-only', 'count', 'icon and label', 'kit Icon and label', 'kit Icon sized 16 and label']
+/** The buttons that hold an icon. */
+const ICONS = ['icon-only', 'icon and label', 'kit Icon and label', 'kit Icon sized 16 and label']
 /** The fonts around the part: the page's own, a larger serif and a smaller monospace, each with its own line height. */
 const FONTS = { page: '', larger: 'font: 20px/2 Georgia, serif', smaller: 'font: 9px/1 monospace' }
 
@@ -66,7 +72,7 @@ async function page(): Promise<string> {
 type Count = { between: number; gap: number; text: string }
 
 /** Opens the page in a headless Chrome and returns each case's drawn height, and each counting button's count and words. */
-async function heights(html: string): Promise<{ heights: Record<string, number>; counts: Record<string, Count> }> {
+async function heights(html: string): Promise<{ heights: Record<string, number>; counts: Record<string, Count>; icons: Record<string, number> }> {
   if (!CHROME) throw new Error('no Chrome found; set CHROME to its path')
   removeLeftProfiles()
   const profile = mkdtempSync(join(tmpdir(), PROFILE_PREFIX))
@@ -106,8 +112,11 @@ async function heights(html: string): Promise<{ heights: Record<string, number>;
         return [d.dataset.case, { between: words.getBoundingClientRect().left - c.getBoundingClientRect().right, gap: parseFloat(getComputedStyle(b).columnGap), text: b.textContent }]
       }))`,
     )) as Record<string, Count>
+    const icons = (await evaluate(
+      `Object.fromEntries([...document.querySelectorAll('[data-case]')].flatMap((d) => { const i = d.querySelector('.aether-button__icon svg'); return i ? [[d.dataset.case, i.getBoundingClientRect().width]] : [] }))`,
+    )) as Record<string, number>
     ws.send(JSON.stringify({ id: ++id, method: 'Browser.close' }))
-    return { heights: read, counts }
+    return { heights: read, counts, icons }
   } finally {
     // Chrome holds its profile folder until it has exited, which on a loaded machine takes seconds.
     const exited = new Promise((r) => (proc.exitCode !== null ? r(null) : proc.once('exit', r)))
@@ -161,10 +170,11 @@ function removeLeftProfiles(): void {
 describe('the height of a Button, and of the parts beside one in a toolbar, drawn', () => {
   let read: Record<string, number>
   let counts: Record<string, Count>
+  let icons: Record<string, number>
   const kit = Number(/--aether-button-height:\s*(\d+(?:\.\d+)?)px/.exec(CSS)?.[1])
   const cases = (kinds: string[]) => Object.entries(read).filter(([label]) => kinds.some((k) => label.startsWith(`${k} in the `)))
   beforeAll(async () => {
-    ;({ heights: read, counts } = await heights(await page()))
+    ;({ heights: read, counts, icons } = await heights(await page()))
   }, 60_000)
 
   it("draws a counting button's count and words the row's gap apart, the space between them in its text drawing nothing", () => {
@@ -181,7 +191,14 @@ describe('the height of a Button, and of the parts beside one in a toolbar, draw
     expect(kit, 'the token is read from the stylesheet').toBeGreaterThan(0)
   })
 
-  it('is the kit height for a labelled, an icon-only and a counting button, in the page font, a larger one and a smaller one', () => {
+  it("draws a button's icon at the kit's icon size, the kit's own Icon included, in each font", () => {
+    const size = Number(/--aether-icon-size:\s*(\d+(?:\.\d+)?)px/.exec(CSS)?.[1])
+    expect(size, 'the token is read from the stylesheet').toBeGreaterThan(0)
+    expect(Object.keys(icons)).toHaveLength(Object.keys(FONTS).length * ICONS.length)
+    for (const [label, width] of Object.entries(icons)) expect(width, label).toBeCloseTo(size, 1)
+  })
+
+  it('is the kit height for a labelled, an icon-only and a counting button, and one with an icon and words, in the page font, a larger one and a smaller one', () => {
     expect(cases(BUTTONS)).toHaveLength(Object.keys(FONTS).length * BUTTONS.length)
     for (const [label, height] of cases(BUTTONS)) expect(height, label).toBeCloseTo(kit, 1)
   })

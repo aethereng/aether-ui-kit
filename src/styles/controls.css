@@ -176,6 +176,9 @@
   padding: 0 4px;
   min-width: var(--aether-button-height);
 }
+.aether-button-group > .aether-button--icon-only .aether-button__icon {
+  font-size: var(--aether-icon-size-tool);
+}
 .aether-button-group > .aether-button--icon-only .aether-button__icon svg {
   width: var(--aether-icon-size-tool);
   height: var(--aether-icon-size-tool);

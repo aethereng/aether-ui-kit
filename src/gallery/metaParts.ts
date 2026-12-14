@@ -97,4 +97,31 @@ export const PART_PAGES: CompMeta[] = [
     ],
     emits: [{ name: 'move', type: '[x: number, y: number]', note: 'a drag or an arrow key; already constrained, and only when the point would move' }],
   },
+  {
+    id: 'side-pane',
+    name: 'SidePane',
+    subpath: '@aether/ui-kit/controls/side-pane',
+    group: 'Overlays',
+    core: '@aether/ui-kit/controls/core',
+    blurb: 'A pane beside the main area: a column on a wide window, a panel that pushes on a tablet, a sheet on a phone.',
+    detail:
+      'From 1280 px it is a column beside the main area; from 768 px a panel that pushes its neighbour aside while `open`; narrower, a sheet over the holder\'s foot at one of three heights: `peek` (the `peek` slot, one line), `half` and `full`. It takes room as a flex item, so the host puts it beside its main area in a flex row, made `position: relative` for the sheet. The sheet\'s handle is a focusable separator (the window splitter) whose value is the height, read out by its name in `heightNames`: Up and Down, Home and End, Enter and Space move it, a drag settles at the nearest height and a tap steps up. Escape in a panel asks to close it and gives focus back to what opened it; Escape in a sheet that is up brings it to its peek. `--aether-side-pane-width` (340px) sets the column and the panel, `--aether-side-pane-peek` (56px) the strip.',
+    props: [
+      { name: 'label', type: 'string', note: "the pane's accessible name, as a landmark: 'Inspector'" },
+      { name: 'side', type: "'start' | 'end'?", note: "default 'end'; the edge it stands at, its rule and where a panel slides from" },
+      { name: 'open', type: 'boolean?', note: 'v-model:open; whether the panel is out, at panel width. A column always shows' },
+      { name: 'height', type: "'peek' | 'half' | 'full'?", note: "v-model:height; the sheet's height, default 'peek'" },
+      { name: 'heightNames', type: 'Record<SheetHeight, string>?', note: "each height's name as the handle reads it; default Peek, Half, Full" },
+      { name: 'handleLabel', type: 'string?', note: "the handle's accessible name; default the label and \"height\"" },
+    ],
+    emits: [
+      { name: 'update:open', type: '[open: boolean]', note: 'v-model:open; Escape in the panel, or the slot\'s `close`' },
+      { name: 'update:height', type: '[height: SheetHeight]', note: 'v-model:height; a key, a drag or a tap on the handle, or Escape' },
+      { name: 'form', type: "[form: 'column' | 'panel' | 'sheet']", note: 'at mount and whenever the window crosses 768 or 1280 px' },
+    ],
+    slots: [
+      { name: 'default', type: '{ form; height; close }', note: 'the content; `close` asks a panel to go in' },
+      { name: 'peek', type: 'no props', note: "one line under the sheet's handle, shown at every height" },
+    ],
+  },
 ]

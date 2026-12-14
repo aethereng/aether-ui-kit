@@ -126,6 +126,10 @@
       "types": "./src/controls/vue/Tabs.vue.d.ts",
       "import": "./src/controls/vue/Tabs.vue"
     },
+    "./controls/side-pane": {
+      "types": "./src/controls/vue/SidePane.vue.d.ts",
+      "import": "./src/controls/vue/SidePane.vue"
+    },
     "./controls/disclosure": {
       "types": "./src/controls/vue/Disclosure.vue.d.ts",
       "import": "./src/controls/vue/Disclosure.vue"

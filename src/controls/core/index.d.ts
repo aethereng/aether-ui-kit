@@ -2,6 +2,9 @@ export type { ChipOption, FilterGroup, ChipProps, ButtonProps, FileDropProps, Ta
 export type { CheckboxProps } from './types';
 export type { PlayerLabels } from './types';
 export type { MovablePointProps } from './types';
+export type { SidePaneProps } from './types';
+export { SHEET_HEIGHTS, COLUMN_FROM, PANEL_FROM, paneForm, heightForKey, nearestHeight, TAP_SLOP } from './sidePane';
+export type { SidePaneForm, SheetHeight } from './sidePane';
 export type { MenuItem, MenuKeyResult } from './menu';
 export { focusableItems, firstItem, lastItem, menuKey, isTypeaheadKey, typeahead } from './menu';
 export type { NumberBox, NumberCommit } from './numberCommit';

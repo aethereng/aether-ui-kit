@@ -7,6 +7,16 @@ described by their tag messages (`git tag -n`).
 
 ### Added
 
+- SidePane (`controls/side-pane`) is a pane beside the main area that changes form with the window: a column from
+  1280 px, a panel from 768 px that pushes its neighbour aside while `open`, and below that a sheet over the holder's
+  foot at `peek`, `half` or `full`. It takes room as a flex item, so the host puts it in a flex row beside its main
+  area, positioned for the sheet. The sheet's handle is a focusable separator whose value is the height, read by its
+  name in `heightNames`: Up and Down, Home and End, Enter and Space move it, a drag settles at the nearest height and
+  a tap steps up. Escape in a panel asks to close it and gives focus back to what opened it; Escape in a sheet that is
+  up brings it to its peek. `form` is emitted at mount and at each breakpoint crossed. Three new tokens set its sizes:
+  `--aether-side-pane-width` (340px), `--aether-side-pane-peek` (56px) and `--aether-side-pane-layer` (2). `paneForm`, `heightForKey` and `nearestHeight` are in
+  `controls/core`.
+
 - Player `phase: 'estimate'` comes before the compute: a card with `computeLabel` as its title, `estimate` under it in
   the caller's words ("about 6 min"), and Cancel and Start. Start emits `start`; Cancel emits `stop` and is drawn when
   `stoppable`. The card keeps the bar's ground and edge, takes `--aether-radius-surface` and the page's face, and fills

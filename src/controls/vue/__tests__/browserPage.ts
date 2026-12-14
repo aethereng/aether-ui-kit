@@ -49,6 +49,14 @@ export interface Page {
   clickOn(selector: string): Promise<void>
   /** The accessibility node of the first element a selector finds. */
   ax(selector: string): Promise<Ax>
+  /** Moves the mouse to a point with no button held, then two frames: what puts a part under :hover. */
+  hover(x: number, y: number): Promise<void>
+  /** Presses the left button at one point, moves to another in `steps` moves with it held, releases it there, then two frames. */
+  drag(from: [number, number], to: [number, number], steps?: number): Promise<void>
+  /** Sets the page's viewport, as a window of that size would, then two frames: a resize event reaches the page. */
+  viewport(width: number, height: number): Promise<void>
+  /** Emulates a media feature, such as `prefers-reduced-motion: reduce`, then two frames. An empty value clears it. */
+  media(name: string, value: string): Promise<void>
 }
 
 const KEYS: Record<string, [string, number, string?]> = {
@@ -135,6 +143,27 @@ export async function withPage<T>(app: { js: string; css: string }, use: (page: 
         })
         axQueue = read.catch(() => undefined)
         return read
+      },
+      async hover(x, y) {
+        await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'none', buttons: 0 })
+        await evaluate(frames)
+      },
+      async drag([x0, y0], [x1, y1], steps = 8) {
+        await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: x0, y: y0, button: 'left', buttons: 1, clickCount: 1 })
+        for (let i = 1; i <= steps; i++) {
+          const t = i / steps
+          await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x0 + (x1 - x0) * t, y: y0 + (y1 - y0) * t, button: 'left', buttons: 1 })
+        }
+        await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x1, y: y1, button: 'left', buttons: 0, clickCount: 1 })
+        await evaluate(frames)
+      },
+      async viewport(width, height) {
+        await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
+        await evaluate(frames)
+      },
+      async media(name, value) {
+        await send('Emulation.setEmulatedMedia', { features: [{ name, value }] })
+        await evaluate(frames)
       },
     }
     const result = await use(page)

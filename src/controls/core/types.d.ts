@@ -1,3 +1,4 @@
+import type { SheetHeight } from './sidePane';
 export type RadioOption<V extends string = string> = {
     value: V;
     label: string;
@@ -237,6 +238,20 @@ export interface TabsProps {
     label: string;
     /** The tabs share the strip's width equally, where they take their words' width. */
     fill?: boolean;
+}
+export interface SidePaneProps {
+    /** The pane's accessible name, as a landmark: 'Inspector'. */
+    label: string;
+    /** The edge it stands at, which sets its rule and where a panel slides from. Default 'end'. */
+    side?: 'start' | 'end';
+    /** Whether the panel is out, at panel width (v-model:open). A column always shows, and a sheet always shows its peek. */
+    open?: boolean;
+    /** The sheet's height, at sheet width (v-model:height). Default 'peek'. */
+    height?: SheetHeight;
+    /** The name of each height, as the handle reads it out: { peek: 'Peek', half: 'Half', full: 'Full' } by default. */
+    heightNames?: Readonly<Record<SheetHeight, string>>;
+    /** The handle's accessible name. Default: the label and the word "height", as "Inspector height". */
+    handleLabel?: string;
 }
 export interface CheckboxProps {
     modelValue: boolean;

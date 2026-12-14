@@ -188,6 +188,11 @@
   --aether-scrim: rgba(10, 12, 14, 0.4);
   --aether-scrim-inset: 0;
   --aether-scrim-layer: auto;
+  /* A SidePane's sizes: the column's and the panel's width, the sheet's strip at its peek, and the layer the
+     sheet stands on over the holder's foot. A host sets them on the pane or on its row. */
+  --aether-side-pane-width: 340px;
+  --aether-side-pane-peek: 56px;
+  --aether-side-pane-layer: 2;
   /* How far below the window's top a Dialog placed in the top end corner stands: the host's header height. */
   --aether-dialog-corner-top: 56px;
   /* A progress overlay's tints, which a theme sets beside its palette: the scrim over what it covers, the

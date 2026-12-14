@@ -32,6 +32,12 @@ export type {
 export type { CheckboxProps } from './types'
 export type { PlayerLabels } from './types'
 export type { MovablePointProps } from './types'
+export type { SidePaneProps } from './types'
+
+// The side pane's forms and the sheet's heights: which form a window's width gives, and what a key or a drag on the
+// handle moves the sheet to. Public so a host laying out around the pane reads the same breakpoints.
+export { SHEET_HEIGHTS, COLUMN_FROM, PANEL_FROM, paneForm, heightForKey, nearestHeight, TAP_SLOP } from './sidePane'
+export type { SidePaneForm, SheetHeight } from './sidePane'
 
 /* Menu's keyboard model, exported so a caller building its own menu surface can reuse its rules
    for which keys wrap and which items are skipped. */

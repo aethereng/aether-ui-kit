@@ -10,6 +10,8 @@ import TabsExample from './examples/TabsExample.vue'
 import TabsExampleSrc from './examples/TabsExample.vue?raw'
 import MovablePointExample from './examples/MovablePointExample.vue'
 import MovablePointExampleSrc from './examples/MovablePointExample.vue?raw'
+import SidePaneExample from './examples/SidePaneExample.vue'
+import SidePaneExampleSrc from './examples/SidePaneExample.vue?raw'
 
 defineProps<{ c: CompMeta }>()
 </script>
@@ -23,5 +25,8 @@ defineProps<{ c: CompMeta }>()
   </GSection>
   <GSection v-else-if="c.id === 'movable-point'" :meta="c" :source="MovablePointExampleSrc">
     <MovablePointExample />
+  </GSection>
+  <GSection v-else-if="c.id === 'side-pane'" :meta="c" :source="SidePaneExampleSrc">
+    <SidePaneExample />
   </GSection>
 </template>

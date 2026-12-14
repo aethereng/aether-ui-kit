@@ -19,6 +19,8 @@ described by their tag messages (`git tag -n`).
 - Button `variant="link"` draws an action as a link in a line of text: no border, background or shadow, 2px each side, the
   words in `--aether-warm` at `--aether-badge-bare-share` toward the ink, underlined on hover, its icon at
   `--aether-icon-size`, at the height of a button of its size. It is a button to a screen reader, and a link where it has an `href`. A tone is not drawn on it.
+- Player `live` draws a live mark at the start of the playing bar, 16px from its edge and 10px before its first button:
+  a pulsing dot and the word `labels.live` (default Live), as a bare live Badge draws them. `PlayerLabels` gains `live`.
 
 ### Changed
 
@@ -28,6 +30,8 @@ described by their tag messages (`git tag -n`).
 - Select draws its disclosure as a 16px chevron in `--aether-ink-soft` where the browser draws the field with
   `appearance: base-select`, in place of the triangle that appearance gave it. It still turns over while the list is
   open.
+- Player's root names no face and takes the page's, which the live mark's words and the estimate card's take. Its time
+  read-out, the precompute label and its buttons are set in mono on themselves, as they were drawn.
 - LinePlot's `diagram` variant with `values` prints each line's two end values in a row under its box, the start's
   under the left edge and the end's under the right, in the soft ink and the kit's result figures; the peak keeps its
   place in the box. An end that is the peak is printed in both places. The row adds about 17px under the box, and a

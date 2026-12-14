@@ -47,6 +47,9 @@ type __VLS_Props = {
     markGrace?: number;
     /** The seek line's value as read out, such as "0:12 of 1:00". Left out, a screen reader reads the number. */
     valueText?: (current: number, duration: number) => string;
+    /** What plays is still arriving, such as the steps of a compute that runs on: the playing bar draws a live mark before
+     *  its first button, a pulsing dot and `labels.live`. */
+    live?: boolean;
 };
 type __VLS_Slots = {
     play?: (props: {
@@ -78,6 +81,7 @@ declare const __VLS_component: import("vue").DefineComponent<__VLS_Props, {}, {}
     "onUpdate:captions"?: ((on: boolean) => any) | undefined;
 }>, {
     disabled: boolean;
+    live: boolean;
     marks: number[];
     format: (t: number) => string;
     estimate: string;

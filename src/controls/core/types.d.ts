@@ -344,6 +344,8 @@ export interface PlayerLabels {
     /** The two buttons before the compute, with `phase: 'estimate'`. */
     start: string;
     cancel: string;
+    /** The live mark's words, drawn when `live`. */
+    live: string;
 }
 export interface MovablePointProps {
     /** Where the point is across, in the drawing's user units. Controlled: the part never moves itself. */

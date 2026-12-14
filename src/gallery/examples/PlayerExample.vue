@@ -226,6 +226,24 @@ onBeforeUnmount(() => {
     </div>
   </div>
 
+  <div class="g-ex g-ex--full">
+    <!-- live: what plays is still arriving, such as the steps of a compute that runs on. The mark stands at the bar's
+         start, in the page's face; labels.live gives its word in the caller's language. -->
+    <span class="g-variant">live: a result still arriving</span>
+    <Player
+      live
+      :current="current"
+      :duration="duration"
+      :playing="playing"
+      :speed="speed"
+      @toggle="onToggle"
+      @seek="onSeek"
+      @set-speed="speed = $event"
+      @scrub-start="onScrubStart"
+      @scrub-end="onScrubEnd"
+      @stop="current = 0"
+    />
+  </div>
 
   <code class="g-ex-state">
     current = {{ current.toFixed(2) }}s · playing = {{ playing }} · speed = {{ speed }}×

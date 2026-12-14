@@ -525,7 +525,7 @@ export const COMPONENTS: CompMeta[] = [
     blurb:
       'Controlled playback bar: play/pause/replay, scrub, speed presets, position readout.',
     detail:
-      'Playback controls: play and pause, a scrub bar, a speed cycle and a time read-out. Unit-agnostic: the same bar drives simulation seconds or calendar days. Scrubbing pauses and resumes around the drag, so a drag and a running clock never both write the playhead. For a spoken text, `marks` takes the seek line\'s arrows from one sentence to the next, `valueText` says where the playhead is, a bound `captions` draws a captions toggle, and `labels` names every control in the caller\'s words.',
+      'Playback controls: play and pause, a scrub bar, a speed cycle and a time read-out. Unit-agnostic: the same bar drives simulation seconds or calendar days. Scrubbing pauses and resumes around the drag, so a drag and a running clock never both write the playhead. For a spoken text, `marks` takes the seek line\'s arrows from one sentence to the next, `valueText` says where the playhead is, a bound `captions` draws a captions toggle, and `labels` names every control in the caller\'s words. `live` marks a result still arriving with a pulsing dot and its word at the bar\'s start.',
     props: [
       { name: 'current', type: 'number', note: 'playhead position: caller owns the clock' },
       { name: 'duration', type: 'number' },
@@ -547,11 +547,12 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'stoppable', type: 'boolean?', note: 'render the dismiss button; default true' },
       { name: 'computeLabel', type: 'string?', note: 'text beside the precompute bar' },
       { name: 'disabled', type: 'boolean?', note: 'every button and the scrubber; a drag already begun still ends with scrub-end' },
-      { name: 'labels', type: 'Partial<PlayerLabels>?', note: "the controls' accessible names in the caller's words: play, pause, replay, seek, speed, stop, captions" },
+      { name: 'labels', type: 'Partial<PlayerLabels>?', note: "the controls' accessible names in the caller's words: play, pause, replay, seek, speed, stop, captions; and live, the live mark's word" },
       { name: 'captions', type: 'boolean?', note: 'v-model:captions; bound, a captions toggle is drawn, pressed while on' },
       { name: 'marks', type: 'number[]?', note: "the starts of the timeline's parts; the seek line's arrows go from one to the next, Home and End to the ends" },
       { name: 'markGrace', type: 'number?', note: "default 1; how far into a part a back arrow goes to its start rather than the part before" },
       { name: 'valueText', type: '(current: number, duration: number) => string?', note: 'the seek line\'s value as read out: "0:12 of 1:00"' },
+      { name: 'live', type: 'boolean?', note: "what plays is still arriving: a live mark at the playing bar's start, a pulsing dot and `labels.live` (default Live), as a bare live Badge" },
     ],
     emits: [
       { name: 'toggle', type: '[]' },

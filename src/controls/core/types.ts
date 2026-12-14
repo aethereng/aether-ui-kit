@@ -403,8 +403,8 @@ export interface FilterGroup<V extends string = string> {
   selected: Set<V>
 }
 
-/* The words a Player says, each the accessible name of one of its controls. The caller gives them in
-   its own language; any it leaves out keep the kit's English. */
+/* The words a Player says, each the accessible name of one of its controls or the words of its live mark. The caller
+   gives them in its own language; any it leaves out keep the kit's English. */
 export interface PlayerLabels {
   play: string
   pause: string
@@ -422,6 +422,8 @@ export interface PlayerLabels {
   /** The two buttons before the compute, with `phase: 'estimate'`. */
   start: string
   cancel: string
+  /** The live mark's words, drawn when `live`. */
+  live: string
 }
 
 /* A MovablePoint: a point in the caller's own SVG drawing that a person moves by pointer and by the

@@ -208,8 +208,43 @@ describe('Player before the compute', () => {
   })
 
   it('is a card on the bar’s ground, with the surface corner and the page’s face', () => {
-    const card = declared(stylesOf('controls/vue/Player.vue'), '.aether-player--estimate')
-    expect(card).toMatchObject({ display: 'grid', 'border-radius': 'var(--aether-radius-surface)', 'font-family': 'inherit' })
+    const sheet = stylesOf('controls/vue/Player.vue')
+    const card = declared(sheet, '.aether-player--estimate')
+    expect(card).toMatchObject({ display: 'grid', 'border-radius': 'var(--aether-radius-surface)' })
+    // the face is the bar's, and the bar names none, so both are in the page's face; the read-outs name mono
+    expect([card['font-family'], declared(sheet, '.aether-player')['font-family']]).toEqual([undefined, undefined])
+    expect(declared(sheet, '.at-time')['font-family']).toBe('var(--aether-font-mono)')
+  })
+})
+
+describe('Player live', () => {
+  const first = (w: ReturnType<typeof mount>) => w.element.firstElementChild as HTMLElement
+
+  it('draws a live mark before its first button, the dot and the word, as a bare live Badge', () => {
+    const w = mount(Player, { props: { ...base, live: true } })
+    const mark = first(w)
+    expect([...mark.classList]).toEqual(expect.arrayContaining(['aether-badge', 'aether-badge--live', 'aether-badge--bare', 'at-live']))
+    expect([mark.textContent, mark.querySelectorAll('.aether-badge__live').length]).toEqual(['Live', 1])
+    expect(mark.nextElementSibling?.classList.contains('at-play')).toBe(true)
+    w.unmount()
+    // stepped, the mark stands before Previous
+    const s = mount(Player, { props: { current: 3, duration: 10, playing: true, stepped: true, live: true } })
+    expect(first(s).nextElementSibling?.classList.contains('at-prev')).toBe(true)
+    s.unmount()
+  })
+
+  it('says the caller’s word', () => {
+    const w = mount(Player, { props: { ...base, live: true, labels: { live: 'En directo' } } })
+    expect(w.get('.at-live').text()).toBe('En directo')
+    w.unmount()
+  })
+
+  it('draws no mark without live, nor before the compute or while it builds', () => {
+    for (const props of [base, { ...base, live: false }, { ...base, live: true, phase: 'precompute' as const }, { ...base, live: true, phase: 'estimate' as const }]) {
+      const w = mount(Player, { props })
+      expect([w.find('.at-live').exists(), w.find('.aether-badge').exists()], JSON.stringify(props)).toEqual([false, false])
+      w.unmount()
+    }
   })
 })
 

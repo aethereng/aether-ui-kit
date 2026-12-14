@@ -16,11 +16,14 @@
  *   update:captions: (on:boolean) the captions toggle, drawn only when `captions` is bound
  *   start: the Start button before the compute; its Cancel emits `stop`
  *
+ * `live` draws a live mark at the start of the playing bar: Badge's pulsing dot and words, bare, in the page's face.
+ *
  * THREE PHASES, in the order a long compute goes through them: `estimate` before it starts, a card with
  * what will run, how long it will take and Start and Cancel; `precompute` while it runs, a bar with no
  * scrubber; `play` once there is something to play.
  */
 import { computed, nextTick, onBeforeUnmount, useTemplateRef } from 'vue'
+import Badge from './Badge.vue'
 import Button from './Button.vue'
 import { DEFAULT_SPEEDS, cycleSpeed, isAtEnd, stepToMark } from '../core/player'
 import type { PlayerLabels } from '../core/types'
@@ -74,8 +77,12 @@ const props = withDefaults(
     markGrace?: number
     /** The seek line's value as read out, such as "0:12 of 1:00". Left out, a screen reader reads the number. */
     valueText?: (current: number, duration: number) => string
+    /** What plays is still arriving, such as the steps of a compute that runs on: the playing bar draws a live mark before
+     *  its first button, a pulsing dot and `labels.live`. */
+    live?: boolean
   }>(),
   {
+    live: false,
     labels: () => ({}),
     captions: undefined,
     marks: undefined,
@@ -133,6 +140,7 @@ const DEFAULT_LABELS: PlayerLabels = {
   next: 'Next step',
   start: 'Start',
   cancel: 'Cancel',
+  live: 'Live',
 }
 const L = computed<PlayerLabels>(() => ({ ...DEFAULT_LABELS, ...props.labels }))
 
@@ -241,6 +249,7 @@ onBeforeUnmount(() => {
     </template>
 
     <template v-else>
+      <Badge v-if="live" class="at-live" live bare>{{ L.live }}</Badge>
       <button
         v-if="stepped"
         class="at-btn at-prev"
@@ -345,7 +354,12 @@ onBeforeUnmount(() => {
   -webkit-backdrop-filter: var(--aether-player-backdrop);
   border: 1px solid var(--aether-line-strong);
   color: var(--aether-ink);
-  font: 13px/1.4 var(--aether-font-mono);
+  /* The page's face, which the live mark's words and the card's take; the read-outs and the buttons set mono on
+     themselves. */
+  font-style: normal;
+  font-weight: normal;
+  font-size: 13px;
+  line-height: 1.4;
   box-shadow: var(--aether-player-shadow);
 }
 .at-btn {
@@ -398,14 +412,12 @@ onBeforeUnmount(() => {
   font-size: 17px;
 }
 /* Before the compute the bar is a card: what will run, how long it will take, and its two buttons at the end. It keeps the
-   bar's ground and edge, takes the surface corner in place of the bar's pill, and sets its words in the page's face, as
-   the Buttons in it are. */
+   bar's ground, edge and face, and takes the surface corner in place of the bar's pill. */
 .aether-player--estimate {
   display: grid;
   gap: 2px;
   padding: 12px 12px 12px 14px;
   border-radius: var(--aether-radius-surface);
-  font-family: inherit;
 }
 .at-title {
   font-size: 14px;
@@ -466,8 +478,14 @@ onBeforeUnmount(() => {
 .at-time {
   flex: none;
   white-space: nowrap;
+  font-family: var(--aether-font-mono);
   font-variant-numeric: tabular-nums;
   opacity: 0.85;
+}
+/* The live mark, 16px from the bar's start and 10px before its first button. */
+.at-live {
+  flex: none;
+  margin-inline: 8px 2px;
 }
 /* ---- touch targets ---- */
 /* Every control in this bar is ~30px, under the 44px touch minimum, and this is the kit

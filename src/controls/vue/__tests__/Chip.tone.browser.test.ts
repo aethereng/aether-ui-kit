@@ -25,7 +25,10 @@ createApp({
 /** The chips in the page's order, named by their options' values. */
 const NAMES = ['joint', 'member', 'failed', 'all']
 type Read = {
-  chips: Record<string, { value?: string; edge: string; count: string; order: string[]; countLeft: number; labelLeft: number }>
+  chips: Record<
+    string,
+    { value?: string; edge: string; count: string; order: string[]; countLeft: number; labelLeft: number; weight: string; countWeight: string }
+  >
   tones: Record<string, string>
 }
 
@@ -36,13 +39,15 @@ describe("Chip's tone at rest and count first, mounted in a browser", () => {
       const chips = (await page.evaluate(`Object.fromEntries([...document.querySelectorAll('.aether-chip')].map((b, i) => {
         const n = b.querySelector('.n'), words = [...b.children].find((e) => !e.classList.contains('n'))
         return [${JSON.stringify(NAMES)}[i], { value: b.dataset.value, edge: getComputedStyle(b).borderTopColor, count: getComputedStyle(n).color, order: [...b.children].map((e) => e.textContent),
-          countLeft: n.getBoundingClientRect().left, labelLeft: words.getBoundingClientRect().left }]
+          countLeft: n.getBoundingClientRect().left, labelLeft: words.getBoundingClientRect().left,
+          weight: getComputedStyle(words).fontWeight, countWeight: getComputedStyle(n).fontWeight }]
       }))`)) as Read['chips']
       const tones = (await page.evaluate(`(() => {
         const p = document.createElement('i'); document.body.append(p)
         const read = (v) => { p.style.color = v; return getComputedStyle(p).color }
         return { danger: read('var(--aether-tone-danger)'), warning: read('var(--aether-tone-warning)'), line: read('var(--aether-line-strong)'), soft: read('var(--aether-ink-soft)'),
-          dangerCount: read('color-mix(in srgb, var(--aether-tone-danger) var(--aether-badge-bare-share), var(--aether-ink))') }
+          dangerCount: read('color-mix(in srgb, var(--aether-tone-danger) var(--aether-badge-bare-share), var(--aether-ink))'),
+          strong: (() => { p.style.fontWeight = 'var(--aether-weight-strong)'; return getComputedStyle(p).fontWeight })() }
       })()`)) as Read['tones']
       return { chips, tones }
     })
@@ -63,6 +68,18 @@ describe("Chip's tone at rest and count first, mounted in a browser", () => {
   it('leaves a chip with no tone in the line and the ink-soft', () => {
     expect(read.chips.all!.edge).toBe(read.tones.line)
     expect(read.chips.all!.count).toBe(read.tones.soft)
+  })
+
+  it('sets the words of a toned chip with a count in the strong weight, as its count is', () => {
+    expect(read.tones.strong).toBe('600')
+    for (const name of ['joint', 'member', 'failed']) {
+      expect(read.chips[name]!.weight).toBe(read.tones.strong)
+      expect(read.chips[name]!.countWeight).toBe(read.tones.strong)
+    }
+  })
+
+  it("leaves the words of a chip with no tone at the pill's own weight", () => {
+    expect(read.chips.all!.weight).toBe('500')
   })
 
   it('draws the count before the label with countFirst, grouped, and after it without', () => {

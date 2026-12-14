@@ -279,6 +279,11 @@
 .aether-chip[data-tone] .n {
   color: color-mix(in srgb, var(--aether-selected) var(--aether-badge-bare-share), var(--aether-ink));
 }
+/* A toned pill with a count is a count chip: its words take the count's strong weight, on or off, so the pill reads as
+   one figure and a press does not resize it. */
+.aether-chip--pill[data-tone]:has(> .n) {
+  font-weight: var(--aether-weight-strong);
+}
 /* de-emphasised but still clickable (see ChipOption.muted) */
 .aether-chip.muted {
   opacity: 0.4;

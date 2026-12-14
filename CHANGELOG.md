@@ -25,6 +25,8 @@ described by their tag messages (`git tag -n`).
 
 - DEFAULT MOVED: a Chip with a `tone` is edged in it at rest and draws its count in it (the share of the tone a bare
   Badge's words take), where it showed its tone only while on; a command chip shows it too.
+- DEFAULT MOVED: a pill Chip with a `tone` and a `count` (a count chip) sets its words at `--aether-weight-strong` (600),
+  as its count is, where they were at the pill's 500.
 - DEFAULT MOVED: a primary Button's words are at `--aether-weight-strong` (600), where they took the page's weight.
 
 - DEFAULT MOVED: a Button's `#icon` and `#trailing` slots draw at `--aether-icon-size` (16px) where they drew at 1em of

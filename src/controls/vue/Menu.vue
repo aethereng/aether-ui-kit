@@ -264,7 +264,9 @@ watch(() => props.items, () => {
   margin: 0;
   padding: 4px;
   border: 1px solid var(--aether-line-strong);
-  border-radius: 9px;
+  /* A surface's corner, and its items' the control corner: 12 less the 4px padding is 8, so the two
+     curves run side by side. */
+  border-radius: var(--aether-radius-surface);
   background: var(--aether-surface);
   color: var(--aether-ink);
   box-shadow: var(--aether-shadow);
@@ -346,7 +348,7 @@ watch(() => props.items, () => {
   text-decoration: none;
   padding: 6px 9px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--aether-radius);
   background: none;
   color: var(--aether-ink);
   font: inherit;

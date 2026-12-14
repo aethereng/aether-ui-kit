@@ -32,6 +32,7 @@ const FOCUSED = `document.activeElement?.dataset?.mid ?? document.activeElement?
 
 describe('Menu text rows, mounted in a browser', () => {
   let read: Read
+  let corners: { surface: string; item: string; want: string[] }
   beforeAll(async () => {
     read = await withPage(await bundle(ENTRY, 'aether-menu__note'), async (page) => {
       const steps: [string, string][] = []
@@ -52,6 +53,11 @@ describe('Menu text rows, mounted in a browser', () => {
         const n_ = getComputedStyle(n), h_ = getComputedStyle(hd)
         return { noteColour: n_.color, noteSize: parseFloat(n_.fontSize), lineSize, soft, headSize: parseFloat(h_.fontSize), headWeight: h_.fontWeight,
           headCase: h_.textTransform, headColour: h_.color, noteCursor: n_.cursor } })()`)) as Look
+      corners = (await page.evaluate(`(() => { const p = document.createElement('i'); document.body.appendChild(p)
+        const of = (v) => { p.style.borderRadius = v; return getComputedStyle(p).borderTopLeftRadius }
+        const want = [of('var(--aether-radius-surface)'), of('var(--aether-radius)')]; p.remove()
+        return { surface: getComputedStyle(document.querySelector('[role="menu"]')).borderTopLeftRadius,
+          item: getComputedStyle(document.querySelector('.aether-menu__item')).borderTopLeftRadius, want } })()`)) as typeof corners
       await page.clickOn('.aether-menu__note')
       const afterPress = (await page.evaluate(`({ open: document.querySelector('[role="menu"]').matches(':popover-open'), picked: [...window.picked] })`)) as Read['afterPress']
       return { rows, steps, ax, look, afterPress }
@@ -96,6 +102,10 @@ describe('Menu text rows, mounted in a browser', () => {
     expect([read.look.noteColour, read.look.noteSize]).toEqual([read.look.soft, read.look.lineSize])
     expect([read.look.headSize, read.look.headWeight, read.look.headCase, read.look.headColour]).toEqual([11, '600', 'uppercase', read.look.soft])
     expect(read.look.noteCursor).toBe('default')
+  })
+
+  it('draws the surface at the surface corner and its items at the control corner', () => {
+    expect([corners.surface, corners.item]).toEqual(corners.want)
   })
 
   it('picks nothing and leaves the menu open when a text row is pressed', () => {

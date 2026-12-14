@@ -40,6 +40,8 @@ described by their tag messages (`git tag -n`).
 - A Tooltip stands down while its trigger's `aria-expanded` is `true`: it hides when the popup opens and shows on
   neither hover nor focus until it closes. When the popup closes onto a trigger that holds keyboard focus, as Escape
   closing a Menu does, the tip shows again.
+- A Menu's surface takes `--aether-radius-surface` (12px), where it drew a fixed 9px, and its items take
+  `--aether-radius` (8px), where they drew 6px.
 
 ### Fixed
 

@@ -215,13 +215,17 @@ export interface ButtonProps {
    *  bar over a panel, a row in a list. */
   block?: boolean
   /** 'small' draws it at `--aether-button-height-small` with tighter padding: an action in a dense pane or beside a line
-   *  of text. Its touch tap area stays 44px. */
-  size?: 'small'
+   *  of text. Its touch tap area stays 44px.
+   *  'touch' draws it at `--aether-touch`, 16px each side: an action a finger presses on a phone, as an Add floating over
+   *  a list. */
+  size?: 'small' | 'touch'
   /** 'quiet' draws it without its border, background and shadow, a wash on hover and when `on`: a close button in a
    *  panel's head, and with `block` a frameless row in a list. A tone keeps its ink; a primary button keeps its fill.
    *  'link' draws it as a link in a line of text: no box, the primary tone's ink, 2px each side, underlined on hover, as
-   *  "Stations in the table" under a member's diagrams. It stays a button to a screen reader unless it has an `href`. */
-  variant?: 'quiet' | 'link'
+   *  "Stations in the table" under a member's diagrams. It stays a button to a screen reader unless it has an `href`.
+   *  'filled' draws the neutral button on a raised ground (`--aether-button-fill`), its edge the soft line and its words
+   *  in the ink at the medium weight: the actions of an app's bar. A tone keeps its own look. */
+  variant?: 'quiet' | 'link' | 'filled'
   /** Renders a link (`<a href>`) in the button's look, for an action that goes somewhere; `type` does not apply. The
    *  caller's `target` and `rel` reach it. Disabled, it has no `href` and is `aria-disabled`. */
   href?: string

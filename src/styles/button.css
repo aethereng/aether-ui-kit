@@ -102,6 +102,7 @@
   background: var(--aether-warm);
   border-color: var(--aether-warm);
   color: var(--aether-warm-ink);
+  font-weight: var(--aether-weight-strong);
 }
 @media (hover: hover) {
   .aether-button--primary:hover:not(:disabled) {
@@ -240,6 +241,32 @@
     color: color-mix(in srgb, var(--aether-warm) var(--aether-badge-bare-share), var(--aether-ink));
     text-decoration: underline;
   }
+}
+/* FILLED: the neutral button on a raised ground, for the actions of an app's bar: the ground a step of the ink over the
+   surface, the edge the soft line, the words in the ink at the medium weight. A tone keeps its own look. */
+.aether-button--filled:not(.aether-button--primary, .aether-button--warning, .aether-button--danger) {
+  background: var(--aether-button-fill);
+  border-color: var(--aether-line);
+  color: var(--aether-ink);
+  font-weight: 500;
+}
+/* TOUCH: the touch floor's height drawn, for an action a finger presses on a phone, as an Add floating over a list. The
+   inset each side is wider to match; an icon alone is a square of it. */
+.aether-button--touch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--aether-touch);
+  padding-left: 16px;
+  padding-right: 16px;
+}
+.aether-button--touch.aether-button--block {
+  display: flex;
+}
+.aether-button--touch.aether-button--icon-only {
+  min-width: var(--aether-touch);
+  padding-left: 0;
+  padding-right: 0;
 }
 .aether-button:disabled,
 .aether-button[aria-disabled='true'] {

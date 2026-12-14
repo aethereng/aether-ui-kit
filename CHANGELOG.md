@@ -5,7 +5,17 @@ described by their tag messages (`git tag -n`).
 
 ## Unreleased
 
+### Added
+
+- Button `variant="filled"` draws the neutral button on a raised ground, `--aether-button-fill` (a step of the ink over
+  the surface), edged in `--aether-line`, its words in the ink at weight 500: the actions of an app's bar. A toned
+  button keeps its tone's look.
+- Button `size="touch"` draws it at `--aether-touch` (44px) with 16px each side, its content centred; an icon alone is a
+  square of it.
+
 ### Changed
+
+- DEFAULT MOVED: a primary Button's words are at `--aether-weight-strong` (600), where they took the page's weight.
 
 - DEFAULT MOVED: a Button's `#icon` and `#trailing` slots draw at `--aether-icon-size` (16px) where they drew at 1em of
   the button's words (12.5px), the kit's own Icon included; an icon in a tool group keeps `--aether-icon-size-tool`. A

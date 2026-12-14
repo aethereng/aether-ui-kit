@@ -49,6 +49,32 @@ const chips = [
     </div>
   </div>
 
+  <div class="g-ex g-ex--tile-wide" data-g-button-filled>
+    <span class="g-variant">variant="filled", a bar's actions; size="touch"</span>
+    <div class="g-ex-row">
+      <Button variant="filled" label="Portal frame" @click="clicks++">
+        <template #trailing>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4.5 6.5l3.5 3.5 3.5-3.5" /></svg>
+        </template>
+      </Button>
+      <Button variant="filled" label="Share" @click="clicks++">
+        <template #icon>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 10V2.5M5 5.5l3-3 3 3M3 9v4.5h10V9" /></svg>
+        </template>
+      </Button>
+      <Button variant="filled" label="More" label-hidden @click="clicks++">
+        <template #icon>
+          <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.3" /><circle cx="8" cy="8" r="1.3" /><circle cx="12.5" cy="8" r="1.3" /></svg>
+        </template>
+      </Button>
+      <Button size="touch" label="Add" @click="clicks++">
+        <template #icon>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3v10M3 8h10" /></svg>
+        </template>
+      </Button>
+    </div>
+  </div>
+
   <div class="g-ex g-ex--tile-wide" data-g-button-small>
     <span class="g-variant">size="small": the actions at the foot of a detail pane</span>
     <div class="g-ex-row">

@@ -24,11 +24,19 @@ described by their tag messages (`git tag -n`).
   foot as it opens, unless reduced motion is asked for, and changes form while open when the window crosses the width.
   The default is 768 (`PANEL_FROM`, where SidePane becomes a sheet); 0 keeps the dialog in its placement at every width.
 - `--aether-sheet-shadow`, the shadow a sheet casts up over what it stands on: SidePane's sheet and Dialog's sheet.
+- Dialog's sheet draws SidePane's grab handle: a bar 36 × 4 px in `--aether-line-strong`, 8 px under the sheet's top,
+  above its head. A drag down on the bar or anywhere on the head but its close button pulls the sheet after the
+  pointer; let go past half the sheet's height, it asks to close as the close button does, and short of that it springs
+  back. A tap does nothing, and a sheet that is not dismissible does not move. Escape and the close button close it
+  from the keyboard.
 
 ### Changed
 
 - Dialog is a sheet on the window's foot on a window narrower than 768 px, where it was a box in its placement with a
   16 px gutter each side. A caller that keeps the box there sets `sheetBelow` to 0.
+- SidePane's sheet handle is the part Dialog's sheet draws: its bar stands 8 px under the strip's top. With a mouse
+  the strip is 20 px and nothing moves; under a coarse pointer the strip is 32 px and the bar is 8 px from its top where
+  it was 14 px, in the middle.
 - Dialog draws its head, content and footer only while it is open: a closed Dialog leaves an empty `<dialog>` in the
   page, so a query finds no button of a closed one. The slots are drawn at each opening, before the browser shows the
   dialog, and dropped at its close, so state kept inside a slot's own components starts afresh each time.

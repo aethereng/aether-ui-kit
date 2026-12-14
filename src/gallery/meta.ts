@@ -408,7 +408,7 @@ export const COMPONENTS: CompMeta[] = [
     group: 'Overlays',
     blurb: 'Modal dialog over the native <dialog> element.',
     detail:
-      'A modal over the page. Focus is trapped while it is open, Escape and a backdrop click close it, and focus returns to whatever opened it. On a window narrower than `sheetBelow` (768 px, where SidePane becomes a sheet) it is a sheet on the window\'s foot at any placement: the full width, its top corners rounded, its footer last with its buttons sharing the row, and it changes form while open when the window crosses that width.',
+      'A modal over the page. Focus is trapped while it is open, Escape and a backdrop click close it, and focus returns to whatever opened it. On a window narrower than `sheetBelow` (768 px, where SidePane becomes a sheet) it is a sheet on the window\'s foot at any placement: the full width, its top corners rounded, its footer last with its buttons sharing the row, and it changes form while open when the window crosses that width. The sheet draws SidePane\'s grab handle above its head: a drag down on the bar or the head pulls it, and let go past half its height it asks to close; short of that it springs back, and a sheet that is not dismissible does not move. Escape and the close button close it from the keyboard.',
     props: [
       { name: 'open', type: 'boolean', note: 'controlled; v-model:open' },
       { name: 'title', type: 'string?', note: 'accessible name, and the default heading' },

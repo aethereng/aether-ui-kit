@@ -20,8 +20,9 @@
  * brought it out), given `close` in the slot. `form` is emitted at mount and at each change, for a host
  * that lays out round the pane, such as a bar that opens the panel. */
 import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
-import { heightForKey, nearestHeight, paneForm, SHEET_HEIGHTS, TAP_SLOP, type SheetHeight, type SidePaneForm } from '../core/sidePane'
+import { heightForKey, nearestHeight, paneForm, SHEET_HEIGHTS, type SheetHeight, type SidePaneForm } from '../core/sidePane'
 import type { SidePaneProps } from '../core/types'
+import SheetGrab from './SheetGrab.vue'
 
 const props = withDefaults(defineProps<SidePaneProps>(), {
   side: 'end',
@@ -40,7 +41,7 @@ defineSlots<{
 
 const uid = useId()
 const root = useTemplateRef<HTMLElement>('root')
-const grab = useTemplateRef<HTMLElement>('grab')
+const grab = useTemplateRef<InstanceType<typeof SheetGrab>>('grab')
 const form = ref<SidePaneForm>(paneForm(typeof window === 'undefined' ? 0 : window.innerWidth))
 const index = computed(() => SHEET_HEIGHTS.indexOf(props.height))
 
@@ -80,7 +81,7 @@ function onEscape(e: KeyboardEvent) {
   if (form.value === 'panel' && props.open) close()
   else if (form.value === 'sheet' && props.height !== 'peek') {
     emit('update:height', 'peek')
-    grab.value?.focus()
+    ;(grab.value?.$el as HTMLElement | undefined)?.focus()
   } else return
   e.stopPropagation()
 }
@@ -92,34 +93,28 @@ function onHandleKey(e: KeyboardEvent) {
   if (next !== props.height) emit('update:height', next)
 }
 
-/* A drag sizes the sheet in pixels while it lasts, then settles at the nearest height. The sizes are read at the
-   press: the peek from its custom property, half and full from the holder the sheet stands in. */
+/* A drag sizes the sheet in pixels while it lasts, then settles at the nearest height; a tap steps up. The handle
+   (SheetGrab) tells a drag from a tap. The sizes are read as the drag starts: the peek from its custom property, half
+   and full from the holder the sheet stands in. */
 const dragged = ref<number | null>(null)
-let drag: { id: number; y: number; from: number; sizes: Record<SheetHeight, number> } | null = null
+let drag: { from: number; sizes: Record<SheetHeight, number> } | null = null
 
 function sizes(el: HTMLElement): Record<SheetHeight, number> {
   const full = (el.offsetParent as HTMLElement | null)?.clientHeight ?? window.innerHeight
   const peek = parseFloat(getComputedStyle(el).getPropertyValue('--aether-side-pane-peek')) || 56
   return { peek, half: full / 2, full }
 }
-function onDown(e: PointerEvent) {
-  if (e.button !== 0 || !root.value) return
-  drag = { id: e.pointerId, y: e.clientY, from: root.value.offsetHeight, sizes: sizes(root.value) }
-  ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+function onMove(down: number) {
+  if (!root.value) return
+  drag ??= { from: root.value.offsetHeight, sizes: sizes(root.value) }
+  dragged.value = Math.min(drag.sizes.full, Math.max(drag.sizes.peek, drag.from - down))
 }
-function onMove(e: PointerEvent) {
-  if (!drag || e.pointerId !== drag.id) return
-  const by = drag.y - e.clientY
-  if (dragged.value === null && Math.abs(by) < TAP_SLOP) return
-  dragged.value = Math.min(drag.sizes.full, Math.max(drag.sizes.peek, drag.from + by))
-}
-function onUp(e: PointerEvent) {
-  if (!drag || e.pointerId !== drag.id) return
+function onUp(down: number | null) {
   const size = dragged.value
-  const at = drag.sizes
+  const at = drag?.sizes
   drag = null
   dragged.value = null
-  const next = size === null ? heightForKey(props.height, 'Enter')! : nearestHeight(size, at)
+  const next = down === null || size === null || !at ? heightForKey(props.height, 'Enter')! : nearestHeight(size, at)
   if (next !== props.height) emit('update:height', next)
 }
 function onCancel() {
@@ -143,10 +138,9 @@ function onCancel() {
     :data-height="form === 'sheet' ? height : undefined"
   >
     <template v-if="form === 'sheet'">
-      <!-- A focusable separator with a value is a widget in ARIA, the window splitter; the rule reads every
-           separator as static. Its keys and its drag are the ones that pattern names. -->
-      <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
-      <div
+      <!-- A focusable separator with a value is a widget in ARIA, the window splitter. Its keys and its drag are the
+           ones that pattern names; the strip and its bar are the sheet handle Dialog's sheet draws too. -->
+      <SheetGrab
         ref="grab"
         class="aether-side-pane__grab"
         role="separator"
@@ -159,13 +153,10 @@ function onCancel() {
         :aria-valuetext="heightNames[height]"
         :aria-controls="`${uid}-body`"
         @keydown="onHandleKey"
-        @pointerdown="onDown"
-        @pointermove="onMove"
-        @pointerup="onUp"
-        @pointercancel="onCancel"
-      >
-        <span class="aether-side-pane__bar" />
-      </div>
+        @move="onMove"
+        @release="onUp"
+        @cancel="onCancel"
+      />
       <div v-if="$slots.peek" class="aether-side-pane__peek"><slot name="peek" /></div>
     </template>
     <div :id="`${uid}-body`" class="aether-side-pane__body"><slot :form="form" :height="height" :close="close" /></div>
@@ -237,20 +228,11 @@ function onCancel() {
   visibility: hidden;
 }
 
-/* The handle spans the sheet's width, so a finger finds it anywhere along the top; the bar is what shows. */
+/* The handle spans the sheet's width, so a finger finds it anywhere along the top; its bar (SheetGrab) is what shows. */
 .aether-side-pane__grab {
   flex: none;
-  display: grid;
-  place-items: center;
   height: 20px;
   cursor: ns-resize;
-  touch-action: none;
-}
-.aether-side-pane__bar {
-  width: 36px;
-  height: 4px;
-  border-radius: var(--aether-radius-pill);
-  background: var(--aether-line-strong);
 }
 .aether-side-pane__grab:focus-visible {
   outline: 2px solid var(--aether-cool);

@@ -12,8 +12,9 @@
  * so a query of the page finds the buttons of the open dialogs and of no closed one. The slots are
  * drawn when it opens and dropped when it closes, so what a slot keeps in its own components' state
  * starts afresh at each opening; a caller keeps what must last in its own state. */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch, type FunctionalComponent } from 'vue'
 import { PANEL_FROM } from '../core/sidePane'
+import SheetGrab from './SheetGrab.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -161,6 +162,33 @@ function onClick(e: MouseEvent) {
   if (outside) emit('update:open', false)
 }
 
+/* The head's holder. On a sheet it is the sheet's handle (SheetGrab, as SidePane's sheet draws it): the bar above the
+   head, and a drag that starts anywhere on the head but on its close button. Elsewhere it adds nothing, and the head
+   is the dialog's own child as before. */
+const Bare: FunctionalComponent = (_, { slots }) => slots.default?.()
+Bare.inheritAttrs = false
+
+/* A drag on the handle pulls the sheet down after the pointer. Let go past half the sheet's height, it asks to close,
+   as the close button does: the sheet settles at the nearer of its two places, open or gone, as SidePane's settles at
+   the nearest height. Short of that, or on a parent that keeps it open, it springs back. A sheet that is not
+   dismissible does not move. A tap does nothing. Escape and the close button are the keyboard's ways to close it. */
+const pulled = ref<number | null>(null)
+function onPull(down: number) {
+  if (props.dismissible) pulled.value = Math.max(0, down)
+}
+function onLetGo(down: number | null) {
+  const by = pulled.value
+  pulled.value = null
+  if (down !== null && by !== null && el.value && by > el.value.offsetHeight / 2) emit('update:open', false)
+}
+function onPullCancel() {
+  pulled.value = null
+}
+const boxStyle = computed(() => {
+  if (!sheet.value) return { maxWidth: props.maxWidth }
+  return pulled.value === null ? undefined : { transform: `translateY(${pulled.value}px)` }
+})
+
 // A dialog unmounted while open would leave the page permanently unscrollable.
 onBeforeUnmount(() => {
   release()
@@ -177,28 +205,30 @@ onBeforeUnmount(() => {
   <dialog
     ref="el"
     class="aether-dialog"
-    :class="sheet ? 'aether-dialog--sheet' : { 'aether-dialog--top-end': placement === 'top-end' }"
-    :style="sheet ? undefined : { maxWidth }"
+    :class="sheet ? ['aether-dialog--sheet', { 'aether-dialog--pulled': pulled !== null }] : { 'aether-dialog--top-end': placement === 'top-end' }"
+    :style="boxStyle"
     :aria-label="title"
     @cancel="onCancel"
     @close="onClose"
     @click="onClick"
   >
     <template v-if="drawn">
-      <div class="aether-dialog__head">
-        <slot name="title"><h2 v-if="title">{{ title }}</h2></slot>
-        <button
-          v-if="dismissible"
-          type="button"
-          class="aether-dialog__x"
-          aria-label="Close"
-          @click="emit('update:open', false)"
-        >
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
-            <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" />
-          </svg>
-        </button>
-      </div>
+      <component :is="sheet ? SheetGrab : Bare" class="aether-dialog__top" @move="onPull" @release="onLetGo" @cancel="onPullCancel">
+        <div class="aether-dialog__head">
+          <slot name="title"><h2 v-if="title">{{ title }}</h2></slot>
+          <button
+            v-if="dismissible"
+            type="button"
+            class="aether-dialog__x"
+            aria-label="Close"
+            @click="emit('update:open', false)"
+          >
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+              <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+          </button>
+        </div>
+      </component>
 
       <div class="aether-dialog__body"><slot /></div>
 
@@ -268,6 +298,13 @@ onBeforeUnmount(() => {
       transform: translateY(100%);
     }
   }
+  /* A drag moves it with the pointer; the transition brings it back when let go. */
+  .aether-dialog--pulled {
+    transition: none;
+  }
+}
+.aether-dialog--sheet .aether-dialog__top {
+  cursor: grab;
 }
 .aether-dialog::backdrop {
   /* The theme's scrim, the tint every dimmed ground behind a panel takes: a literal was the same in a

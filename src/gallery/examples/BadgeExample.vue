@@ -38,6 +38,16 @@ const counts = [
       <Badge live tone="warning">Retrying</Badge>
     </div>
 
+    <!-- dot is the live dot standing still, with no ring: a state that holds. Alone, with no words, it marks a row
+         whose words say the rest. -->
+    <span class="g-variant">dot: a state that holds</span>
+    <div class="g-ex-row" data-g-badge-dot>
+      <Badge dot tone="danger">Refused</Badge>
+      <Badge dot bare tone="danger">Refused</Badge>
+      <Badge dot bare tone="danger" />
+      <Badge dot tone="success">Signed</Badge>
+    </div>
+
     <!-- bare drops the pill: the words stand on the page in the tone, beside the dot. -->
     <span class="g-variant">bare: the words and the dot with no pill</span>
     <div class="g-ex-row">

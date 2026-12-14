@@ -27,6 +27,16 @@ import Badge from '@aether/ui-kit/controls/badge'
       </div>
     </Card>
 
+    <!-- accent: a rule of a tone down the start edge, a notice set among cards. dashed: the place a file is dropped. -->
+    <Card accent="warning" data-g-card-accent>
+      <div class="g-card-cap">Notice</div>
+      <p class="g-card-line">Six readings wait for a review before the run closes.</p>
+    </Card>
+    <Card dashed data-g-card-dashed>
+      <div class="g-card-cap">Readings</div>
+      <p class="g-card-line">Drop a file of readings here, one per row.</p>
+    </Card>
+
     <!-- MathML, drawn by the browser: the card keeps the fraction at the line's size. -->
     <Card>
       <div class="g-card-cap">Share</div>

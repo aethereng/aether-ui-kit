@@ -47,6 +47,13 @@ export interface Page {
   click(x: number, y: number): Promise<void>
   /** A left click at the middle of the first element a selector finds. */
   clickOn(selector: string): Promise<void>
+  /** A press and release of one mouse button at the middle of the first element a selector finds, with modifiers by
+   *  their DevTools bits as `key` takes them, then two frames: a Ctrl click, a middle click, a right click. */
+  pressOn(selector: string, button: 'left' | 'middle' | 'right', modifiers?: number): Promise<void>
+  /** The addresses of the browser's other open tabs: those a link opened in a new tab. */
+  tabs(): Promise<string[]>
+  /** Closes every tab but this page's and brings this page to the front again, then two frames. */
+  closeOtherTabs(): Promise<void>
   /** The accessibility node of the first element a selector finds. */
   ax(selector: string): Promise<Ax>
   /** The words a screen reader is given inside the first element a selector finds: the names of the text nodes of its
@@ -111,7 +118,8 @@ export async function withPage<T>(app: { js: string; css: string }, use: (page: 
       if (r?.exceptionDetails) throw new Error(`the page threw: ${JSON.stringify(r.exceptionDetails).slice(0, 300)}`)
       return r?.result?.value
     }
-    const frames = 'new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))'
+    // two frames; or a second, because a page behind a tab a link opened in front draws no frames until it is in front again
+    const frames = 'new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(() => r(true))); setTimeout(() => r(true), 1000) })'
     const click = async (x: number, y: number) => {
       for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 })
       await evaluate(frames)
@@ -123,6 +131,10 @@ export async function withPage<T>(app: { js: string; css: string }, use: (page: 
     await evaluate(`(() => { const s = document.createElement('script'); s.textContent = ${JSON.stringify(app.js)}; document.body.appendChild(s); return document.fonts.ready.then(() => true) })()`)
     await evaluate(frames)
     const doc = await send('DOM.getDocument', { depth: 0 })
+    const devTools = () => `http://127.0.0.1:${devToolsPort(profile)}`
+    const ownId = (target as unknown as { id: string }).id
+    const otherTabs = async () =>
+      ((await (await fetch(`${devTools()}/json`)).json()) as { type: string; id: string; url: string }[]).filter((t) => t.type === 'page' && t.id !== ownId)
     let axQueue: Promise<Ax> = Promise.resolve(undefined)
     const page: Page = {
       evaluate,
@@ -137,6 +149,22 @@ export async function withPage<T>(app: { js: string; css: string }, use: (page: 
         const r = (await evaluate(`(() => { const b = document.querySelector(${JSON.stringify(selector)})?.getBoundingClientRect(); return b ? [b.left + b.width / 2, b.top + b.height / 2] : null })()`)) as [number, number] | null
         if (!r) throw new Error(`nothing to click at ${selector}`)
         await click(r[0], r[1])
+      },
+      async pressOn(selector, button, modifiers = 0) {
+        const r = (await evaluate(`(() => { const b = document.querySelector(${JSON.stringify(selector)})?.getBoundingClientRect(); return b ? [b.left + b.width / 2, b.top + b.height / 2] : null })()`)) as [number, number] | null
+        if (!r) throw new Error(`nothing to press at ${selector}`)
+        const buttons = { left: 1, right: 2, middle: 4 }[button]
+        await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: r[0], y: r[1], button, buttons, clickCount: 1, modifiers })
+        await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: r[0], y: r[1], button, buttons: 0, clickCount: 1, modifiers })
+        await evaluate(frames)
+      },
+      async tabs() {
+        return (await otherTabs()).map((t) => t.url)
+      },
+      async closeOtherTabs() {
+        for (const t of await otherTabs()) await fetch(`${devTools()}/json/close/${t.id}`)
+        await fetch(`${devTools()}/json/activate/${ownId}`)
+        await evaluate(frames)
       },
       ax(selector) {
         // a fresh document node each time, as a part that re-renders leaves the first one's ids stale; one read at a time,

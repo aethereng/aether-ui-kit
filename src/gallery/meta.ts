@@ -127,6 +127,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'command', type: 'boolean?', note: 'the chips are commands: no aria-pressed and no on look; a press emits toggle' },
       { name: 'variant', type: "'pill' | 'row'?", note: 'inline filter chip vs sidebar list row' },
       { name: 'hintPlacement', type: "'top' | 'bottom' | 'left' | 'right'?", note: "where a chip's hint opens; default 'top'" },
+      { name: 'countFirst', type: 'boolean?', note: "each chip's count before its label, grouped: a count chip; each chip carries data-value" },
       { name: 'ariaLabel', type: 'string?' },
     ],
     emits: [{ name: 'toggle', type: '[value: V]', note: 'caller owns the Set; chip only reports' }],
@@ -278,7 +279,10 @@ export const COMPONENTS: CompMeta[] = [
     blurb: 'A panel surface: bordered, padded, holds content and does nothing.',
     detail:
       'A bordered, padded surface that holds content and does nothing else. Static by design: no click, no state. Override padding at the call site for a denser or roomier box. A `math` element inside it (MathML, no library) keeps a fraction at the text\'s size and scrolls when wider than the card.',
-    props: [],
+    props: [
+      { name: 'accent', type: "'info' | 'success' | 'warning' | 'danger'?", note: 'a 3px rule of the tone down the start edge: a notice' },
+      { name: 'dashed', type: 'boolean?', note: 'the edge dashed in the strong line: a place something is dropped' },
+    ],
     emits: [],
     slots: [{ name: 'default', type: 'no props', note: 'what the card holds' }],
   },
@@ -312,6 +316,8 @@ export const COMPONENTS: CompMeta[] = [
       },
       { name: 'live', type: 'boolean?', note: 'a leading dot that pulses, for a state running now; it stands still with reduced motion' },
       { name: 'bare', type: 'boolean?', note: 'no pill: the words in the tone, drawn toward the ink, beside the dot; live on neutral is the info tone' },
+      { name: 'dot', type: 'boolean?', note: "a still leading dot, the live dot's size and colour: a state that holds" },
+      { name: 'wrap', type: 'boolean?', note: 'the words break onto more lines in a narrow box' },
     ],
     slots: [{ name: 'default', type: 'string', note: 'the badge text; caller-supplied' }],
   },

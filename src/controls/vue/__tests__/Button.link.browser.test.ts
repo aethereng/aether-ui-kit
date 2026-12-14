@@ -89,9 +89,9 @@ describe('a Button with variant link, mounted in a browser', () => {
     expect(at('small').padding).toEqual(['8px', '8px'])
   })
 
-  it('draws its icon at the kit’s icon size, where a button draws its icon at 1em', () => {
+  it('draws its icon at the kit’s icon size, as a button draws its icon', () => {
     expect(`${read.link.icons.look}px`).toBe(read.link.icons.token)
-    expect(read.link.icons.source, 'the negative arm: a button’s icon at its font').not.toBe(read.link.icons.look)
+    expect(read.link.icons.source).toBe(read.link.icons.look)
   })
 
   it('stands at the height of a button of its size', () => {

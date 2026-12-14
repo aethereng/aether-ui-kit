@@ -526,8 +526,11 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'playing', type: 'boolean' },
       { name: 'speed', type: 'number?' },
       { name: 'speeds', type: 'number[]?', note: 'selectable presets' },
-      { name: 'phase', type: "'play' | 'precompute'?", note: 'shows a progress bar while building' },
+      { name: 'phase', type: "'play' | 'precompute' | 'estimate'?", note: "'precompute' shows a progress bar while building; 'estimate' a card with Start and Cancel before it" },
       { name: 'precomputePct', type: 'number?' },
+      { name: 'estimate', type: 'string?', note: "how long the compute will take, in the caller's words, on the estimate card" },
+      { name: 'stepped', type: 'boolean?', note: 'whole steps from 1 to duration: Previous and Next around play, a seek line that moves a step at a time' },
+      { name: 'countLabel', type: '(n: number, total: number) => string?', note: 'the count beside a stepped seek line; default `3 of 10`' },
       { name: 'format', type: '(t: number) => string?', note: 'override the readout formatting' },
       {
         name: 'speedMode',
@@ -552,8 +555,11 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'scrub-start', type: '[]' },
       { name: 'scrub-end', type: '[]' },
       { name: 'update:captions', type: '[on: boolean]', note: 'the captions toggle' },
+      { name: 'start', type: '[]', note: "Start on the estimate card; starting the compute is the caller's" },
     ],
     slots: [
+      { name: 'previous', type: 'no props', note: 'replaces the ‹ glyph of a stepped bar' },
+      { name: 'next', type: 'no props', note: 'replaces the › glyph of a stepped bar' },
       {
         name: 'play',
         type: '{ playing: boolean; atEnd: boolean }',
@@ -803,6 +809,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'subject', type: 'string?', note: 'what is being worked on, under the title' },
       { name: 'detail', type: 'string?', note: 'a line of detail under the bar' },
       { name: 'progress', type: 'number | null?', note: 'how far along, from 0 to 1; without it the bar sweeps' },
+      { name: 'timeLeft', type: 'string?', note: "the time left in the caller's words, after the bar and in its read-out value" },
       { name: 'stoppable', type: 'boolean?', note: 'shows the stop button' },
       { name: 'stopLabel', type: 'string?', note: "default 'Stop'" },
       { name: 'stopDanger', type: 'boolean?', note: 'draws the stop button in the danger tone' },

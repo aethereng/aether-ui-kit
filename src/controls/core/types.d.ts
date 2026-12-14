@@ -10,6 +10,9 @@ export type RadioOption<V extends string = string> = {
     /** The tiles look only: a second line under the label, smaller and quieter, saying what the option
      *  holds. It is read after the label in the option's accessible name. */
     line?: string;
+    /** The tiles look only: an SVG path on a 24 by 24 grid, drawn above the label. Any option with one, or a `drawing`
+     *  slot, draws the group's tiles as figures: a drawing over a short label, centred, with no mark in the corner. */
+    icon?: string;
     /** One of the kit's tones, in which the option is drawn when it is chosen, in place of the selection colour: a standing
      *  whose options each carry a meaning of their own. Its text keeps the ink where the tone on its wash would fall under
      *  the contrast text needs. */
@@ -32,7 +35,9 @@ export interface RadioGroupProps<V extends string = string> {
      *  'dots':     a dot per option, the chosen one filled; each option's label is its dot's accessible name.
      *  'tiles':    each option a card: its label as a title, its `line` under it and a mark in the corner,
      *              the chosen one in the selection colour with its mark filled; in equal columns, one per
-     *              option unless `columns` sets their count.
+     *              option unless `columns` sets their count. With an option's `icon` or the `drawing` slot,
+     *              each card is a figure: the drawing over the label, the chosen one edged and washed in
+     *              the selection colour.
      *  'bars':     the dots drawn as a bar per option, the bars sharing the row's width: a progress line
      *              of steps. Roles, names and keys are the dots'. */
     variant?: 'separate' | 'joined' | 'dots' | 'tiles' | 'bars';

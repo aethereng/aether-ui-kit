@@ -20,14 +20,19 @@
  * consumer had built by hand, with this part's roles and keys typed again in its own file; the look
  * is new and the behaviour is this part's, so it is a look here and not a part of its own.
  *
+ * A TILE WITH A DRAWING is a choice between shapes, recognised from a small picture faster than from a
+ * word: an option's `icon`, or the `drawing` slot for the caller's own SVG. The group's tiles are then
+ * figures, the drawing over a short label, all of them, so a row keeps one height.
+ *
  * ONE EMIT. v-model is the contract, and nothing else is offered.
  *
  * The keyboard model lives in this file rather than controls/core, and that is proportionate:
  * menuKey is in core because a caller building its own menu surface
  * reuses it, while this is ten lines of index arithmetic with exactly one
  * consumer: itself. It moves to core the day something else needs it. */
-import { computed, nextTick, useTemplateRef } from 'vue'
+import { computed, nextTick, useSlots, useTemplateRef } from 'vue'
 import type { RadioOption, RadioGroupProps } from '../core/types'
+import Icon from './Icon.vue'
 import { OptionHint } from './optionHint'
 
 const props = withDefaults(defineProps<RadioGroupProps<V>>(), {
@@ -50,6 +55,16 @@ const columnCount = computed(() =>
 const grid = computed(() => columnCount.value > 0)
 
 const emit = defineEmits<{ 'update:modelValue': [value: V] }>()
+
+defineSlots<{
+  /** The tiles look: a tile's drawing above its label, for an option with no `icon`: the caller's own small SVG. */
+  drawing?: (props: { option: RadioOption<V>; checked: boolean }) => unknown
+}>()
+
+const slots = useSlots()
+/* Figures are the tiles look's when any option draws something, and then every tile has a drawing box, so a
+   tile with none stands as tall as its neighbours. */
+const figures = computed(() => props.variant === 'tiles' && (!!slots.drawing || props.options.some((o) => !!o.icon)))
 
 const root = useTemplateRef<HTMLElement>('root')
 
@@ -124,6 +139,7 @@ function onKey(e: KeyboardEvent) {
       `aether-radiogroup--${variant}`,
       {
         'aether-radiogroup--grid': grid,
+        'aether-radiogroup--figures': figures,
         'aether-radiogroup--dots': variant === 'bars',
         'aether-radiogroup--tool': variant === 'joined' && size === 'tool',
         'aether-radiogroup--float': variant === 'joined' && float,
@@ -154,9 +170,14 @@ function onKey(e: KeyboardEvent) {
              text two words: a grid draws no text that is only a space. The mark says nothing a reader
              needs, since aria-checked says it. -->
         <template v-if="variant === 'tiles'">
+          <!-- The drawing says nothing a reader needs: the label names the option. -->
+          <span v-if="figures" class="aether-radiogroup__drawing" aria-hidden="true">
+            <Icon v-if="opt.icon" :path="opt.icon" />
+            <slot v-else name="drawing" :option="opt" :checked="opt.value === modelValue" />
+          </span>
           <span class="aether-radiogroup__title">{{ opt.label }}</span>
           <template v-if="opt.line">{{ ' ' }}<span class="aether-radiogroup__line">{{ opt.line }}</span></template>
-          <span class="aether-radiogroup__mark" aria-hidden="true">
+          <span v-if="!figures" class="aether-radiogroup__mark" aria-hidden="true">
             <svg viewBox="0 0 16 16" width="10" height="10" focusable="false">
               <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" />
             </svg>
@@ -411,6 +432,35 @@ function onKey(e: KeyboardEvent) {
 .aether-radiogroup--tiles button:focus-visible {
   outline: 2px solid var(--aether-cool);
   outline-offset: 2px;
+}
+/* THE FIGURES: a tiles group whose options carry drawings. Each tile is the drawing over a short label, centred,
+   with no mark: the chosen tile is told apart by its doubled edge and its wash, which hold where colour does not,
+   and its label keeps the ink, which a small label on the wash needs for its contrast. */
+.aether-radiogroup--figures {
+  gap: 8px;
+}
+.aether-radiogroup--figures button {
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 14px 8px;
+  text-align: center;
+}
+.aether-radiogroup--figures .aether-radiogroup__title,
+.aether-radiogroup--figures button.on .aether-radiogroup__title {
+  font-family: inherit;
+  font-size: var(--aether-control-font-size);
+  letter-spacing: 0;
+  line-height: 1.3;
+  color: var(--aether-ink);
+}
+.aether-radiogroup__drawing {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  height: 36px;
+  font-size: 28px;
+  color: var(--aether-ink);
 }
 @media (pointer: coarse) {
   .aether-radiogroup--dots {

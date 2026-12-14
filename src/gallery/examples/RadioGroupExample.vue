@@ -48,6 +48,24 @@ const systems: RadioOption[] = [
   { value: 'si', label: 'SI', line: 'kN, m' },
   { value: 'us', label: 'US', line: 'kip, ft' },
 ]
+
+/* TILES WITH DRAWINGS, for a choice between shapes: the `drawing` slot draws each in the theme's ink, with the
+   load in the warm accent. */
+const shape = ref('frame')
+const shapes: RadioOption[] = [
+  { value: 'empty', label: 'Empty' },
+  { value: 'beam', label: 'Beam' },
+  { value: 'frame', label: 'Frame' },
+  { value: 'slab', label: 'Slab' },
+  { value: 'solid', label: 'Solid' },
+]
+const SHAPES: Record<string, { d: string; look?: 'load' | 'dashed' }[]> = {
+  empty: [{ d: 'M11 6h26a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z', look: 'dashed' }, { d: 'M24 13v10M19 18h10' }],
+  beam: [{ d: 'M6 21h36M9 22l-3 5h6zM39 22l-3 5h6z' }, { d: 'M24 7v9M21 13l3 3 3-3', look: 'load' }],
+  frame: [{ d: 'M12 31V10h24v21M9 31h6M33 31h6' }, { d: 'M24 2v6M21.5 5.5 24 8l2.5-2.5', look: 'load' }],
+  slab: [{ d: 'M4 22l13-9h27l-13 9zM4 22v3h27v-3M31 25l13-9v-3' }],
+  solid: [{ d: 'M8 14l8-6h24v16l-8 6H8zM8 14h24v16M32 14l8-6' }],
+}
 </script>
 
 <template>
@@ -97,11 +115,22 @@ const systems: RadioOption[] = [
     </div>
 
     <div class="g-field">
+      <span id="g-rg-shape" class="g-variant">Start from: tiles with a drawing above each label</span>
+      <RadioGroup v-model="shape" variant="tiles" :options="shapes" aria-labelledby="g-rg-shape" class="g-rg-shapes">
+        <template #drawing="{ option }">
+          <svg class="g-rg-drawing" viewBox="0 0 48 36" width="48" height="36">
+            <path v-for="p in SHAPES[option.value]" :key="p.d" :d="p.d" :class="p.look && `g-rg-drawing--${p.look}`" />
+          </svg>
+        </template>
+      </RadioGroup>
+    </div>
+
+    <div class="g-field">
       <span id="g-rg-standing" class="g-variant">Standing: each option in its tone when chosen</span>
       <RadioGroup v-model="standing" :options="standings" aria-labelledby="g-rg-standing" />
     </div>
 
-    <code class="g-ex-state">smoothing = {{ smoothing }} · source = {{ source }} · page = {{ page }} · point = {{ point }} · units = {{ units }}</code>
+    <code class="g-ex-state">smoothing = {{ smoothing }} · source = {{ source }} · page = {{ page }} · point = {{ point }} · units = {{ units }} · shape = {{ shape }}</code>
   </div>
 </template>
 
@@ -111,6 +140,23 @@ const systems: RadioOption[] = [
 }
 .g-rg-tiles {
   max-width: 360px;
+}
+.g-rg-shapes {
+  max-width: 480px;
+}
+.g-rg-drawing {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.g-rg-drawing--load {
+  stroke: var(--aether-warm);
+}
+.g-rg-drawing--dashed {
+  stroke: var(--aether-faint);
+  stroke-dasharray: 3 3;
 }
 .g-rg-swap {
   font-size: 12px;

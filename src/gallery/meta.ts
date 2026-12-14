@@ -75,9 +75,9 @@ export const COMPONENTS: CompMeta[] = [
     core: '@aether/ui-kit/controls/core',
     blurb: 'One choice out of a few, as separate buttons, a joined strip, a row of dots or tiles.',
     detail:
-      'One choice out of a few, drawn as buttons. A `radiogroup`: one tab stop, arrows that move and select, disabled options skipped. `modelValue` may be null for "nothing matches", which a preset picker over continuous state needs. `variant: \'joined\'` draws the options as one strip; `variant: \'dots\'` draws a dot per option, its label the dot\'s accessible name; `variant: \'tiles\'` draws a card per option, its label a title over its `line`, with a mark in the corner filled on the chosen one; `variant: \'bars\'` draws the dots as bars sharing the row, and an option\'s `seen` marks its dot or bar as visited. `wrap: false` stops the arrows at the ends.',
+      'One choice out of a few, drawn as buttons. A `radiogroup`: one tab stop, arrows that move and select, disabled options skipped. `modelValue` may be null for "nothing matches", which a preset picker over continuous state needs. `variant: \'joined\'` draws the options as one strip; `variant: \'dots\'` draws a dot per option, its label the dot\'s accessible name; `variant: \'tiles\'` draws a card per option, its label a title over its `line`, with a mark in the corner filled on the chosen one; with an option\'s `icon` or the `drawing` slot each card is a figure, a drawing over a short label, the chosen one edged and washed in the selection colour; `variant: \'bars\'` draws the dots as bars sharing the row, and an option\'s `seen` marks its dot or bar as visited. `wrap: false` stops the arrows at the ends.',
     props: [
-      { name: 'options', type: 'RadioOption<V>[]', note: '{ value, label, disabled?, hint?, line?, tone?, seen? }; hint opens in the kit Tooltip on a resting pointer or keyboard focus; line is the tiles look\'s second line; tone (info, success, warning, danger) draws the option in that tone when it is chosen; seen marks a dot or bar as a step visited' },
+      { name: 'options', type: 'RadioOption<V>[]', note: '{ value, label, disabled?, hint?, line?, icon?, tone?, seen? }; hint opens in the kit Tooltip on a resting pointer or keyboard focus; line is the tiles look\'s second line; icon is a path drawn above a tile\'s label; tone (info, success, warning, danger) draws the option in that tone when it is chosen; seen marks a dot or bar as a step visited' },
       { name: 'modelValue', type: 'V | null', note: 'controlled; v-model; null = nothing chosen' },
       { name: 'ariaLabel', type: 'string?', note: 'the group\'s accessible name' },
       { name: 'variant', type: "'separate' | 'joined' | 'dots' | 'tiles' | 'bars'?", note: 'separate buttons (default), one strip at the button height, a dot per option, a card per option, or a bar per option sharing the row' },
@@ -90,6 +90,7 @@ export const COMPONENTS: CompMeta[] = [
     emits: [
       { name: 'update:modelValue', type: '[value: V]', note: 'v-model, and the only event it emits' },
     ],
+    slots: [{ name: 'drawing', type: '{ option: RadioOption<V>; checked: boolean }', note: "the tiles look: a tile's drawing above its label, for an option with no `icon`; the caller's own small SVG" }],
   },
   {
     id: 'figure-line',

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { nextTick } from 'vue'
+import { h, nextTick } from 'vue'
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -449,6 +449,48 @@ describe('RadioGroup tiles', () => {
     expect(w.findAll('[role="radio"]').map((b) => b.text())).toEqual(['SI', 'US'])
     expect(w.find('.aether-radiogroup__line').exists()).toBe(false)
     expect(w.classes()).not.toContain('aether-radiogroup--grid')
+    w.unmount()
+  })
+})
+
+describe('RadioGroup tiles with drawings', () => {
+  const shapes: RadioOption[] = [
+    { value: 'beam', label: 'Beam', icon: 'M1 1' },
+    { value: 'frame', label: 'Frame' },
+  ]
+  const mountFigures = (options: RadioOption[], slots = {}) =>
+    mount(RadioGroup, { props: { options, modelValue: 'frame', ariaLabel: 'Start from', variant: 'tiles' as const }, slots, attachTo: document.body })
+
+  it('draws an icon above the label, a drawing box on every tile, hidden from a reader, and no mark', () => {
+    const w = mountFigures(shapes)
+    expect(w.classes()).toContain('aether-radiogroup--figures')
+    const tiles = w.findAll('button')
+    expect(tiles.map((b) => b.element.firstElementChild?.className)).toEqual(['aether-radiogroup__drawing', 'aether-radiogroup__drawing'])
+    expect(tiles[0]!.find('.aether-radiogroup__drawing svg path').attributes('d')).toBe('M1 1')
+    expect(tiles[0]!.find('.aether-radiogroup__drawing').attributes('aria-hidden')).toBe('true')
+    expect(w.find('.aether-radiogroup__mark').exists()).toBe(false)
+    expect(tiles.map((b) => b.text())).toEqual(['Beam', 'Frame'])
+    w.unmount()
+  })
+
+  it('hands the slot each option without an icon and whether it is chosen', () => {
+    const w = mountFigures(shapes, { drawing: ({ option, checked }: { option: RadioOption; checked: boolean }) => h('svg', { 'data-drew': `${option.value} ${checked}` }) })
+    expect(w.findAll('[data-drew]').map((s) => s.attributes('data-drew'))).toEqual(['frame true'])
+    w.unmount()
+  })
+
+  it('leaves tiles with no icon and no slot as they were: a mark, and no drawing box', () => {
+    const w = mountFigures(shapes.map(({ icon: _, ...o }) => o))
+    expect(w.classes()).not.toContain('aether-radiogroup--figures')
+    expect(w.find('.aether-radiogroup__drawing').exists()).toBe(false)
+    expect(w.findAll('.aether-radiogroup__mark')).toHaveLength(2)
+    w.unmount()
+  })
+
+  it('keeps the arrows moving the choice from tile to tile', async () => {
+    const w = mountFigures(shapes)
+    await w.find('[role="radiogroup"]').trigger('keydown', { key: 'ArrowLeft' })
+    expect(w.emitted('update:modelValue')).toEqual([['beam']])
     w.unmount()
   })
 })

@@ -16,6 +16,10 @@ described by their tag messages (`git tag -n`).
   A tile wider than 168px sets the drawing on `--aether-gallery-ground` beside the title; a narrower one sets it over
   the title, and a phone sets the tiles three to a row. A tile draws an item's `icon`, or the new `drawing` slot for an
   item with none.
+- RadioGroup tiles take a drawing above the label: an option's `icon`, or the new `drawing` slot, handed the option and
+  whether it is chosen, for an option with none. With either, every tile of the group is a figure: the drawing over a
+  short label at the control size, centred, with no mark; the chosen tile keeps the doubled edge and the wash of
+  `--aether-selected`, and its label stays in the ink. The arrows move the choice as before.
 
 ### Changed
 

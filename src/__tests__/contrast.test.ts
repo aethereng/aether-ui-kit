@@ -255,13 +255,15 @@ describe('PropertyEditor’s error line draws at 4.5:1 or more on surface and pa
 })
 
 /* A bare Badge has no ground of its own, so its words are measured against the page: each tone it draws, mixed toward the
- * ink by the share its rule declares, on the surface and the panel, in every theme. The tones and the share are read from
- * Badge.vue's rules. */
+ * ink by the share the theme sets, on the surface and the panel, in every theme. The tones and the share's token are read
+ * from Badge.vue's rules, and each theme's share through the kit's :root and the host's, as the cascade resolves it. */
 describe('a bare Badge’s words draw at 4.5:1 or more on surface and panel', () => {
   const badge = stylesOf('controls/vue/Badge.vue')
-  const share = Number(
-    /^color-mix\(in srgb, var\(--aether-badge-tone\) (\d+)%, var\(--aether-ink\)\)$/.exec(declared(badge, '.aether-badge--bare')['color']!)?.[1],
-  )
+  const token = /^color-mix\(in srgb, var\(--aether-badge-tone\) var\((--aether-[a-z0-9-]+)\), var\(--aether-ink\)\)$/.exec(
+    declared(badge, '.aether-badge--bare')['color']!,
+  )?.[1]
+  const shareIn = (map: Record<string, string>) => Number(/^(\d+)%$/.exec(map[token ?? ''] ?? '')?.[1])
+  const resolved = Object.entries(THEMES).map(([name, theme]): [string, Record<string, string>] => [name, resolveTheme(theme)])
   const tones = Array.from(badge.cssRules)
     .filter((r): r is CSSStyleRule => r instanceof CSSStyleRule && r.selectorText.startsWith('.aether-badge--bare'))
     .map((r) => r.style.getPropertyValue('--aether-badge-tone').trim())
@@ -271,17 +273,20 @@ describe('a bare Badge’s words draw at 4.5:1 or more on surface and panel', ()
     const [a, b] = [ch(tone), ch(ink)]
     return '#' + a.map((v, i) => Math.round((v * p + b[i]! * (100 - p)) / 100).toString(16).padStart(2, '0')).join('')
   }
-  const failures = (p: number) =>
-    Object.entries(THEMES).flatMap(([name, theme]) => {
-      const map = resolveTheme(theme)
-      return tones.flatMap((tone) => {
-        const fg = mixed(resolveColour(tone, map), resolveColour('var(--aether-ink)', map), p)
-        return GROUNDS.filter((bg) => ratio(fg, map[bg]!) < 4.5).map((bg) => `${name}: ${tone} on ${bg}`)
-      })
+  const failuresIn = (name: string, map: Record<string, string>, p: number) =>
+    tones.flatMap((tone) => {
+      const fg = mixed(resolveColour(tone, map), resolveColour('var(--aether-ink)', map), p)
+      return GROUNDS.filter((bg) => ratio(fg, map[bg]!) < 4.5).map((bg) => `${name}: ${tone} on ${bg}`)
     })
+  /** In every theme, at the share it sets, or at `p` everywhere. */
+  const failures = (p?: number) => resolved.flatMap(([name, map]) => failuresIn(name, map, p ?? shareIn(map)))
+  /** The themes that draw less than the full tone where the full tone clears, or the full tone where it does not. */
+  const offShare = (themes: [string, Record<string, string>][]) =>
+    themes.filter(([name, map]) => (shareIn(map) === 100) !== (failuresIn(name, map, 100).length === 0)).map(([name]) => name)
 
-  it('reads a share and the five tones from the component', () => {
-    expect(share).toBeGreaterThan(0)
+  it('reads the share’s token and the five tones from the component, and a share from every theme', () => {
+    expect(token).toBe('--aether-badge-bare-share')
+    for (const [name, map] of resolved) expect([name, shareIn(map) > 0 && shareIn(map) <= 100]).toEqual([name, true])
     expect(tones).toEqual([
       'var(--aether-ink-soft)',
       'var(--aether-tone-success)',
@@ -291,8 +296,8 @@ describe('a bare Badge’s words draw at 4.5:1 or more on surface and panel', ()
     ])
   })
 
-  it('every tone, in every theme, on both grounds', () => {
-    expect(failures(share)).toEqual([])
+  it('every tone, in every theme, on both grounds, at the share that theme sets', () => {
+    expect(failures()).toEqual([])
   })
 
   it('sees a tone at full strength, under the floor on the light panel', () => {
@@ -300,6 +305,21 @@ describe('a bare Badge’s words draw at 4.5:1 or more on surface and panel', ()
       'gallery light: var(--aether-tone-warning) on --aether-panel',
       'gallery light: var(--aether-tone-info) on --aether-panel',
     ])
+  })
+
+  it('draws the full tone in every theme where it clears, and mixes toward the ink only where it does not', () => {
+    expect(offShare(resolved)).toEqual([])
+  })
+
+  it('names a dark theme that keeps the default share, and a light theme set to the full tone', () => {
+    const { ['--aether-badge-bare-share']: _, ...timber } = THEMES['gallery dark (timber)'] as Record<string, string>
+    // each break is in place before the check runs: timber falls back to the kit's share, and light is at the full tone
+    expect(shareIn(resolveTheme(timber))).toBe(shareIn(tokens))
+    expect(shareIn(tokens)).toBeLessThan(100)
+    expect(offShare([['timber at the default', resolveTheme(timber)]])).toEqual(['timber at the default'])
+    const light = resolveTheme({ '--aether-badge-bare-share': '100%' })
+    expect(shareIn(light)).toBe(100)
+    expect(offShare([['light at the full tone', light]])).toEqual(['light at the full tone'])
   })
 })
 

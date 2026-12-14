@@ -125,6 +125,7 @@ These tokens exist so a host can express something the kit could not otherwise s
 | `--aether-selected-wash` | `var(--aether-cool-wash)` | the tinted form of the above |
 | `--aether-control-font-size` | `12.5px` | control typography. Hardcoded until a host on a 14px type scale found its kit controls sitting visibly smaller beside its own lists, fixable only by overriding the class. |
 | `--aether-ok` | `#3f6b3a` | the affirmative tone. Not `--aether-cool`, which is what `--aether-selected` derives from: a success marker in the selection colour makes "this passed" and "this is selected" the same pixels. |
+| `--aether-badge-bare-share` | `80%` | how much of its tone a bare `Badge`'s words take, the rest being the ink. With no pill they stand on the page, where a light palette's tones can fall under 4.5:1 at full strength. A theme whose tones all clear 4.5:1 on its surface and panel sets `100%`. |
 | `--aether-mark-warm`, `--aether-mark-cool` | `var(--aether-warm)`, `var(--aether-cool)` | the two ends of the gradient `Checkbox` lights in, for a host with a mark in two colours. Each end needs 3:1 on the grounds a host paints, with `--aether-warm-ink` as the dot on it, so a dark theme's bright pair does not carry over to a light one. Defaults to the accents, so ignoring them leaves ends that invert with the theme. |
 
 ### Two tokens that need a value per theme

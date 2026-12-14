@@ -3,6 +3,14 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
+## Unreleased
+
+### Changed
+
+- A bare Badge's words take `--aether-badge-bare-share` of their tone and the rest in ink. Its default, 80%, keeps a light
+  theme's words as they are; a theme whose tones all clear 4.5:1 on its surface and panel at full strength sets 100%, as
+  the gallery's dark theme does, and its words are the tone itself.
+
 ## 0.36.0 (2026-12-14)
 
 ### Added

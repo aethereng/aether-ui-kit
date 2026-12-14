@@ -116,6 +116,8 @@ html[data-theme='timber'] {
   /* Timber inverts --aether-warm to a LIGHT amber, so the text sitting on it has to go
      dark. This is the token's whole reason for existing. */
   --aether-warm-ink: #0e1b1a;
+  /* Every tone here clears 4.5:1 on this surface and panel at full strength, so a bare Badge's words are the tone itself. */
+  --aether-badge-bare-share: 100%;
   --aether-rose-wash: rgba(224, 72, 112, 0.26);
   --aether-font-mono: var(--g-mono);
   --aether-font-display: var(--g-display);

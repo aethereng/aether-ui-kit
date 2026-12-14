@@ -115,9 +115,9 @@ withDefaults(
 }
 
 /* BARE: the words and the dot with no pill. With no ground of its own the badge's words are measured against the page,
-   where a tone at full strength can fall under 4.5 (the light palette's warm measures 3.83 on the panel), so the words are
-   the tone drawn a fifth of the way toward the ink, which clears 4.5 on the surface and the panel in both themes
-   (contrast.test.ts reads this percentage). The dot keeps the tone itself. */
+   where a tone at full strength can fall under 4.5 (the light palette's warm measures 3.83 on the panel), so the words
+   take `--aether-badge-bare-share` of the tone and the rest in ink: 80% by default, and 100% in a theme whose tones clear
+   4.5 at full strength (contrast.test.ts reads the share in each theme). The dot keeps the tone itself. */
 .aether-badge--bare {
   --aether-badge-tone: var(--aether-ink-soft);
   background: none;
@@ -125,7 +125,7 @@ withDefaults(
   padding: 0;
   font-weight: var(--aether-weight-strong);
   letter-spacing: normal;
-  color: color-mix(in srgb, var(--aether-badge-tone) 80%, var(--aether-ink));
+  color: color-mix(in srgb, var(--aether-badge-tone) var(--aether-badge-bare-share), var(--aether-ink));
 }
 .aether-badge--bare.aether-badge--success {
   --aether-badge-tone: var(--aether-tone-success);

@@ -56,6 +56,11 @@
   --aether-tone-info-wash: var(--aether-cool-wash);
   --aether-tone-success: var(--aether-ok);
   --aether-tone-success-wash: color-mix(in srgb, var(--aether-ok) 12%, transparent);
+  /* How much of its tone a bare Badge's words take; the rest is the ink. With no pill they stand on the page, where the
+     light palette's warm and cool fall under 4.5:1 on the panel at full strength, so the default draws them a fifth of the
+     way toward the ink. A theme whose tones all clear 4.5:1 on its surface and panel sets 100%, and its words are the tone
+     itself. contrast.test.ts reads it in each theme. */
+  --aether-badge-bare-share: 80%;
   --aether-cool: #2f6f6b;
   --aether-cool-soft: #5fa4a0;
   --aether-cool-wash: rgba(95, 164, 160, 0.15);

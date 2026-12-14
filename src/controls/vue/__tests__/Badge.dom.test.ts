@@ -80,7 +80,7 @@ describe('Badge', () => {
       background: 'none',
       'border-color': 'transparent',
       padding: '0px',
-      color: 'color-mix(in srgb, var(--aether-badge-tone) 80%, var(--aether-ink))',
+      color: 'color-mix(in srgb, var(--aether-badge-tone) var(--aether-badge-bare-share), var(--aether-ink))',
     })
     expect(declared(sheet, '.aether-badge--bare.aether-badge--neutral.aether-badge--live')).toEqual({
       '--aether-badge-tone': 'var(--aether-tone-info)',

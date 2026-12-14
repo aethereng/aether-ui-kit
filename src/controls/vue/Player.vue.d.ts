@@ -5,8 +5,17 @@ type __VLS_Props = {
     playing: boolean;
     speed?: number;
     speeds?: number[];
-    phase?: 'play' | 'precompute';
+    phase?: 'play' | 'precompute' | 'estimate';
     precomputePct?: number;
+    /** How long the compute will take, in the caller's words, such as "about 6 min": with `phase: 'estimate'`, under
+     *  `computeLabel` and above Start and Cancel. */
+    estimate?: string;
+    /** The result comes in whole steps, such as load steps: `current` is the step shown, from 1 to `duration`, the number
+     *  of steps. The bar draws Previous and Next around play, its seek line moves a whole step at a time, and the count
+     *  reads `countLabel(current, duration)`. */
+    stepped?: boolean;
+    /** The count beside a stepped seek line. Defaults to `3 of 10`. */
+    countLabel?: (n: number, total: number) => string;
     format?: (t: number) => string;
     /** 'cycle' is one button that steps through `speeds`; 'presets' lays them all out as a
      *  row of toggles. Both real consumers exist: the editor diagnostic cycles, the viewer
@@ -18,7 +27,8 @@ type __VLS_Props = {
     /** Render the dismiss button. The editor diagnostic has no stop affordance of its own;
      *  it is left via the surrounding UI; so the button has to be omittable. */
     stoppable?: boolean;
-    /** Text shown beside the progress bar during `phase: 'precompute'`. */
+    /** What is computed: beside the progress bar during `phase: 'precompute'`, and the card's title with
+     *  `phase: 'estimate'`. */
     computeLabel?: string;
     /** Not focusable, no events from any button or the scrubber, and dimmed as the kit's other disabled
      *  controls are. A drag already under way still ends with `scrub-end`, so a caller that paused on
@@ -45,8 +55,11 @@ type __VLS_Slots = {
     }) => unknown;
     stop?: () => unknown;
     captions?: () => unknown;
+    previous?: () => unknown;
+    next?: () => unknown;
 };
 declare const __VLS_component: import("vue").DefineComponent<__VLS_Props, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
+    start: () => any;
     toggle: () => any;
     stop: () => any;
     seek: (t: number) => any;
@@ -55,6 +68,7 @@ declare const __VLS_component: import("vue").DefineComponent<__VLS_Props, {}, {}
     "scrub-end": () => any;
     "update:captions": (on: boolean) => any;
 }, string, import("vue").PublicProps, Readonly<__VLS_Props> & Readonly<{
+    onStart?: (() => any) | undefined;
     onToggle?: (() => any) | undefined;
     onStop?: (() => any) | undefined;
     onSeek?: ((t: number) => any) | undefined;
@@ -66,10 +80,13 @@ declare const __VLS_component: import("vue").DefineComponent<__VLS_Props, {}, {}
     disabled: boolean;
     marks: number[];
     format: (t: number) => string;
+    estimate: string;
     speed: number;
     speeds: number[];
-    phase: "play" | "precompute";
+    phase: "play" | "precompute" | "estimate";
     precomputePct: number;
+    stepped: boolean;
+    countLabel: (n: number, total: number) => string;
     speedMode: "cycle" | "presets" | "none";
     speedLabel: (s: number) => string;
     stoppable: boolean;

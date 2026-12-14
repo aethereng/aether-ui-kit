@@ -41,13 +41,25 @@ const props = withDefaults(
     detail?: string
     /** How far along, from 0 to 1. Without it the bar sweeps. */
     progress?: number | null
+    /** How long the work has left, in the caller's words, such as "about 2 min left": beside the bar, and in the bar's
+     *  value as a reader hears it. */
+    timeLeft?: string
     /** Shows the stop button. */
     stoppable?: boolean
     stopLabel?: string
     /** Draws the stop button in the danger tone. */
     stopDanger?: boolean
   }>(),
-  { aside: false, subject: undefined, detail: undefined, progress: null, stoppable: false, stopLabel: 'Stop', stopDanger: false },
+  {
+    aside: false,
+    subject: undefined,
+    detail: undefined,
+    progress: null,
+    timeLeft: undefined,
+    stoppable: false,
+    stopLabel: 'Stop',
+    stopDanger: false,
+  },
 )
 
 defineEmits<{ stop: [] }>()
@@ -55,6 +67,12 @@ defineEmits<{ stop: [] }>()
 const flag = useDeferredFlag(() => props.open)
 const visible = computed(() => flag.value && !props.aside)
 const fraction = computed(() => (props.progress === null ? null : Math.min(1, Math.max(0, props.progress))))
+/* The time left changes every few seconds, and the card is a live region, so the words beside the bar are hidden from a
+   reader and said in the bar's value instead, which is read when the reader comes to the bar and not at every change. */
+const valueText = computed(() => {
+  if (props.timeLeft === undefined) return undefined
+  return fraction.value === null ? props.timeLeft : `${Math.round(fraction.value * 100)}%, ${props.timeLeft}`
+})
 </script>
 
 <template>
@@ -64,17 +82,21 @@ const fraction = computed(() => (props.progress === null ? null : Math.min(1, Ma
       <div v-if="$slots.mark" class="aether-progress-overlay__mark" aria-hidden="true"><slot name="mark" /></div>
       <h2 class="aether-progress-overlay__title">{{ label }}<span class="aether-progress-overlay__dots" aria-hidden="true" /></h2>
       <p v-if="subject !== undefined" class="aether-progress-overlay__subject">{{ subject }}</p>
-      <div
-        class="aether-progress-overlay__bar"
-        role="progressbar"
-        :aria-label="label"
-        :aria-busy="fraction === null"
-        :aria-valuenow="fraction === null ? undefined : Math.round(fraction * 100)"
-        :aria-valuemin="fraction === null ? undefined : 0"
-        :aria-valuemax="fraction === null ? undefined : 100"
-      >
-        <span v-if="fraction !== null" class="aether-progress-overlay__fill" :style="{ transform: `scaleX(${fraction})` }" />
-        <span v-else class="aether-progress-overlay__comet" />
+      <div class="aether-progress-overlay__meter">
+        <div
+          class="aether-progress-overlay__bar"
+          role="progressbar"
+          :aria-label="label"
+          :aria-busy="fraction === null"
+          :aria-valuenow="fraction === null ? undefined : Math.round(fraction * 100)"
+          :aria-valuemin="fraction === null ? undefined : 0"
+          :aria-valuemax="fraction === null ? undefined : 100"
+          :aria-valuetext="valueText"
+        >
+          <span v-if="fraction !== null" class="aether-progress-overlay__fill" :style="{ transform: `scaleX(${fraction})` }" />
+          <span v-else class="aether-progress-overlay__comet" />
+        </div>
+        <span v-if="timeLeft !== undefined" class="aether-progress-overlay__left" aria-hidden="true">{{ timeLeft }}</span>
       </div>
       <p v-if="detail !== undefined" class="aether-progress-overlay__detail">{{ detail }}</p>
       <div v-if="stoppable" class="aether-progress-overlay__stop">
@@ -170,10 +192,25 @@ const fraction = computed(() => (props.progress === null ? null : Math.min(1, Ma
   background-clip: text;
   color: transparent;
 }
+/* the bar and the time left on one line; with no time left the bar has the line to itself */
+.aether-progress-overlay__meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+.aether-progress-overlay__left {
+  flex: none;
+  font-family: var(--aether-font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--aether-ink-soft);
+}
 .aether-progress-overlay__bar {
   position: relative;
+  flex: 1 1 auto;
   height: 4px;
-  margin: 22px auto 0;
   border-radius: 999px;
   overflow: hidden;
   background: color-mix(in srgb, var(--aether-panel) 55%, transparent);

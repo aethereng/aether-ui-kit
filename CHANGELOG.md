@@ -5,6 +5,21 @@ described by their tag messages (`git tag -n`).
 
 ## Unreleased
 
+### Added
+
+- Player `phase: 'estimate'` comes before the compute: a card with `computeLabel` as its title, `estimate` under it in
+  the caller's words ("about 6 min"), and Cancel and Start. Start emits `start`; Cancel emits `stop` and is drawn when
+  `stoppable`. The card keeps the bar's ground and edge, takes `--aether-radius-surface` and the page's face, and fills
+  its holder as the bar does.
+- Player `stepped` walks a result in whole steps, such as load steps: `current` is the step shown, from 1 to `duration`.
+  Previous and Next sit around play and are disabled at their ends, the seek line moves one step at a time, replay goes
+  back to step 1, and the count reads `countLabel(n, total)`, `3 of 10` by default. A press that disables its own
+  button puts the focus on the seek line. `PlayerLabels` gains `previous`, `next`, `start` and `cancel`, and the
+  `previous` and `next` slots take a host's icons.
+- ProgressOverlay `timeLeft` sets how long the work has left, in the caller's words, beside the bar on one line. The
+  words are hidden from a screen reader and said in the bar's `aria-valuetext` ("40%, about 2 min left"), so the live
+  card does not announce every change. The bar now sits in `.aether-progress-overlay__meter`, which takes its top margin.
+
 ### Changed
 
 - A bare Badge's words take `--aether-badge-bare-share` of their tone and the rest in ink. Its default, 80%, keeps a light

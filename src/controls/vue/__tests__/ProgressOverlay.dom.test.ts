@@ -133,6 +133,32 @@ describe('ProgressOverlay: the bar', () => {
     expect(bar(1.5).attributes('aria-valuenow')).toBe('100')
     expect(bar(-1).attributes('aria-valuenow')).toBe('0')
   })
+
+  it('draws the time left beside the bar, hidden from a reader and said in the bar’s value', () => {
+    const w = mount(ProgressOverlay, { props: { ...base, progress: 0.4, timeLeft: 'about 2 min left' } })
+    const left = w.get('.aether-progress-overlay__left')
+    expect([left.text(), left.attributes('aria-hidden')]).toEqual(['about 2 min left', 'true'])
+    expect(left.element.parentElement).toBe(w.get('[role="progressbar"]').element.parentElement)
+    expect(w.get('[role="progressbar"]').attributes('aria-valuetext')).toBe('40%, about 2 min left')
+    w.unmount()
+    // a sweeping bar says the time left alone, and with no time left there are neither the words nor a value text
+    const sweep = mount(ProgressOverlay, { props: { ...base, timeLeft: 'about 2 min left' } })
+    expect(sweep.get('[role="progressbar"]').attributes('aria-valuetext')).toBe('about 2 min left')
+    sweep.unmount()
+    const none = mount(ProgressOverlay, { props: { ...base, progress: 0.4 } })
+    expect([none.find('.aether-progress-overlay__left').exists(), none.get('[role="progressbar"]').attributes('aria-valuetext')]).toEqual([
+      false,
+      undefined,
+    ])
+    none.unmount()
+  })
+
+  it('sets the bar and the time left on one line, the bar taking what the words leave', () => {
+    const sheet = stylesOf('controls/vue/ProgressOverlay.vue')
+    expect(declared(sheet, '.aether-progress-overlay__meter')).toMatchObject({ display: 'flex', 'align-items': 'center' })
+    expect(declared(sheet, '.aether-progress-overlay__bar')).toMatchObject({ flex: '1 1 auto' })
+    expect(declared(sheet, '.aether-progress-overlay__left')).toMatchObject({ 'flex-grow': '0', 'flex-shrink': '0' })
+  })
 })
 
 describe('ProgressOverlay: the rules jsdom does not apply', () => {

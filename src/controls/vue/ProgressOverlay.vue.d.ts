@@ -11,6 +11,9 @@ type __VLS_Props = {
     detail?: string;
     /** How far along, from 0 to 1. Without it the bar sweeps. */
     progress?: number | null;
+    /** How long the work has left, in the caller's words, such as "about 2 min left": beside the bar, and in the bar's
+     *  value as a reader hears it. */
+    timeLeft?: string;
     /** Shows the stop button. */
     stoppable?: boolean;
     stopLabel?: string;
@@ -31,6 +34,7 @@ declare const __VLS_component: import("vue").DefineComponent<__VLS_Props, {}, {}
     aside: boolean;
     stoppable: boolean;
     subject: string;
+    timeLeft: string;
     stopLabel: string;
     stopDanger: boolean;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;

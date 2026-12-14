@@ -310,6 +310,12 @@ export interface PlayerLabels {
     stop: string;
     /** The captions toggle, drawn when `captions` is bound. */
     captions: string;
+    /** The step buttons, drawn when `stepped`. */
+    previous: string;
+    next: string;
+    /** The two buttons before the compute, with `phase: 'estimate'`. */
+    start: string;
+    cancel: string;
 }
 export interface MovablePointProps {
     /** Where the point is across, in the drawing's user units. Controlled: the part never moves itself. */

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import Player from '../Player.vue'
 import { declared, stylesOf } from '../../../__tests__/sfcRules'
 
@@ -118,6 +119,97 @@ describe('Player precompute phase', () => {
     b.trigger('click')
     expect(on.emitted('stop')).toBeTruthy()
     on.unmount()
+  })
+})
+
+describe('Player stepped', () => {
+  const stepped = { current: 3, duration: 10, playing: false, stepped: true }
+  const names = (w: ReturnType<typeof mount>) => w.findAll('button').map((b) => b.attributes('aria-label'))
+
+  it('draws Previous and Next around play, a seek line of whole steps from 1, and the count', () => {
+    const w = mount(Player, { props: stepped })
+    expect(names(w).slice(0, 3)).toEqual(['Previous step', 'Play', 'Next step'])
+    const r = w.get('input[type="range"]')
+    expect([r.attributes('min'), r.attributes('max'), r.attributes('step')]).toEqual(['1', '10', '1'])
+    expect(w.get('.at-time').text()).toBe('3 of 10')
+    w.unmount()
+    // the other arm: a timeline draws no step buttons, starts at 0 and reads its times
+    const t = mount(Player, { props: base })
+    expect([t.find('.at-prev').exists(), t.find('.at-next').exists(), t.get('input').attributes('min')]).toEqual([false, false, '0'])
+    expect(t.get('.at-time').text()).toBe('5.00 s / 20.00 s')
+    t.unmount()
+  })
+
+  it('asks for the step beside the one shown, and disables each button at its end', async () => {
+    const w = mount(Player, { props: stepped })
+    await w.get('.at-next').trigger('click')
+    await w.get('.at-prev').trigger('click')
+    expect(w.emitted('seek')).toEqual([[4], [2]])
+    await w.setProps({ current: 1 })
+    expect([w.get('.at-prev').attributes('disabled'), w.get('.at-next').attributes('disabled')]).toEqual(['', undefined])
+    await w.setProps({ current: 10 })
+    expect([w.get('.at-prev').attributes('disabled'), w.get('.at-next').attributes('disabled')]).toEqual([undefined, ''])
+    // at the last step play is replay, and it goes back to step 1, not to 0
+    expect(w.get('.at-play').attributes('aria-label')).toBe('Replay')
+    await w.get('.at-play').trigger('click')
+    expect(w.emitted('seek')!.at(-1)).toEqual([1])
+    w.unmount()
+  })
+
+  it('gives the focus to the seek line when a press leaves its own button disabled, and leaves it where it is otherwise', async () => {
+    const w = mount(Player, {
+      attachTo: document.body,
+      props: { ...stepped, current: 8, 'onSeek': (t: number) => void w.setProps({ current: t }) },
+    })
+    const next = w.get('.at-next').element as HTMLButtonElement
+    next.focus()
+    await w.get('.at-next').trigger('click')
+    await nextTick()
+    expect([w.props('current'), document.activeElement]).toEqual([9, next])
+    await w.get('.at-next').trigger('click')
+    await nextTick()
+    expect([w.props('current'), next.disabled, document.activeElement]).toEqual([10, true, w.get('input').element])
+    w.unmount()
+  })
+
+  it('reads the count in the caller’s words', () => {
+    const w = mount(Player, { props: { ...stepped, countLabel: (n: number, total: number) => `Load step ${n} of ${total}` } })
+    expect(w.get('.at-time').text()).toBe('Load step 3 of 10')
+    w.unmount()
+  })
+})
+
+describe('Player before the compute', () => {
+  const estimate = { ...base, phase: 'estimate' as const, computeLabel: 'Motion', estimate: 'about 6 min' }
+
+  it('draws what will run, how long it will take, Cancel and Start, and no seek line', async () => {
+    const w = mount(Player, { props: estimate })
+    expect(w.classes()).toContain('aether-player--estimate')
+    expect([w.get('.at-title').text(), w.get('.at-estimate').text()]).toEqual(['Motion', 'about 6 min'])
+    expect(w.findAll('button').map((b) => b.text())).toEqual(['Cancel', '▶Start'])
+    expect(w.find('input[type="range"]').exists()).toBe(false)
+    await w.findAll('button')[1]!.trigger('click')
+    await w.findAll('button')[0]!.trigger('click')
+    expect([w.emitted('start'), w.emitted('stop')]).toEqual([[[]], [[]]])
+    w.unmount()
+    // the other arm: the play phase draws neither the card nor its buttons
+    const p = mount(Player, { props: { ...estimate, phase: 'play' } })
+    expect([p.classes('aether-player--estimate'), p.find('.at-title').exists(), p.find('.at-actions').exists()]).toEqual([false, false, false])
+    p.unmount()
+  })
+
+  it('draws Cancel only when the work is stoppable, and both buttons in the caller’s words', () => {
+    const w = mount(Player, { props: { ...estimate, stoppable: false, labels: { start: 'Run' } } })
+    expect(w.findAll('button').map((b) => b.text())).toEqual(['▶Run'])
+    w.unmount()
+    const c = mount(Player, { props: { ...estimate, labels: { cancel: 'Not now' } } })
+    expect(c.findAll('button').map((b) => b.text())).toEqual(['Not now', '▶Start'])
+    c.unmount()
+  })
+
+  it('is a card on the bar’s ground, with the surface corner and the page’s face', () => {
+    const card = declared(stylesOf('controls/vue/Player.vue'), '.aether-player--estimate')
+    expect(card).toMatchObject({ display: 'grid', 'border-radius': 'var(--aether-radius-surface)', 'font-family': 'inherit' })
   })
 })
 

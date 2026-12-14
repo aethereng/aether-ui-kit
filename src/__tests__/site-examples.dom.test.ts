@@ -74,6 +74,20 @@ describe('the overlay on the site', () => {
     w.unmount()
   })
 
+  it('sets the time left beside the bar for work that knows it, and says it in the bar’s value', async () => {
+    const w = mount(ProgressOverlayExample)
+    await press(w, 3)
+    await advance(2000)
+    expect(w.get('.aether-progress-overlay__left').text()).toBe('about 4 s left')
+    expect(w.get('[role="progressbar"]').attributes('aria-valuetext')).toBe('33%, about 4 s left')
+    // the other arm: work with no time left draws none
+    await w.find('.aether-progress-overlay__stop button').trigger('click')
+    await press(w, 1)
+    await advance(200)
+    expect(w.find('.aether-progress-overlay__left').exists()).toBe(false)
+    w.unmount()
+  })
+
   it('holds the spinner from this kit in the mark', () => {
     expect(mount(ProgressOverlayExample).find('.aether-progress-overlay__mark').findComponent(Spinner).exists()).toBe(true)
   })

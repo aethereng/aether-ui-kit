@@ -382,6 +382,12 @@ export interface PlayerLabels {
   stop: string
   /** The captions toggle, drawn when `captions` is bound. */
   captions: string
+  /** The step buttons, drawn when `stepped`. */
+  previous: string
+  next: string
+  /** The two buttons before the compute, with `phase: 'estimate'`. */
+  start: string
+  cancel: string
 }
 
 /* A MovablePoint: a point in the caller's own SVG drawing that a person moves by pointer and by the

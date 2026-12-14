@@ -9,26 +9,32 @@ import Button from '@aether/ui-kit/controls/button'
    it skips work that ends inside its delay, and once shown it stays long enough to read. */
 const open = ref(false)
 const progress = ref<number | null>(null)
+const timeLeft = ref<string | undefined>(undefined)
 let timer: ReturnType<typeof setInterval> | undefined
 
 function stop() {
   clearInterval(timer)
   open.value = false
   progress.value = null
+  timeLeft.value = undefined
 }
 
 /* Stands in for the app's own work. With no measure of how far along it is, `progress` stays null and
-   the bar sweeps; a bar only fills where the work can report a fraction. */
-function run(ms: number, measured: boolean) {
+   the bar sweeps; a bar only fills where the work can report a fraction. Work that knows how long it
+   has left says so in its own words, and the card sets them beside the bar. */
+function run(ms: number, measured: boolean, timed = false) {
   stop()
   open.value = true
   progress.value = measured ? 0 : null
   const start = Date.now()
-  timer = setInterval(() => {
-    const done = (Date.now() - start) / ms
-    if (done >= 1) stop()
-    else if (measured) progress.value = done
-  }, 100)
+  const tick = () => {
+    const elapsed = Date.now() - start
+    if (elapsed >= ms) return stop()
+    if (measured) progress.value = elapsed / ms
+    if (timed) timeLeft.value = `about ${Math.ceil((ms - elapsed) / 1000)} s left`
+  }
+  tick()
+  timer = setInterval(tick, 100)
 }
 
 onBeforeUnmount(stop)
@@ -50,11 +56,17 @@ onBeforeUnmount(stop)
     <Button label="Run 0.1 s" @click="run(100, false)" />
   </div>
 
+  <div class="g-ex g-ex--tile">
+    <span class="g-variant">work that knows how long it has left</span>
+    <Button label="Run 6 s" tone="primary" @click="run(6000, true, true)" />
+  </div>
+
   <!-- Not a modal: Tab still reaches the page behind it, and an app that must block its page makes
        its own content inert. The mark takes one decorative figure, here the kit's own Spinner. -->
   <ProgressOverlay
     :open="open"
     :progress="progress"
+    :time-left="timeLeft"
     label="Reading"
     subject="survey.csv"
     :detail="progress === null ? 'Checking every row' : `${Math.round(progress * 100)}% of the rows checked`"

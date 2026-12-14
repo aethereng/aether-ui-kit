@@ -65,6 +65,49 @@ const sentences = [
 const captions = ref(true)
 const said = computed(() => [...sentences].reverse().find((s) => s.at <= current.value)?.text ?? '')
 const clock = (t: number) => `0:${String(Math.floor(t)).padStart(2, '0')}`
+
+/* A result that comes in whole steps, such as the load steps of an analysis: `current` is the step shown,
+   from 1 to the number of steps. Previous and Next ask for the step beside it; play walks the steps. */
+const loadStep = ref(3)
+const loadSteps = 10
+const walking = ref(false)
+let walk: ReturnType<typeof setInterval> | undefined
+function onWalk() {
+  clearInterval(walk)
+  walking.value = !walking.value
+  if (!walking.value) return
+  walk = setInterval(() => {
+    if (loadStep.value >= loadSteps) {
+      walking.value = false
+      return clearInterval(walk)
+    }
+    loadStep.value += 1
+  }, 600)
+}
+
+/* Before a long compute starts, the bar says what will run and how long it will take, and waits for Start. */
+const phase = ref<'estimate' | 'precompute' | 'play'>('estimate')
+const built = ref(0)
+let build: ReturnType<typeof setInterval> | undefined
+function onStart() {
+  phase.value = 'precompute'
+  built.value = 0
+  build = setInterval(() => {
+    built.value += 5
+    if (built.value >= 100) {
+      clearInterval(build)
+      phase.value = 'play'
+    }
+  }, 100)
+}
+function onCancel() {
+  clearInterval(build)
+  phase.value = 'estimate'
+}
+onBeforeUnmount(() => {
+  clearInterval(walk)
+  clearInterval(build)
+})
 </script>
 
 <template>
@@ -144,9 +187,55 @@ const clock = (t: number) => `0:${String(Math.floor(t)).padStart(2, '0')}`
     <p v-if="captions" class="g-ex-state">{{ said }}</p>
   </div>
 
+  <div class="g-ex g-ex--full">
+    <!-- stepped: current counts whole steps from 1, Previous and Next sit around play, and the count
+         reads in the caller's words. -->
+    <span class="g-variant">steps: previous and next, a whole step at a time</span>
+    <Player
+      :current="loadStep"
+      :duration="loadSteps"
+      :playing="walking"
+      stepped
+      :count-label="(n, total) => `Load step ${n} of ${total}`"
+      speed-mode="none"
+      :stoppable="false"
+      @toggle="onWalk"
+      @seek="loadStep = $event"
+    />
+  </div>
+
+  <div class="g-ex g-ex--full">
+    <!-- phase="estimate" comes before the compute: what will run, how long it will take, Cancel and
+         Start. Start begins the compute; Cancel emits stop. The holder sets its width, as it does
+         the bar's. -->
+    <span class="g-variant">before the compute: an estimate, Start and Cancel</span>
+    <div :class="{ 'g-player-card': phase === 'estimate' }">
+      <Player
+        :current="phase === 'play' ? current : 0"
+        :duration="duration"
+        :playing="phase === 'play' && playing"
+        :phase="phase"
+        compute-label="Motion"
+        estimate="about 6 min"
+        :precompute-pct="built"
+        @start="onStart"
+        @stop="onCancel"
+        @toggle="onToggle"
+        @seek="onSeek"
+      />
+    </div>
+  </div>
+
 
   <code class="g-ex-state">
     current = {{ current.toFixed(2) }}s · playing = {{ playing }} · speed = {{ speed }}×
   </code>
 </template>
+
+<style scoped>
+/* The card before the compute stands at the width an app gives it beside its canvas. */
+.g-player-card {
+  width: min(230px, 100%);
+}
+</style>
 

@@ -14,8 +14,14 @@
  *   stop: dismiss the player
  *   scrub-start / scrub-end: caller pauses on start, resumes on end (one playhead rule)
  *   update:captions: (on:boolean) the captions toggle, drawn only when `captions` is bound
+ *   start: the Start button before the compute; its Cancel emits `stop`
+ *
+ * THREE PHASES, in the order a long compute goes through them: `estimate` before it starts, a card with
+ * what will run, how long it will take and Start and Cancel; `precompute` while it runs, a bar with no
+ * scrubber; `play` once there is something to play.
  */
-import { computed, onBeforeUnmount } from 'vue'
+import { computed, nextTick, onBeforeUnmount, useTemplateRef } from 'vue'
+import Button from './Button.vue'
 import { DEFAULT_SPEEDS, cycleSpeed, isAtEnd, stepToMark } from '../core/player'
 import type { PlayerLabels } from '../core/types'
 
@@ -26,8 +32,17 @@ const props = withDefaults(
     playing: boolean
     speed?: number
     speeds?: number[]
-    phase?: 'play' | 'precompute'
+    phase?: 'play' | 'precompute' | 'estimate'
     precomputePct?: number
+    /** How long the compute will take, in the caller's words, such as "about 6 min": with `phase: 'estimate'`, under
+     *  `computeLabel` and above Start and Cancel. */
+    estimate?: string
+    /** The result comes in whole steps, such as load steps: `current` is the step shown, from 1 to `duration`, the number
+     *  of steps. The bar draws Previous and Next around play, its seek line moves a whole step at a time, and the count
+     *  reads `countLabel(current, duration)`. */
+    stepped?: boolean
+    /** The count beside a stepped seek line. Defaults to `3 of 10`. */
+    countLabel?: (n: number, total: number) => string
     format?: (t: number) => string
     /** 'cycle' is one button that steps through `speeds`; 'presets' lays them all out as a
      *  row of toggles. Both real consumers exist: the editor diagnostic cycles, the viewer
@@ -39,7 +54,8 @@ const props = withDefaults(
     /** Render the dismiss button. The editor diagnostic has no stop affordance of its own;
      *  it is left via the surrounding UI; so the button has to be omittable. */
     stoppable?: boolean
-    /** Text shown beside the progress bar during `phase: 'precompute'`. */
+    /** What is computed: beside the progress bar during `phase: 'precompute'`, and the card's title with
+     *  `phase: 'estimate'`. */
     computeLabel?: string
     /** Not focusable, no events from any button or the scrubber, and dimmed as the kit's other disabled
      *  controls are. A drag already under way still ends with `scrub-end`, so a caller that paused on
@@ -69,6 +85,9 @@ const props = withDefaults(
     speeds: () => DEFAULT_SPEEDS,
     phase: 'play',
     precomputePct: 0,
+    estimate: undefined,
+    stepped: false,
+    countLabel: (n: number, total: number) => `${n} of ${total}`,
     format: (t: number) => `${t.toFixed(2)} s`,
     speedMode: 'cycle',
     speedLabel: (s: number) => `${s}×`,
@@ -86,6 +105,7 @@ const emit = defineEmits<{
   'scrub-start': []
   'scrub-end': []
   'update:captions': [on: boolean]
+  start: []
 }>()
 
 /* Optional icon slots. Every glyph below is a TEXT character by default -- the kit ships no icon
@@ -97,21 +117,49 @@ defineSlots<{
   play?: (props: { playing: boolean; atEnd: boolean }) => unknown
   stop?: () => unknown
   captions?: () => unknown
+  previous?: () => unknown
+  next?: () => unknown
 }>()
 
-const DEFAULT_LABELS: PlayerLabels = { play: 'Play', pause: 'Pause', replay: 'Replay', seek: 'Scrub', speed: 'Playback speed', stop: 'Stop', captions: 'Captions' }
+const DEFAULT_LABELS: PlayerLabels = {
+  play: 'Play',
+  pause: 'Pause',
+  replay: 'Replay',
+  seek: 'Scrub',
+  speed: 'Playback speed',
+  stop: 'Stop',
+  captions: 'Captions',
+  previous: 'Previous step',
+  next: 'Next step',
+  start: 'Start',
+  cancel: 'Cancel',
+}
 const L = computed<PlayerLabels>(() => ({ ...DEFAULT_LABELS, ...props.labels }))
 
 const atEnd = computed(() => isAtEnd(props.current, props.duration))
 const pct = computed(() => Math.round(props.precomputePct))
 // A zero-length timeline would make step 0, which browsers reject; fall back to a
-// continuous range until a real duration arrives.
-const step = computed(() => (props.duration > 0 ? props.duration / 600 : 'any'))
+// continuous range until a real duration arrives. A stepped line moves one whole step.
+const step = computed(() => (props.stepped ? 1 : props.duration > 0 ? props.duration / 600 : 'any'))
+const first = computed(() => (props.stepped ? 1 : 0))
 
 function onToggle() {
-  // replay from 0 when parked at the end, else play/pause
-  if (atEnd.value) emit('seek', 0)
+  // replay from the start when parked at the end, else play/pause
+  if (atEnd.value) emit('seek', first.value)
   emit('toggle')
+}
+
+/* Previous and Next ask for the step beside the one shown, and each is disabled at its end. A button disabled under the
+   focus gives it to the page, so once the parent has answered, a press that left its own button disabled puts the focus
+   on the seek line, as StepControl puts it on its dots. */
+const scrub = useTemplateRef<HTMLInputElement>('scrub')
+const atFirst = computed(() => props.current <= 1)
+function onStep(by: 1 | -1, e: MouseEvent) {
+  const pressed = e.currentTarget as HTMLButtonElement
+  emit('seek', Math.min(props.duration, Math.max(1, Math.round(props.current) + by)))
+  nextTick(() => {
+    if (pressed.disabled && (document.activeElement === pressed || document.activeElement === document.body)) scrub.value?.focus()
+  })
 }
 function onSpeed() {
   emit('set-speed', cycleSpeed(props.speeds, props.speed))
@@ -159,8 +207,22 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="aether-player" :class="{ compute: phase === 'precompute', 'aether-player--disabled': disabled }">
-    <template v-if="phase === 'precompute'">
+  <div
+    class="aether-player"
+    :class="{ compute: phase === 'precompute', 'aether-player--estimate': phase === 'estimate', 'aether-player--disabled': disabled }"
+  >
+    <template v-if="phase === 'estimate'">
+      <span class="at-title">{{ computeLabel }}</span>
+      <span v-if="estimate !== undefined" class="at-estimate">{{ estimate }}</span>
+      <div class="at-actions">
+        <Button v-if="stoppable" :label="L.cancel" :disabled="disabled" @click="emit('stop')" />
+        <Button :label="L.start" tone="primary" :disabled="disabled" @click="emit('start')">
+          <template #icon><span class="at-start-glyph">▶</span></template>
+        </Button>
+      </div>
+    </template>
+
+    <template v-else-if="phase === 'precompute'">
       <span class="at-label">{{ computeLabel }}</span>
       <div class="at-progress">
         <div class="at-progress-fill" :style="{ width: pct + '%' }" />
@@ -180,6 +242,15 @@ onBeforeUnmount(() => {
 
     <template v-else>
       <button
+        v-if="stepped"
+        class="at-btn at-prev"
+        :disabled="disabled || atFirst"
+        :aria-label="L.previous"
+        @click="onStep(-1, $event)"
+      >
+        <slot name="previous">‹</slot>
+      </button>
+      <button
         class="at-btn at-play"
         :disabled="disabled"
         :aria-label="atEnd ? L.replay : playing ? L.pause : L.play"
@@ -189,12 +260,16 @@ onBeforeUnmount(() => {
           atEnd ? '⟲' : playing ? '❚❚' : '▶'
         }}</slot>
       </button>
+      <button v-if="stepped" class="at-btn at-next" :disabled="disabled || atEnd" :aria-label="L.next" @click="onStep(1, $event)">
+        <slot name="next">›</slot>
+      </button>
 
       <input
+        ref="scrub"
         class="at-scrub"
         :disabled="disabled"
         type="range"
-        :min="0"
+        :min="first"
         :max="Math.max(duration, 1e-6)"
         :step="step"
         :value="current"
@@ -205,7 +280,7 @@ onBeforeUnmount(() => {
         @input="emit('seek', +($event.target as HTMLInputElement).value)"
       />
 
-      <span class="at-time">{{ format(current) }} / {{ format(duration) }}</span>
+      <span class="at-time">{{ stepped ? countLabel(current, duration) : `${format(current)} / ${format(duration)}` }}</span>
 
       <button
         v-if="captions !== undefined"
@@ -317,6 +392,37 @@ onBeforeUnmount(() => {
 .at-stop {
   min-width: 28px;
 }
+/* the step arrows are drawn larger than the bar's mono text, so they read at a glance beside play */
+.at-prev,
+.at-next {
+  font-size: 17px;
+}
+/* Before the compute the bar is a card: what will run, how long it will take, and its two buttons at the end. It keeps the
+   bar's ground and edge, takes the surface corner in place of the bar's pill, and sets its words in the page's face, as
+   the Buttons in it are. */
+.aether-player--estimate {
+  display: grid;
+  gap: 2px;
+  padding: 12px 12px 12px 14px;
+  border-radius: var(--aether-radius-surface);
+  font-family: inherit;
+}
+.at-title {
+  font-size: 14px;
+  font-weight: var(--aether-weight-strong);
+}
+.at-estimate {
+  color: var(--aether-ink-soft);
+}
+.at-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 8px;
+}
+.at-start-glyph {
+  font-size: 10px;
+}
 .at-speeds {
   flex: none;
   display: flex;
@@ -379,6 +485,10 @@ onBeforeUnmount(() => {
   .aether-player {
     flex-wrap: wrap;
     row-gap: 18px;
+  }
+  /* the card's rows are its title, its estimate and its buttons, which keep their own spacing */
+  .aether-player--estimate {
+    row-gap: 2px;
   }
 
   /* The buttons stay 28px tall and the 44px is a ::before past them, so the bar is as tall as it

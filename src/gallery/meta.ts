@@ -217,6 +217,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'options', type: 'SelectOption[]?', note: '{ value, label, subtitle?, disabled? }' },
       { name: 'groups', type: 'SelectGroup[]?', note: 'rendered as <optgroup>; combine with options' },
       { name: 'disabled', type: 'boolean?' },
+      { name: 'size', type: "'compact'?", note: "a button's height, text and corner, for a row of buttons; its list opens at that size; a field's touch size under a coarse pointer" },
     ],
     emits: [{ name: 'update:modelValue', type: '[value: string]' }],
   },

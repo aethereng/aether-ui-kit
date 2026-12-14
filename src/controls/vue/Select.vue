@@ -23,8 +23,12 @@ const props = withDefaults(
     options?: SelectOption[]
     groups?: SelectGroup[]
     disabled?: boolean
+    /** `compact`: a button's height and text (--aether-button-height, --aether-control-font-size) and a button's
+     *  corner, for a Select in a row of buttons or at the head of a dense pane; its list opens at the same size. Under
+     *  a coarse pointer it is a field's touch size, as every field is. */
+    size?: 'compact'
   }>(),
-  { options: () => [], groups: () => [], disabled: false },
+  { options: () => [], groups: () => [], disabled: false, size: undefined },
 )
 
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
@@ -45,7 +49,7 @@ function onChange(e: Event) {
 
 <template>
   <select
-    class="aether-select"
+    :class="['aether-select', { 'aether-select--compact': size === 'compact' }]"
     :value="modelValue"
     :disabled="disabled"
     @change="onChange"
@@ -105,6 +109,20 @@ function onChange(e: Event) {
 .aether-select:focus-visible {
   outline: 2px solid var(--aether-cool);
   outline-offset: 2px;
+}
+/* COMPACT: as wide as its chosen option, as a button is as wide as its words; a caller that wants it wider sets a width.
+   The field and its rows read their height and text from the two properties below, so setting them here sizes both at
+   a button's. Not under a coarse pointer, where the field keeps the touch height and the 16px text below which iOS zooms
+   the page on focus (touch.css). */
+.aether-select--compact {
+  width: auto;
+}
+@media not (pointer: coarse) {
+  .aether-select--compact {
+    --aether-field-height: var(--aether-button-height);
+    --aether-field-font-size: var(--aether-control-font-size);
+    border-radius: var(--aether-radius);
+  }
 }
 
 /* A list that does not fit beside its field growing right tries these four places, in the order the
@@ -173,8 +191,17 @@ function onChange(e: Event) {
     text-overflow: ellipsis;
     cursor: inherit;
   }
-  /* The disclosure arrow the base appearance draws for us. */
+  /* The disclosure chevron, in place of the triangle the base appearance draws: a 16px line drawing in the soft ink,
+     masked from one path so it takes currentColor, turned over while the list is open. */
   .aether-select::picker-icon {
+    content: '';
+    flex: none;
+    width: var(--aether-icon-size);
+    height: var(--aether-icon-size);
+    margin-inline-start: 6px;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 6.5l3.5 3.5 3.5-3.5' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 100% no-repeat;
     color: var(--aether-ink-soft);
     transition: rotate 0.15s ease;
   }

@@ -3,6 +3,20 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
+## Unreleased
+
+### Added
+
+- Select `size="compact"` draws the field at a button's height, text and corner (`--aether-button-height`,
+  `--aether-control-font-size`, `--aether-radius`), so it stands level with the buttons beside it, and opens its list
+  at that size. Under a coarse pointer it keeps a field's touch size.
+
+### Changed
+
+- Select draws its disclosure as a 16px chevron in `--aether-ink-soft` where the browser draws the field with
+  `appearance: base-select`, in place of the triangle that appearance gave it. It still turns over while the list is
+  open.
+
 ## 0.38.0 (2026-12-14)
 
 ### Added

@@ -151,13 +151,14 @@ onBeforeUnmount(() => {
 
   <div class="g-ex g-ex--full">
     <!-- phase="precompute" swaps the scrub for a progress bar: there is nothing to scrub yet. -->
-    <span class="g-variant">precompute: still building</span>
+    <span class="g-variant">precompute: still building, with the time left</span>
     <Player
       :current="0"
       :duration="duration"
       :playing="false"
       phase="precompute"
       :precompute-pct="40"
+      time-left="about 2 min left"
       compute-label="Precomputing"
       stoppable
       @stop="() => {}"
@@ -218,6 +219,7 @@ onBeforeUnmount(() => {
         compute-label="Motion"
         estimate="about 6 min"
         :precompute-pct="built"
+        :time-left="`about ${Math.max(1, Math.round(((100 - built) * 6) / 100))} min left`"
         @start="onStart"
         @stop="onCancel"
         @toggle="onToggle"

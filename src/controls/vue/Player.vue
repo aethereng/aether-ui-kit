@@ -20,7 +20,8 @@
  *
  * THREE PHASES, in the order a long compute goes through them: `estimate` before it starts, a card with
  * what will run, how long it will take and Start and Cancel; `precompute` while it runs, a bar with no
- * scrubber; `play` once there is something to play.
+ * scrubber, the percent done and `timeLeft` after it, where the playing bar shows its time; `play` once
+ * there is something to play.
  */
 import { computed, nextTick, onBeforeUnmount, useTemplateRef } from 'vue'
 import Badge from './Badge.vue'
@@ -37,6 +38,9 @@ const props = withDefaults(
     speeds?: number[]
     phase?: 'play' | 'precompute' | 'estimate'
     precomputePct?: number
+    /** How long the compute has left, in the caller's words, such as "about 2 min left": with `phase: 'precompute'`,
+     *  after the percent beside the bar, in the place of the playing bar's time; ProgressOverlay's `timeLeft`. */
+    timeLeft?: string
     /** How long the compute will take, in the caller's words, such as "about 6 min": with `phase: 'estimate'`, under
      *  `computeLabel` and above Start and Cancel. */
     estimate?: string
@@ -92,6 +96,7 @@ const props = withDefaults(
     speeds: () => DEFAULT_SPEEDS,
     phase: 'play',
     precomputePct: 0,
+    timeLeft: undefined,
     estimate: undefined,
     stepped: false,
     countLabel: (n: number, total: number) => `${n} of ${total}`,
@@ -236,6 +241,7 @@ onBeforeUnmount(() => {
         <div class="at-progress-fill" :style="{ width: pct + '%' }" />
       </div>
       <span class="at-time">{{ pct }}%</span>
+      <span v-if="timeLeft !== undefined" class="at-time at-left">{{ timeLeft }}</span>
       <button
         v-if="stoppable"
         class="at-btn at-stop"

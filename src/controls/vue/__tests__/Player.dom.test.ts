@@ -106,6 +106,24 @@ describe('Player precompute phase', () => {
     w.unmount()
   })
 
+  it('shows the time left after the percent, where the playing bar shows its time, and nothing without it', () => {
+    const times = (props: Record<string, unknown>) => {
+      const w = mount(Player, { props: { ...base, phase: 'precompute', precomputePct: 42, stoppable: true, ...props } })
+      const read = [...w.element.children].map((e) => e.classList[0])
+      const texts = w.findAll('.at-time').map((e) => e.text())
+      w.unmount()
+      return { read, texts }
+    }
+    const left = times({ timeLeft: 'about 2 min left' })
+    expect(left.texts).toEqual(['42%', 'about 2 min left'])
+    expect(left.read.slice(left.read.indexOf('at-progress'))).toEqual(['at-progress', 'at-time', 'at-time', 'at-btn'])
+    expect(times({}).texts).toEqual(['42%'])
+    // the time left belongs to the compute: a playing bar given one draws none
+    const play = mount(Player, { props: { ...base, timeLeft: 'about 2 min left' } })
+    expect(play.text()).not.toContain('about 2 min left')
+    play.unmount()
+  })
+
   it('offers Stop only when the host says the work is stoppable', () => {
     /* A consumer whose precompute cannot be cancelled passes `:stoppable="false"`: a button that
      * pretends otherwise is worse than no button. */

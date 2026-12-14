@@ -7,6 +7,9 @@ type __VLS_Props = {
     speeds?: number[];
     phase?: 'play' | 'precompute' | 'estimate';
     precomputePct?: number;
+    /** How long the compute has left, in the caller's words, such as "about 2 min left": with `phase: 'precompute'`,
+     *  after the percent beside the bar, in the place of the playing bar's time; ProgressOverlay's `timeLeft`. */
+    timeLeft?: string;
     /** How long the compute will take, in the caller's words, such as "about 6 min": with `phase: 'estimate'`, under
      *  `computeLabel` and above Start and Cancel. */
     estimate?: string;
@@ -89,6 +92,7 @@ declare const __VLS_component: import("vue").DefineComponent<__VLS_Props, {}, {}
     speeds: number[];
     phase: "play" | "precompute" | "estimate";
     precomputePct: number;
+    timeLeft: string;
     stepped: boolean;
     countLabel: (n: number, total: number) => string;
     speedMode: "cycle" | "presets" | "none";

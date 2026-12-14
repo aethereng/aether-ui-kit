@@ -541,6 +541,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'speeds', type: 'number[]?', note: 'selectable presets' },
       { name: 'phase', type: "'play' | 'precompute' | 'estimate'?", note: "'precompute' shows a progress bar while building; 'estimate' a card with Start and Cancel before it" },
       { name: 'precomputePct', type: 'number?' },
+      { name: 'timeLeft', type: 'string?', note: "how long the compute has left, in the caller's words, after the percent while it precomputes" },
       { name: 'estimate', type: 'string?', note: "how long the compute will take, in the caller's words, on the estimate card" },
       { name: 'stepped', type: 'boolean?', note: 'whole steps from 1 to duration: Previous and Next around play, a seek line that moves a step at a time' },
       { name: 'countLabel', type: '(n: number, total: number) => string?', note: 'the count beside a stepped seek line; default `3 of 10`' },

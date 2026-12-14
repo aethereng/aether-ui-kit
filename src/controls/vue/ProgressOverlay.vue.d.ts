@@ -32,9 +32,9 @@ declare const __VLS_component: import("vue").DefineComponent<__VLS_Props, {}, {}
     progress: number | null;
     detail: string;
     aside: boolean;
+    timeLeft: string;
     stoppable: boolean;
     subject: string;
-    timeLeft: string;
     stopLabel: string;
     stopDanger: boolean;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;

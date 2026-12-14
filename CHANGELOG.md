@@ -12,6 +12,9 @@ described by their tag messages (`git tag -n`).
   same place, so -20.96 beside 46.8 prints -21.0 where alone it prints -21. A zero, noise and a value that rounds to
   zero print 0 at that place with no sign; outside the plain range the column shares the largest's power of ten
   (0.45×10⁵ under 1.23×10⁵). `ResultTextOptions` is exported from the core.
+- Player `timeLeft` shows how long the compute has left, in the caller's words, while `phase` is `'precompute'`: after
+  the percent beside the bar, in mono figures, where the playing bar shows its time. It takes the words ProgressOverlay's
+  `timeLeft` takes; a playing bar draws none.
 
 ### Changed
 

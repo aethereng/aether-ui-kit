@@ -341,7 +341,7 @@ export const COMPONENTS: CompMeta[] = [
     group: 'Overlays',
     blurb: 'Hover, focus and tap tooltip that escapes any ancestor clipping it.',
     detail:
-      'Explanatory text on hover after 400 ms, on keyboard focus at once, and on a tap. It uses the platform\'s top layer, so no ancestor\'s `overflow` or transform can clip it and there is nothing to portal. `placement` picks a side, and it flips when there is no room. A tap on a touch screen opens it and a second tap closes it; a tap elsewhere or Escape closes it too. A tap on a trigger that is itself a control (a button, a link, a field) only runs the control and opens nothing; a control that has something to say afterwards calls `show()`. A finger held on any trigger, a control included, opens it, and the click that ends the hold does not press the control. With `label` the slot is a plain label: drawn with an info mark after it and made a tab stop, so a hint on a label needs no native `title`. With `term` the slot is words in a sentence: the tooltip draws them inline, wrapping with the line, with a dotted underline in the soft ink, and makes them a tab stop that the tip describes.',
+      'Explanatory text on hover after 400 ms, on keyboard focus at once, and on a tap. It uses the platform\'s top layer, so no ancestor\'s `overflow` or transform can clip it and there is nothing to portal. `placement` picks a side, and it flips when there is no room. A tap on a touch screen opens it and a second tap closes it; a tap elsewhere or Escape closes it too. A tap on a trigger that is itself a control (a button, a link, a field) only runs the control and opens nothing; a control that has something to say afterwards calls `show()`. A finger held on any trigger, a control included, opens it, and the click that ends the hold does not press the control. While the trigger\'s `aria-expanded` is true it stands down, so a Menu or a disclosure can share the button. With `label` the slot is a plain label: drawn with an info mark after it and made a tab stop, so a hint on a label needs no native `title`. With `term` the slot is words in a sentence: the tooltip draws them inline, wrapping with the line, with a dotted underline in the soft ink, and makes them a tab stop that the tip describes.',
     props: [
       { name: 'text', type: 'string', note: 'plain text; rich content is awkward to reach by touch' },
       { name: 'placement', type: "'top' | 'bottom' | 'left' | 'right'?", note: "default 'bottom'" },
@@ -389,7 +389,7 @@ export const COMPONENTS: CompMeta[] = [
     ],
     emits: [{ name: 'select', type: '[id: string]', note: 'never fires for a disabled item; fires for a link as it is followed' }],
     slots: [
-      { name: 'trigger', type: '{ open, toggle }', note: 'replaces the default button' },
+      { name: 'trigger', type: '{ open, toggle, id }', note: 'replaces the default button; `id` is the surface\'s, for the button\'s aria-controls. A Tooltip goes inside it, around the button: each adds its own anchor name, and the tip stands down while the button\'s aria-expanded is true' },
       { name: 'item', type: '{ item: MenuItem }', note: 'per-row content, e.g. an icon' },
     ],
   },

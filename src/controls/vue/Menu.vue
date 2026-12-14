@@ -10,6 +10,7 @@
 import { nextTick, ref, useId, watch } from 'vue'
 import { firstItem, focusableItems, isTypeaheadKey, lastItem, menuKey, typeahead } from '../core/menu'
 import type { MenuItem } from '../core/menu'
+import { addAnchorName } from './anchorName'
 
 const props = withDefaults(
   defineProps<{
@@ -171,11 +172,13 @@ function onToggle(e: Event) {
 
 /* Same reason as Tooltip's: the wrapper is `display: contents` and so generates no box, and an
    element with no box cannot be an anchor; named there, the surface falls back to the viewport
-   corner. It goes on the trigger, found rather than reffed so a caller's own #trigger works too. */
+   corner. It goes on the trigger, found rather than reffed so a caller's own #trigger works too, and is
+   added to the trigger's names, so a Tooltip around that trigger keeps its own. */
 watch(
   [anchorEl, () => props.items],
   () => {
-    if (supportsAnchor) triggerEl()?.style.setProperty('anchor-name', anchorName)
+    const el = triggerEl()
+    if (supportsAnchor && el) addAnchorName(el, anchorName)
   },
   { flush: 'post' },
 )
@@ -188,7 +191,8 @@ watch(() => props.items, () => {
 
 <template>
   <span ref="anchorEl" class="aether-menu__anchor">
-    <slot name="trigger" :open="open" :toggle="() => (open ? hide() : show(firstItem(items)))">
+    <!-- `id` is the surface's, for a caller's trigger to name in aria-controls as the default does. -->
+    <slot name="trigger" :open="open" :toggle="() => (open ? hide() : show(firstItem(items)))" :id="id">
       <button
         type="button"
         class="aether-menu__trigger"

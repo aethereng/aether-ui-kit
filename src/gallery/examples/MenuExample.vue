@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 import Button from '@aether/ui-kit/controls/button'
 import Menu from '@aether/ui-kit/controls/menu'
 import RadioGroup from '@aether/ui-kit/controls/radio-group'
+import Tooltip from '@aether/ui-kit/controls/tooltip'
 import type { MenuItem, RadioOption } from '@aether/ui-kit/controls/core'
 
 const dirty = ref(false)
@@ -112,6 +113,29 @@ const views: RadioOption[] = [
       <span class="g-variant">Toggle items, each with its on or off state</span>
       <div class="g-ex-row">
         <Menu :items="toggles" label="View" @select="onSelect" />
+      </div>
+    </div>
+
+    <div class="g-field">
+      <span class="g-variant">An icon button with a Tooltip that opens the menu</span>
+      <div class="g-ex-row">
+        <!-- The Tooltip goes inside #trigger, around the button. Each surface adds its own anchor name to
+             the button, and the tip stands down while the button's aria-expanded says the menu is open. -->
+        <Menu :items="recent" align="end" @select="onSelect">
+          <template #trigger="{ open, toggle, id }">
+            <Tooltip text="More actions">
+              <Button label="More" label-hidden aria-haspopup="menu" :aria-expanded="open" :aria-controls="id" @click="toggle">
+                <template #icon>
+                  <svg viewBox="0 0 16 16" fill="currentColor" stroke="none">
+                    <circle cx="3.5" cy="8" r="1.3" />
+                    <circle cx="8" cy="8" r="1.3" />
+                    <circle cx="12.5" cy="8" r="1.3" />
+                  </svg>
+                </template>
+              </Button>
+            </Tooltip>
+          </template>
+        </Menu>
       </div>
     </div>
 

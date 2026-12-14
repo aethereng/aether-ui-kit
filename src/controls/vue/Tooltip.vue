@@ -22,6 +22,7 @@
  * "Delete" would sit over the result of the action. A control that has something to say after its
  * action (a copy that says "Copied") opens its own tooltip through the exposed `show()`. */
 import { onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { addAnchorName } from './anchorName'
 
 const props = withDefaults(
   defineProps<{
@@ -91,7 +92,7 @@ function show() {
   clear()
   if (!props.text) return
   const el = tip.value
-  if (!el || shown.value) return
+  if (!el || shown.value || triggerExpanded()) return
   if (supportsPopover) el.showPopover()
   shown.value = true
   if (!supportsAnchor) place()
@@ -222,15 +223,37 @@ function listenOutside(on: boolean) {
    focus came from the keyboard. A pointer that focuses the trigger, and a script that returns focus
    to it when a Dialog closes, do not match, so they open nothing. Where the selector is not
    understood the question has no answer, and no tip is shown. */
-function onFocusIn(e: FocusEvent) {
-  const el = e.target as HTMLElement | null
-  let keyboard = false
+function keyboardFocus(el: Element | null): boolean {
   try {
-    keyboard = el?.matches(':focus-visible') === true
+    return el?.matches(':focus-visible') === true
   } catch {
-    keyboard = false
+    return false
   }
-  if (keyboard) {
+}
+function onFocusIn(e: FocusEvent) {
+  if (keyboardFocus(e.target as Element | null)) {
+    show()
+    fromFocus = shown.value
+  }
+}
+
+/* A trigger whose popup is open says so with aria-expanded: a Menu's button, a disclosure. The tip stands
+   down while it is open, so it does not lie over the popup, and comes back when the popup closes onto a
+   trigger that holds keyboard focus, as when Escape closes a menu. Focus returns before the attribute
+   changes, so the tip waits for the change rather than for the focus. */
+function triggerExpanded(): boolean {
+  return anchor.value?.firstElementChild?.getAttribute('aria-expanded') === 'true'
+}
+let expandedSeen = false
+function onExpandedChange() {
+  if (triggerExpanded()) {
+    expandedSeen = true
+    if (shown.value) hide()
+    return
+  }
+  if (!expandedSeen) return
+  expandedSeen = false
+  if (keyboardFocus(document.activeElement) && holdsFocus()) {
     show()
     fromFocus = shown.value
   }
@@ -246,6 +269,7 @@ function holdsFocus(): boolean {
 }
 
 function onAnchorChange() {
+  onExpandedChange()
   if (fromFocus && shown.value && !holdsFocus()) hide()
 }
 
@@ -290,7 +314,7 @@ function wireTrigger() {
      it cannot be an anchor at all. Named there, the popover silently fell back to the viewport
      corner. Anchoring to the trigger is also what you actually want: the tooltip should track the
      button. */
-  if (supportsAnchor) trigger.style.setProperty('anchor-name', anchorName)
+  if (supportsAnchor) addAnchorName(trigger, anchorName)
 
   const name = (trigger.getAttribute('aria-label') || trigger.textContent || '').trim()
   const restatesName = name.toLowerCase() === props.text.trim().toLowerCase()
@@ -316,7 +340,7 @@ onMounted(() => {
      every click first and could keep the trigger's own handler from running. */
   anchor.value.addEventListener('click', onClickCapture, true)
   watcher = new MutationObserver(onAnchorChange)
-  watcher.observe(anchor.value, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] })
+  watcher.observe(anchor.value, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'aria-expanded'] })
 })
 
 onBeforeUnmount(() => {

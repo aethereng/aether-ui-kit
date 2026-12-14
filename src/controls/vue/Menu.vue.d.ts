@@ -10,6 +10,7 @@ type __VLS_Props = {
 declare var __VLS_1: {
     open: boolean;
     toggle: () => void;
+    id: string;
 }, __VLS_3: {
     item: MenuItem;
 }, __VLS_13: {

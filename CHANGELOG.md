@@ -46,6 +46,9 @@ described by their tag messages (`git tag -n`).
   where the word ran past its edge.
 - DEFAULT MOVED: a TextField given `readonly` draws the read-only look, where it drew an editable field's edge, pointer
   and caret.
+- DEFAULT MOVED: Dialog's close button is a square of `--aether-button-height` (29px) with its mark at
+  `--aether-icon-size` (16px), where it was 26px with a 14px mark; on the sheet it is 40px with a mark two pixels larger
+  (18px), where it was 36px with 14px. The mark's strokes are 1.6 wide with round ends.
 
 ### Fixed
 

@@ -223,8 +223,8 @@ onBeforeUnmount(() => {
             aria-label="Close"
             @click="emit('update:open', false)"
           >
-            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
-              <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" />
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+              <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
             </svg>
           </button>
         </div>
@@ -273,9 +273,14 @@ onBeforeUnmount(() => {
   padding: 0 8px 0 16px;
   border-bottom: 0;
 }
+/* The sheet's close is a larger mark in a larger box, for a thumb: two pixels over the icon size, in a 40px square. */
 .aether-dialog--sheet .aether-dialog__x {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+}
+.aether-dialog--sheet .aether-dialog__x svg {
+  width: calc(var(--aether-icon-size) + 2px);
+  height: calc(var(--aether-icon-size) + 2px);
 }
 .aether-dialog--sheet .aether-dialog__body {
   padding-top: 4px;
@@ -326,18 +331,23 @@ onBeforeUnmount(() => {
   font-weight: 650;
   letter-spacing: 0.01em;
 }
+/* The close: an icon Button's box, a square of the button height, with its mark at the icon size. */
 .aether-dialog__x {
   margin-left: auto;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: var(--aether-button-height);
+  height: var(--aether-button-height);
   padding: 0;
   border: 1px solid transparent;
   border-radius: 6px;
   background: none;
   color: var(--aether-ink-soft);
   cursor: pointer;
+}
+.aether-dialog__x svg {
+  width: var(--aether-icon-size);
+  height: var(--aether-icon-size);
 }
 @media (hover: hover) {
   .aether-dialog__x:hover {

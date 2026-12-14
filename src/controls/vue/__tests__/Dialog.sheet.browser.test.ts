@@ -46,6 +46,8 @@ type Form = {
   foot: { last: boolean; bottom: number; widths: number[] }
   /** Whether the head stands inside the sheet's handle, and whether the dialog draws a handle at all. */
   head: { inGrab: boolean; grabs: number }
+  /** The close button's drawn width and height, and its mark's, with the mark's centre less the button's. */
+  close: { box: number[]; mark: number[]; off: number[] } | null
 }
 type Bar = { width: string; height: string; radius: string; colour: string }
 type Grab = { dialog: Box; borderTop: number; bar: Box; head: Box; title: Box; x: Box; style: Bar; paneStyle: Bar; line: string }
@@ -69,7 +71,9 @@ const DEEPEST = `Math.max(0, ...window.pulls.map((t) => parseFloat(t.slice(t.ind
 const FORM = `(() => {
   const r = (el) => { const b = el.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, width: b.width, height: b.height } }
   const d = document.querySelector(D), s = getComputedStyle(d), foot = d.querySelector('.aether-dialog__foot')
-  return { win: { w: document.documentElement.clientWidth, h: innerHeight }, sheet: d.classList.contains('aether-dialog--sheet'), open: d.open,
+  const x = d.querySelector('.aether-dialog__x')?.getBoundingClientRect(), m = d.querySelector('.aether-dialog__x svg')?.getBoundingClientRect()
+  const close = x && m ? { box: [x.width, x.height], mark: [m.width, m.height], off: [m.left + m.width / 2 - x.left - x.width / 2, m.top + m.height / 2 - x.top - x.height / 2] } : null
+  return { close, win: { w: document.documentElement.clientWidth, h: innerHeight }, sheet: d.classList.contains('aether-dialog--sheet'), open: d.open,
     modal: d.matches(':modal'), box: r(d), radius: { top: s.borderTopLeftRadius, bottom: s.borderBottomLeftRadius },
     border: { top: s.borderTopWidth, side: s.borderLeftWidth },
     foot: { last: d.lastElementChild === foot, bottom: foot ? r(foot).bottom : -1, widths: foot ? [...foot.children].map((c) => Math.round(c.getBoundingClientRect().width)) : [] },
@@ -207,7 +211,12 @@ describe('a Dialog across the width below which it is a sheet, mounted in a brow
     expect(g.bar.left + g.bar.width / 2).toBe(g.dialog.left + g.dialog.width / 2)
     expect([g.head.top, g.head.height]).toEqual([g.bar.bottom, 48])
     expect(Math.abs(g.title.top + g.title.height / 2 - (g.head.top + 24))).toBeLessThan(1)
-    expect([g.x.width, g.x.height]).toEqual([36, 36])
+    expect([g.x.width, g.x.height]).toEqual([40, 40])
+  })
+
+  it('draws the close mark at the icon size in a button-height square, and two pixels larger in a 40 px square on the sheet', () => {
+    expect(read.desk.close).toEqual({ box: [29, 29], mark: [16, 16], off: [0, 0] })
+    expect(read.phone.close).toEqual({ box: [40, 40], mark: [18, 18], off: [0, 0] })
   })
 
   it("is the same bar as SidePane's sheet", () => {

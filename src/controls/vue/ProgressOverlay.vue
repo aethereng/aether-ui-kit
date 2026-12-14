@@ -20,6 +20,10 @@
  * while this shows. It is `position: fixed` and outside the top layer, so it goes where no ancestor sets
  * a transform, a filter or `contain`.
  *
+ * OVER ONE PANE. `cover: 'container'` lays it over its container instead of the page: it is absolute,
+ * covering the nearest positioned ancestor (the caller sets `position: relative` on the pane, a 3D view
+ * say), and the card is sized to that box. The rest of the page stays as it is.
+ *
  * The `mark` slot takes one decorative figure above the title, as Button's `icon` does: a logo, or a
  * Spinner. The tints of the scrim and the shadows are tokens, so a theme sets them where it sets its
  * palette. */
@@ -33,6 +37,9 @@ const props = withDefaults(
     open: boolean
     /** Takes the card away at once while true, without waiting out its minimum time. */
     aside?: boolean
+    /** What it covers: 'page' (the default) the window, fixed; 'container' its nearest positioned
+     *  ancestor, a pane, with the card sized to it. */
+    cover?: 'page' | 'container'
     /** The title, and the bar's accessible name. */
     label: string
     /** What is being worked on, under the title. */
@@ -52,6 +59,7 @@ const props = withDefaults(
   }>(),
   {
     aside: false,
+    cover: 'page',
     subject: undefined,
     detail: undefined,
     progress: null,
@@ -76,7 +84,11 @@ const valueText = computed(() => {
 </script>
 
 <template>
-  <div class="aether-progress-overlay" :class="{ 'is-visible': visible }" :inert="!visible || undefined">
+  <div
+    class="aether-progress-overlay"
+    :class="{ 'is-visible': visible, 'aether-progress-overlay--container': cover === 'container' }"
+    :inert="!visible || undefined"
+  >
     <div class="aether-progress-overlay__scrim" />
     <div class="aether-progress-overlay__card" role="status" aria-live="polite">
       <div v-if="$slots.mark" class="aether-progress-overlay__mark" aria-hidden="true"><slot name="mark" /></div>
@@ -123,6 +135,13 @@ const valueText = computed(() => {
 .aether-progress-overlay.is-visible {
   opacity: 1;
   pointer-events: auto;
+}
+/* Over one pane: its nearest positioned ancestor, and the card no wider than the pane leaves room for. */
+.aether-progress-overlay--container {
+  position: absolute;
+}
+.aether-progress-overlay--container .aether-progress-overlay__card {
+  width: calc(100% - 32px);
 }
 .aether-progress-overlay__scrim {
   position: absolute;

@@ -77,4 +77,31 @@ onBeforeUnmount(stop)
   </ProgressOverlay>
 
   <code class="g-ex-state">open = {{ open }}, progress = {{ progress === null ? 'null (the bar sweeps)' : progress.toFixed(2) }}</code>
+
+  <!-- cover="container": over one pane, here a 3D view, which sets position: relative; the page beside it stays as it is. -->
+  <div class="g-ex g-ex--full">
+    <span class="g-variant">over one pane: cover="container"</span>
+    <div class="g-pane">
+      <span class="g-pane__name">3D view</span>
+      <ProgressOverlay :open="true" cover="container" label="Building the view" subject="tower.json" :progress="0.4" time-left="about 2 min left" />
+    </div>
+  </div>
 </template>
+
+<style scoped>
+.g-pane {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 280px;
+  overflow: hidden;
+  border: 1px solid var(--aether-line);
+  border-radius: var(--aether-radius-surface);
+  background: var(--aether-panel);
+}
+.g-pane__name {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+}
+</style>

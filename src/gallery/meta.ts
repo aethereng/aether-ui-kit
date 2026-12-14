@@ -824,6 +824,7 @@ export const COMPONENTS: CompMeta[] = [
     props: [
       { name: 'open', type: 'boolean', note: 'the work is running; the raw flag, which goes through the deferred flag' },
       { name: 'aside', type: 'boolean?', note: 'takes the card away at once while true, without waiting out its minimum time' },
+      { name: 'cover', type: "'page' | 'container'?", note: "'page' (the default) covers the window; 'container' its nearest positioned ancestor, one pane, the card sized to it" },
       { name: 'label', type: 'string', note: "the title, and the bar's accessible name" },
       { name: 'subject', type: 'string?', note: 'what is being worked on, under the title' },
       { name: 'detail', type: 'string?', note: 'a line of detail under the bar' },

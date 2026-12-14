@@ -15,6 +15,9 @@ described by their tag messages (`git tag -n`).
 - Player `timeLeft` shows how long the compute has left, in the caller's words, while `phase` is `'precompute'`: after
   the percent beside the bar, in mono figures, where the playing bar shows its time. It takes the words ProgressOverlay's
   `timeLeft` takes; a playing bar draws none.
+- ProgressOverlay `cover="container"` lays the overlay over one pane: absolute over its nearest positioned ancestor (the
+  caller sets `position: relative` on the pane), the scrim on that box and the card centred in it, no wider than the
+  pane leaves room for. `cover="page"`, the default, is the fixed overlay over the window as before.
 
 ### Changed
 

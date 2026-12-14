@@ -3,6 +3,9 @@ type __VLS_Props = {
     open: boolean;
     /** Takes the card away at once while true, without waiting out its minimum time. */
     aside?: boolean;
+    /** What it covers: 'page' (the default) the window, fixed; 'container' its nearest positioned
+     *  ancestor, a pane, with the card sized to it. */
+    cover?: 'page' | 'container';
     /** The title, and the bar's accessible name. */
     label: string;
     /** What is being worked on, under the title. */
@@ -34,6 +37,7 @@ declare const __VLS_component: import("vue").DefineComponent<__VLS_Props, {}, {}
     aside: boolean;
     timeLeft: string;
     stoppable: boolean;
+    cover: "page" | "container";
     subject: string;
     stopLabel: string;
     stopDanger: boolean;

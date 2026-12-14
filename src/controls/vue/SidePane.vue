@@ -224,7 +224,7 @@ function onCancel() {
   height: var(--aether-side-pane-peek, 56px);
   border-top: 1px solid var(--aether-line);
   border-radius: var(--aether-radius-surface) var(--aether-radius-surface) 0 0;
-  box-shadow: 0 -8px 24px rgba(16, 23, 58, 0.14);
+  box-shadow: var(--aether-sheet-shadow);
 }
 .aether-side-pane--sheet[data-height='half'] {
   height: 50%;

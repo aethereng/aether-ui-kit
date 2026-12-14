@@ -31,7 +31,8 @@ const out = ref<FieldValues>({ ...values })
     <!-- <dialog> carries the parts that are usually hand-rolled and usually wrong: the top layer
          (so nothing an ancestor clips can clip it), a real focus trap, `inert` on the page behind,
          Escape, ::backdrop, and focus returned to whatever opened it. The component adds a scroll
-         lock and a backdrop click, which are the two the platform leaves out. -->
+         lock and a backdrop click, which are the two the platform leaves out. On a window under 768 px
+         (sheetBelow) it is a sheet on the window's foot, the footer's buttons sharing the row. -->
     <Dialog v-model:open="open" title="Run settings" :dismissible="!locked">
       <PropertyEditor
         label-placement="inside"

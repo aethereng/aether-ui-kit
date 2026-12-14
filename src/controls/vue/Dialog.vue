@@ -5,13 +5,15 @@
  * focus returned to whatever opened it. None of that is reimplemented here.
  *
  * What IS here: keeping the element in step with a controlled `open` prop, closing on a backdrop
- * click, and locking page scroll: the one thing showModal() does not do.
+ * click, and locking page scroll: the one thing showModal() does not do. And its form: on a window
+ * narrower than `sheetBelow` it is a sheet on the window's foot, still the same modal <dialog>.
  *
  * A closed dialog draws none of its head, content or footer: only the empty <dialog> element stays,
  * so a query of the page finds the buttons of the open dialogs and of no closed one. The slots are
  * drawn when it opens and dropped when it closes, so what a slot keeps in its own components' state
  * starts afresh at each opening; a caller keeps what must last in its own state. */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { PANEL_FROM } from '../core/sidePane'
 
 const props = withDefaults(
   defineProps<{
@@ -27,8 +29,12 @@ const props = withDefaults(
      *  corner, under a header, as a small sheet beside what opened it: a list of keyboard shortcuts. It is
      *  modal in both: the page behind is inert and dimmed, and Escape and a press outside close it. */
     placement?: 'center' | 'top-end'
+    /** The window width, in CSS pixels, below which it is a sheet on the window's foot at any placement: the full
+     *  width, its top corners rounded and its footer last. The default is PANEL_FROM, the width below which
+     *  SidePane is a sheet; 0 keeps it a dialog at every width. */
+    sheetBelow?: number
   }>(),
-  { title: undefined, maxWidth: '720px', dismissible: true, placement: 'center' },
+  { title: undefined, maxWidth: '720px', dismissible: true, placement: 'center', sheetBelow: PANEL_FROM },
 )
 
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
@@ -42,6 +48,25 @@ let closeAsked = false
 const selfClosed = ref(false)
 /** The head, content and footer are drawn while the dialog is open, and only then. */
 const drawn = computed(() => props.open && !selfClosed.value)
+
+/* Whether the window is narrower than `sheetBelow`, from a media query that reports each crossing, so the dialog
+   changes form while open. No matchMedia (jsdom, a server render) reads as wide: the dialog in its placement. */
+const sheet = ref(false)
+let narrow: MediaQueryList | null = null
+function readNarrow() {
+  sheet.value = narrow?.matches ?? false
+}
+watch(
+  () => props.sheetBelow,
+  (below) => {
+    narrow?.removeEventListener('change', readNarrow)
+    const media = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    narrow = below > 0 && media ? window.matchMedia(`(width < ${below}px)`) : null
+    narrow?.addEventListener('change', readNarrow)
+    readNarrow()
+  },
+  { immediate: true },
+)
 
 /* showModal() throws InvalidStateError if the dialog is already open, and close() on a closed
    dialog fires a spurious `close` event; so both are guarded on the element's own state rather
@@ -137,7 +162,10 @@ function onClick(e: MouseEvent) {
 }
 
 // A dialog unmounted while open would leave the page permanently unscrollable.
-onBeforeUnmount(release)
+onBeforeUnmount(() => {
+  release()
+  narrow?.removeEventListener('change', readNarrow)
+})
 </script>
 
 <template>
@@ -149,8 +177,8 @@ onBeforeUnmount(release)
   <dialog
     ref="el"
     class="aether-dialog"
-    :class="{ 'aether-dialog--top-end': placement === 'top-end' }"
-    :style="{ maxWidth }"
+    :class="sheet ? 'aether-dialog--sheet' : { 'aether-dialog--top-end': placement === 'top-end' }"
+    :style="sheet ? undefined : { maxWidth }"
     :aria-label="title"
     @cancel="onCancel"
     @close="onClose"
@@ -197,6 +225,49 @@ onBeforeUnmount(release)
   margin-block: var(--aether-dialog-corner-top) auto;
   margin-inline: auto 16px;
   box-shadow: var(--aether-shadow-hover);
+}
+/* Below `sheetBelow`, a sheet on the window's foot: the full width, as tall as its content up to the browser's cap on a
+   modal's height, a rule along its top only and its top corners at the surface step. Its head has no rule under it,
+   and its footer, last, takes the foot's safe area and shares its row among its buttons. */
+.aether-dialog--sheet {
+  width: 100%;
+  max-width: none;
+  margin: auto 0 0;
+  border-width: 1px 0 0;
+  border-radius: var(--aether-radius-surface) var(--aether-radius-surface) 0 0;
+  box-shadow: var(--aether-sheet-shadow);
+}
+.aether-dialog--sheet .aether-dialog__head {
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 0 8px 0 16px;
+  border-bottom: 0;
+}
+.aether-dialog--sheet .aether-dialog__x {
+  width: 36px;
+  height: 36px;
+}
+.aether-dialog--sheet .aether-dialog__body {
+  padding-top: 4px;
+}
+.aether-dialog--sheet .aether-dialog__foot {
+  --aether-button-height: var(--aether-touch);
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+/* The buttons are the caller's, drawn in its scope. */
+.aether-dialog--sheet .aether-dialog__foot > :deep(*) {
+  flex: 1 1 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* It rises from the window's foot as it opens. */
+  .aether-dialog--sheet {
+    transition: transform 200ms ease;
+  }
+  @starting-style {
+    .aether-dialog--sheet[open] {
+      transform: translateY(100%);
+    }
+  }
 }
 .aether-dialog::backdrop {
   /* The theme's scrim, the tint every dimmed ground behind a panel takes: a literal was the same in a

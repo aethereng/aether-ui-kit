@@ -408,13 +408,14 @@ export const COMPONENTS: CompMeta[] = [
     group: 'Overlays',
     blurb: 'Modal dialog over the native <dialog> element.',
     detail:
-      'A modal over the page. Focus is trapped while it is open, Escape and a backdrop click close it, and focus returns to whatever opened it.',
+      'A modal over the page. Focus is trapped while it is open, Escape and a backdrop click close it, and focus returns to whatever opened it. On a window narrower than `sheetBelow` (768 px, where SidePane becomes a sheet) it is a sheet on the window\'s foot at any placement: the full width, its top corners rounded, its footer last with its buttons sharing the row, and it changes form while open when the window crosses that width.',
     props: [
       { name: 'open', type: 'boolean', note: 'controlled; v-model:open' },
       { name: 'title', type: 'string?', note: 'accessible name, and the default heading' },
-      { name: 'maxWidth', type: 'string?', note: "default '720px'" },
+      { name: 'maxWidth', type: 'string?', note: "default '720px'; a sheet takes the window's width" },
       { name: 'dismissible', type: 'boolean?', note: 'Escape + backdrop + close button; default true' },
       { name: 'placement', type: "'center' | 'top-end'?", note: "default 'center'; 'top-end' stands in the top end corner under --aether-dialog-corner-top, modal as ever" },
+      { name: 'sheetBelow', type: 'number?', note: 'the window width in px below which it is a sheet; default 768 (PANEL_FROM), 0 for never' },
     ],
     emits: [{ name: 'update:open', type: '[value: boolean]' }],
     slots: [

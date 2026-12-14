@@ -18,9 +18,17 @@ described by their tag messages (`git tag -n`).
 - ProgressOverlay `cover="container"` lays the overlay over one pane: absolute over its nearest positioned ancestor (the
   caller sets `position: relative` on the pane), the scrim on that box and the card centred in it, no wider than the
   pane leaves room for. `cover="page"`, the default, is the fixed overlay over the window as before.
+- Dialog `sheetBelow`: on a window narrower than this many CSS pixels the dialog is a sheet on the window's foot, at any
+  placement: the full width, a rule along its top, its top corners at the surface step, a 48 px head with no rule under
+  it, and its footer last, its buttons sharing the row at the touch height above the foot's safe area. It rises from the
+  foot as it opens, unless reduced motion is asked for, and changes form while open when the window crosses the width.
+  The default is 768 (`PANEL_FROM`, where SidePane becomes a sheet); 0 keeps the dialog in its placement at every width.
+- `--aether-sheet-shadow`, the shadow a sheet casts up over what it stands on: SidePane's sheet and Dialog's sheet.
 
 ### Changed
 
+- Dialog is a sheet on the window's foot on a window narrower than 768 px, where it was a box in its placement with a
+  16 px gutter each side. A caller that keeps the box there sets `sheetBelow` to 0.
 - Dialog draws its head, content and footer only while it is open: a closed Dialog leaves an empty `<dialog>` in the
   page, so a query finds no button of a closed one. The slots are drawn at each opening, before the browser shows the
   dialog, and dropped at its close, so state kept inside a slot's own components starts afresh each time.

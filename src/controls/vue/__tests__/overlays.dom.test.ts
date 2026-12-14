@@ -152,6 +152,40 @@ describe('Dialog', () => {
     w.unmount()
   })
 
+  it('draws no head, content or footer while closed: its footer button is in the page only while it is open', async () => {
+    const w = mount(Dialog, {
+      props: { open: false, title: 'New model' },
+      slots: { default: '<p class="seed-body">Name</p>', footer: '<button class="seed-create">Create</button>' },
+      attachTo: document.body,
+    })
+    const created = () => document.querySelectorAll('.seed-create').length
+    expect(w.find('dialog').exists()).toBe(true)
+    expect([created(), document.querySelectorAll('.seed-body, .aether-dialog__head').length]).toEqual([0, 0])
+    await w.setProps({ open: true })
+    expect([created(), w.get('dialog').element.open]).toEqual([1, true])
+    await w.setProps({ open: false })
+    expect([created(), w.get('dialog').element.open]).toEqual([0, false])
+    w.unmount()
+  })
+
+  it('drops its content when the element closes itself, though the parent keeps it open', async () => {
+    const w = mount(Dialog, {
+      props: { open: true },
+      slots: { footer: '<button class="seed-create">Create</button>' },
+      attachTo: document.body,
+    })
+    const d = w.get('dialog').element as HTMLDialogElement
+    expect(document.querySelectorAll('.seed-create')).toHaveLength(1)
+    d.open = false
+    d.dispatchEvent(new Event('close'))
+    await nextTick()
+    expect(document.querySelectorAll('.seed-create')).toHaveLength(0)
+    await w.setProps({ open: false })
+    await w.setProps({ open: true })
+    expect([document.querySelectorAll('.seed-create').length, d.open]).toEqual([1, true])
+    w.unmount()
+  })
+
   it('prevents Escape from closing a non-dismissible dialog', () => {
     const w = mount(Dialog, { props: { open: true, dismissible: false }, attachTo: document.body })
     const e = new Event('cancel', { cancelable: true })

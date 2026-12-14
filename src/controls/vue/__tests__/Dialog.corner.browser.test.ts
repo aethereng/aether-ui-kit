@@ -29,7 +29,7 @@ window.M = '.aether-dialog:not(.aether-dialog--top-end)'
 `
 type Box = { left: number; right: number; top: number; bottom: number; width: number }
 type Dim = { backdrop: string; scrim: string }
-type Read = { win: { w: number; h: number }; corner: Box; mid: Box; modal: boolean; behindFocus: string; ax: Ax; after: { esc: boolean; outside: boolean }; log: string[]; dim: Dim[] }
+type Read = { win: { w: number; h: number }; corner: Box; mid: Box; modal: boolean; behindFocus: string; ax: Ax; after: { esc: boolean; outside: boolean }; log: string[]; dim: Dim[]; closedHolds: number; midFocus: string }
 
 /** In the page: the open corner dialog's backdrop colour, and the colour --aether-scrim resolves to on the page's root. */
 const DIM = `(() => { const probe = document.createElement('i'); probe.style.color = 'var(--aether-scrim)'; document.body.append(probe)
@@ -57,6 +57,8 @@ describe('a Dialog in the top end corner, mounted in a browser', () => {
       dim.push((await page.evaluate(DIM)) as Dim)
       await page.key('Escape')
       const esc = (await page.evaluate(`document.querySelector(K).open`)) as boolean
+      // what the closed dialog still holds once Escape has closed it and the parent has taken the close
+      const closedHolds = (await page.evaluate(`document.querySelector(K).childElementCount`)) as number
       await page.evaluate(`window.openKeys()`)
       await page.evaluate(`new Promise((r) => requestAnimationFrame(() => r(0)))`)
       // a press outside lands on the dialog element itself, at a point beyond its box
@@ -66,7 +68,8 @@ describe('a Dialog in the top end corner, mounted in a browser', () => {
       await page.evaluate(`window.openMid()`)
       await page.evaluate(`new Promise((r) => requestAnimationFrame(() => r(0)))`)
       const mid = (await page.evaluate(`(${box})(M)`)) as Box
-      return { win, corner, mid, modal, behindFocus, ax, after: { esc, outside }, log: (await page.evaluate('window.log')) as string[], dim }
+      const midFocus = (await page.evaluate(`document.activeElement?.closest(M) ? document.activeElement.className : 'outside'`)) as string
+      return { win, corner, mid, modal, behindFocus, ax, after: { esc, outside }, log: (await page.evaluate('window.log')) as string[], dim, closedHolds, midFocus }
     })
   }, 90_000)
 
@@ -98,6 +101,14 @@ describe('a Dialog in the top end corner, mounted in a browser', () => {
   it('closes on Escape and on a press outside it, each asking the parent once', () => {
     expect(read.after).toEqual({ esc: false, outside: false })
     expect(read.log).toEqual(['keys false', 'keys false'])
+  })
+
+  it('holds nothing once closed', () => {
+    expect(read.closedHolds).toBe(0)
+  })
+
+  it('opens with its own close button focused, its content drawn before the browser shows it', () => {
+    expect(read.midFocus).toBe('aether-dialog__x')
   })
 
   it('leaves a dialog with no placement in the middle', () => {

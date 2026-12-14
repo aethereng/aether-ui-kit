@@ -3,6 +3,14 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
+## Unreleased
+
+### Changed
+
+- Dialog draws its head, content and footer only while it is open: a closed Dialog leaves an empty `<dialog>` in the
+  page, so a query finds no button of a closed one. The slots are drawn at each opening, before the browser shows the
+  dialog, and dropped at its close, so state kept inside a slot's own components starts afresh each time.
+
 ## 0.39.0 (2026-12-14)
 
 ### Added

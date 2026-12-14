@@ -5,8 +5,13 @@
  * focus returned to whatever opened it. None of that is reimplemented here.
  *
  * What IS here: keeping the element in step with a controlled `open` prop, closing on a backdrop
- * click, and locking page scroll: the one thing showModal() does not do. */
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+ * click, and locking page scroll: the one thing showModal() does not do.
+ *
+ * A closed dialog draws none of its head, content or footer: only the empty <dialog> element stays,
+ * so a query of the page finds the buttons of the open dialogs and of no closed one. The slots are
+ * drawn when it opens and dropped when it closes, so what a slot keeps in its own components' state
+ * starts afresh at each opening; a caller keeps what must last in its own state. */
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 const props = withDefaults(
   defineProps<{
@@ -32,6 +37,11 @@ const el = ref<HTMLDialogElement | null>(null)
 let restoreOverflow: string | null = null
 /** Whether this opening's close has been asked for already (askClosed, below). */
 let closeAsked = false
+/** Whether the element closed itself (Escape) while `open` still reads true: a parent that has not
+ *  taken the close it was asked for. Cleared when `open` goes false. */
+const selfClosed = ref(false)
+/** The head, content and footer are drawn while the dialog is open, and only then. */
+const drawn = computed(() => props.open && !selfClosed.value)
 
 /* showModal() throws InvalidStateError if the dialog is already open, and close() on a closed
    dialog fires a spurious `close` event; so both are guarded on the element's own state rather
@@ -63,7 +73,16 @@ function sync(open: boolean) {
   }
 }
 
-watch(() => props.open, sync)
+/* After the render ('post'): an opening draws the content first, so showModal() finds its controls
+   and focuses the first of them; a closing drops the content, then closes the element. */
+watch(
+  () => props.open,
+  (open) => {
+    if (!open) selfClosed.value = false
+    sync(open)
+  },
+  { flush: 'post' },
+)
 /* onMounted, not a watcher on the template ref: a ref watcher fires on the tick AFTER the element
    is assigned, so a dialog mounted with open=true would spend one frame closed and any test
    asserting straight after mount would see it shut. */
@@ -91,6 +110,7 @@ function onCancel(e: Event) {
 }
 function onClose() {
   release()
+  if (el.value && !el.value.open && props.open) selfClosed.value = true
   askClosed()
 }
 /* One close asks the parent once. Escape fires `cancel` and then `close`, and a close made by `sync` can fire `close`
@@ -136,24 +156,26 @@ onBeforeUnmount(release)
     @close="onClose"
     @click="onClick"
   >
-    <div class="aether-dialog__head">
-      <slot name="title"><h2 v-if="title">{{ title }}</h2></slot>
-      <button
-        v-if="dismissible"
-        type="button"
-        class="aether-dialog__x"
-        aria-label="Close"
-        @click="emit('update:open', false)"
-      >
-        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
-          <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" />
-        </svg>
-      </button>
-    </div>
+    <template v-if="drawn">
+      <div class="aether-dialog__head">
+        <slot name="title"><h2 v-if="title">{{ title }}</h2></slot>
+        <button
+          v-if="dismissible"
+          type="button"
+          class="aether-dialog__x"
+          aria-label="Close"
+          @click="emit('update:open', false)"
+        >
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+            <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+        </button>
+      </div>
 
-    <div class="aether-dialog__body"><slot /></div>
+      <div class="aether-dialog__body"><slot /></div>
 
-    <div v-if="$slots.footer" class="aether-dialog__foot"><slot name="footer" /></div>
+      <div v-if="$slots.footer" class="aether-dialog__foot"><slot name="footer" /></div>
+    </template>
   </dialog>
 </template>
 

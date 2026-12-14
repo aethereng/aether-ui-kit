@@ -12,6 +12,8 @@ import MovablePointExample from './examples/MovablePointExample.vue'
 import MovablePointExampleSrc from './examples/MovablePointExample.vue?raw'
 import SidePaneExample from './examples/SidePaneExample.vue'
 import SidePaneExampleSrc from './examples/SidePaneExample.vue?raw'
+import AnimatedFigureExample from './examples/AnimatedFigureExample.vue'
+import AnimatedFigureExampleSrc from './examples/AnimatedFigureExample.vue?raw'
 
 defineProps<{ c: CompMeta }>()
 </script>
@@ -28,5 +30,8 @@ defineProps<{ c: CompMeta }>()
   </GSection>
   <GSection v-else-if="c.id === 'side-pane'" :meta="c" :source="SidePaneExampleSrc">
     <SidePaneExample />
+  </GSection>
+  <GSection v-else-if="c.id === 'animated-figure'" :meta="c" :source="AnimatedFigureExampleSrc">
+    <AnimatedFigureExample />
   </GSection>
 </template>

@@ -253,6 +253,12 @@ export interface SidePaneProps {
     /** The handle's accessible name. Default: the label and the word "height", as "Inspector height". */
     handleLabel?: string;
 }
+export interface AnimatedFigureProps {
+    /** One line under the picture saying what it shows. It also names the figure for a screen reader. */
+    caption: string;
+    /** The moment of the loop the picture holds under reduced motion, in seconds from its start. Default 0, the first frame. */
+    stillAt?: number;
+}
 export interface CheckboxProps {
     modelValue: boolean;
     /** A group partly on. It wins over `modelValue`, and a press asks for all of it on. */

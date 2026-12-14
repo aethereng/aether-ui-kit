@@ -124,4 +124,19 @@ export const PART_PAGES: CompMeta[] = [
       { name: 'peek', type: 'no props', note: "one line under the sheet's handle, shown at every height" },
     ],
   },
+  {
+    id: 'animated-figure',
+    name: 'AnimatedFigure',
+    subpath: '@aether/ui-kit/controls/animated-figure',
+    group: 'Controls',
+    core: '@aether/ui-kit/controls/core',
+    blurb: 'A short looping picture under a one-line caption, to show a gesture or a flow.',
+    detail:
+      'The picture is the default slot: an inline SVG the host animates with CSS and colours from the theme\'s tokens. It pauses while a pointer that can hover is over it and while focus is in it; the figure is one tab stop, named by its caption, and a small mark in its corner shows while it is paused. Under reduced motion nothing plays and no mark shows: every animation holds the frame `stillAt` seconds into the loop, each with its own delay counted (`holdFrame` in `controls/core`). Player drives a result the host computes, and Card holds content that does not move, so neither plays a picture by itself.',
+    props: [
+      { name: 'caption', type: 'string', note: 'one line under the picture saying what it shows; it names the figure' },
+      { name: 'stillAt', type: 'number?', note: 'the moment held under reduced motion, in seconds from the loop\'s start; default 0' },
+    ],
+    slots: [{ name: 'default', type: 'no props', note: 'the picture: an inline SVG animated by CSS' }],
+  },
 ]

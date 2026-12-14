@@ -278,6 +278,15 @@ export interface SidePaneProps {
   handleLabel?: string
 }
 
+/* A short looping picture under a one-line caption: an inline SVG animated by CSS that pauses while a pointer is
+   over it or focus is in it, and holds one frame under reduced motion. */
+export interface AnimatedFigureProps {
+  /** One line under the picture saying what it shows. It also names the figure for a screen reader. */
+  caption: string
+  /** The moment of the loop the picture holds under reduced motion, in seconds from its start. Default 0, the first frame. */
+  stillAt?: number
+}
+
 /* One choice in a list, on or off, or a group some of whose members are on. The caller owns the value
    and works out `mixed` from its rows; the control draws them and says what a press asks for. */
 export interface CheckboxProps {

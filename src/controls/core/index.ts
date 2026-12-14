@@ -39,6 +39,10 @@ export type { SidePaneProps } from './types'
 export { SHEET_HEIGHTS, COLUMN_FROM, PANEL_FROM, paneForm, heightForKey, nearestHeight, TAP_SLOP } from './sidePane'
 export type { SidePaneForm, SheetHeight } from './sidePane'
 
+// The frame an animated figure holds under reduced motion, public so a host that pauses a picture of its own can hold one the same way.
+export type { AnimatedFigureProps } from './types'
+export { holdFrame } from './animatedFigure'
+
 /* Menu's keyboard model, exported so a caller building its own menu surface can reuse its rules
    for which keys wrap and which items are skipped. */
 export type { MenuItem, MenuKeyResult } from './menu'

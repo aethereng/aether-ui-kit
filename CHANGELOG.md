@@ -7,6 +7,12 @@ described by their tag messages (`git tag -n`).
 
 ### Added
 
+- AnimatedFigure (`controls/animated-figure`) is a short looping picture under a one-line `caption`. The picture is the
+  default slot: an inline SVG the host animates with CSS and colours from the theme's tokens. It pauses while a pointer
+  that can hover is over it and while focus is in it; the figure is one tab stop named by its caption, and a pause
+  mark shows in its corner while it is paused. Under reduced motion nothing plays: every animation holds the frame
+  `stillAt` seconds into the loop (default 0). `holdFrame` is in `controls/core`.
+
 - SidePane (`controls/side-pane`) is a pane beside the main area that changes form with the window: a column from
   1280 px, a panel from 768 px that pushes its neighbour aside while `open`, and below that a sheet over the holder's
   foot at `peek`, `half` or `full`. It takes room as a flex item, so the host puts it in a flex row beside its main

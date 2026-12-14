@@ -130,6 +130,10 @@
       "types": "./src/controls/vue/SidePane.vue.d.ts",
       "import": "./src/controls/vue/SidePane.vue"
     },
+    "./controls/animated-figure": {
+      "types": "./src/controls/vue/AnimatedFigure.vue.d.ts",
+      "import": "./src/controls/vue/AnimatedFigure.vue"
+    },
     "./controls/disclosure": {
       "types": "./src/controls/vue/Disclosure.vue.d.ts",
       "import": "./src/controls/vue/Disclosure.vue"

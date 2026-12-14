@@ -34,6 +34,9 @@ const props = withDefaults(
     rows?: number
     placeholder?: string
     disabled?: boolean
+    /** Shows text that cannot be changed here, in full ink with a legible edge and no typing caret. It
+     *  still takes focus, so the text can be selected and copied. */
+    readonly?: boolean
     /** Multiline only. Height tracks content instead of a fixed `rows`, growing and shrinking
      *  live: both on typing and when `modelValue` changes from OUTSIDE (a caller reassigning
      *  the field's value). Also switches `resize` off: once
@@ -45,7 +48,7 @@ const props = withDefaults(
      *  NumberField's suffix look. Not part of the value and not a tab stop; the kit never reads it. */
     suffix?: string
   }>(),
-  { multiline: false, rows: 3, placeholder: undefined, disabled: false, autogrow: false, suffix: undefined },
+  { multiline: false, rows: 3, placeholder: undefined, disabled: false, readonly: false, autogrow: false, suffix: undefined },
 )
 
 /** autogrow only. The rows it grows to before it stops pushing on whatever layout it sits in and
@@ -124,11 +127,12 @@ function onBlur(e: FocusEvent) {
     v-if="multiline"
     ref="textareaEl"
     class="aether-textfield aether-textfield--multiline"
-    :class="{ 'aether-textfield--autogrow': autogrow, 'aether-textfield--invalid': invalid }"
+    :class="{ 'aether-textfield--autogrow': autogrow, 'aether-textfield--invalid': invalid, 'aether-textfield--readonly': readonly }"
     :value="modelValue"
     :rows="rows"
     :placeholder="placeholder"
     :disabled="disabled"
+    :readonly="readonly"
     v-bind="$attrs"
     @input="onInput"
     @blur="onBlur"
@@ -137,7 +141,7 @@ function onBlur(e: FocusEvent) {
   <span
     v-else-if="suffix"
     class="aether-textfield aether-textfield--suffix"
-    :class="{ 'aether-textfield--invalid': invalid, 'aether-textfield--disabled': disabled }"
+    :class="{ 'aether-textfield--invalid': invalid, 'aether-textfield--disabled': disabled, 'aether-textfield--readonly': readonly }"
     v-bind="boxAttrs"
   >
     <input
@@ -146,6 +150,7 @@ function onBlur(e: FocusEvent) {
       :value="modelValue"
       :placeholder="placeholder"
       :disabled="disabled"
+      :readonly="readonly"
       v-bind="fieldAttrs"
       @input="onInput"
       @keydown.enter="onEnter"
@@ -157,10 +162,11 @@ function onBlur(e: FocusEvent) {
     v-else
     type="text"
     class="aether-textfield"
-    :class="{ 'aether-textfield--invalid': invalid }"
+    :class="{ 'aether-textfield--invalid': invalid, 'aether-textfield--readonly': readonly }"
     :value="modelValue"
     :placeholder="placeholder"
     :disabled="disabled"
+    :readonly="readonly"
     v-bind="$attrs"
     @input="onInput"
     @keydown.enter="onEnter"
@@ -244,6 +250,19 @@ input.aether-textfield {
   white-space: nowrap;
   /* the unit is not a value: never let it be selected instead of the text */
   user-select: none;
+}
+/* READ-ONLY: text that cannot be changed here. Full ink, as an editable field's, on the same surface, the edge
+   in --aether-field-readonly-edge, and nothing that offers typing: the pointer stays an arrow and the box shows
+   no caret. Focus still draws its edge (the rules above), so a keyboard reader sees where it is while selecting
+   the text, and an invalid edge (below) still wins. */
+.aether-textfield--readonly {
+  border-color: var(--aether-field-readonly-edge);
+  cursor: default;
+  caret-color: transparent;
+}
+.aether-textfield--readonly .aether-textfield__input {
+  cursor: default;
+  caret-color: transparent;
 }
 /* INVALID: the caller's `aria-invalid`. The edge takes the danger tone, focused too, so a refused value
    still reads as refused while it is being fixed. */

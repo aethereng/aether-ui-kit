@@ -26,6 +26,9 @@ described by their tag messages (`git tag -n`).
   reports `open`.
 - Button `size="touch"` draws it at `--aether-touch` (44px) with 16px each side, its content centred; an icon alone is a
   square of it.
+- TextField `readonly` and NumberField `readonly` draw a read-only look: the text in full ink on the field's surface, the
+  edge in `--aether-field-readonly-edge` (`--aether-faint` mixed 85% into the surface), an arrow for the pointer and no
+  caret. The field still takes focus and draws its focus edge, so its text can be selected and copied.
 
 ### Changed
 
@@ -41,6 +44,8 @@ described by their tag messages (`git tag -n`).
   and below is 2px, where a 16px icon drew it 30px.
 - DEFAULT MOVED: a Tooltip breaks a word longer than its widest line, such as a path or a digest, inside the bubble,
   where the word ran past its edge.
+- DEFAULT MOVED: a TextField given `readonly` draws the read-only look, where it drew an editable field's edge, pointer
+  and caret.
 
 ### Fixed
 

@@ -163,6 +163,10 @@
   --aether-field-font-size: 13.5px;
   /* The corner of those fields' boxes. SearchField keeps --aether-radius: it is a filled box. */
   --aether-field-radius: 7px;
+  /* The edge of a read-only TextField or NumberField: the faint text step mixed into the surface, so it
+     reads past the 3:1 a control's edge needs on the light and the dark palettes the tests measure, and
+     stays short of the focus edge, the soft ink, so a focused read-only field still shows its focus. */
+  --aether-field-readonly-edge: color-mix(in srgb, var(--aether-faint) 85%, var(--aether-surface));
   /* NOTE: there is deliberately no --aether-color-scheme token. `color-scheme` decides how the
      native widgets the kit does not draw are rendered: the system's date picker on touch, and a
      Select's list in a browser without `appearance: base-select`. (NumberField draws its own

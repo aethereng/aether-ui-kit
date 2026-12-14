@@ -6,6 +6,9 @@ type __VLS_Props = {
     rows?: number;
     placeholder?: string;
     disabled?: boolean;
+    /** Shows text that cannot be changed here, in full ink with a legible edge and no typing caret. It
+     *  still takes focus, so the text can be selected and copied. */
+    readonly?: boolean;
     /** Multiline only. Height tracks content instead of a fixed `rows`, growing and shrinking
      *  live: both on typing and when `modelValue` changes from OUTSIDE (a caller reassigning
      *  the field's value). Also switches `resize` off: once
@@ -23,6 +26,7 @@ declare const _default: import("vue").DefineComponent<__VLS_Props, {}, {}, {}, {
     "onUpdate:modelValue"?: ((value: string) => any) | undefined;
 }>, {
     disabled: boolean;
+    readonly: boolean;
     placeholder: string;
     suffix: string;
     autogrow: boolean;

@@ -72,6 +72,11 @@ const longNote = ref(
       <TextField model-value="Locked while the run is active" disabled />
     </label>
 
+    <!-- Read-only: full ink and a legible edge, no caret; the text can still be selected and copied. -->
+    <label class="g-field"><span class="g-variant">Read-only</span>
+      <TextField model-value="frame/2/beam-14" suffix=".json" readonly />
+    </label>
+
     <code class="g-ex-state">{{ JSON.stringify({ label, note, span, file }) }} · long note: {{ longNote.split('\n').length }} lines</code>
   </div>
 </template>

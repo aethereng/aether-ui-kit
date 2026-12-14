@@ -178,6 +178,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'rows', type: 'number?', note: 'visible rows when multiline; ignored once autogrow is on' },
       { name: 'placeholder', type: 'string?' },
       { name: 'disabled', type: 'boolean?' },
+      { name: 'readonly', type: 'boolean?', note: 'full ink, the read-only edge, no caret; still focusable to select and copy' },
       { name: 'autogrow', type: 'boolean?', note: 'multiline only; height tracks content, live, up to 8 rows, then scrolls internally' },
       { name: 'suffix', type: 'string?', note: 'one line only; words inside the box after the text, never read by the kit' },
     ],

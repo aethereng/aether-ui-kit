@@ -295,6 +295,16 @@ onBeforeUnmount(stopRepeat)
 .aether-numberfield--disabled {
   opacity: 0.55;
 }
+/* READ-ONLY: TextField's read-only look, on the box: full ink, the edge in --aether-field-readonly-edge, an
+   arrow for the pointer and no caret. Focus still draws its edge (the rule above wins on specificity). */
+.aether-numberfield--readonly {
+  border-color: var(--aether-field-readonly-edge);
+  cursor: default;
+}
+.aether-numberfield--readonly input[type='number'] {
+  cursor: default;
+  caret-color: transparent;
+}
 .aether-numberfield input[type='number'] {
   flex: 1 1 auto;
   min-width: 0;

@@ -3,7 +3,7 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
-## Unreleased
+## 0.36.0 (2026-12-14)
 
 ### Added
 
@@ -14,9 +14,31 @@ described by their tag messages (`git tag -n`).
   `numberText` in `records/core`. `copyFullValues`, called from a copy event, puts the full value of each `<data value>`
   in the selection on the clipboard, so a copied result keeps its precision; FigureLine draws each value so. The
   gallery's FigureLine page shows them.
+- LinePlot `values` prints each line's value at its two ends and at its peak, beside a dot, in the result figures.
+  `variant: 'diagram'` draws a compact member diagram with no axes: the label and unit above a box, the zero line across
+  its middle, and each side tinted by its sign (`--aether-plot-positive`, `--aether-plot-negative`). With `values` it
+  prints the peak alone, in the strong weight beside a larger dot (`--aether-plot-peak`). `printedPlaces`, `peakPlace`,
+  `evenRange`, `areaPath` and `peakTextPlace` in `viz/core` place them.
+- `.aether-button-group` draws a row of Buttons as one joined strip. `aether-button-group--tool` sets it at
+  `--aether-button-height-tool` with its icons at `--aether-icon-size-tool`, and `aether-button-group--float` gives it
+  `--aether-shadow-float`. A joined RadioGroup takes `size: 'tool'` and `float` to stand beside it.
+- The corner tokens `--aether-radius-small` and `--aether-radius-pill`, and the icon sizes `--aether-icon-size` and
+  `--aether-icon-size-tool`.
+- Tooltip `label`: the slot is a plain label with an info mark 6px after it, which the keyboard reaches as it reaches a
+  term, with no underline. A long press opens a tooltip on touch, and the click it would give is held back.
+- A Chip option's `controls` and `expanded`: an option that opens a panel carries `aria-controls`, and `aria-expanded` in
+  place of `aria-pressed`.
+- Toast `action` and its `#icon` slot: an action such as Undo after the message, drawn as a quiet filled button in the
+  ink. A press emits `action` and clears the toast.
+- Badge `live`, a leading dot that pulses for a state running now and stands still under reduced motion, and `bare`, the
+  words and the dot with no ground and no edge.
+- Button `summary`: a grey line after the label, for a row in a list of records, with the label drawn as the record's id.
 
 ### Changed
 
+- `--aether-radius-surface` is 12px, and a Dialog rounds its corner at it, as cards, callouts, a disclosure and a drop
+  zone do.
+- A pill Chip stands at `--aether-chip-height`, 24px, and one that is on keeps its words in the ink.
 - RecordTable sets its head in 11px muted type at weight 600, 36px high, and each row 38px high. The word Select heads the
   tick column beside the head tick, whose accessible name stays "Tick every row", and the column is wider to hold it. The Id
   column, fixed while the others scroll sideways, draws its edge as a line and a shade. The gallery's RecordTable example

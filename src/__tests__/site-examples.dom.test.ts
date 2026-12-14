@@ -36,15 +36,22 @@ describe('the overlay on the site', () => {
     vi.advanceTimersByTime(ms)
     await nextTick()
   }
+  /* The example also draws an overlay that stays open over a pane (`.g-pane`), with its own bar and time left.
+   * Every read here is of the page overlay, the one the run buttons drive. */
+  const pageOverlay = (w: ReturnType<typeof mount>) => {
+    const pages = w.findAll('.aether-progress-overlay').filter((o) => !o.element.closest('.g-pane'))
+    expect(pages, 'one overlay outside the pane').toHaveLength(1)
+    return pages[0]!
+  }
 
   it('shows for work past the delay, sweeps with no measure, and goes when stopped', async () => {
     const w = mount(ProgressOverlayExample)
     await press(w, 0)
     await advance(200)
-    const overlay = w.find('.aether-progress-overlay')
+    const overlay = pageOverlay(w)
     expect(overlay.classes()).toContain('is-visible')
-    expect(w.find('.aether-progress-overlay__comet').exists()).toBe(true)
-    await w.find('.aether-progress-overlay__stop button').trigger('click')
+    expect(overlay.find('.aether-progress-overlay__comet').exists()).toBe(true)
+    await overlay.find('.aether-progress-overlay__stop button').trigger('click')
     expect(w.find('.g-ex-state').text()).toContain('open = false')
     await advance(500)
     expect(overlay.classes()).not.toContain('is-visible')
@@ -55,7 +62,7 @@ describe('the overlay on the site', () => {
     const w = mount(ProgressOverlayExample)
     await press(w, 1)
     await advance(1500)
-    const value = Number(w.find('[role="progressbar"]').attributes('aria-valuenow'))
+    const value = Number(pageOverlay(w).find('[role="progressbar"]').attributes('aria-valuenow'))
     expect(value).toBeGreaterThan(40)
     expect(value).toBeLessThan(60)
     await advance(2000)
@@ -70,7 +77,7 @@ describe('the overlay on the site', () => {
     await advance(150)
     expect(w.find('.g-ex-state').text(), 'precondition: the work ended').toContain('open = false')
     await advance(1000)
-    expect(w.find('.aether-progress-overlay').classes()).not.toContain('is-visible')
+    expect(pageOverlay(w).classes()).not.toContain('is-visible')
     w.unmount()
   })
 
@@ -78,18 +85,20 @@ describe('the overlay on the site', () => {
     const w = mount(ProgressOverlayExample)
     await press(w, 3)
     await advance(2000)
-    expect(w.get('.aether-progress-overlay__left').text()).toBe('about 4 s left')
-    expect(w.get('[role="progressbar"]').attributes('aria-valuetext')).toBe('33%, about 4 s left')
+    expect(pageOverlay(w).get('.aether-progress-overlay__left').text()).toBe('about 4 s left')
+    expect(pageOverlay(w).get('[role="progressbar"]').attributes('aria-valuetext')).toBe('33%, about 4 s left')
     // the other arm: work with no time left draws none
-    await w.find('.aether-progress-overlay__stop button').trigger('click')
+    await pageOverlay(w).get('.aether-progress-overlay__stop button').trigger('click')
     await press(w, 1)
     await advance(200)
-    expect(w.find('.aether-progress-overlay__left').exists()).toBe(false)
+    expect(w.find('.g-ex-state').text(), 'precondition: the work with no time left runs').toContain('open = true')
+    expect(pageOverlay(w).classes(), 'precondition: its card shows').toContain('is-visible')
+    expect(pageOverlay(w).find('.aether-progress-overlay__left').exists()).toBe(false)
     w.unmount()
   })
 
   it('holds the spinner from this kit in the mark', () => {
-    expect(mount(ProgressOverlayExample).find('.aether-progress-overlay__mark').findComponent(Spinner).exists()).toBe(true)
+    expect(pageOverlay(mount(ProgressOverlayExample)).find('.aether-progress-overlay__mark').findComponent(Spinner).exists()).toBe(true)
   })
 
   it('leaves no timer when it goes mid-run', async () => {

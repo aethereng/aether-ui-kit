@@ -68,7 +68,9 @@ export interface Page {
   viewport(width: number, height: number): Promise<void>
   /** Emulates a media feature, such as `prefers-reduced-motion: reduce`, then two frames. An empty value clears it. */
   media(name: string, value: string): Promise<void>
-  /** Turns touch emulation on or off, then two frames. On, the page reads `(hover: none)` and `(pointer: coarse)`, as a phone. */
+  /** Turns touch emulation on or off, then two frames. On, the page reads `(hover: none)` and `(pointer: coarse)`, as a phone.
+   *  Off, Chrome answers from the machine's own input devices again and the launch's mouse (MOUSE) is gone: on a machine with
+   *  none, the page reads `(hover: none)`. */
   touch(on: boolean): Promise<void>
 }
 
@@ -80,13 +82,19 @@ const KEYS: Record<string, [string, number, string?]> = {
 /** The prefix of the Chrome profile folder each run makes in the system's temp folder. */
 const PROFILE_PREFIX = 'kit-browser-page-'
 
+/** A mouse, whatever the machine has. Chrome answers the hover and pointer media features from the input devices it finds,
+ *  and a machine with none (a CI runner) reads `(hover: none)` and `(pointer: none)`, where every look the parts keep for a
+ *  pointer that can hover stays off. These Blink settings give the page a fine pointer that hovers (hover 2, pointer 4) from
+ *  its first frame. DevTools' emulated media takes no hover or pointer feature, so a launch flag is the one place to say it. */
+const MOUSE = '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4'
+
 /** Opens the app in a headless Chrome at a window size, hands the page to `use`, and closes Chrome whatever `use` does. */
 export async function withPage<T>(app: { js: string; css: string }, use: (page: Page) => Promise<T>, size: { width: number; height: number } = { width: 900, height: 700 }): Promise<T> {
   if (!CHROME) throw new Error('no Chrome found; set CHROME to its path')
   const html = `<!doctype html><html><head><style>${CSS}</style><style>${app.css}</style></head><body><div id="app"></div></body></html>`
   removeLeftProfiles()
   const profile = mkdtempSync(join(tmpdir(), PROFILE_PREFIX))
-  const proc = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', `--window-size=${size.width},${size.height}`, 'about:blank'], { stdio: 'ignore' })
+  const proc = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', MOUSE, `--window-size=${size.width},${size.height}`, 'about:blank'], { stdio: 'ignore' })
   try {
     let target: { webSocketDebuggerUrl: string } | undefined
     for (let i = 0; i < 100 && !target; i++) {
@@ -130,6 +138,8 @@ export async function withPage<T>(app: { js: string; css: string }, use: (page: 
     // the script after the page is written, so #app is there when it mounts
     await evaluate(`(() => { const s = document.createElement('script'); s.textContent = ${JSON.stringify(app.js)}; document.body.appendChild(s); return document.fonts.ready.then(() => true) })()`)
     await evaluate(frames)
+    // a hover a test sends reads as no hover at all where the mouse did not take, so that is said here, by its cause
+    if ((await evaluate(`matchMedia('(hover: hover) and (pointer: fine)').matches`)) !== true) throw new Error(`Chrome gave the page no mouse: it reads no (hover: hover) and (pointer: fine) under ${MOUSE}`)
     const doc = await send('DOM.getDocument', { depth: 0 })
     const devTools = () => `http://127.0.0.1:${devToolsPort(profile)}`
     const ownId = (target as unknown as { id: string }).id

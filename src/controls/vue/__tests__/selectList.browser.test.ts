@@ -114,9 +114,16 @@ type Read = {
   first?: Read
 }
 
-/** Opens each case's list in a headless Chrome, one at a time, and returns its field, its panel and its rows. With `width`,
- *  the page is drawn at that viewport width through the DevTools protocol, whatever the window gives. */
-async function widths(html: string, { width }: { width?: number } = {}): Promise<{ supported: boolean; read: Record<string, Read>; closed?: Closed }> {
+type Reply = { result?: { value?: unknown }; exceptionDetails?: unknown } | undefined
+/** A headless Chrome's page over the DevTools protocol: `send` a method, or `evaluate` an expression in the page. */
+type Chrome = { send: (method: string, params: object) => Promise<Reply>; evaluate: (expression: string, userGesture?: boolean) => Promise<unknown> }
+
+const frames = 'new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))'
+
+/** Opens one headless Chrome, hands its page to `use`, and closes Chrome whatever `use` does. One Chrome serves every page
+ *  of the file: on a loaded machine a Chrome can take 10 s to exit and its profile 15 s more to come free, and paid once
+ *  per page that wait outran the hook's limit. */
+async function withChrome<T>(use: (chrome: Chrome) => Promise<T>): Promise<T> {
   if (!CHROME) throw new Error('no Chrome found; set CHROME to its path')
   removeLeftProfiles()
   const profile = mkdtempSync(join(tmpdir(), PROFILE_PREFIX))
@@ -135,14 +142,14 @@ async function widths(html: string, { width }: { width?: number } = {}): Promise
     const ws = new WebSocket(target.webSocketDebuggerUrl)
     await new Promise((resolve, reject) => ((ws.onopen = resolve), (ws.onerror = reject)))
     let id = 0
-    const pending = new Map<number, (v: { result?: { value?: unknown }; exceptionDetails?: unknown } | undefined) => void>()
+    const pending = new Map<number, (v: Reply) => void>()
     ws.onmessage = (ev) => {
       const m = JSON.parse(String(ev.data))
       pending.get(m.id)?.(m.result)
       pending.delete(m.id)
     }
     const send = (method: string, params: object) =>
-      new Promise<{ result?: { value?: unknown }; exceptionDetails?: unknown } | undefined>((resolve) => {
+      new Promise<Reply>((resolve) => {
         pending.set(++id, resolve)
         ws.send(JSON.stringify({ id, method, params }))
       })
@@ -152,101 +159,9 @@ async function widths(html: string, { width }: { width?: number } = {}): Promise
       if (r?.exceptionDetails) throw new Error(`the page threw: ${JSON.stringify(r.exceptionDetails).slice(0, 300)}`)
       return r?.result?.value
     }
-    const frames = 'new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))'
-    if (width) await send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false })
-    await evaluate(`document.open(); document.write(${JSON.stringify(html)}); document.close(); document.fonts.ready.then(() => true)`)
-    const supported = (await evaluate(`CSS.supports('appearance', 'base-select')`)) as boolean
-    /** Opens the list of one case, reads its field, its panel and its rows, and closes it. */
-    const open = async (name: string): Promise<Read> => {
-      const select = `document.querySelector('[data-case="${name}"] select')`
-      await evaluate(`${select}.showPicker(); ${frames}`, true)
-      if (!(await evaluate(`${select}.matches(':open')`))) throw new Error(`the list of "${name}" did not open`)
-      const r = (await evaluate(`(() => {
-        const s = ${select}, f = s.getBoundingClientRect(), p = getComputedStyle(s, '::picker(select)')
-        const rows = [...s.querySelectorAll('option')]
-        // the panel's edges: its rows', out by the panel's padding and border
-        const out = parseFloat(p.paddingLeft) + parseFloat(p.borderLeftWidth)
-        const r = rows[0].getBoundingClientRect(), last = rows[rows.length - 1].getBoundingClientRect()
-        return {
-          field: { left: f.left, right: f.right, top: f.top, bottom: f.bottom, width: f.width },
-          panel: { left: r.left - out, right: r.right + out, top: r.top - out, bottom: last.bottom + out, width: parseFloat(p.width) },
-          viewport: innerWidth,
-          visible: document.documentElement.clientWidth,
-          margin: { left: parseFloat(p.marginLeft), right: parseFloat(p.marginRight) },
-          font: getComputedStyle(s).fontFamily,
-          rows: rows.map((o) => ({ whole: o.scrollWidth, drawn: o.clientWidth, overflow: getComputedStyle(o).textOverflow })),
-        }
-      })()`)) as Read
-      await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
-      await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
-      await evaluate(frames)
-      if (await evaluate(`${select}.matches(':open')`)) throw new Error(`the list of "${name}" did not close`)
-      return r
-    }
-    const read: Record<string, Read> = {}
-    // the cases this page holds, in its order
-    for (const name of (await evaluate(`[...document.querySelectorAll('[data-case]')].map((e) => e.dataset.case)`)) as string[]) {
-      const end = CASES[name]!.end
-      if (end === undefined) {
-        read[name] = await open(name)
-        continue
-      }
-      // Its list, grown right from a field with room: the list's own width and the gutter at its end. The field then moves
-      // to where that list, grown right, would end `end` gutters from the edge, and the list is opened again.
-      const first = await open(name)
-      const left = first.visible - end * first.margin.right - first.panel.width
-      await evaluate(`document.querySelector('[data-case="${name}"]').style.left = '${left}px'; ${frames}`)
-      read[name] = { ...(await open(name)), first }
-    }
-    let closed: Closed | undefined
-    if (html.includes('data-closed')) {
-      const select = `document.querySelector('#closed')`
-      const key = async (key: string, code: string, keyCode: number, text?: string, modifiers = 0) => {
-        await send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key, code, windowsVirtualKeyCode: keyCode, text, modifiers })
-        await send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: keyCode, modifiers })
-        await evaluate(frames)
-      }
-      const state = () => evaluate(`(() => { const s = ${select}; return { open: s.matches(':open'), value: s.value, text: s.querySelector('selectedcontent')?.textContent ?? null, focused: document.activeElement === s } })()`)
-      // A server-rendered select shows its first option, so the chosen one is set as Vue sets it in a browser: by script
-      await evaluate(`${select}.value = '2'; ${frames}`)
-      const field = (await evaluate(`(() => {
-        const s = ${select}, b = s.querySelector('button') ?? s
-        return { height: s.getBoundingClientRect().height, text: s.querySelector('selectedcontent')?.textContent ?? null, whole: b.scrollWidth, drawn: b.clientWidth, overflow: getComputedStyle(b).textOverflow }
-      })()`)) as Closed['field']
-      // the accessibility tree's node for the select and for its button
-      const doc = (await send('DOM.getDocument', { depth: 0 })) as unknown as { root: { nodeId: number } }
-      const node = async (selector: string) => {
-        // a selector that finds nothing has no node: undefined, which the tests below name
-        const found = (await send('DOM.querySelector', { nodeId: doc.root.nodeId, selector })) as unknown as { nodeId: number } | undefined
-        if (!found?.nodeId) return undefined
-        return ((await send('Accessibility.getPartialAXTree', { nodeId: found.nodeId, fetchRelatives: false })) as unknown as { nodes: Closed['ax']['select'][] } | undefined)?.nodes[0]
-      }
-      const ax = { select: await node('#closed'), button: await node('#closed button') }
-      // Tab and Shift+Tab from the button before the field, naming the element that has the focus after each
-      await evaluate(`document.getElementById('before').focus()`)
-      const tabs: string[] = []
-      for (const shift of [0, 0, 8, 8]) {
-        await key('Tab', 'Tab', 9, undefined, shift)
-        tabs.push((await evaluate(`document.activeElement.id || document.activeElement.tagName`)) as string)
-      }
-      // the keys, from the field with the focus: Space, Escape, Enter, then ArrowUp and Enter in the open list
-      await evaluate(`${select}.focus()`)
-      const enter = String.fromCharCode(13)
-      const keys: Record<string, unknown> = {}
-      await key(' ', 'Space', 32, ' ')
-      keys.space = await state()
-      await key('Escape', 'Escape', 27)
-      keys.escape = await state()
-      await key('Enter', 'Enter', 13, enter)
-      keys.enter = await state()
-      if (!(keys.enter as { open: boolean }).open) await key(' ', 'Space', 32, ' ')
-      await key('ArrowUp', 'ArrowUp', 38)
-      await key('Enter', 'Enter', 13, enter)
-      keys.chosen = await state()
-      closed = { field, tabs, keys, ax }
-    }
+    const result = await use({ send, evaluate })
     ws.send(JSON.stringify({ id: ++id, method: 'Browser.close' }))
-    return { supported, read, closed }
+    return result
   } finally {
     // Chrome holds its profile folder until it has exited, which on a loaded machine takes seconds.
     const exited = new Promise((r) => (proc.exitCode !== null ? r(null) : proc.once('exit', r)))
@@ -254,6 +169,109 @@ async function widths(html: string, { width }: { width?: number } = {}): Promise
     proc.kill()
     await removeWhenFree(profile)
   }
+}
+
+/** Draws a page in Chrome's page as a new document, opens each case's list, one at a time, and returns its field, its panel
+ *  and its rows. With `width`, the page is drawn at that viewport width through the DevTools protocol, whatever the window
+ *  gives; with none, at the window's own. */
+async function widths({ send, evaluate }: Chrome, html: string, { width }: { width?: number } = {}): Promise<{ supported: boolean; read: Record<string, Read>; closed?: Closed }> {
+  // a new document in a new window, so nothing an earlier page set carries over; the mark set below proves it
+  await send('Page.navigate', { url: 'about:blank' })
+  if (await evaluate(`'kitDrawn' in window`)) throw new Error('the page drawn before was not replaced')
+  if (width) await send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false })
+  else await send('Emulation.clearDeviceMetricsOverride', {})
+  await evaluate(`document.open(); document.write(${JSON.stringify(html)}); document.close(); window.kitDrawn = true; document.fonts.ready.then(() => true)`)
+  const supported = (await evaluate(`CSS.supports('appearance', 'base-select')`)) as boolean
+  /** Opens the list of one case, reads its field, its panel and its rows, and closes it. */
+  const open = async (name: string): Promise<Read> => {
+    const select = `document.querySelector('[data-case="${name}"] select')`
+    await evaluate(`${select}.showPicker(); ${frames}`, true)
+    if (!(await evaluate(`${select}.matches(':open')`))) throw new Error(`the list of "${name}" did not open`)
+    const r = (await evaluate(`(() => {
+      const s = ${select}, f = s.getBoundingClientRect(), p = getComputedStyle(s, '::picker(select)')
+      const rows = [...s.querySelectorAll('option')]
+      // the panel's edges: its rows', out by the panel's padding and border
+      const out = parseFloat(p.paddingLeft) + parseFloat(p.borderLeftWidth)
+      const r = rows[0].getBoundingClientRect(), last = rows[rows.length - 1].getBoundingClientRect()
+      return {
+        field: { left: f.left, right: f.right, top: f.top, bottom: f.bottom, width: f.width },
+        panel: { left: r.left - out, right: r.right + out, top: r.top - out, bottom: last.bottom + out, width: parseFloat(p.width) },
+        viewport: innerWidth,
+        visible: document.documentElement.clientWidth,
+        margin: { left: parseFloat(p.marginLeft), right: parseFloat(p.marginRight) },
+        font: getComputedStyle(s).fontFamily,
+        rows: rows.map((o) => ({ whole: o.scrollWidth, drawn: o.clientWidth, overflow: getComputedStyle(o).textOverflow })),
+      }
+    })()`)) as Read
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+    await evaluate(frames)
+    if (await evaluate(`${select}.matches(':open')`)) throw new Error(`the list of "${name}" did not close`)
+    return r
+  }
+  const read: Record<string, Read> = {}
+  // the cases this page holds, in its order
+  for (const name of (await evaluate(`[...document.querySelectorAll('[data-case]')].map((e) => e.dataset.case)`)) as string[]) {
+    const end = CASES[name]!.end
+    if (end === undefined) {
+      read[name] = await open(name)
+      continue
+    }
+    // Its list, grown right from a field with room: the list's own width and the gutter at its end. The field then moves
+    // to where that list, grown right, would end `end` gutters from the edge, and the list is opened again.
+    const first = await open(name)
+    const left = first.visible - end * first.margin.right - first.panel.width
+    await evaluate(`document.querySelector('[data-case="${name}"]').style.left = '${left}px'; ${frames}`)
+    read[name] = { ...(await open(name)), first }
+  }
+  let closed: Closed | undefined
+  if (html.includes('data-closed')) {
+    const select = `document.querySelector('#closed')`
+    const key = async (key: string, code: string, keyCode: number, text?: string, modifiers = 0) => {
+      await send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key, code, windowsVirtualKeyCode: keyCode, text, modifiers })
+      await send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: keyCode, modifiers })
+      await evaluate(frames)
+    }
+    const state = () => evaluate(`(() => { const s = ${select}; return { open: s.matches(':open'), value: s.value, text: s.querySelector('selectedcontent')?.textContent ?? null, focused: document.activeElement === s } })()`)
+    // A server-rendered select shows its first option, so the chosen one is set as Vue sets it in a browser: by script
+    await evaluate(`${select}.value = '2'; ${frames}`)
+    const field = (await evaluate(`(() => {
+      const s = ${select}, b = s.querySelector('button') ?? s
+      return { height: s.getBoundingClientRect().height, text: s.querySelector('selectedcontent')?.textContent ?? null, whole: b.scrollWidth, drawn: b.clientWidth, overflow: getComputedStyle(b).textOverflow }
+    })()`)) as Closed['field']
+    // the accessibility tree's node for the select and for its button
+    const doc = (await send('DOM.getDocument', { depth: 0 })) as unknown as { root: { nodeId: number } }
+    const node = async (selector: string) => {
+      // a selector that finds nothing has no node: undefined, which the tests below name
+      const found = (await send('DOM.querySelector', { nodeId: doc.root.nodeId, selector })) as unknown as { nodeId: number } | undefined
+      if (!found?.nodeId) return undefined
+      return ((await send('Accessibility.getPartialAXTree', { nodeId: found.nodeId, fetchRelatives: false })) as unknown as { nodes: Closed['ax']['select'][] } | undefined)?.nodes[0]
+    }
+    const ax = { select: await node('#closed'), button: await node('#closed button') }
+    // Tab and Shift+Tab from the button before the field, naming the element that has the focus after each
+    await evaluate(`document.getElementById('before').focus()`)
+    const tabs: string[] = []
+    for (const shift of [0, 0, 8, 8]) {
+      await key('Tab', 'Tab', 9, undefined, shift)
+      tabs.push((await evaluate(`document.activeElement.id || document.activeElement.tagName`)) as string)
+    }
+    // the keys, from the field with the focus: Space, Escape, Enter, then ArrowUp and Enter in the open list
+    await evaluate(`${select}.focus()`)
+    const enter = String.fromCharCode(13)
+    const keys: Record<string, unknown> = {}
+    await key(' ', 'Space', 32, ' ')
+    keys.space = await state()
+    await key('Escape', 'Escape', 27)
+    keys.escape = await state()
+    await key('Enter', 'Enter', 13, enter)
+    keys.enter = await state()
+    if (!(keys.enter as { open: boolean }).open) await key(' ', 'Space', 32, ' ')
+    await key('ArrowUp', 'ArrowUp', 38)
+    await key('Enter', 'Enter', 13, enter)
+    keys.chosen = await state()
+    closed = { field, tabs, keys, ax }
+  }
+  return { supported, read, closed }
 }
 
 /** The DevTools port this run's Chrome took. Asked for port 0, Chrome picks a free one and writes it on the first line of
@@ -318,10 +336,12 @@ describe('a Select drawn: the width of its open panel, and its closed field', ()
   const MOVED = ['into the gutter', 'short of the gutter']
   let seeded: Record<string, Record<string, Read>>
   beforeAll(async () => {
-    ;({ supported, read, closed: closed! } = await widths(await page()))
-    ;({ read: scrolled } = await widths(await page({ scrollbar: true })))
-    seeded = {}
-    for (const [seed, { width, font }] of Object.entries(SEEDS)) seeded[seed] = (await widths(await page({ only: MOVED, font }), { width })).read
+    await withChrome(async (chrome) => {
+      ;({ supported, read, closed: closed! } = await widths(chrome, await page()))
+      ;({ read: scrolled } = await widths(chrome, await page({ scrollbar: true })))
+      seeded = {}
+      for (const [seed, { width, font }] of Object.entries(SEEDS)) seeded[seed] = (await widths(chrome, await page({ only: MOVED, font }), { width })).read
+    })
   }, 150_000)
 
   it('draws every case in a Chrome that styles the list, on a page with no scrollbar and on one with a scrollbar', () => {
@@ -458,6 +478,7 @@ describe('a Select drawn: the width of its open panel, and its closed field', ()
       const r = cases['into the gutter']!
       // the seed took: the viewport is the width set, or the field's text is in the font set and its list another width
       if (width) expect(r.viewport, `${seed}: the viewport set`).toBe(width)
+      else expect(r.viewport, `${seed}: the window's own viewport, not a width set for a page before it`).toBe(own.viewport)
       if (font) {
         expect(r.font, `${seed}: the font set`).toBe(font)
         expect(Math.abs(r.panel.width - own.panel.width), `${seed}: a list of another width than the page's own font gives`).toBeGreaterThan(1)

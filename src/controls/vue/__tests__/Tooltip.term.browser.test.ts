@@ -70,8 +70,12 @@ describe('a Tooltip given term, mounted in a browser', () => {
       await state('hover')
       await page.evaluate(`document.querySelector('${TERM}').dispatchEvent(new PointerEvent('pointerleave', { bubbles: true, pointerType: 'mouse' }))`)
       await state('leave')
-      // a finger: a tap is a touch press and the click that completes it
-      const tap = `(() => { const t = document.querySelector('${TERM}'); t.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' })); t.click(); return true })()`
+      // a finger: a tap is, in order, pointerenter, pointerdown, pointerup, pointerleave and the click that completes it. A
+      // press with no pointerup leaves the long press's timer running, and on a loaded machine it opened the tip again
+      // before the next read.
+      const tap = `(() => { const t = document.querySelector('${TERM}'), touch = { bubbles: true, pointerType: 'touch' }
+        for (const type of ['pointerenter', 'pointerdown', 'pointerup', 'pointerleave']) t.dispatchEvent(new PointerEvent(type, touch))
+        t.click(); return true })()`
       await page.evaluate(tap)
       await state('tap')
       await page.evaluate(tap)

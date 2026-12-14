@@ -6,6 +6,12 @@ export declare const NOISE = 1e-9;
 export declare const PLAIN_MIN = 0.001;
 /** The largest size, once rounded, that prints plainly. */
 export declare const PLAIN_MAX = 99999;
+/** How `resultText` prints a value. */
+export interface ResultTextOptions {
+    /** The value is one of a column whose largest size is `largest`: it prints to the last place the
+     *  largest prints to, so the column reads with one number of decimals. */
+    column?: boolean;
+}
 /** The largest size among finite values: what `resultText` judges noise against. 0 for none. */
 export declare function largestOf(values: Iterable<number>): number;
 /** Whether a value is noise beside the largest value of its quantity: under NOISE of its size. */
@@ -14,9 +20,10 @@ export declare function isNoise(value: number, largest: number): boolean;
  * A computed result as the screen shows it: RESULT_FIGURES significant figures; 0 for noise beside
  * `largest`, the largest size among the values of the same quantity (with none given, only an exact
  * zero prints as 0); plain from PLAIN_MIN to PLAIN_MAX, else a mantissa ×10 to a superscript power.
- * Not a number prints `NaN`, and an infinity `∞` with its sign.
+ * Not a number prints `NaN`, and an infinity `∞` with its sign. With `column`, and a `largest` that is
+ * not 0, the value prints to the column's last place (columnText).
  */
-export declare function resultText(value: number, largest?: number): string;
+export declare function resultText(value: number, largest?: number, options?: ResultTextOptions): string;
 /** What a copy handler reads of its event; a ClipboardEvent is one. */
 export interface CopyEventLike {
     clipboardData: Pick<DataTransfer, 'setData'> | null;

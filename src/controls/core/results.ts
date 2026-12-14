@@ -12,6 +12,14 @@
  * NO `e` ON SCREEN. A value whose size, once rounded, is from PLAIN_MIN to PLAIN_MAX prints plainly;
  * outside that range it prints as a mantissa times ten to a superscript power: 1.2×10⁻⁴.
  *
+ * ONE COLUMN, ONE LAST PLACE (`{ column: true }`). A column of a table is read down its decimal points
+ * and compared by size, so its values print to one last place: the place of the third significant
+ * figure of the column's largest value, which the caller hands over as `largest`. The largest keeps its
+ * three figures; every other value is rounded to the same place, so -20.96 beside 46.8 prints -21.0,
+ * where alone it prints -21, and a small value shows no figure finer than the largest is good to.
+ * Three figures in each value would give each row a last place of its own. Outside the plain range the
+ * column shares the largest's power of ten: 0.45×10⁵ under 1.23×10⁵.
+ *
  * COPY GIVES THE FULL VALUE. A result drawn in a <data> element with its full value in `value`
  * (FigureLine draws each value so) is copied at full precision when the copy goes through
  * `copyFullValues`. Exports read the numbers themselves and never this text.
@@ -41,6 +49,17 @@ const SUPERSCRIPT: Record<string, string> = {
   '9': '⁹',
 }
 
+/** How `resultText` prints a value. */
+export interface ResultTextOptions {
+  /** The value is one of a column whose largest size is `largest`: it prints to the last place the
+   *  largest prints to, so the column reads with one number of decimals. */
+  column?: boolean
+}
+
+const superscript = (power: number): string => [...String(power)].map((c) => SUPERSCRIPT[c]).join('')
+/** A printed zero carries no sign: -0.04 rounded to one decimal prints 0.0. */
+const unsignedZero = (text: string): string => (Number(text) === 0 ? text.replace('-', '') : text)
+
 /** The largest size among finite values: what `resultText` judges noise against. 0 for none. */
 export function largestOf(values: Iterable<number>): number {
   let largest = 0
@@ -57,18 +76,35 @@ export function isNoise(value: number, largest: number): boolean {
  * A computed result as the screen shows it: RESULT_FIGURES significant figures; 0 for noise beside
  * `largest`, the largest size among the values of the same quantity (with none given, only an exact
  * zero prints as 0); plain from PLAIN_MIN to PLAIN_MAX, else a mantissa ×10 to a superscript power.
- * Not a number prints `NaN`, and an infinity `∞` with its sign.
+ * Not a number prints `NaN`, and an infinity `∞` with its sign. With `column`, and a `largest` that is
+ * not 0, the value prints to the column's last place (columnText).
  */
-export function resultText(value: number, largest = 0): string {
+export function resultText(value: number, largest = 0, options: ResultTextOptions = {}): string {
   if (Number.isNaN(value)) return 'NaN'
   if (!Number.isFinite(value)) return value > 0 ? '∞' : '-∞'
+  if (options.column && largest !== 0 && Number.isFinite(largest)) return columnText(value, largest)
   if (value === 0 || isNoise(value, largest)) return '0'
   const rounded = Number(value.toPrecision(RESULT_FIGURES))
   const size = Math.abs(rounded)
   if (size >= PLAIN_MIN && size <= PLAIN_MAX) return String(rounded)
   const [mantissa, power] = rounded.toExponential(RESULT_FIGURES - 1).split('e') as [string, string]
-  const exponent = [...String(Number(power))].map((c) => SUPERSCRIPT[c]).join('')
-  return `${Number(mantissa)}×10${exponent}`
+  return `${Number(mantissa)}×10${superscript(Number(power))}`
+}
+
+/** A value of a column, printed to the place of the third significant figure of `largest`; a zero
+ *  and noise print 0 at that place. Outside the plain range, in the largest's power of ten. */
+function columnText(value: number, largest: number): string {
+  const power = Number(Math.abs(largest).toExponential(RESULT_FIGURES - 1).split('e')[1])
+  const size = Math.abs(Number(largest.toPrecision(RESULT_FIGURES)))
+  const zero = value === 0 || isNoise(value, largest)
+  if (size >= PLAIN_MIN && size <= PLAIN_MAX) {
+    const place = power - (RESULT_FIGURES - 1)
+    if (place < 0) return zero ? (0).toFixed(-place) : unsignedZero(value.toFixed(-place))
+    const step = 10 ** place
+    return zero ? '0' : String(Math.sign(value) * Math.round(Math.abs(value) / step) * step || 0)
+  }
+  if (zero) return '0'
+  return `${unsignedZero((value / 10 ** power).toFixed(RESULT_FIGURES - 1))}×10${superscript(power)}`
 }
 
 /** What a copy handler reads of its event; a ClipboardEvent is one. */

@@ -25,6 +25,8 @@ const results: Record<string, FigureValue> = {
   h: shown(1.388e-20, largestOf(moments)),
   e: shown(0.00012),
 }
+/* One quantity down a table's column: the reactions at four supports. */
+const reactions = [-20.96, 33.1, 46.8, -0.04]
 /* Copying from the lines below puts the full values on the clipboard; this shows what it put there. */
 const copied = ref('')
 const onCopy = (e: ClipboardEvent) => (copied.value = copyFullValues(e) ?? copied.value)
@@ -55,6 +57,22 @@ const onCopy = (e: ClipboardEvent) => (copied.value = copyFullValues(e) ?? copie
       <FigureLine template="Peak strain {e}" :values="results" />
     </div>
     <code class="g-ex-state">copied = {{ copied || 'select a line above and copy it' }}</code>
+
+    <div class="g-field">
+      <span class="g-variant">A column of results: each value alone, and with column, to the last place of the largest</span>
+      <table class="g-column">
+        <thead>
+          <tr><th scope="col">Support</th><th scope="col">Alone (kN)</th><th scope="col">column (kN)</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="(r, i) in reactions" :key="i">
+            <td>{{ i + 1 }}</td>
+            <td class="g-column__n">{{ resultText(r, largestOf(reactions)) }}</td>
+            <td class="g-column__n">{{ resultText(r, largestOf(reactions), { column: true }) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </template>
 
@@ -62,5 +80,20 @@ const onCopy = (e: ClipboardEvent) => (copied.value = copyFullValues(e) ?? copie
 /* Result numerals in the mono face, in figures of one width. */
 .g-results :deep(.aether-figure-line__value) {
   font-family: var(--aether-font-mono);
+}
+.g-column {
+  border-collapse: collapse;
+}
+.g-column th,
+.g-column td {
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--aether-line);
+  text-align: left;
+}
+.g-column th:not(:first-child),
+.g-column__n {
+  text-align: right;
+  font-family: var(--aether-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 </style>

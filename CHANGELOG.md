@@ -5,6 +5,14 @@ described by their tag messages (`git tag -n`).
 
 ## Unreleased
 
+### Added
+
+- `resultText(value, largest, { column: true })` prints a value of a table's column to the last place of the column's
+  largest value, `largest`: the largest keeps its three significant figures and every other value is rounded to the
+  same place, so -20.96 beside 46.8 prints -21.0 where alone it prints -21. A zero, noise and a value that rounds to
+  zero print 0 at that place with no sign; outside the plain range the column shares the largest's power of ten
+  (0.45×10⁵ under 1.23×10⁵). `ResultTextOptions` is exported from the core.
+
 ### Changed
 
 - Dialog draws its head, content and footer only while it is open: a closed Dialog leaves an empty `<dialog>` in the

@@ -100,7 +100,7 @@ export const COMPONENTS: CompMeta[] = [
     core: '@aether/ui-kit/controls/core',
     blurb: 'A line of words with values in it, each value named in braces where it goes.',
     detail:
-      'A line of words with values in it: `template` names each value in braces, `values` holds them by name. Each value is a `<data>` element with its number in `value`, in figures of one width. A name with no value yet shows `pending`; a value the template does not name draws nothing. One inline element, so a screen reader reads it as one sentence. No colour of its own. A computed result takes its text from `resultText` in the core: three figures, noise as 0, no `e`; `copyFullValues` on a copy event gives the full number of each value.',
+      'A line of words with values in it: `template` names each value in braces, `values` holds them by name. Each value is a `<data>` element with its number in `value`, in figures of one width. A name with no value yet shows `pending`; a value the template does not name draws nothing. One inline element, so a screen reader reads it as one sentence. No colour of its own. A computed result takes its text from `resultText` in the core: three figures, noise as 0, no `e`; with `{ column: true }` each value of a table column prints to the last place of the column’s largest, so the column reads with one number of decimals; `copyFullValues` on a copy event gives the full number of each value.',
     props: [
       { name: 'template', type: 'string', note: 'the words, a value named in braces where it goes: "Peak {t} °C"' },
       { name: 'values', type: 'Record<string, FigureValue>', note: 'a number, or { value, text } with the text drawn for it' },

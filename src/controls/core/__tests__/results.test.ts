@@ -19,6 +19,41 @@ describe('resultText rounds to three significant figures', () => {
   })
 })
 
+describe('resultText with `column` prints a column to the last place of its largest value', () => {
+  const column = (values: number[]) => values.map((v) => resultText(v, largestOf(values), { column: true }))
+
+  it('prints -20.96 beside 46.8 as -21.0, where alone it prints -21', () => {
+    const reactions = [-20.96, 33.1, 46.8]
+    expect(reactions.map((v) => resultText(v, largestOf(reactions)))).toEqual(['-21', '33.1', '46.8'])
+    expect(column(reactions)).toEqual(['-21.0', '33.1', '46.8'])
+  })
+
+  it('gives every value of a column the decimals of its largest, which keeps its three figures', () => {
+    for (const values of [[46.8, -20, 3.14159, 0.004], [0.00123, -0.0005], [1234.5, -21, 7.5], [100, 2.5], [999.6, 1.25]]) {
+      const texts = column(values)
+      const decimals = texts.map((t) => (t.split('.')[1] ?? '').length)
+      expect(new Set(decimals).size, texts.join(' ')).toBe(1)
+      const top = values.findIndex((v) => Math.abs(v) === largestOf(values))
+      expect(Number(texts[top]), texts.join(' ')).toBe(Number(resultText(values[top]!)))
+    }
+    expect(column([1234.5, -21, 7.5])).toEqual(['1230', '-20', '10'])
+    expect(column([999.6, 1.25])).toEqual(['1000', '0'])
+  })
+
+  it('prints zero, noise and a value that rounds to zero as 0 at the column’s place, with no sign', () => {
+    expect(column([46.8, 0, 1.388e-20, -0.04])).toEqual(['46.8', '0.0', '0.0', '0.0'])
+  })
+
+  it('shares the largest’s power of ten outside the plain range', () => {
+    expect(column([123456, -45000])).toEqual(['1.23×10⁵', '-0.45×10⁵'])
+    expect(column([1.2e-4, 3.4e-5, 0])).toEqual(['1.20×10⁻⁴', '0.34×10⁻⁴', '0'])
+  })
+
+  it('prints as alone where the column’s largest is 0 or not given', () => {
+    expect([resultText(-20.96, 0, { column: true }), resultText(0, 0, { column: true })]).toEqual(['-21', '0'])
+  })
+})
+
 describe('resultText prints noise as 0, judged against the largest value of the quantity', () => {
   it('prints 1.388e-20 beside 46.9 as 0', () => {
     expect(resultText(1.388e-20, 46.9)).toBe('0')

@@ -15,7 +15,7 @@ createApp({
   ]),
 }).mount('#app')
 `
-type Edge = { start: string; startWidth: string; top: string; topStyle: string; startStyle: string; text: number }
+type Edge = { start: string; startWidth: string; top: string; topStyle: string; startStyle: string; text: number; radii: string[] }
 
 describe("Card's accent rule and dashed edge, mounted in a browser", () => {
   let edges: Record<string, Edge>
@@ -25,7 +25,8 @@ describe("Card's accent rule and dashed edge, mounted in a browser", () => {
       const edges = (await page.evaluate(`Object.fromEntries(['plain', 'notice', 'drop'].map((id) => {
         const c = document.getElementById(id), s = getComputedStyle(c), r = document.createRange(); r.selectNodeContents(c)
         return [id, { start: s.borderLeftColor, startWidth: s.borderLeftWidth, top: s.borderTopColor, topStyle: s.borderTopStyle, startStyle: s.borderLeftStyle,
-          text: r.getBoundingClientRect().left - c.getBoundingClientRect().left }]
+          text: r.getBoundingClientRect().left - c.getBoundingClientRect().left,
+          radii: [s.borderTopLeftRadius, s.borderBottomLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius] }]
       }))`)) as Record<string, Edge>
       const tones = (await page.evaluate(`(() => { const p = document.createElement('i'); document.body.append(p)
         const read = (v) => { p.style.color = v; return getComputedStyle(p).color }
@@ -39,6 +40,19 @@ describe("Card's accent rule and dashed edge, mounted in a browser", () => {
     expect(edges.notice!.start).toBe(tones.danger)
     expect(edges.notice!.top).toBe(edges.plain!.top)
     expect(edges.notice!.text).toBeCloseTo(edges.plain!.text, 0)
+  })
+
+  it('squares the start corners of an accented card so the rule runs straight, and keeps the end corners round', () => {
+    const [, , round] = edges.plain!.radii
+    expect(round).not.toBe('0px')
+    expect(edges.notice!.radii).toEqual(['0px', '0px', round, round])
+  })
+
+  it('leaves a plain card and a dashed one round at every corner', () => {
+    const [round] = edges.plain!.radii
+    expect(round).not.toBe('0px')
+    expect(edges.plain!.radii).toEqual([round, round, round, round])
+    expect(edges.drop!.radii).toEqual([round, round, round, round])
   })
 
   it('draws a dashed edge in the strong line, and leaves a plain card solid', () => {

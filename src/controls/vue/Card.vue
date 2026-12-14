@@ -48,9 +48,12 @@ withDefaults(
   border-radius: var(--aether-radius-surface);
   padding: 12px 14px;
 }
-/* The accent rule takes the start edge's width; the inset after it is the card's less the 2px the rule adds. */
+/* The accent rule takes the start edge's width; the inset after it is the card's less the 2px the rule adds. The start
+   corners are square, so the rule runs straight from top to bottom rather than bending round them. */
 .aether-card[data-accent] {
   border-inline-start: 3px solid var(--aether-card-accent);
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
   padding-inline-start: 12px;
 }
 .aether-card[data-accent='info'] {

@@ -381,7 +381,7 @@ export const COMPONENTS: CompMeta[] = [
       {
         name: 'items',
         type: 'MenuItem[]',
-        note: '{ id, label, disabled?, separator?, href?, target?, rel?, line?, data? }. `href` makes the item an `<a role="menuitem">` that Enter follows (Space is held, so the page does not scroll); a disabled one has no href and is aria-disabled. `line` draws a quieter second line, read as the item\'s description',
+        note: '{ id, label, disabled?, separator?, text?, href?, target?, rel?, line?, data? }. `text` (\'note\' | \'heading\') makes the row words rather than an action: no tab stop, passed by the arrows and typeahead, read where it stands; a note draws in the soft ink at the second line size, a heading as a caption in capitals. `href` makes the item an `<a role="menuitem">` that Enter follows (Space is held, so the page does not scroll); a disabled one has no href and is aria-disabled. `line` draws a quieter second line, read as the item\'s description',
       },
       { name: 'label', type: 'string?', note: 'trigger text; #trigger replaces the button' },
       { name: 'placement', type: "'bottom' | 'top'?" },

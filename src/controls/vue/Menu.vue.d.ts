@@ -10,17 +10,21 @@ type __VLS_Props = {
 declare var __VLS_1: {
     open: boolean;
     toggle: () => void;
-}, __VLS_11: {
+}, __VLS_3: {
     item: MenuItem;
 }, __VLS_13: {
+    item: MenuItem;
+}, __VLS_15: {
     item: MenuItem;
 };
 type __VLS_Slots = {} & {
     trigger?: (props: typeof __VLS_1) => any;
 } & {
-    item?: (props: typeof __VLS_11) => any;
+    item?: (props: typeof __VLS_3) => any;
 } & {
     item?: (props: typeof __VLS_13) => any;
+} & {
+    item?: (props: typeof __VLS_15) => any;
 };
 declare const __VLS_component: import("vue").DefineComponent<__VLS_Props, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
     select: (id: string) => any;

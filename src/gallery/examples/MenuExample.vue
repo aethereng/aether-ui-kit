@@ -43,6 +43,18 @@ const places: MenuItem[] = [
   { id: 'guide', label: 'Guide', line: 'Not written yet', href: 'guide.html', disabled: true },
 ]
 
+/* Rows of words among the actions: a caption over a group, and notes at the foot that say how the
+   answer was made. The arrows and typeahead pass over them; a screen reader reads them where they stand. */
+const recent: MenuItem[] = [
+  { id: 'gallery', label: 'Gallery…' },
+  { id: 'open-file', label: 'Open file…' },
+  { id: 'recent', label: 'Recent', text: 'heading' },
+  { id: 'recent-1', label: 'portal-frame-edit.json' },
+  { id: 'sep-foot', label: '', separator: true },
+  { id: 'method', label: 'Linear static, small displacements, Euler-Bernoulli members', text: 'note' },
+  { id: 'build', label: 'Build 1.2.0', text: 'note' },
+]
+
 const last = ref<string | null>(null)
 function onSelect(id: string) {
   last.value = id
@@ -75,6 +87,13 @@ const views: RadioOption[] = [
       <span class="g-variant">Items that are links, each with a second line</span>
       <div class="g-ex-row">
         <Menu :items="places" label="Documentation" @select="onSelect" />
+      </div>
+    </div>
+
+    <div class="g-field">
+      <span class="g-variant">Rows of words: a caption and notes</span>
+      <div class="g-ex-row">
+        <Menu :items="recent" label="Model" @select="onSelect" />
       </div>
     </div>
 

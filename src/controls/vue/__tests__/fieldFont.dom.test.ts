@@ -20,6 +20,7 @@ const FIELD = 'var(--aether-field-font-size)'
 /** The sizes kept apart from the token, each with the reason its comment gives. */
 const KEPT: Record<string, string> = {
   'Listbox .aether-listbox__heading': '11px',
+  'Menu .aether-menu__heading': 'var(--aether-text-sm)',
   'Select .aether-select optgroup': '11px',
   'DateField .aether-datefield__nav': '15px',
   'DateField .aether-datefield__wk': '10.5px',

@@ -21,8 +21,8 @@ type __VLS_Props = {
 };
 declare const _default: import("vue").DefineComponent<__VLS_Props, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {}, string, import("vue").PublicProps, Readonly<__VLS_Props> & Readonly<{}>, {
     unit: string;
-    rows: readonly LegendRow[];
     note: string;
+    rows: readonly LegendRow[];
     state: "ramp" | "zero" | "nonfinite";
     ticks: readonly string[];
     stops: string;

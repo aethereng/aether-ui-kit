@@ -8,7 +8,7 @@
  * not optional, and Tab closes rather than walking into the surface. Every one of those is a thing
  * a hand-rolled menu forgets, and none of them need a browser to test. */
 import { nextTick, ref, useId, watch } from 'vue'
-import { firstItem, isTypeaheadKey, lastItem, menuKey, typeahead } from '../core/menu'
+import { firstItem, focusableItems, isTypeaheadKey, lastItem, menuKey, typeahead } from '../core/menu'
 import type { MenuItem } from '../core/menu'
 
 const props = withDefaults(
@@ -132,7 +132,9 @@ function onSurfaceKey(e: KeyboardEvent) {
     return
   }
   if (isTypeaheadKey(e.key)) {
-    const hit = typeahead(props.items, pushBuffer(e.key), cursor.value ?? '')
+    /* Searched among the rows a cursor may land on: a disabled item or a text row that starts with the
+       letters would take the cursor where focus cannot follow. */
+    const hit = typeahead(focusableItems(props.items), pushBuffer(e.key), cursor.value ?? '')
     if (hit) {
       e.preventDefault()
       cursor.value = hit
@@ -213,6 +215,11 @@ watch(() => props.items, () => {
     >
       <template v-for="(item, i) in items" :key="item.id">
         <hr v-if="item.separator" class="aether-menu__sep" role="separator" />
+        <!-- A text row is words: no tab stop and no item role, so the arrows pass it, and a reader
+             reads its words where it stands. -->
+        <div v-else-if="item.text" role="none" :class="`aether-menu__${item.text}`">
+          <slot name="item" :item="item">{{ item.label }}</slot>
+        </div>
         <!-- An item with a second line is named by its label and described by the line, so a reader
              hears the place first; one without keeps the single text it always had. -->
         <component
@@ -383,6 +390,28 @@ watch(() => props.items, () => {
 .aether-menu__item:disabled .aether-menu__line,
 .aether-menu__item[aria-disabled='true'] .aether-menu__line {
   color: inherit;
+}
+/* A note has the second line's look, set where an item's words start, and wraps in the column a
+   second line keeps. A heading is the caption over a group, in capitals as a Gallery family's title
+   is, close over the first item it heads. Neither takes the pointer's hover. */
+.aether-menu__note {
+  box-sizing: border-box;
+  padding: 4px 9px;
+  max-width: calc(min(280px, 65vw) + 18px);
+  color: var(--aether-ink-soft);
+  font-size: calc(var(--aether-field-font-size) - 1.5px);
+  line-height: 1.35;
+  cursor: default;
+}
+.aether-menu__heading {
+  padding: 6px 9px 2px;
+  color: var(--aether-ink-soft);
+  /* A caption in capitals, set under the items on purpose, as Listbox's group heading is. */
+  font-size: var(--aether-text-sm);
+  font-weight: var(--aether-weight-strong);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: default;
 }
 .aether-menu__sep {
   margin: 4px 2px;

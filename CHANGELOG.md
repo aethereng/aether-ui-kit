@@ -20,12 +20,21 @@ described by their tag messages (`git tag -n`).
   whether it is chosen, for an option with none. With either, every tile of the group is a figure: the drawing over a
   short label at the control size, centred, with no mark; the chosen tile keeps the doubled edge and the wash of
   `--aether-selected`, and its label stays in the ink. The arrows move the choice as before.
+- Menu `text` on an item makes the row words rather than an action: it takes no tab stop, the arrows and typeahead pass
+  over it, a press on it picks nothing, and a screen reader reads it where it stands. `'note'` draws the label in the
+  soft ink at the size of an item's second line, for a method line or a build line; `'heading'` draws it as a caption
+  in capitals over the items that follow.
 
 ### Changed
 
 - A Gallery card lifted by hover or keyboard focus takes the edge in `--aether-cool` with a 3px ring of
   `--aether-cool-wash` and `--aether-shadow-hover`, where it took the edge in `--aether-cool-soft` alone. A press
   anywhere on a card opens it, beside its chips and under its foot included; its note stays text to select.
+
+### Fixed
+
+- Menu typeahead no longer moves the cursor to a disabled item: it searches only the items the arrows can reach, so
+  the next arrow moves on from the focused item.
 
 ## 0.37.0 (2026-12-14)
 

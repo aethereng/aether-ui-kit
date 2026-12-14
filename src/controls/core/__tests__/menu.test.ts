@@ -27,6 +27,36 @@ describe('focusable items', () => {
   })
 })
 
+/* A More menu's foot: a caption, a link, and words under a separator that say how the answer was made. */
+const foot: MenuItem[] = [
+  { id: 'head', label: 'Help', text: 'heading' },
+  { id: 'docs', label: 'Docs' },
+  { id: 'theme', label: 'Theme' },
+  { id: 'sep', label: '', separator: true },
+  { id: 'method', label: 'Linear static, small displacements', text: 'note' },
+  { id: 'build', label: 'Build 1.2.0', text: 'note' },
+]
+
+describe('text rows', () => {
+  it('are rendered rows that no cursor lands on', () => {
+    expect(focusableItems(foot).map((i) => i.id)).toEqual(['docs', 'theme'])
+    expect([firstItem(foot), lastItem(foot)]).toEqual(['docs', 'theme'])
+  })
+  it('are passed by the arrows in both directions, and by the wrap', () => {
+    expect(menuKey(foot, 'ArrowDown', 'theme')).toEqual({ kind: 'move', id: 'docs' })
+    expect(menuKey(foot, 'ArrowUp', 'docs')).toEqual({ kind: 'move', id: 'theme' })
+    expect(menuKey(foot, 'End', 'docs')).toEqual({ kind: 'move', id: 'theme' })
+  })
+  it('never activate, even with the cursor on one', () => {
+    expect(menuKey(foot, 'Enter', 'method')).toEqual({ kind: 'none' })
+    expect(menuKey(foot, ' ', 'head')).toEqual({ kind: 'none' })
+  })
+  it('are not reached by typeahead over the focusable items', () => {
+    expect(typeahead(focusableItems(foot), 'l', 'docs')).toBeNull()
+    expect(typeahead(focusableItems(foot), 't', 'docs')).toBe('theme')
+  })
+})
+
 describe('menuKey: movement', () => {
   it('skips a disabled item', () => {
     /* THE case. A cursor that lands on a disabled row and does nothing reads as a broken menu:

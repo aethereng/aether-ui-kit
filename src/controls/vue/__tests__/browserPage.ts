@@ -49,6 +49,10 @@ export interface Page {
   clickOn(selector: string): Promise<void>
   /** The accessibility node of the first element a selector finds. */
   ax(selector: string): Promise<Ax>
+  /** The words a screen reader is given inside the first element a selector finds: the names of the text nodes of its
+   *  accessibility subtree that are not ignored, in document order. Ask it of an element the tree keeps: one with
+   *  `role="none"` is ignored, and Chrome answers an empty list for it. */
+  axTexts(selector: string): Promise<string[]>
   /** Moves the mouse to a point with no button held, then two frames: what puts a part under :hover. */
   hover(x: number, y: number): Promise<void>
   /** Presses the left button at one point, moves to another in `steps` moves with it held, releases it there, then two frames. */
@@ -144,6 +148,17 @@ export async function withPage<T>(app: { js: string; css: string }, use: (page: 
           return (await send('Accessibility.getPartialAXTree', { nodeId: found.nodeId, fetchRelatives: false }))?.nodes?.[0]
         })
         axQueue = read.catch(() => undefined)
+        return read
+      },
+      axTexts(selector) {
+        const read = axQueue.then(async () => {
+          const root = (await send('DOM.getDocument', { depth: 0 })) ?? doc
+          const found = await send('DOM.querySelector', { nodeId: root!.root!.nodeId, selector })
+          if (!found?.nodeId) return []
+          const nodes = ((await send('Accessibility.queryAXTree', { nodeId: found.nodeId, role: 'StaticText' }))?.nodes ?? []) as (Ax & { ignored?: boolean })[]
+          return nodes.filter((n) => !n.ignored).map((n) => n?.name?.value ?? '')
+        })
+        axQueue = read.then(() => undefined, () => undefined)
         return read
       },
       async hover(x, y) {

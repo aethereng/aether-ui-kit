@@ -4,6 +4,11 @@ export interface MenuItem {
     disabled?: boolean;
     /** Renders as a divider; never focusable, never activatable, skipped by every movement. */
     separator?: boolean;
+    /** Makes the row words rather than an action: never focusable, never activatable, skipped by every
+     *  movement and by typeahead, and read by a screen reader as the text it is. `'note'` draws the
+     *  label in the soft ink at the size of an item's second line (a method line, a build line);
+     *  `'heading'` draws it as a caption in capitals over the items that follow it. */
+    text?: 'note' | 'heading';
     /** Makes the item a link: an `<a role="menuitem">` that Enter follows. A disabled one has none. */
     href?: string;
     /** The link's `target`, as the caller gives it. Read only with `href`. */
@@ -20,7 +25,7 @@ export interface MenuKeyResult {
     kind: 'move' | 'activate' | 'close' | 'none';
     id?: string;
 }
-/** Items a cursor may actually land on. A separator or a disabled row is still rendered. */
+/** Items a cursor may actually land on. A separator, a text row or a disabled row is still rendered. */
 export declare function focusableItems(items: readonly MenuItem[]): MenuItem[];
 export declare function firstItem(items: readonly MenuItem[]): string | null;
 export declare function lastItem(items: readonly MenuItem[]): string | null;

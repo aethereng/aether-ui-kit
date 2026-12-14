@@ -108,10 +108,19 @@ describe('the gallery on the site', () => {
     expect(w.find('.g-ex-state').text()).toContain('valley')
   })
 
-  it('draws every family, an icon where there is no picture, a foot and a note', () => {
+  it('reports a chip apart from its card', async () => {
     const w = mount(GalleryExample)
-    expect(w.findAll('section').map((s) => s.attributes('data-family'))).toEqual(['start', 'maps', 'charts'])
-    expect(w.find('[data-card="blank"] .aether-gallery__media--icon svg').exists()).toBe(true)
+    await w.findAll('[data-card="valley"] [data-card-chips] button')[1]!.trigger('click')
+    expect(w.find('.g-ex-state').text()).toContain('chip = valley / runoff')
+    expect(w.find('.g-ex-state').text()).toContain('nothing yet')
+  })
+
+  it('draws every family, the starters as six compact tiles, a foot and a note', () => {
+    const w = mount(GalleryExample)
+    expect(w.findAll('section').map((s) => s.attributes('data-family'))).toEqual(['maps', 'charts', 'start'])
+    expect(w.findAll('[data-family="start"] .aether-gallery__card--compact')).toHaveLength(6)
+    expect(w.find('[data-card="blank"] .aether-gallery__drawing svg path').exists()).toBe(true)
+    expect(w.find('[data-card="file"] .aether-gallery__drawing svg path').exists()).toBe(true)
     expect(w.find('[data-card="coast"] img').attributes('src')).toMatch(/^data:image[/]svg/)
     expect(w.find('[data-card="valley"] [data-card-foot] svg').exists()).toBe(true)
     expect(w.find('[data-card="seasons"] [data-card-note]').text()).toContain('Credit.')

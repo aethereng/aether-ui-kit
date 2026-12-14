@@ -120,6 +120,72 @@ describe('Gallery: a card', () => {
   })
 })
 
+const CHIPS = [
+  { value: 'stress', label: 'Stress' },
+  { value: 'sway', label: 'Sway' },
+]
+const withChips = () =>
+  mount(Gallery, { props: { families: FAMILIES, items: ITEMS.map((i) => (i.id === 'dome' ? { ...i, chips: CHIPS } : i)) } })
+
+describe('Gallery: a card with chips', () => {
+  it('draws a chip per entry under the card, outside its button, as a group named by the card', () => {
+    const row = card(withChips(), 'dome').find('[data-card-chips]')
+    expect(row.attributes()).toMatchObject({ role: 'group', 'aria-label': 'Dome' })
+    expect(row.findAll('button').map((b) => b.text())).toEqual(['Stress', 'Sway'])
+    expect(card(withChips(), 'dome').find('.aether-gallery__open [data-card-chips]').exists()).toBe(false)
+  })
+
+  it('draws them as commands, which are never on', () => {
+    const chips = card(withChips(), 'dome').findAll('[data-card-chips] button')
+    for (const c of chips) expect(c.attributes('aria-pressed')).toBeUndefined()
+  })
+
+  it('reports a chip with its item, and the card apart from it', async () => {
+    const w = withChips()
+    await card(w, 'dome').findAll('[data-card-chips] button')[1]!.trigger('click')
+    expect(w.emitted('chip')).toEqual([['dome', 'sway']])
+    expect(w.emitted('open')).toBeUndefined()
+    await card(w, 'dome').find('.aether-gallery__open').trigger('click')
+    expect(w.emitted('open')).toEqual([['dome']])
+    expect(w.emitted('chip')).toHaveLength(1)
+  })
+
+  it('draws no row for an item with no chips or an empty list', () => {
+    const w = mount(Gallery, { props: { families: FAMILIES, items: ITEMS.map((i) => (i.id === 'dome' ? { ...i, chips: [] } : i)) } })
+    expect(w.find('[data-card-chips]').exists()).toBe(false)
+  })
+})
+
+const START: GalleryFamily[] = [{ id: 'start', title: 'Start', compact: true }]
+const STARTERS: GalleryItem[] = [
+  { id: 'plus', family: 'start', title: 'Empty', icon: 'M3 3', line: 'A line.', picture: 'p.png', foot: 'F', note: { label: 'N', text: 'T' }, chips: CHIPS },
+  { id: 'beam', family: 'start', title: 'Beam' },
+]
+const compact = (slots = {}) => mount(Gallery, { props: { families: START, items: STARTERS }, slots })
+
+describe('Gallery: a compact section', () => {
+  it('draws each item as a tile of its icon and its title, and nothing else of a card', () => {
+    const tile = card(compact(), 'plus')
+    expect(tile.classes()).toContain('aether-gallery__card--compact')
+    expect(tile.find('.aether-gallery__drawing svg path').attributes('d')).toBe('M3 3')
+    expect(tile.find('.aether-gallery__tile-title').text()).toBe('Empty')
+    for (const part of ['img', '.aether-gallery__text', '[data-card-foot]', '[data-card-note]', '[data-card-chips]']) expect(tile.find(part).exists(), part).toBe(false)
+  })
+
+  it('draws the slot for an item with no icon, handing it the item, and no drawing box without either', () => {
+    expect(card(compact(), 'beam').find('.aether-gallery__drawing').exists()).toBe(false)
+    const w = compact({ drawing: ({ item }: { item: GalleryItem }) => h('svg', { 'data-drew': item.id }) })
+    expect(card(w, 'beam').find('.aether-gallery__drawing [data-drew]').attributes('data-drew')).toBe('beam')
+    expect(card(w, 'plus').find('[data-drew]').exists()).toBe(false)
+  })
+
+  it('opens its item when pressed', async () => {
+    const w = compact()
+    await card(w, 'beam').find('button').trigger('click')
+    expect(w.emitted('open')).toEqual([['beam']])
+  })
+})
+
 describe('Gallery: when its data changes', () => {
   it('draws the picture it is given now, as a theme changes the address', async () => {
     const w = gallery()
@@ -139,9 +205,12 @@ describe('Gallery: the rules jsdom does not apply', () => {
   it('lifts a card for the keyboard as for the pointer', () => {
     // the keyboard's lift is :focus-visible inside the card, which a tap does not set; the pointer's
     // is :hover, read only where a pointer can hover
-    const lift = declared(sheet, '.aether-gallery__card:has(:focus-visible)')
+    // a value that wraps keeps the indent of its block, which differs inside the @media
+    const flat = (d: Record<string, string>) => Object.fromEntries(Object.entries(d).map(([k, v]) => [k, v.replace(/\s+/g, ' ')]))
+    const lift = flat(declared(sheet, '.aether-gallery__card:has(:focus-visible)'))
     expect(lift.transform).toBe('translateY(-3px)')
-    expect(lift).toEqual(declared(sheet, '.aether-gallery__card:hover', '(hover: hover)'))
+    expect(lift['box-shadow']).toBe('0 0 0 3px var(--aether-cool-wash), var(--aether-shadow-hover)')
+    expect(lift).toEqual(flat(declared(sheet, '.aether-gallery__card:hover', '(hover: hover)')))
   })
 
   it('holds the picture box to the ratio the image states, so nothing moves as it loads', () => {
@@ -153,6 +222,23 @@ describe('Gallery: the rules jsdom does not apply', () => {
   it('falls to one column on a phone, with the pictures cut shorter', () => {
     expect(declared(sheet, '.aether-gallery__grid', PHONE)['grid-template-columns']).toBe('1fr')
     expect(ratio(declared(sheet, '.aether-gallery__media', PHONE)['aspect-ratio'])).toBe(16 / 9)
+  })
+
+  it('sets compact tiles three to a row on a phone', () => {
+    expect(declared(sheet, '.aether-gallery__grid--compact', PHONE)['grid-template-columns']).toBe('repeat(3, minmax(0, 1fr))')
+  })
+
+  it("raises a card's chips for the keyboard as for the pointer, and fills the chip under either", () => {
+    // the rules as the file writes them, with the :deep() that reaches the Chip's buttons
+    const chip = ' .aether-gallery__chips :deep(.aether-chip)'
+    const raised = declared(sheet, `.aether-gallery__card:has(:focus-visible)${chip}`)
+    expect(raised['box-shadow']).toBe('var(--aether-shadow-hover)')
+    expect(declared(sheet, `.aether-gallery__card:hover${chip}`, '(hover: hover)')).toEqual(raised)
+    const usable = ":not(:disabled):not([aria-disabled='true'])"
+    const filled = declared(sheet, `.aether-gallery__chips :deep(.aether-chip:focus-visible${usable})`)
+    expect(filled.background).toBe('var(--aether-selected)')
+    expect(declared(sheet, `.aether-gallery__chips :deep(.aether-chip:hover${usable})`, '(hover: hover)')).toEqual(filled)
+    expect(declared(sheet, '.aether-gallery__chips :deep(.aether-chip)').background).toBe('transparent')
   })
 
   it("sets the foot's 1em icon on the middle of the foot's first line", () => {

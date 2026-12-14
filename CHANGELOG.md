@@ -3,6 +3,26 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
+## Unreleased
+
+### Added
+
+- Gallery `chips` on an item draw a row of pill chips under its card's line, each its own target: a press reports
+  `chip` with the item's id and the chip's value, and a press anywhere else on the card reports `open`. The chips are
+  the kit's command Chips, in a group named by the card's title. They rest quiet, rise with the card on hover and on
+  keyboard focus, and the chip under the pointer or the keyboard fills with `--aether-selected`; under touch they keep
+  their resting look.
+- Gallery `compact` on a family draws its items as tiles: a small drawing or icon and a short title, sharing one row.
+  A tile wider than 168px sets the drawing on `--aether-gallery-ground` beside the title; a narrower one sets it over
+  the title, and a phone sets the tiles three to a row. A tile draws an item's `icon`, or the new `drawing` slot for an
+  item with none.
+
+### Changed
+
+- A Gallery card lifted by hover or keyboard focus takes the edge in `--aether-cool` with a 3px ring of
+  `--aether-cool-wash` and `--aether-shadow-hover`, where it took the edge in `--aether-cool-soft` alone. A press
+  anywhere on a card opens it, beside its chips and under its foot included; its note stays text to select.
+
 ## 0.37.0 (2026-12-14)
 
 ### Added

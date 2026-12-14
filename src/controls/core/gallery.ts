@@ -1,12 +1,19 @@
 /* What a gallery of samples holds, and how its cards fall into sections. Framework-free, so the rule
  * is tested without a component; `controls/gallery` draws it. */
 
+import type { ChipOption } from './types'
+
 export interface GalleryFamily {
   id: string
   /** The section's heading. */
   title: string
   /** A line beside the heading. */
   line?: string
+  /** The section's items drawn as compact tiles: a small drawing or icon beside a short title, in a row that
+   *  wraps, three to a row on a phone with the drawing over the title. For starting points, which a picture
+   *  card would make read as more samples. A tile draws an item's `title` and its `icon`, or the Gallery's
+   *  `drawing` slot where it has none; the other fields are a card's. */
+  compact?: boolean
 }
 
 export interface GalleryItem {
@@ -25,6 +32,10 @@ export interface GalleryItem {
   footIcon?: string
   /** Text beside the card's button, so it can be selected and read in full. */
   note?: { label: string; text: string }
+  /** A row of pill chips under the card's line, each its own target: a press on one tells the app the item and
+   *  the chip's `value`, where a press on the card opens the item. The chips are commands, never on. A compact
+   *  tile draws none. */
+  chips?: ChipOption[]
 }
 
 export interface GallerySection extends GalleryFamily {

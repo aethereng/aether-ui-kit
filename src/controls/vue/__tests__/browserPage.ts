@@ -57,6 +57,8 @@ export interface Page {
   viewport(width: number, height: number): Promise<void>
   /** Emulates a media feature, such as `prefers-reduced-motion: reduce`, then two frames. An empty value clears it. */
   media(name: string, value: string): Promise<void>
+  /** Turns touch emulation on or off, then two frames. On, the page reads `(hover: none)` and `(pointer: coarse)`, as a phone. */
+  touch(on: boolean): Promise<void>
 }
 
 const KEYS: Record<string, [string, number, string?]> = {
@@ -163,6 +165,10 @@ export async function withPage<T>(app: { js: string; css: string }, use: (page: 
       },
       async media(name, value) {
         await send('Emulation.setEmulatedMedia', { features: [{ name, value }] })
+        await evaluate(frames)
+      },
+      async touch(on) {
+        await send('Emulation.setTouchEmulationEnabled', { enabled: on, maxTouchPoints: on ? 5 : 1 })
         await evaluate(frames)
       },
     }

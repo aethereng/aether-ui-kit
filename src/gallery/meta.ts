@@ -780,18 +780,22 @@ export const COMPONENTS: CompMeta[] = [
     subpath: '@aether/ui-kit/controls/gallery',
     group: 'Controls',
     core: '@aether/ui-kit/controls/core',
-    blurb: 'Sample cards in one section per family: a picture, a title, a line, a foot and a note.',
+    blurb: 'Sample cards in one section per family: a picture, a title, a line, chips, a foot and a note; or compact tiles.',
     detail:
-      'A card is a list item with a button inside it, so a `note` can sit beside the button as text a reader can select. The page around it stays the caller\'s: its head, whether it scrolls as a page or as a layer, what closes it, and any way in that is not a sample. The picture stands on `--aether-gallery-ground`.',
+      'A card is a list item with a button inside it, so a `note` can sit beside the button as text a reader can select, and a row of `chips` beside it as buttons of their own: quiet while the card rests, raised with the card on hover and on keyboard focus, the chip under the pointer filled with the selection colour. Under touch they keep their resting look. A press on a chip reports `chip`, a press anywhere else on the card `open`. A family with `compact` draws its items as tiles of a small drawing or icon and a short title, sharing one row; a tile too narrow for the two side by side draws the drawing over the title, and a phone sets them three to a row. The page around it stays the caller\'s: its head, whether it scrolls as a page or as a layer, what closes it, and any way in that is not a sample. The picture stands on `--aether-gallery-ground`.',
     props: [
-      { name: 'families', type: 'readonly GalleryFamily[]', note: 'the sections, in their order; one with no items is left out' },
+      { name: 'families', type: 'readonly GalleryFamily[]', note: 'the sections, in their order; one with no items is left out; `compact` draws its items as tiles' },
       {
         name: 'items',
         type: 'readonly GalleryItem[]',
-        note: '`picture` is the address for the theme in force, or `icon` a path in its place; an item whose family is not listed is not shown',
+        note: '`picture` is the address for the theme in force, or `icon` a path in its place; `chips` are ChipOption rows under the line; an item whose family is not listed is not shown',
       },
     ],
-    emits: [{ name: 'open', type: '[id: string]', note: 'the id of the item whose card was pressed' }],
+    emits: [
+      { name: 'open', type: '[id: string]', note: 'the id of the item whose card or tile was pressed' },
+      { name: 'chip', type: '[id: string, chip: string]', note: "the item's id and the value of its chip that was pressed" },
+    ],
+    slots: [{ name: 'drawing', type: '{ item: GalleryItem }', note: "a compact tile's drawing, for an item with no `icon`: the caller's own small SVG" }],
   },
   {
     id: 'progress-overlay',

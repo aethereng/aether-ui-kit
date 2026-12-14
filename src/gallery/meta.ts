@@ -810,8 +810,9 @@ export const COMPONENTS: CompMeta[] = [
       {
         name: 'items',
         type: 'readonly GalleryItem[]',
-        note: '`picture` is the address for the theme in force, or `icon` a path in its place; `chips` are ChipOption rows under the line; an item whose family is not listed is not shown',
+        note: '`picture` is the address for the theme in force, or `icon` a path in its place; `chips` are ChipOption rows under the line; an item whose familyis not listed is not shown',
       },
+      { name: 'firstChipOpens', type: 'boolean?', note: "a card press opens its first chip: it reports `chip` with that chip's value, and the card's hover fills that chip until the pointer is on another; default false, it reports `open`" },
     ],
     emits: [
       { name: 'open', type: '[id: string]', note: 'the id of the item whose card or tile was pressed' },

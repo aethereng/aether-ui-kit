@@ -21,6 +21,9 @@ described by their tag messages (`git tag -n`).
 - A `.aether-chip-row` holds pill Chips, Badges and Buttons in one wrap whose every line is a button tall, each item
   mid-line, so a row of count chips stands level with the Button beside it. On a coarse pointer a line is the dense
   floor, the height a pill draws at there.
+- Gallery `firstChipOpens`: a press on a card with chips reports `chip` with its first chip's value in place of `open`,
+  and the card's hover fills that chip until the pointer is on another. A card with no chips, or a disabled first one,
+  reports `open`.
 - Button `size="touch"` draws it at `--aether-touch` (44px) with 16px each side, its content centred; an icon alone is a
   square of it.
 

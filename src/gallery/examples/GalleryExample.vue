@@ -93,7 +93,8 @@ const chip = ref<string | null>(null)
 <template>
   <div class="g-ex g-fill g-gal">
     <!-- The page around it stays the app's: its head, how it scrolls and what closes it. -->
-    <Gallery :families="families" :items="items" @open="opened = $event" @chip="(id, value) => (chip = `${id} / ${value}`)">
+    <!-- first-chip-opens: a press on a card opens its first chip, and the card's hover fills that chip. -->
+    <Gallery first-chip-opens :families="families" :items="items" @open="opened = $event" @chip="(id, value) => (chip = `${id} / ${value}`)">
       <template #drawing="{ item }">
         <svg class="g-gal-drawing" viewBox="0 0 48 36" width="48" height="36" aria-hidden="true">
           <path v-for="p in DRAWINGS[item.id]" :key="p.d" :d="p.d" :class="p.look && `g-gal-drawing--${p.look}`" />

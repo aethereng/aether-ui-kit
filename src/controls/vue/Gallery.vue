@@ -24,9 +24,13 @@ const props = defineProps<{
   /** The sections, in their order. A family with no items is left out. */
   families: readonly GalleryFamily[]
   items: readonly GalleryItem[]
+  /** A press on a card with chips opens its first chip: the press reports `chip` with that chip's value in place of
+   *  `open`, and while the pointer is on the card and on none of its chips the first chip is drawn filled, the one the
+   *  press opens. A card with no chips, or whose first chip is disabled, still reports `open`. Default false. */
+  firstChipOpens?: boolean
 }>()
 
-defineEmits<{
+const emit = defineEmits<{
   open: [id: string]
   /** A chip on a card was pressed: the item's id and the chip's value. */
   chip: [id: string, chip: string]
@@ -39,10 +43,17 @@ defineSlots<{
 
 const uid = useId()
 const sections = computed(() => gallerySections(props.families, props.items))
+
+/** A press on a full card: its first chip where that is what the press opens, otherwise the card. */
+function press(c: GalleryItem) {
+  const first = c.chips?.[0]
+  if (props.firstChipOpens && first && !first.disabled) emit('chip', c.id, first.value)
+  else emit('open', c.id)
+}
 </script>
 
 <template>
-  <div class="aether-gallery">
+  <div :class="['aether-gallery', { 'aether-gallery--first-chip': firstChipOpens }]">
     <section v-for="s in sections" :key="s.id" class="aether-gallery__family" :aria-labelledby="`${uid}-${s.id}`" :data-family="s.id">
       <div class="aether-gallery__head">
         <h3 :id="`${uid}-${s.id}`" class="aether-gallery__heading">{{ s.title }}</h3>
@@ -67,7 +78,7 @@ const sections = computed(() => gallerySections(props.families, props.items))
       </ul>
       <ul v-else class="aether-gallery__grid">
         <li v-for="c in s.items" :key="c.id" class="aether-gallery__card" :style="{ '--place': c.place }" :data-card="c.id">
-          <button type="button" class="aether-gallery__open" @click="$emit('open', c.id)">
+          <button type="button" class="aether-gallery__open" @click="press(c)">
             <span v-if="c.picture" class="aether-gallery__media">
               <img class="aether-gallery__picture" :src="c.picture" alt="" width="800" height="500" loading="lazy" decoding="async" />
             </span>
@@ -289,6 +300,14 @@ const sections = computed(() => gallerySections(props.families, props.items))
     box-shadow: var(--aether-shadow-hover);
   }
   .aether-gallery__chips :deep(.aether-chip:hover:not(:disabled):not([aria-disabled='true'])) {
+    background: var(--aether-selected);
+    border-color: var(--aether-selected);
+    color: var(--aether-surface);
+  }
+  /* Where a press opens the first chip, the card's hover fills that chip, until the pointer is on a chip of its own. A
+     hinted chip stands in the Tooltip's anchor, the group's first child then. */
+  .aether-gallery--first-chip .aether-gallery__card:hover:not(:has(.aether-chip:hover)) .aether-gallery__chips > :deep(.aether-chip:first-child:not(:disabled)),
+  .aether-gallery--first-chip .aether-gallery__card:hover:not(:has(.aether-chip:hover)) .aether-gallery__chips > :deep(:first-child > .aether-chip:not(:disabled)) {
     background: var(--aether-selected);
     border-color: var(--aether-selected);
     color: var(--aether-surface);

@@ -3,6 +3,10 @@ type __VLS_Props = {
     /** The sections, in their order. A family with no items is left out. */
     families: readonly GalleryFamily[];
     items: readonly GalleryItem[];
+    /** A press on a card with chips opens its first chip: the press reports `chip` with that chip's value in place of
+     *  `open`, and while the pointer is on the card and on none of its chips the first chip is drawn filled, the one the
+     *  press opens. A card with no chips, or whose first chip is disabled, still reports `open`. Default false. */
+    firstChipOpens?: boolean;
 };
 type __VLS_Slots = {
     /** A compact tile's drawing, for an item with no `icon`: the app's own small SVG, drawn on the tile's ground. */

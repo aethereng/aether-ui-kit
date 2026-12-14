@@ -3,7 +3,7 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
-## Unreleased
+## 0.39.0 (2026-12-14)
 
 ### Added
 
@@ -29,7 +29,6 @@ described by their tag messages (`git tag -n`).
 
 - RecordTable `run` is optional. `editable` false draws each cell as its text where it drew a disabled field, and drops
   the tick column unless `ticks` is set.
-
 - Select draws its disclosure as a 16px chevron in `--aether-ink-soft` where the browser draws the field with
   `appearance: base-select`, in place of the triangle that appearance gave it. It still turns over while the list is
   open.

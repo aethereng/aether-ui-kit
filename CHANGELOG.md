@@ -15,6 +15,13 @@ described by their tag messages (`git tag -n`).
   in the selection on the clipboard, so a copied result keeps its precision; FigureLine draws each value so. The
   gallery's FigureLine page shows them.
 
+### Changed
+
+- RecordTable sets its head in 11px muted type at weight 600, 36px high, and each row 38px high. The word Select heads the
+  tick column beside the head tick, whose accessible name stays "Tick every row", and the column is wider to hold it. The Id
+  column, fixed while the others scroll sideways, draws its edge as a line and a shade. The gallery's RecordTable example
+  shows more columns and scrolls sideways.
+
 ### Fixed
 
 - A RadioGroup tile whose title holds a word wider than the room beside the mark breaks that word inside the tile. It ran

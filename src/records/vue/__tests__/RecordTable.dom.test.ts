@@ -2,7 +2,7 @@
 // to ticked rows and a paste going to every row or to none, and the refusals shown beside the cell.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
-import { mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils'
+import { enableAutoUnmount, mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils'
 import RecordTable from '../RecordTable.vue'
 import { tableColumns, type CellRefusal, type KindDecl, type Row, type RowValue, type TableColumn } from '../../core'
 import { FIXINGS, PARTS, SHELVES, STOCKS, UNITS, row } from '../../core/__tests__/toy'
@@ -48,17 +48,27 @@ async function paste(c: DOMWrapper<Element>, text: string): Promise<boolean> {
   return event.defaultPrevented
 }
 
+/** jsdom's own clientHeight, which sits on Element and not here; sized() lays a getter over it until the test ends. */
+const OWN_HEIGHT = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientHeight')
+/**
+ * Every box reads 400px high until the test ends, so the table measures a screen. A plain getter: vi.spyOn would hold each
+ * element it is read on until the file ends (vitest keeps every spy it makes), and with it each table drawn.
+ */
+function sized(): void {
+  Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, get: () => 400 })
+}
+
 afterEach(() => {
+  if (OWN_HEIGHT === undefined) delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight
+  else Object.defineProperty(HTMLElement.prototype, 'clientHeight', OWN_HEIGHT)
   document.body.innerHTML = ''
 })
+// Every table a test mounts is unmounted after it, so a table of 500 rows does not stay in memory for the rest of the file.
+enableAutoUnmount(afterEach)
 
 describe('RecordTable, many rows', () => {
   const many = (n: number): Row[] => Array.from({ length: n }, (_, i) => row(`p${i}`, { size: 0.01, stock: 's1', at: [0, 0, 0] }))
   const ids = (w: VueWrapper): string[] => w.findAll('[data-table-row]').map((r) => (r.element as HTMLElement).dataset.tableRow!)
-  afterEach(() => vi.restoreAllMocks())
-  function sized() {
-    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400)
-  }
   it('draws every row below the count that needs a window', () => {
     // The count alone decides the window, so a kind of four columns draws the 99 rows: those of PARTS took 14 a row.
     const w = table(STOCKS, Array.from({ length: 99 }, (_, i) => row(`p${i}`, { grade: 'S355' }))).w
@@ -370,7 +380,6 @@ describe('what is typed in a cell and not yet given', () => {
   })
 
   describe('goes with its cell, where the cell vanishes and is never left', () => {
-    afterEach(() => vi.restoreAllMocks())
     /** Types in a focused cell, and reports each blur it has, for the arm that needs none. */
     async function held(w: VueWrapper, at: string, text: string): Promise<() => number> {
       let blurs = 0
@@ -382,7 +391,7 @@ describe('what is typed in a cell and not yet given', () => {
     }
 
     it('when its row goes and comes back', async () => {
-      vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400)
+      sized()
       const { w, runs } = table(PARTS, many(500))
       await nextTick()
       const blurs = await held(w, 'p2:size', '0.99')
@@ -738,6 +747,12 @@ describe('the names a table is read by', () => {
     expect([id.attributes('scope'), id.find('button').attributes('type'), id.text()]).toEqual(['row', 'button', 'p1'])
   })
 
+  it('heads the tick column with the word Select beside the head tick, which keeps its own name', () => {
+    const { w } = table(PARTS, parts())
+    const head = w.find('thead th')
+    expect([head.text(), head.find('[data-table-tick-all]').attributes('aria-label')]).toEqual(['Select', 'Tick every row'])
+  })
+
   it("marks a refused choice invalid, and gives its refusal as an alert", async () => {
     const { w } = table(PARTS, parts(), { answer: { row: 'p2', words: 'Not that stock' } })
     await cell(w, 'p2:stock').setValue('s1')
@@ -798,5 +813,23 @@ describe('RecordTable: the rules jsdom does not apply', () => {
     expect(root['max-width']).toBe('100%')
     expect(root.overflow).toBe('auto')
     expect(declared(sheet, '.aether-record-table__tick').left).toBe('0px')
+  })
+
+  it('gives the tick column room for its head word, in the one length the rows and Id fixed place read', () => {
+    expect(declared(sheet, '.aether-record-table')['--aether-record-table-tick']).toBe('calc(var(--aether-touch-dense) + 12px + 2.5rem)')
+    expect(declared(sheet, '.aether-record-table__tick').width).toBe('var(--aether-record-table-tick)')
+    expect(declared(sheet, '.aether-record-table__id').left).toBe('var(--aether-record-table-tick)')
+  })
+
+  it('draws the fixed edge of the Id column as a line and a shade over the columns that scroll under it', () => {
+    for (const at of ['.aether-record-table__id', '.aether-record-table__idhead']) {
+      expect(declared(sheet, at)['box-shadow']?.replace(/\s+/g, ' '), at).toBe('1px 0 0 var(--aether-line), 6px 0 10px -6px rgba(0, 0, 0, 0.5)')
+    }
+  })
+
+  it('sets the head in small muted type 36px high, and each row 38px high', () => {
+    const head = declared(sheet, '.aether-record-table__table thead th')
+    expect([head.height, head['font-size'], head['font-weight'], head.color]).toEqual(['36px', '0.6875rem', '600', 'var(--aether-ink-soft)'])
+    expect(declared(sheet, '.aether-record-table__table tbody td').height).toBe('38px')
   })
 })

@@ -294,7 +294,7 @@ watch(() => props.openId, bringIn)
       <thead>
         <tr>
           <th class="aether-record-table__tick" scope="col">
-            <Checkbox :model-value="allTicked" :mixed="someTicked" label="Tick every row" data-table-tick-all @update:model-value="tickAll" />
+            <Checkbox :model-value="allTicked" :mixed="someTicked" label="Tick every row" data-table-tick-all @update:model-value="tickAll" /><span class="aether-record-table__tickword">Select</span>
           </th>
           <th scope="col" class="aether-record-table__idhead">Id</th>
           <th v-for="c in columns" :key="c.key" scope="col" :title="c.head === c.label ? undefined : c.label" :data-column="c.key">
@@ -383,8 +383,9 @@ watch(() => props.openId, bringIn)
 <style scoped>
 /* The fixed head and first columns are painted in --aether-record-table-ground (ui-kit.css), the colour the table sits on. */
 .aether-record-table {
-  /* A Checkbox at its size under a coarse pointer, and the cell's padding each side. */
-  --aether-record-table-tick: calc(var(--aether-touch-dense) + 12px);
+  /* A Checkbox at its size under a coarse pointer, the head's word Select beside it, and the cell's padding each side.
+     One length for the head and the rows, which Id's fixed place reads too; the word's room is in rem, as its type is. */
+  --aether-record-table-tick: calc(var(--aether-touch-dense) + 12px + 2.5rem);
   flex: 1 1 auto;
   min-height: 0;
   /* Never wider than its holder, also in one that sets its items at their own width: the rows scroll
@@ -418,11 +419,31 @@ watch(() => props.openId, bringIn)
   top: 0;
   z-index: 1;
   background: var(--aether-record-table-ground);
+  /* The head in small muted type, 36px high: a head of one line sits on the middle, and one that wraps grows upward. */
+  box-sizing: border-box;
+  height: 36px;
+  padding-bottom: 10px;
+  font-size: 0.6875rem;
+  line-height: 15px;
   font-weight: 600;
+  color: var(--aether-ink-soft);
   border-bottom: 1px solid color-mix(in srgb, var(--aether-ink) 20%, transparent);
   /* a column is as wide as its cells (records/core's column widths); its head wraps at its words within that */
   white-space: normal;
   vertical-align: bottom;
+}
+/* A row 38px high with its line: a field at its dense height and 2.5px each side. */
+.aether-record-table__table tbody td,
+.aether-record-table__table tbody th {
+  box-sizing: border-box;
+  height: 38px;
+  padding-top: 2.5px;
+  padding-bottom: 2.5px;
+}
+/* The head of the tick column: the word beside the head's tick, which names the column as Id names its own. */
+.aether-record-table__tickword {
+  margin-left: 6px;
+  vertical-align: middle;
 }
 .aether-record-table__table thead .aether-record-table__tick,
 .aether-record-table__table thead .aether-record-table__idhead {
@@ -445,6 +466,10 @@ watch(() => props.openId, bringIn)
 .aether-record-table__id,
 .aether-record-table__idhead {
   left: var(--aether-record-table-tick);
+  /* The fixed edge: a line, and a shade on the columns that scroll under it. */
+  box-shadow:
+    1px 0 0 var(--aether-line),
+    6px 0 10px -6px rgba(0, 0, 0, 0.5);
 }
 .aether-record-table__table thead .aether-record-table__tick,
 .aether-record-table__table thead .aether-record-table__idhead {

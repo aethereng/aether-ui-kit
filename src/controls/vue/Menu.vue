@@ -226,7 +226,8 @@ watch(() => props.items, () => {
           :is="item.href === undefined ? 'button' : 'a'"
           v-else
           v-bind="itemAttrs(item)"
-          role="menuitem"
+          :role="item.checked === undefined ? 'menuitem' : 'menuitemcheckbox'"
+          :aria-checked="item.checked === undefined ? undefined : String(item.checked)"
           class="aether-menu__item"
           :data-mid="item.id"
           :tabindex="cursor === item.id ? 0 : -1"
@@ -234,6 +235,10 @@ watch(() => props.items, () => {
           :aria-describedby="item.line ? `${id}-${i}-d` : undefined"
           @click="select(item.id)"
         >
+          <!-- A toggle keeps its check's column while it is off, so its label stays where it was. -->
+          <span v-if="item.checked !== undefined" class="aether-menu__check" aria-hidden="true">
+            <svg v-if="item.checked" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8" /></svg>
+          </span>
           <span v-if="item.line" class="aether-menu__text">
             <span :id="`${id}-${i}-l`" class="aether-menu__label">
               <slot name="item" :item="item">{{ item.label }}</slot>
@@ -390,6 +395,23 @@ watch(() => props.items, () => {
 .aether-menu__item:disabled .aether-menu__line,
 .aether-menu__item[aria-disabled='true'] .aether-menu__line {
   color: inherit;
+}
+/* A toggle's check, in the selected ink at the icon size, before the label. */
+.aether-menu__check {
+  flex: none;
+  display: inline-flex;
+  width: var(--aether-icon-size);
+  height: var(--aether-icon-size);
+  color: var(--aether-selected);
+}
+.aether-menu__check svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 /* A note has the second line's look, set where an item's words start, and wraps in the column a
    second line keeps. A heading is the caption over a group, in capitals as a Gallery family's title

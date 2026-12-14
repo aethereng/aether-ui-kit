@@ -24,6 +24,9 @@ described by their tag messages (`git tag -n`).
   over it, a press on it picks nothing, and a screen reader reads it where it stands. `'note'` draws the label in the
   soft ink at the size of an item's second line, for a method line or a build line; `'heading'` draws it as a caption
   in capitals over the items that follow.
+- Menu `checked` on an item makes it a toggle: a `menuitemcheckbox` whose `aria-checked` gives its state, drawn with a
+  check in `--aether-selected` before its label while it is on, and with the check's column kept empty while it is
+  off. A pick reports `select` and closes the menu, as any item's does; the caller flips the state.
 
 ### Changed
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /* THIS FILE IS THE EXAMPLE: rendered as the demo and sliced for the Template/Script tabs. */
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import Button from '@aether/ui-kit/controls/button'
 import Menu from '@aether/ui-kit/controls/menu'
 import RadioGroup from '@aether/ui-kit/controls/radio-group'
@@ -55,10 +55,21 @@ const recent: MenuItem[] = [
   { id: 'build', label: 'Build 1.2.0', text: 'note' },
 ]
 
+/* Toggles: `checked` makes an item a menuitemcheckbox drawn with a check while it is on. The menu
+   reports the pick; the caller flips the state. */
+const shown = ref({ grid: true, labels: false })
+const toggles = computed<MenuItem[]>(() => [
+  { id: 'grid', label: 'Grid', checked: shown.value.grid },
+  { id: 'labels', label: 'Member labels', checked: shown.value.labels },
+  { id: 'sep-view', label: '', separator: true },
+  { id: 'fit', label: 'Fit view' },
+])
+
 const last = ref<string | null>(null)
 function onSelect(id: string) {
   last.value = id
   if (id === 'save') dirty.value = false
+  if (id === 'grid' || id === 'labels') shown.value[id] = !shown.value[id]
 }
 
 /* A toolbar: the menu's trigger, a joined RadioGroup and Buttons draw at one height. */
@@ -94,6 +105,13 @@ const views: RadioOption[] = [
       <span class="g-variant">Rows of words: a caption and notes</span>
       <div class="g-ex-row">
         <Menu :items="recent" label="Model" @select="onSelect" />
+      </div>
+    </div>
+
+    <div class="g-field">
+      <span class="g-variant">Toggle items, each with its on or off state</span>
+      <div class="g-ex-row">
+        <Menu :items="toggles" label="View" @select="onSelect" />
       </div>
     </div>
 

@@ -9,6 +9,9 @@ export interface MenuItem {
      *  label in the soft ink at the size of an item's second line (a method line, a build line);
      *  `'heading'` draws it as a caption in capitals over the items that follow it. */
     text?: 'note' | 'heading';
+    /** Makes the item a toggle: a `menuitemcheckbox` whose `aria-checked` says this, drawn with a check
+     *  before its label while it is on. A pick still reports `select`; the caller flips the state. */
+    checked?: boolean;
     /** Makes the item a link: an `<a role="menuitem">` that Enter follows. A disabled one has none. */
     href?: string;
     /** The link's `target`, as the caller gives it. Read only with `href`. */

@@ -21,8 +21,13 @@ withDefaults(
     /** No ground and no edge: the words stand on the page in the tone's colour, drawn toward the ink so they read on the
      *  surface and the panel. Neutral words are the ink-soft; with `live` they and the dot are the info tone. */
     bare?: boolean
+    /** A leading dot that stands still, in the colour `live` gives its dot, with no ring: a state that holds, such as a
+     *  finding beside a record. It is drawn and not read, as the live dot is. `live` takes its place where both are set. */
+    dot?: boolean
+    /** Lets the words break onto more lines where the badge's box is narrower than they are; by default they keep to one. */
+    wrap?: boolean
   }>(),
-  { tone: 'neutral', live: false, bare: false },
+  { tone: 'neutral', live: false, bare: false, dot: false, wrap: false },
 )
 
 /* No role="status". Most badges are static, and a live region on a count that never changes makes a
@@ -31,8 +36,14 @@ withDefaults(
 </script>
 
 <template>
-  <span :class="['aether-badge', 'aether-badge--' + tone, { 'aether-badge--live': live, 'aether-badge--bare': bare }]"
-    ><span v-if="live" class="aether-badge__live" aria-hidden="true"></span><slot
+  <span
+    :class="[
+      'aether-badge',
+      'aether-badge--' + tone,
+      { 'aether-badge--live': live || dot, 'aether-badge--bare': bare, 'aether-badge--wrap': wrap },
+    ]"
+    ><span v-if="live" class="aether-badge__live" aria-hidden="true"></span
+    ><span v-else-if="dot" class="aether-badge__live aether-badge__dot" aria-hidden="true"></span><slot
   /></span>
 </template>
 
@@ -112,6 +123,20 @@ withDefaults(
   .aether-badge__live {
     animation: none;
   }
+}
+/* The still dot: the live dot's size and colour, with no ring and no breath. */
+.aether-badge__dot {
+  box-shadow: none;
+  animation: none;
+}
+/* Words that break where the box is narrow, the dot on their first line. */
+.aether-badge--wrap {
+  white-space: normal;
+  align-items: baseline;
+}
+.aether-badge--wrap .aether-badge__live {
+  align-self: flex-start;
+  margin-top: calc((1.6em - 6px) / 2);
 }
 
 /* BARE: the words and the dot with no pill. With no ground of its own the badge's words are measured against the page,

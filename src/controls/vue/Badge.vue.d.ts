@@ -7,6 +7,11 @@ type __VLS_Props = {
     /** No ground and no edge: the words stand on the page in the tone's colour, drawn toward the ink so they read on the
      *  surface and the panel. Neutral words are the ink-soft; with `live` they and the dot are the info tone. */
     bare?: boolean;
+    /** A leading dot that stands still, in the colour `live` gives its dot, with no ring: a state that holds, such as a
+     *  finding beside a record. It is drawn and not read, as the live dot is. `live` takes its place where both are set. */
+    dot?: boolean;
+    /** Lets the words break onto more lines where the badge's box is narrower than they are; by default they keep to one. */
+    wrap?: boolean;
 };
 declare var __VLS_1: {};
 type __VLS_Slots = {} & {
@@ -16,6 +21,8 @@ declare const __VLS_component: import("vue").DefineComponent<__VLS_Props, {}, {}
     tone: "neutral" | "success" | "warning" | "danger";
     live: boolean;
     bare: boolean;
+    dot: boolean;
+    wrap: boolean;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;
 declare const _default: __VLS_WithSlots<typeof __VLS_component, __VLS_Slots>;
 export default _default;

@@ -14,6 +14,8 @@ described by their tag messages (`git tag -n`).
   its own, the line after it, the tool size and the focus ring inside the strip.
 - Chip `countFirst` draws each chip's count before its label, grouped in the reader's locale. Each chip's button carries
   its option's value as `data-value`.
+- Badge `dot` draws a still leading dot, the live dot's size and colour with no ring and no breath: a state that holds.
+  Badge `wrap` lets its words break onto more lines in a narrow box, the dot on the first.
 - Button `size="touch"` draws it at `--aether-touch` (44px) with 16px each side, its content centred; an icon alone is a
   square of it.
 

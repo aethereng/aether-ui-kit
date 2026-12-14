@@ -48,6 +48,28 @@ describe('TextField', () => {
     w.unmount()
   })
 
+  it('sends a caller’s attributes to the input with a suffix as without one; the box keeps the class and style', async () => {
+    const onFocus = vi.fn()
+    const attrs = { id: 'f', name: 'file', autocomplete: 'off', maxlength: '40', pattern: '[a-z]+', inputmode: 'text', 'data-newmodel-name': '', 'aria-describedby': 'f-note', onFocus }
+    const layout = { class: 'f-box', style: 'width: 12em' }
+    const onInput = (w: ReturnType<typeof mount>) => w.find('input').attributes()
+    const bare = mount(TextField, { props: { modelValue: '' }, attrs: { ...attrs, ...layout } })
+    const boxed = mount(TextField, { props: { modelValue: '', suffix: '.json' }, attrs: { ...attrs, ...layout } })
+    const keys = ['id', 'name', 'autocomplete', 'maxlength', 'pattern', 'inputmode', 'data-newmodel-name', 'aria-describedby']
+    const pick = (a: Record<string, string>) => keys.map((k) => a[k])
+    expect(pick(onInput(boxed))).toEqual(pick(onInput(bare)))
+    expect(pick(onInput(boxed))).toEqual(['f', 'file', 'off', '40', '[a-z]+', 'text', '', 'f-note'])
+    // the box is laid out by the caller: the class and style are on it, and nothing else of the caller's
+    const box = boxed.get('.aether-textfield--suffix')
+    expect([box.classes('f-box'), box.attributes('style')]).toEqual([true, 'width: 12em;'])
+    expect(keys.filter((k) => box.attributes(k) !== undefined)).toEqual([])
+    expect(boxed.find('input').classes('f-box')).toBe(false)
+    await boxed.find('input').trigger('focus')
+    expect(onFocus).toHaveBeenCalledTimes(1)
+    bare.unmount()
+    boxed.unmount()
+  })
+
   describe('autogrow', () => {
     // jsdom never lays out scrollable content -- scrollHeight is always 0 -- so every test
     // below stubs it to a value that would be visibly wrong if grow() were never called (or

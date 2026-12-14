@@ -12,18 +12,12 @@ import { useInputAttrs } from './inputAttrs'
 
 /* A caller's attributes. Without a suffix the input (or textarea) is the whole field and takes them
    all, as it did when it was the root. With a suffix the box is a wrapper, as NumberField's is, and
-   inputAttrs.ts splits them: `id`, `aria-*` and the form-control attributes to the input, a class,
-   a style and data-* to the box. Listeners go to the input too, unlike NumberField's: a caller's
-   @blur or @focus does not bubble, and on a bare TextField it always reached the input. */
+   inputAttrs.ts splits them by layout: a class and a style to the box, which a caller lays out, and
+   every other attribute to the input, as without a suffix: `id`, `aria-*`, `name`, `autocomplete`,
+   `maxlength`, `inputmode`, data-* and listeners (a caller's @blur or @focus does not bubble). */
 defineOptions({ inheritAttrs: false })
 const attrs = useAttrs()
-const { inputAttrs, rootAttrs } = useInputAttrs()
-const listener = (k: string) => /^on[A-Z]/.test(k)
-const boxAttrs = computed(() => Object.fromEntries(Object.entries(rootAttrs.value).filter(([k]) => !listener(k))))
-const fieldAttrs = computed(() => ({
-  ...inputAttrs.value,
-  ...Object.fromEntries(Object.entries(rootAttrs.value).filter(([k]) => listener(k))),
-}))
+const { inputAttrs: fieldAttrs, rootAttrs: boxAttrs } = useInputAttrs('layout')
 /* INVALID is read from the caller's `aria-invalid`, which is what announces it: one attribute says it
    to a screen reader and draws the danger edge, so the two cannot disagree. */
 const invalid = computed(() => {

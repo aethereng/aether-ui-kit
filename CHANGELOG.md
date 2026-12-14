@@ -10,6 +10,9 @@ described by their tag messages (`git tag -n`).
 - Dialog draws its head, content and footer only while it is open: a closed Dialog leaves an empty `<dialog>` in the
   page, so a query finds no button of a closed one. The slots are drawn at each opening, before the browser shows the
   dialog, and dropped at its close, so state kept inside a slot's own components starts afresh each time.
+- TextField with a `suffix` sends a caller's attributes to its input as a TextField without one does: `id`, `aria-*`,
+  `name`, `autocomplete`, `maxlength`, `pattern`, `inputmode`, data-* and listeners reach the input, and the box keeps
+  only `class` and `style`. A data-* attribute that was on the box is now on the input.
 
 ## 0.39.0 (2026-12-14)
 

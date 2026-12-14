@@ -43,7 +43,7 @@ const colourOf = (expr: string) =>
   `(() => { const e = document.createElement('i'); e.style.color = ${JSON.stringify(expr)}; document.body.appendChild(e); const c = getComputedStyle(e).color; e.remove(); return c })()`
 const box = `(() => { const w = document.querySelector('.span-box'), i = w.querySelector('input') ?? w, s = w.querySelector('.aether-textfield__suffix') ?? w
   const wr = w.getBoundingClientRect(), ir = i.getBoundingClientRect(), sr = s.getBoundingClientRect(), ss = getComputedStyle(s)
-  return { cls: w.className, dataName: w.getAttribute('data-name'), border: getComputedStyle(w).borderTopColor, inputBorder: getComputedStyle(i).borderTopWidth,
+  return { cls: w.className, dataName: i.getAttribute('data-name'), border: getComputedStyle(w).borderTopColor, inputBorder: getComputedStyle(i).borderTopWidth,
     suffix: s === w ? null : s.textContent, suffixSize: ss.fontSize, suffixColour: ss.color,
     inside: sr.left >= wr.left && sr.right <= wr.right && sr.top >= wr.top && sr.bottom <= wr.bottom, after: sr.left >= ir.right } })()`
 const edge = (sel: string) => `getComputedStyle(document.querySelector(${JSON.stringify(sel)})).borderTopColor`
@@ -78,7 +78,7 @@ describe('TextField’s suffix and invalid look, mounted in a browser', () => {
     })
   }, 90_000)
 
-  it('draws the suffix inside the box after the text, in NumberField’s suffix look, the box carrying the caller’s class and data', () => {
+  it('draws the suffix inside the box after the text, in NumberField’s suffix look, the box carrying the caller’s class, the input its data', () => {
     expect(read.box.cls.split(' ')).toEqual(expect.arrayContaining(['span-box', 'aether-textfield', 'aether-textfield--suffix']))
     expect(read.box.dataName).toBe('span')
     expect(read.box.suffix).toBe('mm')

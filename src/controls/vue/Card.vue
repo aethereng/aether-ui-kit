@@ -23,10 +23,19 @@
  * too: `--aether-radius` is the CONTROL radius (chips, buttons, fields) and a surface is not a
  * control. Disclosure made the same call with the same token, and the two must agree or the
  * column looks assembled from two kits. */
+withDefaults(
+  defineProps<{
+    /** A rule of the tone down the start edge, 3px: a notice set in a column of cards, which the tone says the kind of. */
+    accent?: 'info' | 'success' | 'warning' | 'danger'
+    /** A dashed edge in the strong line: a place something is dropped or will stand. */
+    dashed?: boolean
+  }>(),
+  { accent: undefined, dashed: false },
+)
 </script>
 
 <template>
-  <div class="aether-card"><slot /></div>
+  <div :class="['aether-card', { 'aether-card--dashed': dashed }]" :data-accent="accent"><slot /></div>
 </template>
 
 <style scoped>
@@ -38,6 +47,27 @@
   border: 1px solid var(--aether-line);
   border-radius: var(--aether-radius-surface);
   padding: 12px 14px;
+}
+/* The accent rule takes the start edge's width; the inset after it is the card's less the 2px the rule adds. */
+.aether-card[data-accent] {
+  border-inline-start: 3px solid var(--aether-card-accent);
+  padding-inline-start: 12px;
+}
+.aether-card[data-accent='info'] {
+  --aether-card-accent: var(--aether-tone-info);
+}
+.aether-card[data-accent='success'] {
+  --aether-card-accent: var(--aether-tone-success);
+}
+.aether-card[data-accent='warning'] {
+  --aether-card-accent: var(--aether-tone-warning);
+}
+.aether-card[data-accent='danger'] {
+  --aether-card-accent: var(--aether-tone-danger);
+}
+.aether-card--dashed {
+  border-style: dashed;
+  border-color: var(--aether-line-strong);
 }
 
 /* MathML a caller puts in a card: a `math` element, drawn by the browser, no library.

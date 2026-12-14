@@ -16,6 +16,8 @@ described by their tag messages (`git tag -n`).
   its option's value as `data-value`.
 - Badge `dot` draws a still leading dot, the live dot's size and colour with no ring and no breath: a state that holds.
   Badge `wrap` lets its words break onto more lines in a narrow box, the dot on the first.
+- Card `accent` (`'info' | 'success' | 'warning' | 'danger'`) draws a 3px rule of the tone down its start edge, for a
+  notice; Card `dashed` draws its edge dashed in the strong line, for a place something is dropped.
 - Button `size="touch"` draws it at `--aether-touch` (44px) with 16px each side, its content centred; an icon alone is a
   square of it.
 

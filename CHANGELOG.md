@@ -3,7 +3,7 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
-## Unreleased
+## 0.38.0 (2026-12-14)
 
 ### Added
 
@@ -36,7 +36,6 @@ described by their tag messages (`git tag -n`).
 - A Gallery card lifted by hover or keyboard focus takes the edge in `--aether-cool` with a 3px ring of
   `--aether-cool-wash` and `--aether-shadow-hover`, where it took the edge in `--aether-cool-soft` alone. A press
   anywhere on a card opens it, beside its chips and under its foot included; its note stays text to select.
-
 - A Tooltip stands down while its trigger's `aria-expanded` is `true`: it hides when the popup opens and shows on
   neither hover nor focus until it closes. When the popup closes onto a trigger that holds keyboard focus, as Escape
   closing a Menu does, the tip shows again.

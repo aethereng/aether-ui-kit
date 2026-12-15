@@ -20,7 +20,17 @@ import type { FigureLineProps } from '../core/types'
 
 const props = withDefaults(defineProps<FigureLineProps>(), { format: undefined, pending: '…' })
 
-type Piece = { kind: 'text'; text: string } | { kind: 'value'; value: number; text: string } | { kind: 'pending'; text: string }
+type Piece = { kind: 'text'; text: string } | { kind: 'value'; value: number; text: string; power: string } | { kind: 'pending'; text: string }
+
+/* A value's text that ends in a power of ten, as resultText prints one: "2.75×10⁻⁴". The power's superscript characters
+ * are drawn in a span of their own at a larger size, since a face that has no superscripts (a latin subset of a web
+ * font) leaves them to a fallback that draws them at half a digit's height. The characters stay as they are, so a copy
+ * and a screen reader get the same text. */
+const POWER = /(×10)([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/
+const valuePiece = (value: number, text: string): Piece => {
+  const m = POWER.exec(text)
+  return m ? { kind: 'value', value, text: text.slice(0, m.index + m[1]!.length), power: m[2]! } : { kind: 'value', value, text, power: '' }
+}
 
 /* The grammar of a name in braces. Braces round anything else are words and stay as they are. */
 const NAME = /\{([A-Za-z_][A-Za-z0-9_]*)\}/g
@@ -32,8 +42,8 @@ const pieces = computed<Piece[]>(() => {
     if (m.index > from) out.push({ kind: 'text', text: props.template.slice(from, m.index) })
     const v = Object.prototype.hasOwnProperty.call(props.values, m[1]!) ? props.values[m[1]!] : undefined
     if (v === undefined) out.push({ kind: 'pending', text: props.pending })
-    else if (typeof v === 'number') out.push({ kind: 'value', value: v, text: props.format ? props.format(v) : String(v) })
-    else out.push({ kind: 'value', value: v.value, text: v.text })
+    else if (typeof v === 'number') out.push(valuePiece(v, props.format ? props.format(v) : String(v)))
+    else out.push(valuePiece(v.value, v.text))
     from = m.index + m[0].length
   }
   if (from < props.template.length) out.push({ kind: 'text', text: props.template.slice(from) })
@@ -44,7 +54,7 @@ const pieces = computed<Piece[]>(() => {
 <template>
   <span class="aether-figure-line">
     <template v-for="(p, i) in pieces" :key="i">
-      <data v-if="p.kind === 'value'" class="aether-figure-line__value" :value="p.value">{{ p.text }}</data>
+      <data v-if="p.kind === 'value'" class="aether-figure-line__value" :value="p.value">{{ p.text }}<span v-if="p.power" class="aether-figure-line__power">{{ p.power }}</span></data>
       <span v-else-if="p.kind === 'pending'" class="aether-figure-line__pending">{{ p.text }}</span>
       <template v-else>{{ p.text }}</template>
     </template>
@@ -56,5 +66,11 @@ const pieces = computed<Piece[]>(() => {
    line's colour, size and face are its holder's. */
 .aether-figure-line__value {
   font-variant-numeric: tabular-nums;
+}
+/* A power of ten's superscripts at 1.35 times the value's size, so they draw at about three quarters of a digit's
+   height where the value's own size draws them at about half; no line height of its own, so the line keeps its height. */
+.aether-figure-line__power {
+  font-size: 1.35em;
+  line-height: 0;
 }
 </style>

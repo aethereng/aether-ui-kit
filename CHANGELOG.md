@@ -3,6 +3,14 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
+## Unreleased
+
+### Changed
+
+- FigureLine draws the superscripts that end a value's text, the power of ten `resultText` prints (`2.75×10⁻⁴`), in a
+  span of their own at 1.35 times the value's size, so they read at about three quarters of a digit's height where a
+  face with no superscripts of its own left them to a fallback at half. The text is unchanged.
+
 ## 0.41.0 (2026-12-15)
 
 ### Added

@@ -1,0 +1,86 @@
+// @vitest-environment node
+// A Switch mounted live in a browser, editable and read-only: the track it draws, the room a layout gives it, and the
+// target a press lands on. The target covers the whole room, edge to edge and no further, and a press at its corner
+// toggles the switch. See browserPage.ts for why this runs in Chrome.
+import { beforeAll, describe, expect, it } from 'vitest'
+import { bundle, partPath, withPage } from './browserPage'
+
+const ENTRY = `
+import { createApp, h, ref } from 'vue'
+import Switch from '${partPath('Switch.vue')}'
+const on = ref(false)
+window.__on = () => on.value
+createApp({
+  render: () => h('div', { style: 'padding: 60px; display: flex; flex-direction: column; gap: 30px; align-items: flex-start' }, [
+    h('div', { style: 'display: flex; align-items: center' }, [h(Switch, { class: 'rw', 'aria-label': 'rw', modelValue: on.value, 'onUpdate:modelValue': (v) => (on.value = v) })]),
+    h('div', { style: 'display: flex; align-items: center' }, [h(Switch, { class: 'ro', 'aria-label': 'ro', modelValue: true, readonly: true })]),
+  ]),
+}).mount('#app')
+`
+type Box = { left: number; top: number; width: number; height: number }
+type Look = { track: Box; room: Box; knob: number; travel: string; hits: Record<string, boolean> }
+
+/** The track's box, the room its parent row gives it, the knob's side, the knob's travel, and which points of the
+ *  room's corners and of the pixels just past them land on the switch. */
+const LOOK = (cls: string) => `(() => { const s = document.querySelector('.${cls}'), r = s.getBoundingClientRect(), p = s.parentElement.getBoundingClientRect()
+  const after = getComputedStyle(s, '::after'), box = (b) => ({ left: b.left, top: b.top, width: b.width, height: b.height })
+  const at = (x, y) => document.elementFromPoint(x, y) === s
+  return { track: box(r), room: box(p), knob: parseFloat(after.width), travel: getComputedStyle(s, '::after').transform,
+    hits: { 'top left in': at(p.left + 0.5, p.top + 0.5), 'bottom right in': at(p.right - 0.5, p.bottom - 0.5),
+      'left out': at(p.left - 1, r.top + r.height / 2), 'right out': at(p.right + 1, r.top + r.height / 2),
+      'above out': at(r.left + r.width / 2, p.top - 1), 'below out': at(r.left + r.width / 2, p.bottom + 1) } } })()`
+
+describe('a Switch in a browser: the track it draws and the target a press lands on', () => {
+  let looks: Record<string, Look>
+  let pressed: boolean[]
+  beforeAll(async () => {
+    ;[looks, pressed] = await withPage(await bundle(ENTRY, 'aether-switch'), async (page) => {
+      const out: Record<string, Look> = {}
+      for (const cls of ['rw', 'ro']) out[cls] = (await page.evaluate(LOOK(cls))) as Look
+      const room = out.rw!.room
+      const values: boolean[] = [(await page.evaluate('window.__on()')) as boolean]
+      await page.click(room.left + 1, room.top + 1)
+      values.push((await page.evaluate('window.__on()')) as boolean)
+      await page.click(room.left + room.width - 1, room.top + room.height - 1)
+      values.push((await page.evaluate('window.__on()')) as boolean)
+      await page.click(room.left - 2, room.top + room.height / 2)
+      values.push((await page.evaluate('window.__on()')) as boolean)
+      return [out, values] as const
+    })
+  }, 90_000)
+
+  it('draws a track smaller than the room a layout gives it, centred in that room', () => {
+    for (const cls of ['rw', 'ro']) {
+      const { track, room } = looks[cls]!
+      expect([room.width, room.height], cls).toEqual([38, 22])
+      expect(track.width, cls).toBeLessThan(room.width)
+      expect(track.height, cls).toBeLessThan(room.height)
+      expect(track.left - room.left, cls).toBe(room.left + room.width - track.left - track.width)
+      expect(track.top - room.top, cls).toBe(room.top + room.height - track.top - track.height)
+    }
+  })
+
+  it('takes a press anywhere in that room and nowhere past it, editable and read-only alike', () => {
+    for (const cls of ['rw', 'ro']) {
+      expect(looks[cls]!.hits, cls).toEqual({
+        'top left in': true,
+        'bottom right in': true,
+        'left out': false,
+        'right out': false,
+        'above out': false,
+        'below out': false,
+      })
+    }
+  })
+
+  it('toggles on a click at a corner of the room, and not on one just past it', () => {
+    expect(pressed).toEqual([false, true, false, false])
+  })
+
+  it('keeps the knob inside the track, its travel the track less the knob and both insets', () => {
+    const { track, knob } = looks.rw!
+    expect(knob).toBeLessThan(track.height)
+    expect(looks.rw!.travel).toMatch(/^none$|matrix/)
+    expect(track.width - knob - 2 * ((track.height - knob) / 2)).toBe(16)
+  })
+})

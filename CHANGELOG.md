@@ -9,6 +9,10 @@ described by their tag messages (`git tag -n`).
 
 - A one-line TextField without a suffix or an icon makes no computed values when it mounts; its look, its attributes and
   its mount time as measured are the same.
+- DEFAULT MOVED: a Switch draws a slimmer track and knob: the track is 32 by 16 px with a 12 px knob, where it was 38
+  by 22 px with an 18 px knob. The room a layout gives it is still 38 by 22 px, so a row around it does not move, and a
+  press anywhere in that room toggles it, as before. Its focus ring follows the drawn track. Read-only and disabled
+  keep their looks at the new size.
 
 ## 0.42.1 (2026-12-15)
 

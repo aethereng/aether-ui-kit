@@ -65,9 +65,12 @@ function onClick(e: MouseEvent) {
   border: 0;
   appearance: none;
   -webkit-appearance: none;
-  width: 38px;
-  height: 22px;
-  border-radius: 11px;
+  /* The box is the drawn track. Its margin makes up the room a layout gives the switch, the same as the
+     target below, so a row around it keeps its place. */
+  width: 32px;
+  height: 16px;
+  margin: 3px;
+  border-radius: 8px;
   background: var(--aether-line-strong);
   /* No text, so this is the knob's colour: the press tint (ui-kit.css) is drawn in it. */
   color: var(--aether-surface);
@@ -75,15 +78,21 @@ function onClick(e: MouseEvent) {
   cursor: pointer;
   flex: none;
   transition: background 0.15s;
-  margin: 0;
+}
+/* The target: wider and taller than the track by the margin on each side. A press on it is a press on the
+   input, so the pointer can land on the room around the track as well as on the track. */
+.aether-switch::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
 }
 .aether-switch::after {
   content: '';
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 18px;
-  height: 18px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: var(--aether-surface);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
@@ -92,6 +101,7 @@ function onClick(e: MouseEvent) {
 .aether-switch:checked {
   background: var(--aether-cool);
 }
+/* The knob crosses the track to the far inset: the track's width less the knob and both insets. */
 .aether-switch:checked::after {
   transform: translateX(16px);
 }
@@ -108,6 +118,10 @@ function onClick(e: MouseEvent) {
   border: 1px solid var(--aether-field-readonly-edge);
   background: var(--aether-field-ground);
   cursor: default;
+}
+/* The target is placed from inside the edge, so it reaches one pixel further to stay the same size. */
+.aether-switch--readonly::before {
+  inset: -4px;
 }
 .aether-switch--readonly::after {
   top: 1px;
@@ -129,9 +143,8 @@ function onClick(e: MouseEvent) {
   outline-offset: 2px;
 }
 
-/* NO coarse-pointer floor here, and that is carried over on purpose. ui-kit.css's touch
-   block names this control in its "not fixed here, deliberately" list: the track is 22px and the
-   knob is 18px at top/left 2px with translateX(16px) when checked: every number tuned to that
-   track, so a min-height floor rewrites the track and leaves the knob behind. It has been broken
-   that way once already. Reaching 44px needs a padded wrapper around the switch, not a rule on it. */
+/* NO coarse-pointer floor here. ui-kit.css's touch block names this control in its "not fixed here,
+   deliberately" list: the knob's size, inset and travel are each tuned to the track, so a min-height
+   floor rewrites the track and leaves the knob behind. Reaching the touch target needs a padded
+   wrapper around the switch, not a rule on it. */
 </style>

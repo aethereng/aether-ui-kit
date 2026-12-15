@@ -110,10 +110,10 @@
 
   /* NOT FIXED HERE, deliberately, so nobody assumes this block covered them:
 
-     - The boolean switch, `input[type='checkbox']`, stays 38x22. Its ::after knob is 18x18 at
-       top/left 2px with translateX(16px) when checked -- every number tuned to a 22px track,
-       and a floor here rewrites the track without the knob. It has been broken that way once
-       already. Reaching 44px needs a padded wrapper in PropertyEditor.vue, not CSS.
+     - The boolean switch, `input[type='checkbox']`, keeps its mouse size (Switch.vue). Its
+       ::after knob's size, inset and travel are each tuned to the track, and a floor here
+       rewrites the track without the knob. Reaching 44px needs a padded wrapper in
+       PropertyEditor.vue, not CSS.
      - Gantt's marks (.ag-ev, .ag-ev .h, .ag-ms, .ag-canchor .dia, .ag-dday) are fixed-geometry
        and absolutely placed inside JS-computed bands (LANE_ROW = 34 in viz/core/gantt.ts), and
        a bar can be as narrow as one ppd -- two 44px handles do not fit inside it. Needs the

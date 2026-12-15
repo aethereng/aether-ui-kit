@@ -34,6 +34,13 @@ described by their tag messages (`git tag -n`).
 - FigureLine draws the superscripts that end a value's text, the power of ten `resultText` prints (`2.75×10⁻⁴`), in a
   span of their own at 1.35 times the value's size, so they read at about three quarters of a digit's height where a
   face with no superscripts of its own left them to a fallback at half. The text is unchanged.
+- RecordTable draws its hints in the kit's Tooltip, where it set a native `title`, so they take the kit's look and the
+  keyboard and a finger reach them: a short head's full label, the head then a term (a tab stop, dotted underline), and
+  the whole value of a field, a choice or a text its column cuts. A text shown only gives its words only where its 200px
+  ceiling cuts them, where it gave them on every cell, and such a text is a tab stop ringed as a term is. A value that
+  fits mounts no tooltip, and no element of the table carries `title`. A focused cell keeps its drawing while its value
+  comes to be cut or to fit, so focus stays on it. A host that read a head's or a cell's `title` reads the
+  `[role="tooltip"]` in that head or cell.
 
 ### Fixed
 

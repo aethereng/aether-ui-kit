@@ -29,6 +29,16 @@ function table(kind: KindDecl, rows: Row[], more: Record<string, unknown> = {}) 
   return { w, runs }
 }
 const cell = (w: VueWrapper, at: string) => w.find(`[data-cell="${at}"]`)
+/** The words of the kit's Tooltip in an element; undefined where it holds none. */
+const tipIn = (el: Element) => el.querySelector('[role="tooltip"]')?.textContent?.trim()
+/** The words of the tooltip of a cell, which is in the cell's td. */
+const tipOf = (w: VueWrapper, at: string) => tipIn(cell(w, at).element.closest('td')!)
+/** An element's words as drawn, without those of a tooltip in it. */
+function wordsOf(el: Element): string {
+  const copy = el.cloneNode(true) as Element
+  copy.querySelectorAll('[role="tooltip"]').forEach((t) => t.remove())
+  return copy.textContent!.trim()
+}
 const valueOf = (w: VueWrapper, at: string) => (cell(w, at).element as HTMLInputElement).value
 /** Types a value into a cell and leaves it. */
 async function give(c: DOMWrapper<Element>, value: string): Promise<void> {
@@ -470,8 +480,9 @@ describe('what the table shows', () => {
   it('shows a row per record and a column per field, numbers in their unit, and the full label of a short head', () => {
     const { w } = table(PARTS, parts())
     expect(w.findAll('[data-table-row]').map((r) => r.attributes('data-table-row'))).toEqual(['p1', 'p2', 'p3'])
-    expect([w.find('[data-column="size"]').text(), w.find('[data-column="size"]').attributes('title')]).toEqual(['Size (mm)', 'Size of the part'])
-    expect(w.find('[data-column="stock"]').attributes('title'), 'a head that is the label').toBeUndefined()
+    const size = w.find('[data-column="size"]').element
+    expect([wordsOf(size), tipIn(size), size.querySelector('[tabindex="0"]')?.textContent]).toEqual(['Size (mm)', 'Size of the part', 'Size'])
+    expect(tipIn(w.find('[data-column="stock"]').element), 'a head that is the label').toBeUndefined()
     expect(['p1:size', 'p1:at.x', 'p1:at.z'].map((at) => valueOf(w, at))).toEqual(['10', '1000', '3000'])
     expect([...(cell(w, 'p1:stock').element as HTMLSelectElement).options].map((o) => [o.value, o.text])).toEqual([
       ['', '(choose)'],
@@ -479,10 +490,10 @@ describe('what the table shows', () => {
       ['s2', 's2'],
     ])
     expect([(cell(w, 'p1:kept').element as HTMLInputElement).checked, (cell(w, 'p2:kept').element as HTMLInputElement).checked]).toEqual([true, false])
-    expect([cell(w, 'p1:sides').element.tagName, cell(w, 'p1:sides').text(), cell(w, 'p1:sides').attributes('title')], 'a value no cell edits').toEqual([
+    expect([cell(w, 'p1:sides').element.tagName, cell(w, 'p1:sides').text(), tipOf(w, 'p1:sides')], 'a value no cell edits, which fits').toEqual([
       'SPAN',
       'top',
-      'top',
+      undefined,
     ])
     expect([cell(w, 'p1:size').attributes('inputmode'), cell(w, 'p1:made').attributes('inputmode')], 'the keypad of a number').toEqual(['decimal', undefined])
     expect((cell(w, 'p1:sides').element as HTMLElement).style.maxWidth, 'a text no wider than the ceiling').toBe('200px')
@@ -504,7 +515,8 @@ describe('what the table shows', () => {
       ['paint', 'Painted in two coats of oxide'],
     ])
     const painted = table(STOCKS, [row('s2', { grade: 'S275', coat: 'paint' })], { optionsOf: (c: TableColumn) => c.values ?? [] }).w
-    expect(cell(painted, 's2:coat').attributes('title'), 'a choice its column cuts: its words in full').toBe('Painted in two coats of oxide')
+    expect(tipOf(painted, 's2:coat'), 'a choice its column cuts: its words in full').toBe('Painted in two coats of oxide')
+    expect(tipOf(w, 's1:coat'), 'a choice that fits: none').toBeUndefined()
   })
 
   it("shows a cell in its own unit where its row's variant gives the field another quantity than the head's", () => {
@@ -516,15 +528,62 @@ describe('what the table shows', () => {
     expect(cell(w, 'b1:turns').exists() && !cell(w, 'w1:turns').exists(), 'a field its variant does not take has no cell').toBe(true)
   })
 
-  it('sizes each column to what it holds, and gives a value its column cuts its whole text as its title', async () => {
+  it('sizes each column to what it holds, and gives a value its column cuts its whole text as its tooltip', async () => {
     const { w } = table(PARTS, [row('p1', { size: 0.01 }), row('p2', { size: -1.23456789012e-7 })])
     const width = (at: string) => Number.parseFloat((cell(w, at).element as HTMLElement).style.width)
     expect(valueOf(w, 'p2:size').length * 8 + 22, 'precondition: the long value passes the ceiling').toBeGreaterThan(160)
     expect([width('p1:size'), width('p1:at.x')], 'the ceiling; a column of no value at the floor').toEqual([160, 48])
-    expect([cell(w, 'p1:size').attributes('title'), cell(w, 'p2:size').attributes('title')]).toEqual([undefined, valueOf(w, 'p2:size')])
+    expect([tipOf(w, 'p1:size'), tipOf(w, 'p2:size')]).toEqual([undefined, valueOf(w, 'p2:size')])
     expect(width('p1:stock'), 'a choice of no value: its blank label, the padding and the arrow').toBe(Math.max(64, '(choose)'.length * 8 + 22 + 24))
     await w.setProps({ query: 'p1' })
     expect(width('p1:size'), 'sized over the rows shown').toBe(48)
+  })
+
+  const LONG = 'A maker whose name runs well past the column'
+  const made = () => [row('p1', { size: 0.01, made: LONG }), row('p2', { size: 0.02, made: 'Ann' })]
+
+  it('gives a text its ceiling cuts its whole words as its tooltip and a tab stop, and one that fits neither', () => {
+    expect(LONG.length * 8, 'precondition: the long text passes the ceiling').toBeGreaterThan(200)
+    const read = table(PARTS, made(), { editable: false }).w
+    expect([tipOf(read, 'p1:made'), cell(read, 'p1:made').attributes('tabindex')], 'a text shown only, cut').toEqual([LONG, '0'])
+    expect([tipOf(read, 'p2:made'), cell(read, 'p2:made').attributes('tabindex')], 'one that fits').toEqual([undefined, undefined])
+    const shownOnly = table(PARTS, made(), { textEdited: false }).w
+    expect([tipOf(shownOnly, 'p1:made'), tipOf(shownOnly, 'p2:made')], 'a text a table that takes changes shows only').toEqual([LONG, undefined])
+    expect(cell(shownOnly, 'p1:made').attributes('tabindex')).toBe('0')
+  })
+
+  it('draws every hint in the kit Tooltip, and no element of the table carries a title', () => {
+    const parts = [row('p1', { size: -1.23456789012e-7, made: LONG }), row('p2', { size: 0.01, made: 'Ann' })]
+    const offered = { optionsOf: (c: TableColumn) => c.values ?? [] }
+    const tables = [table(PARTS, parts).w, table(PARTS, parts, { textEdited: false }).w, table(PARTS, parts, { editable: false }).w]
+    const stocks = table(STOCKS, [row('s1', { grade: 'S355', coat: 'paint' })], offered).w
+    const tips = [tipIn(tables[0]!.find('[data-column="size"]').element), tipOf(tables[0]!, 'p1:size'), tipOf(tables[1]!, 'p1:made'), tipOf(tables[2]!, 'p1:made'), tipOf(stocks, 's1:coat')]
+    expect(tips.every((t) => t !== undefined && t !== ''), 'precondition: a short head and a value cut at each kind of cell').toBe(true)
+    expect([...tables, stocks].flatMap((w) => w.findAll('[title]').map((e) => e.element.outerHTML))).toEqual([])
+  })
+
+  it('keeps a focused cell as it was drawn while its value comes to be cut or to fit, so focus stays, and draws it anew once left', async () => {
+    const offered = { optionsOf: (c: TableColumn) => c.values ?? [] }
+    const coats = (s1: string, s2: string) => [row('s1', { grade: 'S355', coat: s1 }), row('s2', { grade: 'S275', coat: s2 })]
+    const { w } = table(STOCKS, coats('zinc', 'zinc'), offered)
+    const select = cell(w, 's1:coat').element as HTMLSelectElement
+    select.focus()
+    await give(cell(w, 's1:coat'), 'paint')
+    await w.setProps({ rows: coats('paint', 'paint') })
+    expect([cell(w, 's1:coat').element === select, document.activeElement === select, tipOf(w, 's1:coat')], 'the focused cell, cut').toEqual([true, true, undefined])
+    expect(tipOf(w, 's2:coat'), 'a cell not focused: its tooltip at once').toBe('Painted in two coats of oxide')
+    select.blur()
+    await nextTick()
+    expect(tipOf(w, 's1:coat'), 'the cell left').toBe('Painted in two coats of oxide')
+
+    const cut = cell(w, 's2:coat').element as HTMLSelectElement
+    cut.focus()
+    await w.setProps({ rows: coats('zinc', 'zinc') })
+    expect([cell(w, 's2:coat').element === cut, document.activeElement === cut, tipOf(w, 's2:coat')], 'the focused cell, fitting').toEqual([true, true, ''])
+    expect(tipOf(w, 's1:coat'), 'a cell not focused: none at once').toBeUndefined()
+    cut.blur()
+    await nextTick()
+    expect(tipOf(w, 's2:coat'), 'the cell left').toBeUndefined()
   })
 
   it('says so where it shows no row, in its own words or the words it is given', async () => {
@@ -860,7 +919,12 @@ describe('RecordTable: the rules jsdom does not apply', () => {
     expect(declared(sheet, '.aether-record-table__table td')['vertical-align']).toBe('middle')
     expect(declared(sheet, '.aether-record-table__table th')['vertical-align']).toBe('middle')
     expect(declared(sheet, '.aether-record-table__table tbody td > *')['vertical-align']).toBe('middle')
+    expect(declared(sheet, '.aether-record-table__table tbody td > .aether-tooltip__anchor > *')['vertical-align'], 'a part in a tooltip').toBe('middle')
     expect(declared(sheet, '.aether-record-table__table tbody th > *')['vertical-align']).toBe('middle')
+  })
+
+  it('rings a cut text that is a tab stop as the kit rings a term', () => {
+    expect(declared(sheet, '.aether-record-table__text:focus-visible')).toMatchObject({ outline: '2px solid var(--aether-cool)', 'outline-offset': '1px' })
   })
 
   it('sets the head on its last line, above the rows', () => {

@@ -24,6 +24,8 @@ import Checkbox from '../../controls/vue/Checkbox.vue'
 import Select from '../../controls/vue/Select.vue'
 import Switch from '../../controls/vue/Switch.vue'
 import TextField from '../../controls/vue/TextField.vue'
+import Tooltip from '../../controls/vue/Tooltip.vue'
+import { heldTips } from './heldTips'
 import {
   ARROW,
   PAD,
@@ -249,9 +251,72 @@ const widths = computed(() => {
   return columnWidths(props.kind, columns.value, shownRows.value, props.units, props.optionsOf, measure)
 })
 const widthOf = (column: TableColumn) => ({ width: `${widths.value.get(column.key)}px` })
-/** The whole value, as the cell's title, where its column is too narrow for it. */
-const titleOf = (text: string, column: TableColumn): string | undefined =>
+/** The whole value, as the cell's tooltip, where its column is too narrow for it. */
+const tipOf = (text: string, column: TableColumn): string | undefined =>
   isCut(text, widths.value.get(column.key) ?? 0, column.kind === 'choice' ? PAD + ARROW : PAD, measure) ? text : undefined
+/** A text shown only, whole, as its tooltip where TEXT_CEILING cuts it; a number's none. The span has no padding. The measure is
+ *  the fields' 13.5 px, a little wider than the table's own text, so a text that just fits may be given one too, and none that
+ *  is cut goes without. */
+const textTipOf = (text: string, column: TableColumn): string | undefined =>
+  column.kind !== 'number' && isCut(text, TEXT_CEILING, 0, measure) ? text : undefined
+/** The cell that holds focus keeps its tooltip, or its lack of one, while it holds focus (heldTips). */
+const tips = heldTips()
+/** A cell's tooltip as drawn: its words where the cell is drawn in one (a focused cell's may be none), else null. */
+const tipAt = (row: Row, column: TableColumn, tip: string | undefined): string | null => (tips.wraps(cellId(row.id, column), tip) ? (tip ?? '') : null)
+/** The tooltip of each kind of cell as drawn: a text shown only, a field, a choice, a text a table that takes changes shows. */
+const readTip = (r: Row, c: TableColumn) => tipAt(r, c, textTipOf(readText(r, c), c))
+const fieldTip = (r: Row, c: TableColumn) => tipAt(r, c, tipOf(textOf(r.record, c), c))
+const choiceTip = (r: Row, c: TableColumn) => tipAt(r, c, tipOf(shownText(r, c), c))
+const declaredTip = (r: Row, c: TableColumn) => tipAt(r, c, textTipOf(declaredText(r.record, c), c))
+
+// A cell is drawn in a Tooltip or alone from one set of bindings each, so a table of many rows mounts no wrapper on a cell with
+// nothing to say.
+/** A text shown only: its look and name, and a tab stop where it is drawn in a tooltip. */
+const textAttrs = (row: Row, column: TableColumn, tipped: boolean) => ({
+  class: 'aether-record-table__text',
+  style: { maxWidth: `${TEXT_CEILING}px` },
+  tabindex: tipped ? 0 : undefined,
+  'data-cell': cellId(row.id, column),
+})
+/** A number's or a free text's field: what it holds and is named, and what typing, Enter, Escape, a paste and leaving it do. */
+function fieldOf(row: Row, column: TableColumn) {
+  const at = cellId(row.id, column)
+  return {
+    class: 'aether-record-table__input',
+    inputmode: column.kind === 'number' ? 'decimal' : undefined,
+    autocomplete: 'off',
+    modelValue: shownInCell(row, column),
+    disabled: column.readonly === true,
+    style: widthOf(column),
+    'aria-label': `${column.label} of ${row.id}`,
+    'aria-invalid': problem.value?.at === at || undefined,
+    'data-cell': at,
+    onInput: (event: Event) => hold(event, row, column),
+    onBlur: () => letGo(row, column),
+    onChange: (event: Event) => commit(row, column, (event.target as HTMLInputElement).value),
+    onKeydown: (event: KeyboardEvent) => {
+      if (event.key === 'Enter') commit(row, column, (event.target as HTMLInputElement).value)
+      else if (event.key === 'Escape') revert(event, row, column)
+    },
+    onPaste: (event: ClipboardEvent) => paste(event, row, column),
+  }
+}
+/** A choice's select: the value and the options it offers, what it is named, and what a pick does. */
+function choiceOf(row: Row, column: TableColumn) {
+  const at = cellId(row.id, column)
+  return {
+    class: 'aether-record-table__input',
+    modelValue: textOf(row.record, column),
+    options: looseOptions(column, row),
+    groups: choiceGroups(column, row),
+    disabled: column.readonly === true,
+    style: widthOf(column),
+    'aria-label': `${column.label} of ${row.id}`,
+    'aria-invalid': problem.value?.at === at || undefined,
+    'data-cell': at,
+    'onUpdate:modelValue': (value: string) => commit(row, column, value),
+  }
+}
 
 /** Gives the values to the app's `run`, and shows its refusal beside the cell. */
 function take(at: string, column: TableColumn, values: RowValue[]): void {
@@ -318,7 +383,7 @@ watch(() => props.openId, bringIn)
 </script>
 
 <template>
-  <div ref="body" :class="{ 'aether-record-table': true, 'aether-record-table--read': !edits, 'aether-record-table--no-ticks': !ticking }" @scroll.passive="scrolled">
+  <div ref="body" :class="{ 'aether-record-table': true, 'aether-record-table--read': !edits, 'aether-record-table--no-ticks': !ticking }" @scroll.passive="scrolled" @focusin="tips.focusIn" @focusout="tips.focusOut">
     <table class="aether-record-table__table" :aria-rowcount="manyRows ? shownRows.length + 1 : undefined">
       <thead>
         <tr>
@@ -331,10 +396,11 @@ watch(() => props.openId, bringIn)
             :key="c.key"
             scope="col"
             :class="{ 'aether-record-table__number': !edits && c.kind === 'number' }"
-            :title="c.head === c.label ? undefined : c.label"
             :data-column="c.key"
           >
-            {{ c.head }}<span v-if="headUnit(c)" class="aether-record-table__unit"> ({{ headUnit(c) }})</span>
+            <!-- A short head is a term the keyboard and a finger reach, its tooltip the field's full label. -->
+            <Tooltip v-if="c.head !== c.label" term :text="c.label">{{ c.head }}</Tooltip><template v-else>{{ c.head }}</template
+            ><span v-if="headUnit(c)" class="aether-record-table__unit"> ({{ headUnit(c) }})</span>
           </th>
         </tr>
       </thead>
@@ -362,42 +428,22 @@ watch(() => props.openId, bringIn)
             :class="{ 'aether-record-table__cell--refused': problem?.at === cellId(r.id, c), 'aether-record-table__number': !edits && c.kind === 'number' }"
           >
             <template v-if="takesField(kind, r.record, c.field)">
-              <span v-if="!edits" class="aether-record-table__text" :style="{ maxWidth: `${TEXT_CEILING}px` }" :title="c.kind === 'number' ? undefined : readText(r, c)" :data-cell="cellId(r.id, c)">{{
-                readText(r, c)
-              }}</span>
-              <TextField
-                v-else-if="c.kind === 'number' || (c.kind === 'string' && textEdited)"
-                class="aether-record-table__input"
-                :inputmode="c.kind === 'number' ? 'decimal' : undefined"
-                autocomplete="off"
-                :model-value="shownInCell(r, c)"
-                :disabled="c.readonly === true"
-                :style="widthOf(c)"
-                :title="titleOf(textOf(r.record, c), c)"
-                :aria-label="`${c.label} of ${r.id}`"
-                :aria-invalid="problem?.at === cellId(r.id, c) || undefined"
-                :data-cell="cellId(r.id, c)"
-                @input="hold($event, r, c)"
-                @blur="letGo(r, c)"
-                @change="commit(r, c, ($event.target as HTMLInputElement).value)"
-                @keydown.enter="commit(r, c, ($event.target as HTMLInputElement).value)"
-                @keydown.escape="revert($event, r, c)"
-                @paste="paste($event, r, c)"
-              />
-              <Select
-                v-else-if="c.kind === 'choice'"
-                class="aether-record-table__input"
-                :model-value="textOf(r.record, c)"
-                :options="looseOptions(c, r)"
-                :groups="choiceGroups(c, r)"
-                :disabled="c.readonly === true"
-                :style="widthOf(c)"
-                :title="titleOf(shownText(r, c), c)"
-                :aria-label="`${c.label} of ${r.id}`"
-                :aria-invalid="problem?.at === cellId(r.id, c) || undefined"
-                :data-cell="cellId(r.id, c)"
-                @update:model-value="commit(r, c, $event)"
-              />
+              <!-- A value its column cuts is drawn in a tooltip that holds it whole, a text shown only then being a tab stop; a
+                   value that fits is drawn alone, with no tooltip mounted. -->
+              <template v-if="!edits">
+                <Tooltip v-if="readTip(r, c) !== null" :text="readTip(r, c)!" placement="top"
+                  ><span v-bind="textAttrs(r, c, true)">{{ readText(r, c) }}</span></Tooltip
+                >
+                <span v-else v-bind="textAttrs(r, c, false)">{{ readText(r, c) }}</span>
+              </template>
+              <template v-else-if="c.kind === 'number' || (c.kind === 'string' && textEdited)">
+                <Tooltip v-if="fieldTip(r, c) !== null" :text="fieldTip(r, c)!" placement="top"><TextField v-bind="fieldOf(r, c)" /></Tooltip>
+                <TextField v-else v-bind="fieldOf(r, c)" />
+              </template>
+              <template v-else-if="c.kind === 'choice'">
+                <Tooltip v-if="choiceTip(r, c) !== null" :text="choiceTip(r, c)!" placement="top"><Select v-bind="choiceOf(r, c)" /></Tooltip>
+                <Select v-else v-bind="choiceOf(r, c)" />
+              </template>
               <Switch
                 v-else-if="c.kind === 'flag'"
                 :model-value="cellValue(r.record, c) === true"
@@ -406,9 +452,12 @@ watch(() => props.openId, bringIn)
                 :data-cell="cellId(r.id, c)"
                 @update:model-value="commit(r, c, $event)"
               />
-              <span v-else class="aether-record-table__text" :style="{ maxWidth: `${TEXT_CEILING}px` }" :title="declaredText(r.record, c)" :data-cell="cellId(r.id, c)">{{
-                declaredText(r.record, c)
-              }}</span>
+              <template v-else>
+                <Tooltip v-if="declaredTip(r, c) !== null" :text="declaredTip(r, c)!" placement="top"
+                  ><span v-bind="textAttrs(r, c, true)">{{ declaredText(r.record, c) }}</span></Tooltip
+                >
+                <span v-else v-bind="textAttrs(r, c, false)">{{ declaredText(r.record, c) }}</span>
+              </template>
               <span v-if="ownUnit(kind, r.record, c, units)" class="aether-record-table__unit"> {{ ownUnit(kind, r.record, c, units) }}</span>
             </template>
             <p v-if="problem?.at === cellId(r.id, c)" class="aether-record-table__issue" role="alert" data-cell-issue>{{ problem.words }}</p>
@@ -453,7 +502,9 @@ watch(() => props.openId, bringIn)
      line too; left at the baseline, a tick or a switch, which holds no text, stands a few pixels high. */
   vertical-align: middle;
 }
+/* A Tooltip's anchor draws no box (display: contents), so the control or text it holds is set on the middle too. */
 .aether-record-table__table tbody td > *,
+.aether-record-table__table tbody td > .aether-tooltip__anchor > *,
 .aether-record-table__table tbody th > * {
   vertical-align: middle;
 }
@@ -591,6 +642,12 @@ watch(() => props.openId, bringIn)
   display: inline-block;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* A cut text is a tab stop for its tooltip, ringed as the kit rings a term. */
+.aether-record-table__text:focus-visible {
+  outline: 2px solid var(--aether-cool);
+  outline-offset: 1px;
+  border-radius: 2px;
 }
 .aether-record-table__unit {
   color: var(--aether-cool);

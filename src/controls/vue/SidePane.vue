@@ -5,8 +5,9 @@
  *
  * IT PUSHES BY TAKING ROOM. The pane is a flex item: the host puts it beside its main area in a flex row, and
  * at column and panel width it takes its width there, so the main area narrows instead of being covered. A
- * panel slides by its width, 0 while it is in. At sheet width it stands over the foot of the nearest
- * positioned holder, so the host's row is `position: relative`. `--aether-side-pane-width` (340px) sets the
+ * panel takes its width as it starts to come out and gives it back as it finishes going in, so the main area
+ * changes width once each way; its body slides across that width by a transform. At sheet width it stands over
+ * the foot of the nearest positioned holder, so the host's row is `position: relative`. `--aether-side-pane-width` (340px) sets the
  * column and the panel; `--aether-side-pane-peek` (56px) the sheet's strip.
  *
  * WHAT EACH FORM OBEYS. A column always shows. A panel shows while `open`; Escape inside it asks to close
@@ -179,31 +180,42 @@ function onCancel() {
   overflow: auto;
 }
 
-/* A column and a panel take their width in the host's row, with a rule on the side that faces the main area. */
+/* A column and a panel take their width in the host's row, with a rule on the side that faces the main area, drawn
+   by a column itself and by a panel's body. */
 .aether-side-pane--column,
 .aether-side-pane--panel {
   flex: none;
   width: var(--aether-side-pane-width, 340px);
+}
+.aether-side-pane--column,
+.aether-side-pane--panel .aether-side-pane__body {
   border-inline-start: 1px solid var(--aether-line);
 }
 .aether-side-pane--start.aether-side-pane--column,
-.aether-side-pane--start.aether-side-pane--panel {
+.aether-side-pane--start.aether-side-pane--panel .aether-side-pane__body {
   border-inline-start: 0;
   border-inline-end: 1px solid var(--aether-line);
 }
-/* A panel that is in takes no room and cannot be reached; its content keeps its width while the panel slides,
-   pinned to the edge it slides from, so nothing in it reflows. */
-.aether-side-pane--panel:not(.aether-side-pane--open) {
-  width: 0;
-  border-width: 0;
-  visibility: hidden;
+/* A panel is the room in the row; its body is the surface that slides across it, clipped by the room, and keeps one
+   width so nothing in it reflows. A panel that is in takes no room and cannot be reached, its body moved out past
+   the edge it slides from. */
+.aether-side-pane--panel {
+  background: none;
 }
 .aether-side-pane--panel .aether-side-pane__body {
+  box-sizing: border-box;
   width: var(--aether-side-pane-width, 340px);
-  align-self: flex-start;
+  background: var(--aether-surface);
 }
-.aether-side-pane--panel.aether-side-pane--start .aether-side-pane__body {
-  align-self: flex-end;
+.aether-side-pane--panel:not(.aether-side-pane--open) {
+  width: 0;
+  visibility: hidden;
+}
+.aether-side-pane--panel:not(.aether-side-pane--open) .aether-side-pane__body {
+  transform: translateX(100%);
+}
+.aether-side-pane--panel.aether-side-pane--start:not(.aether-side-pane--open) .aether-side-pane__body {
+  transform: translateX(-100%);
 }
 
 /* A sheet over the holder's foot, its top corners at the surface radius; full takes the whole holder, square. */
@@ -253,14 +265,16 @@ function onCancel() {
   }
 }
 
+/* Coming out, a panel takes its room at once and its body slides into it; going in, the body slides out and the room
+   goes when the slide ends. The main area beside it changes width once each way. */
 @media (prefers-reduced-motion: no-preference) {
-  .aether-side-pane--panel {
-    transition:
-      width 200ms ease,
-      visibility 0s linear 200ms;
+  .aether-side-pane--panel .aether-side-pane__body {
+    transition: transform 200ms ease;
   }
-  .aether-side-pane--panel.aether-side-pane--open {
-    transition: width 200ms ease;
+  .aether-side-pane--panel:not(.aether-side-pane--open) {
+    transition:
+      width 0s linear 200ms,
+      visibility 0s linear 200ms;
   }
   .aether-side-pane--sheet:not(.aether-side-pane--dragging) {
     transition: height 200ms ease;

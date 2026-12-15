@@ -30,8 +30,12 @@ const props = withDefaults(
      *  corner, for a Select in a row of buttons or at the head of a dense pane; its list opens at the same size. Under
      *  a coarse pointer it is a field's touch size, as every field is. */
     size?: 'compact'
+    /** `filled`: drawn as a filled Button is, for a choice in an app's bar beside filled buttons: the filled ground
+     *  (--aether-button-fill), the soft line for its edge, the filled shadow (--aether-button-filled-shadow) and the
+     *  chosen words at the medium weight. Its open list is drawn as any Select's. */
+    variant?: 'filled'
   }>(),
-  { options: () => [], groups: () => [], disabled: false, readonly: false, size: undefined },
+  { options: () => [], groups: () => [], disabled: false, readonly: false, size: undefined, variant: undefined },
 )
 
 const emit = defineEmits<{ 'update:modelValue': [value: string]; repick: [value: string] }>()
@@ -101,7 +105,7 @@ function hold(e: MouseEvent | KeyboardEvent): boolean {
 
 <template>
   <select
-    :class="['aether-select', { 'aether-select--compact': size === 'compact', 'aether-select--readonly': readonly }]"
+    :class="['aether-select', { 'aether-select--compact': size === 'compact', 'aether-select--filled': variant === 'filled', 'aether-select--readonly': readonly }]"
     :value="modelValue"
     :disabled="disabled"
     :aria-readonly="readonly || undefined"
@@ -167,6 +171,14 @@ function hold(e: MouseEvent | KeyboardEvent): boolean {
 .aether-select:focus-visible {
   outline: 2px solid var(--aether-cool);
   outline-offset: 2px;
+}
+/* FILLED: the filled Button's look, read from its tokens, so a Select in a bar of filled buttons stands as they do: the
+   ground --aether-button-fill, the edge the soft line, the shadow --aether-button-filled-shadow; the chosen words at the
+   medium weight (below, on the button that holds them). Before the read-only rule, whose edge it keeps. */
+.aether-select--filled {
+  background: var(--aether-button-fill);
+  border-color: var(--aether-line);
+  box-shadow: var(--aether-button-filled-shadow);
 }
 /* READ-ONLY: TextField's read-only look on the field: full ink on the same surface, the edge in
    --aether-field-readonly-edge, an arrow for the pointer, and no chevron where the kit draws one (below), as the list
@@ -255,6 +267,10 @@ function hold(e: MouseEvent | KeyboardEvent): boolean {
     overflow: hidden;
     text-overflow: ellipsis;
     cursor: inherit;
+  }
+  /* A filled field's chosen words at a filled button's weight; its list's rows keep their own. */
+  .aether-select--filled .aether-select__button {
+    font-weight: 500;
   }
   /* The disclosure chevron, in place of the triangle the base appearance draws: a 16px line drawing in the soft ink,
      masked from one path so it takes currentColor, turned over while the list is open. */

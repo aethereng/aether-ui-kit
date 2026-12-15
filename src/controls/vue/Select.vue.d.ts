@@ -12,6 +12,10 @@ type __VLS_Props = {
      *  corner, for a Select in a row of buttons or at the head of a dense pane; its list opens at the same size. Under
      *  a coarse pointer it is a field's touch size, as every field is. */
     size?: 'compact';
+    /** `filled`: drawn as a filled Button is, for a choice in an app's bar beside filled buttons: the filled ground
+     *  (--aether-button-fill), the soft line for its edge, the filled shadow (--aether-button-filled-shadow) and the
+     *  chosen words at the medium weight. Its open list is drawn as any Select's. */
+    variant?: 'filled';
 };
 declare const _default: import("vue").DefineComponent<__VLS_Props, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
     "update:modelValue": (value: string) => any;
@@ -24,6 +28,7 @@ declare const _default: import("vue").DefineComponent<__VLS_Props, {}, {}, {}, {
     readonly: boolean;
     size: "compact";
     options: SelectOption[];
+    variant: "filled";
     groups: SelectGroup[];
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;
 export default _default;

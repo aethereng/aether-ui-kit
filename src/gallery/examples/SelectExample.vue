@@ -74,6 +74,15 @@ const channelGroups: SelectGroup[] = [
       </div>
     </div>
 
+    <!-- variant="filled": the filled Button's ground, edge and shadow, so a choice stands as the filled buttons of an
+         app's bar do. -->
+    <div class="g-field" data-g-select-filled><span class="g-variant">Filled: in a bar of filled buttons</span>
+      <div class="g-sel-row">
+        <Select v-model="analysis" variant="filled" size="compact" :options="analyses" aria-label="Analysis in the bar" @update:model-value="runs++" @repick="runs++" />
+        <Button variant="filled" label="Export" />
+      </div>
+    </div>
+
     <code class="g-ex-state">solvent = {{ solvent }} · channel = {{ channel }} · analysis = {{ analysis }} · runs = {{ runs }}</code>
   </div>
 </template>

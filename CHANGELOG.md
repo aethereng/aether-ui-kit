@@ -26,6 +26,11 @@ described by their tag messages (`git tag -n`).
 - `--aether-button-filled-shadow` sets the shadow of a Button with `variant="filled"` alone, so a host can lift or
   flatten the buttons of a bar without moving its cards and plain buttons. Its default is `var(--aether-shadow)`, the
   shadow the filled button draws today.
+- Select `variant="filled"` draws the field as a filled Button is, for a choice in an app's bar of filled buttons: the
+  ground `--aether-button-fill`, the edge the soft line, the shadow `--aether-button-filled-shadow`, and the chosen
+  words at the medium weight. A read-only filled Select keeps the read-only edge and hides its chevron, a disabled one
+  is dimmed, `size="compact"` stands it at a button's height, and its open list is drawn as any Select's. A Select with
+  no variant draws as before.
 - Disclosure `chevron` (`'start' | 'end'`) sets where the chevron stands in the toggle: `'end'` draws it after the label
   and meta (or the `#head` content), for a "Details" line with its caret after the words, on the button and the
   `native` rendering alike. The default `'start'` keeps it before the label. `--aether-disclosure-chevron-size` sets

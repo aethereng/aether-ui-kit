@@ -224,6 +224,11 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'disabled', type: 'boolean?' },
       { name: 'readonly', type: 'boolean?', note: 'opens no list and no key moves the value; the read-only edge, no chevron; still focusable' },
       { name: 'size', type: "'compact'?", note: "a button's height, text and corner, for a row of buttons; its list opens at that size; a field's touch size under a coarse pointer" },
+      {
+        name: 'variant',
+        type: "'filled'?",
+        note: 'drawn as a filled Button is, for a choice in a bar of filled buttons: --aether-button-fill, the soft line, --aether-button-filled-shadow, the chosen words at the medium weight; read only keeps its edge, and the list is drawn as before',
+      },
     ],
     emits: [
       { name: 'update:modelValue', type: '[value: string]', note: 'a pick that moves the value' },

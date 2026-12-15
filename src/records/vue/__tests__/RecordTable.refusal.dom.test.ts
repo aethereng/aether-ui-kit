@@ -5,6 +5,7 @@ import { enableAutoUnmount, mount, type DOMWrapper, type VueWrapper } from '@vue
 import RecordTable from '../RecordTable.vue'
 import type { CellRefusal, Row } from '../../core'
 import { PARTS, UNITS, row } from '../../core/__tests__/toy'
+import { declared, stylesOf } from '../../../__tests__/sfcRules'
 
 enableAutoUnmount(afterEach)
 
@@ -23,7 +24,11 @@ function refusalAt(w: VueWrapper, at: string) {
   const chip = issue?.querySelector('.aether-badge')
   return issue === null || issue === undefined
     ? null
-    : { role: issue.getAttribute('role'), words: issue.textContent!.trim(), chip: chip ? { classes: [...chip.classList], words: chip.textContent!.trim() } : null }
+    : {
+        role: issue.getAttribute('role'),
+        words: issue.textContent!.trim(),
+        chip: chip ? { classes: [...chip.classList].filter((c) => c.startsWith('aether-badge')), words: chip.textContent!.trim() } : null,
+      }
 }
 const DANGER_CHIP = ['aether-badge', 'aether-badge--danger', 'aether-badge--wrap', 'aether-badge--edged']
 
@@ -49,5 +54,16 @@ describe('a refusal beside a cell', () => {
     expect(w.findAll('.aether-badge').length, 'precondition: refused').toBe(1)
     await give(cell(w, 'p1:size'), '20')
     expect([refusalAt(w, 'p1:size'), w.findAll('.aether-badge').length]).toEqual([null, 0])
+  })
+
+  it("sets the chip's lines closer than a Badge's own, so words on two lines keep the row 38px high", async () => {
+    const w = table()
+    await give(cell(w, 'p1:size'), 'ten')
+    expect(w.find('[data-cell-issue] .aether-badge').classes()).toContain('aether-record-table__chip')
+    // Two lines of 11px at 1.25, with the chip's 1px padding and 1px edge each side: 31.5px, within a dense field's 33px.
+    expect(declared(stylesOf('records/vue/RecordTable.vue'), '.aether-record-table__issue .aether-record-table__chip')['line-height']).toBe('1.25')
+    // The other arm: a Badge elsewhere keeps its own line height and size.
+    const badge = declared(stylesOf('controls/vue/Badge.vue'), '.aether-badge')
+    expect([badge['line-height'], badge['font-size'], badge.padding]).toEqual(['1.6', '11px', '1px 8px'])
   })
 })

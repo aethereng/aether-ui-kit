@@ -466,7 +466,7 @@ watch(() => props.openId, bringIn)
               <span v-if="ownUnit(kind, r.record, c, units)" class="aether-record-table__unit"> {{ ownUnit(kind, r.record, c, units) }}</span>
             </template>
             <p v-if="problem?.at === cellId(r.id, c)" class="aether-record-table__issue" role="alert" data-cell-issue>
-              <Badge tone="danger" edged wrap>{{ problem.words }}</Badge>
+              <Badge class="aether-record-table__chip" tone="danger" edged wrap>{{ problem.words }}</Badge>
             </p>
           </td>
         </tr>
@@ -644,6 +644,11 @@ watch(() => props.openId, bringIn)
   white-space: normal;
   /* The words' look is the chip's (Badge, edged in the danger tone); this size is the measure of the width above. */
   font-size: 0.75rem;
+}
+/* The chip's lines are set closer than a Badge's own, so that words on two lines stay within the row's 38px. At a Badge's
+   own line height they made the row taller, and every other cell of the row sat lower. */
+.aether-record-table__issue .aether-record-table__chip {
+  line-height: 1.25;
 }
 .aether-record-table__text {
   display: inline-block;

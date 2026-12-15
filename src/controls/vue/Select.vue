@@ -57,8 +57,8 @@ function onChange(e: Event) {
  * fires `change` only when the value moves, so Select reads the pick itself where the list is its own (appearance:
  * base-select). The shown row is armed where the browser is about to pick it, before `change` could fire: at the mouse's
  * release on it, or at Enter or Space pressed on it. The pick is read at the click or at the key's release that follows,
- * once the browser has made it: the list closed, the value unmoved. A list the platform draws gives the page no event for
- * its rows, so there a row picked again emits nothing. */
+ * once the browser has made it: the list closed, the value unmoved. A list the platform draws is read the same way where
+ * the browser gives the page its rows' events; where it gives none, a row picked again emits nothing. */
 let again: string | null = null
 const picks = (e: MouseEvent | KeyboardEvent) => (e instanceof KeyboardEvent ? e.key === 'Enter' || e.key === ' ' : e.button === 0)
 function armPick(e: MouseEvent | KeyboardEvent) {
@@ -70,7 +70,16 @@ function endPick(e: MouseEvent | KeyboardEvent) {
   const select = e.currentTarget as HTMLSelectElement
   const value = again
   again = null
-  if (value !== null && select.value === value && !select.matches(':open')) emit('repick', value)
+  if (value !== null && select.value === value && !isOpen(select)) emit('repick', value)
+}
+/* Whether the list is open. A browser that does not know `:open` throws on it; there the list is the platform's, which
+ * has closed by the time a row's click reaches the page. */
+function isOpen(select: HTMLSelectElement): boolean {
+  try {
+    return select.matches(':open')
+  } catch {
+    return false
+  }
 }
 
 /* READ-ONLY. A native select has no `readonly`, so the field holds the gestures that open its list or move its value: the

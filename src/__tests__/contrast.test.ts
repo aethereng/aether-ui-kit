@@ -326,7 +326,7 @@ describe('a bare Badge’s words draw at 4.5:1 or more on surface and panel', ()
   })
 
   it('names a dark theme that keeps the default share, and a light theme set to the full tone', () => {
-    const { ['--aether-badge-bare-share']: _, ...timber } = THEMES['gallery dark (timber)'] as Record<string, string>
+    const timber = Object.fromEntries(Object.entries(THEMES['gallery dark (timber)'] as Record<string, string>).filter(([k]) => k !== '--aether-badge-bare-share'))
     // each break is in place before the check runs: timber falls back to the kit's share, and light is at the full tone
     expect(shareIn(resolveTheme(timber))).toBe(shareIn(tokens))
     expect(shareIn(tokens)).toBeLessThan(100)

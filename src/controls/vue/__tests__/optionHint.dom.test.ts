@@ -30,7 +30,7 @@ describe('Chip: a hint per option', () => {
     const direct = Array.from(w.find('.aether-chips').element.children).filter(
       (c) => c.tagName === 'BUTTON',
     )
-    expect(direct.map((b) => b.textContent?.trim())).toEqual(['notes1'])
+    expect(direct.map((b) => b.textContent?.trim())).toEqual(['notes 1'])
     w.unmount()
   })
 

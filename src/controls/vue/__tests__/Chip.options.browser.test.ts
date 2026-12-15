@@ -116,7 +116,7 @@ describe("Chip's options, mounted in a browser", () => {
       { step: 'Tab', focused: 'Plain', tip: false },
       { step: 'Tab', focused: 'Plain on', tip: false },
       { step: 'Tab', focused: 'Gone', tip: true },
-      { step: 'Tab', focused: 'Material2', tip: false },
+      { step: 'Tab', focused: 'Material 2', tip: false },
     ])
   })
 

@@ -73,9 +73,11 @@ function click(opt: ChipOption<V>) {
       >
         <span v-if="opt.swatch" class="sw" :style="opt.swatch"></span>
         <span v-else-if="opt.dotColor" class="dot" :style="{ background: opt.dotColor }"></span>
-        <span v-if="countFirst && opt.count !== undefined" class="n">{{ opt.count.toLocaleString() }}</span>
+        <!-- A space between the count and the label, so the chip's text reads "1 joint". The chip draws the gap between
+             them; a space alone between two items of a flex box draws nothing. -->
+        <template v-if="countFirst && opt.count !== undefined"><span class="n">{{ opt.count.toLocaleString() }}</span>{{ ' ' }}</template>
         <span>{{ opt.label }}</span>
-        <span v-if="!countFirst && opt.count !== undefined" class="n">{{ opt.count }}</span>
+        <template v-if="!countFirst && opt.count !== undefined">{{ ' ' }}<span class="n">{{ opt.count }}</span></template>
       </button>
     </OptionHint>
   </div>

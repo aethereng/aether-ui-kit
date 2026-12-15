@@ -94,6 +94,17 @@ describe('Chip renders what an option carries', () => {
     w.unmount()
   })
 
+  it('reads its count and its label as two words, the count first or last, and a chip with no count as its label', () => {
+    const options = [
+      { value: 'joint', label: 'joint', count: 1 },
+      { value: 'member', label: 'member', count: 1200 },
+      { value: 'plain', label: 'plain' },
+    ]
+    const text = (countFirst: boolean) => mount(Chip, { props: { options, command: true, countFirst } }).findAll('button').map((b) => b.element.textContent)
+    expect(text(true)).toEqual(['1 joint', `${(1200).toLocaleString()} member`, 'plain'])
+    expect(text(false)).toEqual(['joint 1', 'member 1200', 'plain'])
+  })
+
   it('count 0 still renders; an empty facet shows its 0', () => {
     /* `v-if="opt.count !== undefined"` rather than a truthiness check. A filter reading "Risk"
      * with no number beside it says something different from "Risk 0". */

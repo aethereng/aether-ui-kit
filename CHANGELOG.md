@@ -11,6 +11,11 @@ described by their tag messages (`git tag -n`).
   span of their own at 1.35 times the value's size, so they read at about three quarters of a digit's height where a
   face with no superscripts of its own left them to a fallback at half. The text is unchanged.
 
+### Fixed
+
+- A Chip with a count carries a space between the count and its label, so its text and its name read `1 joint` (with
+  `countFirst`) and `Material 2`; they read `1joint` and `Material2`. The chip draws as it did.
+
 ## 0.41.0 (2026-12-15)
 
 ### Added

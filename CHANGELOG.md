@@ -3,6 +3,19 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
+## Unreleased
+
+### Changed
+
+- DEFAULT MOVED: a SidePane panel slides by a transform, and the main area beside it resizes once each way. Coming
+  out, the panel takes its width in the host's row at once and its body slides into that room over 200 ms; going in,
+  the body slides out and the width is given back as the slide ends. A host's main area changes width at the start of
+  an open and at the end of a close, once each, where it changed width on every frame of a 200 ms slide. Under
+  `prefers-reduced-motion: reduce` the panel comes and goes at once, as before.
+- DEFAULT MOVED: a SidePane panel draws its surface and its rule on its body, the part that slides, and the pane is
+  transparent while it is a panel. For the 200 ms of a slide the room shows what the host's row draws behind it; a
+  host style on the pane's background shows there too. A column and a sheet draw on the pane as before.
+
 ## 0.42.0 (2026-12-15)
 
 ### Added

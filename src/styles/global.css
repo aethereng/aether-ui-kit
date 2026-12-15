@@ -30,7 +30,7 @@
    rectangle in Chrome, off-palette in every theme and square over rounded parts. It is cleared once,
    here, and every part inherits that. In its place every part a finger can press takes one look
    while it is held down: --aether-press painted over its own background, which changes no size and
-   moves nothing. A disabled part takes none. Checkbox draws its own (its key shrinks), so it is
+   moves nothing. A disabled or read-only part takes none. Checkbox draws its own (its key shrinks), so it is
    left out. Slider, Gantt's bars and NetworkGraph's nodes answer by moving under the finger. */
 :root {
   -webkit-tap-highlight-color: transparent;
@@ -38,7 +38,7 @@
 :is(button[class*='aether-'], .aether-radiogroup button, .aether-player button, input.aether-switch):not(
     .aether-checkbox,
     .aether-disclosure__toggle
-  ):active:not(:disabled):not([aria-disabled='true']) {
+  ):active:not(:disabled):not([aria-disabled='true']):not([aria-readonly='true']) {
   background-image: linear-gradient(var(--aether-press), var(--aether-press));
 }
 /* Disclosure's toggle sits inside a padded head, so a tint on the toggle was a block in the middle of

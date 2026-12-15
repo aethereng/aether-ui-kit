@@ -23,12 +23,15 @@ const props = withDefaults(
     options?: SelectOption[]
     groups?: SelectGroup[]
     disabled?: boolean
+    /** The value is shown and cannot be changed here: the list does not open and no key moves the value, while the
+     *  field keeps its focus and its role, and a reader is told it is read-only. Drawn as a read-only TextField is. */
+    readonly?: boolean
     /** `compact`: a button's height and text (--aether-button-height, --aether-control-font-size) and a button's
      *  corner, for a Select in a row of buttons or at the head of a dense pane; its list opens at the same size. Under
      *  a coarse pointer it is a field's touch size, as every field is. */
     size?: 'compact'
   }>(),
-  { options: () => [], groups: () => [], disabled: false, size: undefined },
+  { options: () => [], groups: () => [], disabled: false, readonly: false, size: undefined },
 )
 
 const emit = defineEmits<{ 'update:modelValue': [value: string]; repick: [value: string] }>()
@@ -40,6 +43,10 @@ const emit = defineEmits<{ 'update:modelValue': [value: string]; repick: [value:
  * already moved it there. */
 function onChange(e: Event) {
   const select = e.target as HTMLSelectElement
+  if (props.readonly) {
+    select.value = props.modelValue
+    return
+  }
   emit('update:modelValue', select.value)
   nextTick(() => {
     select.value = props.modelValue
@@ -65,16 +72,34 @@ function endPick(e: MouseEvent | KeyboardEvent) {
   again = null
   if (value !== null && select.value === value && !select.matches(':open')) emit('repick', value)
 }
+
+/* READ-ONLY. A native select has no `readonly`, so the field holds the gestures that open its list or move its value: the
+ * mouse's press, which takes the focus here instead, and the keys that open the list, step the value or pick a row by its
+ * first letter. Tab and the keys held with Ctrl or Meta go on as usual. A list a platform opens some other way still moves
+ * nothing: `change` sets the shown value back (onChange). Returns whether it held, so the pick is not armed. */
+const MOVES = new Set(['Enter', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown', 'F4'])
+function hold(e: MouseEvent | KeyboardEvent): boolean {
+  if (!props.readonly) return false
+  if (e instanceof KeyboardEvent) {
+    if (!e.ctrlKey && !e.metaKey && (MOVES.has(e.key) || e.key.length === 1)) e.preventDefault()
+  } else {
+    e.preventDefault()
+    ;(e.currentTarget as HTMLSelectElement).focus({ preventScroll: true })
+  }
+  return true
+}
 </script>
 
 <template>
   <select
-    :class="['aether-select', { 'aether-select--compact': size === 'compact' }]"
+    :class="['aether-select', { 'aether-select--compact': size === 'compact', 'aether-select--readonly': readonly }]"
     :value="modelValue"
     :disabled="disabled"
+    :aria-readonly="readonly || undefined"
     @change="onChange"
+    @mousedown="hold"
     @mouseup="armPick"
-    @keydown="armPick"
+    @keydown="hold($event) || armPick($event)"
     @click="endPick"
     @keyup="endPick"
   >
@@ -133,6 +158,13 @@ function endPick(e: MouseEvent | KeyboardEvent) {
 .aether-select:focus-visible {
   outline: 2px solid var(--aether-cool);
   outline-offset: 2px;
+}
+/* READ-ONLY: TextField's read-only look on the field: full ink on the same surface, the edge in
+   --aether-field-readonly-edge, an arrow for the pointer, and no chevron where the kit draws one (below), as the list
+   does not open. Focus still draws its ring. */
+.aether-select--readonly {
+  border-color: var(--aether-field-readonly-edge);
+  cursor: default;
 }
 /* COMPACT: as wide as its chosen option, as a button is as wide as its words; a caller that wants it wider sets a width.
    The field and its rows read their height and text from the two properties below, so setting them here sizes both at
@@ -231,6 +263,10 @@ function endPick(e: MouseEvent | KeyboardEvent) {
   }
   .aether-select:open::picker-icon {
     rotate: 180deg;
+  }
+  /* Hidden, its room kept, so a read-only field's text ends where an editable one's does. */
+  .aether-select--readonly::picker-icon {
+    visibility: hidden;
   }
   /* At least as wide as its field, and as wide as its longest option where that fits beside the field.
      The panel is anchored to the select, so anchor-size() reads the field's width, border included. A

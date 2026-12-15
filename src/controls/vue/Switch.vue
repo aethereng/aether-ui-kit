@@ -17,6 +17,9 @@ import { nextTick } from 'vue'
 const props = defineProps<{
   modelValue: boolean
   disabled?: boolean
+  /** The state is shown and cannot be changed here: a press or Space moves nothing, the switch keeps its focus, and a
+   *  reader is told it is read-only. Drawn as a read-only field is (below). */
+  readonly?: boolean
 }>()
 
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
@@ -33,14 +36,22 @@ function onChange(e: Event) {
     input.checked = props.modelValue
   })
 }
+
+/* A read-only switch cancels the click, which a press and Space both are: the browser then leaves `checked` where it was
+ * and fires no `change`. */
+function onClick(e: MouseEvent) {
+  if (props.readonly) e.preventDefault()
+}
 </script>
 
 <template>
   <input
     type="checkbox"
-    class="aether-switch"
+    :class="['aether-switch', { 'aether-switch--readonly': readonly }]"
     :checked="modelValue"
     :disabled="disabled"
+    :aria-readonly="readonly || undefined"
+    @click="onClick"
     @change="onChange"
   />
 </template>
@@ -87,6 +98,25 @@ function onChange(e: Event) {
 .aether-switch:disabled {
   cursor: default;
   opacity: 0.55;
+}
+/* READ-ONLY: drawn as a read-only field is, undimmed: the track on the surface with its edge in
+   --aether-field-readonly-edge, and the knob flat, in the soft ink off and the cool on, at the place the state puts it.
+   The edge takes the track's outer pixel, so the knob moves 1px in to sit where it sits on a filled track. No press
+   tint (global.css). */
+.aether-switch--readonly,
+.aether-switch--readonly:checked {
+  border: 1px solid var(--aether-field-readonly-edge);
+  background: var(--aether-surface);
+  cursor: default;
+}
+.aether-switch--readonly::after {
+  top: 1px;
+  left: 1px;
+  background: var(--aether-ink-soft);
+  box-shadow: none;
+}
+.aether-switch--readonly:checked::after {
+  background: var(--aether-cool);
 }
 
 /* The kit's focus ring, which this control never had. ui-kit.css declares one ring "for every

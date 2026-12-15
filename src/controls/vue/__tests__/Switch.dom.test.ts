@@ -48,6 +48,18 @@ describe('Switch', () => {
     w.unmount()
   })
 
+  it('takes no toggle while read-only, says so to a reader, and toggles again once editable', async () => {
+    const w = mount(Switch, { props: { modelValue: false, readonly: true }, attachTo: document.body })
+    const el = w.element as HTMLInputElement
+    el.click()
+    await nextTick()
+    expect([el.checked, w.emitted('update:modelValue'), w.attributes('aria-readonly'), w.classes()]).toEqual([false, undefined, 'true', ['aether-switch', 'aether-switch--readonly']])
+    await w.setProps({ readonly: false })
+    el.click()
+    expect([w.emitted('update:modelValue'), w.attributes('aria-readonly')]).toEqual([[[true]], undefined])
+    w.unmount()
+  })
+
   it('does not emit while disabled', async () => {
     const w = mount(Switch, { props: { modelValue: false, disabled: true } })
     expect(w.attributes('disabled')).toBeDefined()

@@ -7,6 +7,11 @@ described by their tag messages (`git tag -n`).
 
 ### Added
 
+- Select and Switch take `readonly`: the value is shown and cannot be changed there, in the read-only look TextField
+  and NumberField have (the edge in `--aether-field-readonly-edge`, full ink, undimmed, an arrow for the pointer) and
+  with `aria-readonly`. A read-only Select opens no list and no key moves its value; its chevron is hidden, its room
+  kept. A read-only Switch takes no toggle; its track sits on the surface inside that edge, the knob in the soft ink off
+  and the cool on, with no press tint.
 - Badge `dotTone` (`'info' | 'success' | 'warning' | 'danger'`) draws its dot, live or still, in a tone of its own: a
   warning dot on a neutral badge. The words keep the badge's tone, a bare neutral badge's the ink-soft. Unset, a neutral
   badge's dot is the info tone and a toned badge's its words' colour, as before.

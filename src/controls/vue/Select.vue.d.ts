@@ -5,6 +5,9 @@ type __VLS_Props = {
     options?: SelectOption[];
     groups?: SelectGroup[];
     disabled?: boolean;
+    /** The value is shown and cannot be changed here: the list does not open and no key moves the value, while the
+     *  field keeps its focus and its role, and a reader is told it is read-only. Drawn as a read-only TextField is. */
+    readonly?: boolean;
     /** `compact`: a button's height and text (--aether-button-height, --aether-control-font-size) and a button's
      *  corner, for a Select in a row of buttons or at the head of a dense pane; its list opens at the same size. Under
      *  a coarse pointer it is a field's touch size, as every field is. */
@@ -18,6 +21,7 @@ declare const _default: import("vue").DefineComponent<__VLS_Props, {}, {}, {}, {
     onRepick?: ((value: string) => any) | undefined;
 }>, {
     disabled: boolean;
+    readonly: boolean;
     size: "compact";
     options: SelectOption[];
     groups: SelectGroup[];

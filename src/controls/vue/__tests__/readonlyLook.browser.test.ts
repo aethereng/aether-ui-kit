@@ -119,3 +119,138 @@ describe('the read-only look of TextField and NumberField, mounted in a browser'
     }
   })
 })
+
+/* Select and Switch beside their editable twins, each parent taking every change it is given, so a gesture that moves an
+   editable one shows; the read-only ones must not move. */
+const CHOICES = `
+import { createApp, h, ref } from 'vue'
+import Select from '${partPath('Select.vue')}'
+import Switch from '${partPath('Switch.vue')}'
+import TextField from '${partPath('TextField.vue')}'
+const options = [{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }, { value: 'c', label: 'Gamma' }]
+const v = { ro: ref('b'), rw: ref('b'), off: ref(false), on: ref(true), sw: ref(false) }
+window.__log = []
+const take = (key) => (x) => { window.__log.push(key + ' ' + x); v[key].value = x }
+createApp({
+  render: () => h('div', { style: 'width: 320px; padding: 20px; display: grid; gap: 10px; justify-items: start' }, [
+    h(TextField, { class: 'text-ro', 'aria-label': 'text-ro', modelValue: 'S355', readonly: true }),
+    h(Select, { class: 'select-ro', 'aria-label': 'select-ro', modelValue: v.ro.value, options, readonly: true, 'onUpdate:modelValue': take('ro') }),
+    h(Select, { class: 'select-rw', 'aria-label': 'select-rw', modelValue: v.rw.value, options, 'onUpdate:modelValue': take('rw') }),
+    h(Switch, { class: 'switch-off', 'aria-label': 'switch-off', modelValue: v.off.value, readonly: true, 'onUpdate:modelValue': take('off') }),
+    h(Switch, { class: 'switch-on', 'aria-label': 'switch-on', modelValue: v.on.value, readonly: true, 'onUpdate:modelValue': take('on') }),
+    h(Switch, { class: 'switch-rw', 'aria-label': 'switch-rw', modelValue: v.sw.value, 'onUpdate:modelValue': take('sw') }),
+  ]),
+}).mount('#app')
+`
+
+/** In the page: a Select's or Switch's edge, text and knob against its own ground, with its pointer, opacity and chevron. */
+const CHOICE_LOOK = `window.__choice = (sel) => {
+  const el = document.querySelector(sel), s = getComputedStyle(el), knob = getComputedStyle(el, '::after')
+  const c = document.createElement('canvas'); c.width = c.height = 1
+  const x = c.getContext('2d', { willReadFrequently: true })
+  const px = (fill) => { x.clearRect(0, 0, 1, 1); x.fillStyle = s.backgroundColor; x.fillRect(0, 0, 1, 1); if (fill) { x.fillStyle = fill; x.fillRect(0, 0, 1, 1) } return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3) }
+  const lum = (p) => { const l = p.map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2] }
+  const ratio = (fill) => { const a = lum(px(fill)), b = lum(px(null)); return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100 }
+  return { edge: ratio(s.borderTopColor), text: ratio(s.color), knob: ratio(knob.backgroundColor), ground: s.backgroundColor, opacity: s.opacity, cursor: s.cursor,
+    chevron: el.tagName === 'SELECT' ? getComputedStyle(el, '::picker-icon').visibility : null, readonly: el.getAttribute('aria-readonly'), value: el.tagName === 'SELECT' ? el.value : el.checked }
+}
+true`
+
+type Choice = { edge: number; text: number; knob: number; ground: string; opacity: string; cursor: string; chevron: string | null; readonly: string | null; value: string | boolean }
+type Gesture = { log: string[]; value: string | boolean; open: boolean }
+
+describe('the read-only look of Select and Switch, mounted in a browser', () => {
+  let read: Record<string, Record<string, Choice>>
+  let moves: Record<string, Gesture>
+  let baseSelect: boolean
+  beforeAll(async () => {
+    ;[read, moves] = await withPage(await bundle(CHOICES, 'aether-switch--readonly'), async (page) => {
+      await page.evaluate(CHOICE_LOOK)
+      await page.evaluate(LOOK)
+      baseSelect = (await page.evaluate(`CSS.supports('appearance', 'base-select')`)) as boolean
+      const out: Record<string, Record<string, Choice>> = {}
+      for (const [name, tokens] of Object.entries(THEMES)) {
+        await page.evaluate(`(() => { const r = document.documentElement.style; for (const [k, v] of ${JSON.stringify(Object.entries(tokens))}) r.setProperty(k, v); return true })()`)
+        // a Switch's track eases to a new ground over 0.15 s
+        await page.evaluate(`new Promise((r) => setTimeout(r, 300))`)
+        out[name] = {}
+        for (const f of ['select-ro', 'select-rw', 'switch-off', 'switch-on', 'switch-rw']) out[name][f] = (await page.evaluate(`window.__choice('.${f}')`)) as Choice
+        out[name]['text-ro'] = { ...((await page.evaluate(`window.__look('.text-ro')`)) as Choice) }
+      }
+      const gestures: Record<string, Gesture> = {}
+      const step = async (name: string, sel: string, act: () => Promise<void>) => {
+        await page.evaluate(`window.__log = []`)
+        await act()
+        await page.evaluate(`new Promise((r) => setTimeout(r, 50))`)
+        gestures[name] = (await page.evaluate(
+          `(() => { const el = document.querySelector('${sel}'); let open = false; try { open = el.matches(':open') } catch {} return { log: window.__log.slice(), value: el.tagName === 'SELECT' ? el.value : el.checked, open } })()`,
+        )) as Gesture
+        await page.key('Escape')
+      }
+      for (const f of ['select-ro', 'select-rw']) {
+        await step(`${f}: a click`, `.${f}`, () => page.clickOn(`.${f}`))
+        for (const key of ['ArrowDown', 'Enter', ' ', 'g', 'End']) {
+          await step(`${f}: ${key === ' ' ? 'Space' : key}`, `.${f}`, async () => {
+            await page.evaluate(`document.querySelector('.${f}').focus()`)
+            // a letter is typed, so it carries the text a row is found by
+            if (key === 'g') await page.type(key)
+            else await page.key(key)
+            if (key === 'Enter' || key === ' ') await page.key('ArrowDown')
+          })
+        }
+      }
+      for (const f of ['switch-off', 'switch-on', 'switch-rw']) {
+        await step(`${f}: a click`, `.${f}`, () => page.clickOn(`.${f}`))
+        await step(`${f}: Space`, `.${f}`, async () => {
+          await page.evaluate(`document.querySelector('.${f}').focus()`)
+          await page.key(' ')
+        })
+      }
+      return [out, gestures] as const
+    })
+  }, 90_000)
+
+  it('runs where the kit draws the list: Chrome with appearance: base-select', () => {
+    expect(baseSelect).toBe(true)
+  })
+
+  it('draws a read-only Select as a read-only TextField is: the same edge, the full ink, undimmed, an arrow, no chevron', () => {
+    for (const [name, looks] of Object.entries(read)) {
+      const ro = looks['select-ro']!
+      expect([ro.edge, ro.text, ro.opacity, ro.cursor, ro.chevron, ro.readonly], name).toEqual([looks['text-ro']!.edge, looks['text-ro']!.text, '1', 'default', 'hidden', 'true'])
+      expect([looks['select-rw']!.cursor, looks['select-rw']!.chevron, looks['select-rw']!.readonly], `${name}: the editable twin`).toEqual(['pointer', 'visible', null])
+      expect(looks['select-rw']!.edge, name).toBeLessThan(ro.edge)
+    }
+  })
+
+  it('draws a read-only Switch on the surface inside the read-only edge, undimmed, its knob in the soft ink off and the cool on', () => {
+    for (const [name, looks] of Object.entries(read)) {
+      for (const f of ['switch-off', 'switch-on']) {
+        const s = looks[f]!
+        expect([s.edge, s.opacity, s.cursor, s.readonly, s.ground], `${name} ${f}`).toEqual([looks['text-ro']!.edge, '1', 'default', 'true', looks['select-ro']!.ground])
+        expect(s.knob, `${name} ${f}: the knob reads on its ground`).toBeGreaterThanOrEqual(3)
+      }
+      expect(looks['switch-on']!.knob, `${name}: on and off are two inks`).not.toBe(looks['switch-off']!.knob)
+      expect([looks['switch-rw']!.cursor, looks['switch-rw']!.readonly], `${name}: the editable twin`).toEqual(['pointer', null])
+      expect(looks['switch-rw']!.ground, `${name}: the editable twin keeps its filled track`).not.toBe(looks['switch-off']!.ground)
+    }
+  })
+
+  it('opens no list and moves no value on a read-only Select, by the mouse or by a key, where its editable twin does', () => {
+    for (const g of ['a click', 'ArrowDown', 'Enter', 'Space', 'g', 'End']) expect(moves[`select-ro: ${g}`], g).toEqual({ log: [], value: 'b', open: false })
+    // End comes after the letter that picks the last row, so the editable twin is already there and End moves nothing
+    for (const g of ['a click', 'ArrowDown', 'Enter', 'Space', 'g']) {
+      const rw = moves[`select-rw: ${g}`]!
+      expect(rw.open || rw.log.length > 0, `the editable twin answers ${g}`).toBe(true)
+    }
+  })
+
+  it('takes no toggle on a read-only Switch, by a click or by Space, where its editable twin does', () => {
+    for (const g of ['a click', 'Space']) {
+      expect(moves[`switch-off: ${g}`], g).toEqual({ log: [], value: false, open: false })
+      expect(moves[`switch-on: ${g}`], g).toEqual({ log: [], value: true, open: false })
+    }
+    expect(moves['switch-rw: a click']!.log).toEqual(['sw true'])
+    expect(moves['switch-rw: Space']!.log).toEqual(['sw false'])
+  })
+})

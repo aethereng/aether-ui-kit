@@ -549,9 +549,11 @@ watch(() => props.openId, bringIn)
      line too; left at the baseline, a tick or a switch, which holds no text, stands a few pixels high. */
   vertical-align: middle;
 }
-/* A Tooltip's anchor draws no box (display: contents), so the control or text it holds is set on the middle too. */
+/* A Tooltip's anchor draws no box (display: contents), so the control or text it holds is set on the middle too. The
+   anchor is the Tooltip's own span and carries its scope, not this one's, hence :deep: scoped here, the rule matched no
+   anchor, and a cut text in a tooltip sat on the line's baseline, about 2.5px above the rest of its row. */
 .aether-record-table__table tbody td > *,
-.aether-record-table__table tbody td > .aether-tooltip__anchor > *,
+.aether-record-table__table tbody td > :deep(.aether-tooltip__anchor > *),
 .aether-record-table__table tbody th > * {
   vertical-align: middle;
 }

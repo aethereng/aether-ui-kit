@@ -935,7 +935,8 @@ describe('RecordTable: the rules jsdom does not apply', () => {
     expect(declared(sheet, '.aether-record-table__table td')['vertical-align']).toBe('middle')
     expect(declared(sheet, '.aether-record-table__table th')['vertical-align']).toBe('middle')
     expect(declared(sheet, '.aether-record-table__table tbody td > *')['vertical-align']).toBe('middle')
-    expect(declared(sheet, '.aether-record-table__table tbody td > .aether-tooltip__anchor > *')['vertical-align'], 'a part in a tooltip').toBe('middle')
+    // the anchor is the Tooltip's own element, outside this part's scope (RecordTable.cut.browser.test.ts reads the box)
+    expect(declared(sheet, '.aether-record-table__table tbody td > :deep(.aether-tooltip__anchor > *)')['vertical-align'], 'a part in a tooltip').toBe('middle')
     expect(declared(sheet, '.aether-record-table__table tbody th > *')['vertical-align']).toBe('middle')
   })
 

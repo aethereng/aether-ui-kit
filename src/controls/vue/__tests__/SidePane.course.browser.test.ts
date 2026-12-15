@@ -1,7 +1,7 @@
 // @vitest-environment node
 // SidePane, mounted live in a browser and taken through three window widths: a column beside the main area at 1440 px,
 // a panel at 1024 px that pushes the main area while it is out, resizing it once as it comes out and once as it goes in
-// while its body slides, and hands focus back when Escape puts it in, and a sheet at 375 px whose handle is a focusable
+// while its content slides, and hands focus back when Escape puts it in, and a sheet at 375 px whose handle is a focusable
 // separator valued by each height's name, moved by keys, a drag and a tap, with its content hidden at the peek.
 // See browserPage.ts for why this runs in Chrome.
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -26,7 +26,7 @@ createApp({
 `
 type Box = { left: number; right: number; top: number; bottom: number; width: number; height: number }
 type Shot = { id: string; form: string; pane: Box; main: Box; row: Box; seen: string; grab: boolean; focused: string; height: string | null; radius: string; inside: string; transition: string }
-type Watched = { widths: number[]; shown: number[] }
+type Watched = { widths: number[]; shown: number[]; room: number }
 type Read = {
   column: Shot
   panelIn: Shot
@@ -53,19 +53,21 @@ const SHOT = `(() => {
 })()`
 const settle = 'new Promise((r) => setTimeout(() => r(true), 320))'
 /* Watches the panel come out or go in: each width of the main area a ResizeObserver reports, and on each frame how much of
-   the pane's body shows inside the pane. It resolves at the observer's first report, the width it starts from, and leaves
-   in `window.watched` what it sees in the half second after. */
+   the panel's content shows inside the panel's room (its box inside the rule). It resolves at the observer's first report,
+   the width it starts from, and leaves in `window.watched` what it sees in the half second after, with the room's width at
+   its largest. */
 const WATCH = `new Promise((started) => {
   const main = document.getElementById('main'), pane = document.querySelector('aside'), body = pane.querySelector('.aether-side-pane__body')
   const widths = [], shown = []
-  let end = 0
+  let end = 0, room = 0
   const seen = new ResizeObserver(([e]) => (end ? widths.push(e.contentRect.width) : started((end = performance.now() + 500))))
   window.watched = new Promise((done) => {
     const frame = () => {
-      const b = body.getBoundingClientRect(), p = pane.getBoundingClientRect()
-      shown.push(Math.max(0, Math.min(b.right, p.right) - Math.max(b.left, p.left)))
+      const b = body.getBoundingClientRect(), left = pane.getBoundingClientRect().left + pane.clientLeft
+      room = Math.max(room, pane.clientWidth)
+      shown.push(Math.max(0, Math.min(b.right, left + pane.clientWidth) - Math.max(b.left, left)))
       if (!end || performance.now() < end) requestAnimationFrame(frame)
-      else done((seen.disconnect(), { widths, shown }))
+      else done((seen.disconnect(), { widths, shown, room }))
     }
     requestAnimationFrame(frame)
   })
@@ -162,13 +164,14 @@ describe('SidePane, mounted in a browser at three widths', () => {
     expect(read.closing.widths).toEqual([read.panelIn.row.width])
   })
 
-  it('slides the panel across its room, showing more of it on each frame out and less on each frame in', () => {
+  it("slides the panel's content across its room, showing more of it on each frame out and less on each frame in", () => {
     const steady = (xs: number[], sign: 1 | -1) => xs.every((x, i) => i === 0 || sign * (x - xs[i - 1]) >= 0)
-    const between = (xs: number[]) => xs.some((x) => x > 0 && x < 340)
-    const { shown: out } = read.opening
+    const between = (xs: number[], room: number) => xs.some((x) => x > 0 && x < room)
+    const { shown: out, room } = read.opening
     const { shown: back } = read.closing
-    expect([out[0], out.at(-1), steady(out, 1), between(out)]).toEqual([0, 340, true, true])
-    expect([back[0], back.at(-1), steady(back, -1), between(back)]).toEqual([340, 0, true, true])
+    expect([room > 0, read.closing.room]).toEqual([true, room])
+    expect([out[0], out.at(-1), steady(out, 1), between(out, room)]).toEqual([0, room, true, true])
+    expect([back[0], back.at(-1), steady(back, -1), between(back, room)]).toEqual([room, 0, true, true])
   })
 
   it('goes in on Escape from inside the panel, handing focus back to what brought it out', () => {

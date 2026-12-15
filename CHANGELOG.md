@@ -7,14 +7,14 @@ described by their tag messages (`git tag -n`).
 
 ### Changed
 
-- DEFAULT MOVED: a SidePane panel slides by a transform, and the main area beside it resizes once each way. Coming
-  out, the panel takes its width in the host's row at once and its body slides into that room over 200 ms; going in,
-  the body slides out and the width is given back as the slide ends. A host's main area changes width at the start of
-  an open and at the end of a close, once each, where it changed width on every frame of a 200 ms slide. Under
-  `prefers-reduced-motion: reduce` the panel comes and goes at once, as before.
-- DEFAULT MOVED: a SidePane panel draws its surface and its rule on its body, the part that slides, and the pane is
-  transparent while it is a panel. For the 200 ms of a slide the room shows what the host's row draws behind it; a
-  host style on the pane's background shows there too. A column and a sheet draw on the pane as before.
+- DEFAULT MOVED: a SidePane panel's content slides by a transform, and the main area beside it resizes once each way.
+  Coming out, the panel takes its width in the host's row at once and its content slides into it over 200 ms; going
+  in, the content slides out and the width is given back as the slide ends. A host's main area changes width at the
+  start of an open and at the end of a close, once each, where it changed width on every frame of a 200 ms slide.
+  Under `prefers-reduced-motion: reduce` the panel comes and goes at once, as before.
+- DEFAULT MOVED: a SidePane panel's ground and edge stand in its room for the whole slide. At the start of an open the
+  main area takes its new width at once and the panel's ground and edge appear beside it, with the content sliding in
+  over the ground; a close keeps them until the content has slid out.
 
 ## 0.42.0 (2026-12-15)
 

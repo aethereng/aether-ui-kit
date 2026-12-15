@@ -21,7 +21,7 @@
  * a control does what the control does and nothing more: a tooltip left open after "Fit view" or
  * "Delete" would sit over the result of the action. A control that has something to say after its
  * action (a copy that says "Copied") opens its own tooltip through the exposed `show()`. */
-import { onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { onBeforeUnmount, onMounted, onUpdated, ref, useId } from 'vue'
 import { addAnchorName } from './anchorName'
 
 const props = withDefaults(
@@ -71,6 +71,29 @@ let pressTimer: ReturnType<typeof setTimeout> | null = null
    name and does not press it. */
 let longPressed = false
 
+/* A tooltip does next to nothing until it is first reached. A table can hold several hundred of them,
+   most never hovered, so at mount each draws its surface and its description (a screen reader reads the
+   description without moving focus) and hears only the events that can reach it first: a pointer coming
+   in, a press, focus and the browser's long-press menu. The first of these arms it: the rest of its
+   listeners, the watch on its trigger and the surface's position. Its anchor name goes on the trigger
+   when it shows. */
+const armed = ref(false)
+
+function arm() {
+  const a = anchor.value
+  if (armed.value || !a) return
+  armed.value = true
+  /* The click a long press ends is held back before the trigger hears it, so this listens in the capture
+     phase. It is the DOM's own listener, not a Vue one: Vue stamps an event with the time its first Vue
+     listener sees it and skips it in a listener attached no earlier, so a Vue listener here would see
+     every click first and could keep the trigger's own handler from running. */
+  a.addEventListener('click', onClickCapture, true)
+  // A popup the trigger opened before the tip was armed is one the tip comes back after, once it closes.
+  expandedSeen = triggerExpanded()
+  watcher = new MutationObserver(onAnchorChange)
+  watcher.observe(a, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'aria-expanded'] })
+}
+
 const supportsAnchor =
   typeof CSS !== 'undefined' && CSS.supports?.('position-anchor: --a') === true
 /* Optional-called: jsdom implements neither showPopover nor the `popover`
@@ -90,9 +113,11 @@ function clear() {
 
 function show() {
   clear()
+  arm()
   if (!props.text) return
   const el = tip.value
   if (!el || shown.value || triggerExpanded()) return
+  nameAnchor()
   if (supportsPopover) el.showPopover()
   shown.value = true
   if (!supportsAnchor) place()
@@ -127,6 +152,7 @@ function onControl(target: EventTarget | null): boolean {
 }
 
 function onPointerEnter(e: PointerEvent) {
+  arm()
   if (!isTouch(e)) showAfterDelay()
 }
 // A touch pointer leaves the trigger the moment the finger lifts, which is the moment a tap is made.
@@ -134,6 +160,7 @@ function onPointerLeave(e: PointerEvent) {
   if (!isTouch(e)) hide()
 }
 function onPointerDown(e: PointerEvent) {
+  arm()
   tapping = false
   longPressed = false
   clearPress()
@@ -231,6 +258,7 @@ function keyboardFocus(el: Element | null): boolean {
   }
 }
 function onFocusIn(e: FocusEvent) {
+  arm()
   if (keyboardFocus(e.target as Element | null)) {
     show()
     fromFocus = shown.value
@@ -305,23 +333,32 @@ function place() {
  * call sites are label restatements on icon buttons ("Fit view" on a button already labelled "Fit
  * view"), where a description would make a screen reader read the same words twice. */
 function wireTrigger() {
-  const a = anchor.value
-  const trigger = a?.firstElementChild as HTMLElement | null
+  const trigger = anchor.value?.firstElementChild as HTMLElement | null
   if (!trigger) return
-
-  /* anchor-name goes on the TRIGGER, not on the wrapper. The wrapper is `display: contents` so it
-     adds nothing to layout; and an element with `display: contents` generates no box, which means
-     it cannot be an anchor at all. Named there, the popover silently fell back to the viewport
-     corner. Anchoring to the trigger is also what you actually want: the tooltip should track the
-     button. */
-  if (supportsAnchor) addAnchorName(trigger, anchorName)
-
   const name = (trigger.getAttribute('aria-label') || trigger.textContent || '').trim()
   const restatesName = name.toLowerCase() === props.text.trim().toLowerCase()
   if (restatesName || !props.text) trigger.removeAttribute('aria-describedby')
   else trigger.setAttribute('aria-describedby', id)
+  wiredText = props.text
 }
-watch(() => [props.text, anchor.value], wireTrigger, { flush: 'post' })
+/* Wired once mounted, and again only when the words change: hooks rather than a watcher, which would
+   cost each of several hundred tips an effect and a queued job at mount. */
+let wiredText: string | null = null
+onMounted(wireTrigger)
+onUpdated(() => {
+  if (props.text !== wiredText) wireTrigger()
+})
+
+/* anchor-name goes on the TRIGGER, not on the wrapper. The wrapper is `display: contents` so it adds
+   nothing to layout; and an element with `display: contents` generates no box, which means it cannot be
+   an anchor at all. Named there, the popover silently fell back to the viewport corner. Anchoring to the
+   trigger is also what you actually want: the tooltip should track the button. It is named as the tip
+   shows, so a trigger the slot has replaced since is the one named, and a tip never shown names none:
+   every named anchor is one more the browser tracks through each layout. */
+function nameAnchor() {
+  const trigger = anchor.value?.firstElementChild as HTMLElement | null
+  if (supportsAnchor && trigger) addAnchorName(trigger, anchorName)
+}
 
 /* For a control that has something to say once its own action is done (a copy that says "Copied" or
    "Not copied"): a tap on a control opens no tip by itself, so that control asks for it. */
@@ -332,16 +369,19 @@ function onKey(e: KeyboardEvent) {
   if (e.key === 'Escape' && shown.value) hide()
 }
 
-onMounted(() => {
-  if (!anchor.value) return
-  /* The click a long press ends is held back before the trigger hears it, so this listens in the capture
-     phase. It is the DOM's own listener, not a Vue one: Vue stamps an event with the time its first Vue
-     listener sees it and skips it in a listener attached no earlier, so a Vue listener here would see
-     every click first and could keep the trigger's own handler from running. */
-  anchor.value.addEventListener('click', onClickCapture, true)
-  watcher = new MutationObserver(onAnchorChange)
-  watcher.observe(anchor.value, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'aria-expanded'] })
-})
+/* The wrapper's listeners: those that can reach a tip first, then all of them. An event after the arming one
+   comes in a later task, when the armed set is on the wrapper; the browser's own long-press menu can come in
+   the task of the press, so its listener is there from the start (it acts only on a press that is held). */
+const atRest = { pointerenter: onPointerEnter, pointerdown: onPointerDown, focusin: onFocusIn, contextmenu: onContextMenu }
+const whenArmed = {
+  ...atRest,
+  pointerleave: onPointerLeave,
+  pointerup: onPointerUp,
+  pointercancel: onPointerCancel,
+  click: onClick,
+  focusout: hide,
+  keydown: onKey,
+}
 
 onBeforeUnmount(() => {
   clear()
@@ -364,16 +404,7 @@ onBeforeUnmount(() => {
     ref="anchor"
     class="aether-tooltip__anchor"
     v-bind="term || label ? {} : $attrs"
-    @pointerenter="onPointerEnter"
-    @pointerleave="onPointerLeave"
-    @pointerdown="onPointerDown"
-    @pointerup="onPointerUp"
-    @pointercancel="onPointerCancel"
-    @contextmenu="onContextMenu"
-    @click="onClick"
-    @focusin="onFocusIn"
-    @focusout="hide"
-    @keydown="onKey"
+    v-on="armed ? whenArmed : atRest"
   >
     <!-- A term is not a control: a tab stop with no role, which the tip describes. A tap on it opens
          the tip, as on any trigger that is not a control. -->
@@ -395,7 +426,7 @@ onBeforeUnmount(() => {
       role="tooltip"
       class="aether-tooltip"
       :class="[`aether-tooltip--${placement}`, { 'is-open': shown }]"
-      :style="supportsAnchor ? { positionAnchor: anchorName } : { position: 'fixed' }"
+      :style="armed ? (supportsAnchor ? { positionAnchor: anchorName } : { position: 'fixed' }) : undefined"
     >
       {{ text }}
     </div>

@@ -3,6 +3,13 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
+## Unreleased
+
+### Changed
+
+- A one-line TextField without a suffix or an icon makes no computed values when it mounts; its look, its attributes and
+  its mount time as measured are the same.
+
 ## 0.42.1 (2026-12-15)
 
 ### Changed

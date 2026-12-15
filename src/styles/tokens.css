@@ -161,8 +161,9 @@
   --aether-field-height: 32px;
   /* The text in those fields; 16px under a coarse pointer (the same block). */
   --aether-field-font-size: 13.5px;
-  /* The corner of those fields' boxes. SearchField keeps --aether-radius: it is a filled box. */
-  --aether-field-radius: 7px;
+  /* The corner of those fields' boxes: the control step of the corner scale, so a field rounds as the buttons beside it
+     do and a host that retunes --aether-radius retunes both. SearchField reads --aether-radius itself. */
+  --aether-field-radius: var(--aether-radius);
   /* The edge of a read-only TextField or NumberField: the faint text step mixed into the surface, so it
      reads past the 3:1 a control's edge needs on the light and the dark palettes the tests measure, and
      stays short of the focus edge, the soft ink, so a focused read-only field still shows its focus. */

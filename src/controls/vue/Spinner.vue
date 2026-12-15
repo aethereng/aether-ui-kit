@@ -25,25 +25,33 @@
  * gives 1.75px at size 14, and a browser floors a sub-pixel border, so that spinner drew a 1px
  * ring beside the other's 2px. Measured in the gallery. Rounding lands both on the
  * 2px the consumers already chose and stops the weight jumping around with the diameter.
- * A prop can arrive when a caller wants a weight that its size does not imply. */
+ * A prop can arrive when a caller wants a weight that its size does not imply.
+ *
+ * A size given as a CSS length ('var(--aether-icon-size)', '1em') is resolved by the browser, so the stroke is
+ * derived there by the same rule: an eighth of the diameter, rounded to a whole pixel, at least 1px. Where CSS round()
+ * is unknown the eighth is drawn unrounded. */
 
 const props = withDefaults(
   defineProps<{
-    /** Outer diameter in px. */
-    size?: number
+    /** Outer diameter: a number of px, or a CSS length such as a token. */
+    size?: number | string
     /** Accessible name. Omit when visible text beside it already says what is happening. */
     label?: string
   }>(),
   { size: 16, label: undefined },
 )
 
-const stroke = () => Math.max(1, Math.round(props.size / 8))
+/* A number's stroke is set here; a length's is left to the stylesheet (.aether-spinner--length). */
+const look = () =>
+  typeof props.size === 'number'
+    ? { '--size': props.size + 'px', '--stroke': Math.max(1, Math.round(props.size / 8)) + 'px' }
+    : { '--size': props.size }
 </script>
 
 <template>
   <span
-    class="aether-spinner"
-    :style="{ '--size': size + 'px', '--stroke': stroke() + 'px' }"
+    :class="['aether-spinner', { 'aether-spinner--length': typeof size === 'string' }]"
+    :style="look()"
     :role="label ? 'status' : undefined"
     :aria-label="label"
     :aria-hidden="label ? undefined : 'true'"
@@ -64,6 +72,14 @@ const stroke = () => Math.max(1, Math.round(props.size / 8))
   border-top-color: var(--aether-cool);
   border-radius: 50%;
   animation: aether-spin 0.7s linear infinite;
+}
+.aether-spinner--length {
+  --stroke: max(1px, calc(var(--size) / 8));
+}
+@supports (width: round(1px, 1px)) {
+  .aether-spinner--length {
+    --stroke: max(1px, round(calc(var(--size) / 8), 1px));
+  }
 }
 
 /* SLOWED, NOT STOPPED. A frozen spinner does not read as "reduced motion", it reads as a hung

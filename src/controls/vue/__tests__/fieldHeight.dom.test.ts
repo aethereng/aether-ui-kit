@@ -99,8 +99,8 @@ describe('one-line fields: one height, from one value', () => {
     })
   }
 
-  it('sets the fields’ corner to 7px', () => {
-    expect(value(ruleText(kitSheet(), ':root'), '--aether-field-radius')).toBe('7px')
+  it('sets the fields’ corner at the control step of the corner scale', () => {
+    expect(value(ruleText(kitSheet(), ':root'), '--aether-field-radius')).toBe('var(--aether-radius)')
   })
 
   for (const [name, part] of Object.entries(PARTS)) {

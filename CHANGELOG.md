@@ -18,6 +18,11 @@ described by their tag messages (`git tag -n`).
 
 ### Changed
 
+- `--aether-field-radius` is `var(--aether-radius)`: the fields round at 8px, the control step of the corner scale, where
+  they rounded at 7px. A host that sets `--aether-radius` now sets the fields' corner too; one that wants them apart sets
+  `--aether-field-radius`.
+- Spinner `size` takes a CSS length as well as a number of px (`size="var(--aether-icon-size)"`); the stroke is an eighth
+  of the diameter the browser resolves, rounded to a whole pixel, as a number's is.
 - FigureLine draws the superscripts that end a value's text, the power of ten `resultText` prints (`2.75×10⁻⁴`), in a
   span of their own at 1.35 times the value's size, so they read at about three quarters of a digit's height where a
   face with no superscripts of its own left them to a fallback at half. The text is unchanged.

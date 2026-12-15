@@ -250,6 +250,13 @@
   color: var(--aether-ink);
   font-weight: 500;
 }
+/* A filled button that is on keeps the on look over the filled one: the accent edge, and the on wash mixed into the
+   filled ground, so it reads as on in a bar of filled buttons; the words keep the filled ink and weight. A warning or
+   danger button is not drawn filled, so its on edge stays its tone's. */
+.aether-button--filled.aether-button--on:not(.aether-button--primary, .aether-button--warning, .aether-button--danger) {
+  border-color: var(--aether-cool);
+  background: color-mix(in srgb, var(--aether-cool) 12%, var(--aether-button-fill));
+}
 /* TOUCH: the touch floor's height drawn, for an action a finger presses on a phone, as an Add floating over a list. The
    inset each side is wider to match; an icon alone is a square of it. */
 .aether-button--touch {

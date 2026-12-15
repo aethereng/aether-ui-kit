@@ -17,6 +17,9 @@ createApp({
     h(Button, { id: 'filled', variant: 'filled', label: 'Share' }),
     h(Button, { id: 'filled-icon', variant: 'filled', label: 'Share' }, { icon: plus }),
     h(Button, { id: 'filled-warning', variant: 'filled', tone: 'warning', label: 'Check' }),
+    h(Button, { id: 'filled-on', variant: 'filled', on: true, label: 'Layers' }),
+    h(Button, { id: 'plain-on', on: true, label: 'Layers' }),
+    h(Button, { id: 'filled-warning-on', variant: 'filled', tone: 'warning', on: true, label: 'Failed' }),
     h(Button, { id: 'primary', tone: 'primary', label: 'Run' }),
     h(Button, { id: 'touch', size: 'touch', label: 'Add' }),
     h(Button, { id: 'touch-icon', size: 'touch', label: 'Add' }, { icon: plus }),
@@ -24,7 +27,7 @@ createApp({
   ]),
 }).mount('#app')
 `
-const IDS = ['plain', 'filled', 'filled-icon', 'filled-warning', 'primary', 'touch', 'touch-icon', 'touch-alone']
+const IDS = ['plain', 'filled', 'filled-icon', 'filled-warning', 'filled-on', 'plain-on', 'filled-warning-on', 'primary', 'touch', 'touch-icon', 'touch-alone']
 
 type Look = { background: string; border: string; color: string; weight: string; height: number; width: number; textTop: number }
 type Read = { looks: Record<string, Look>; tokens: Record<string, string> }
@@ -43,6 +46,7 @@ describe("Button's filled look and touch size, mounted in a browser", () => {
         const p = document.createElement('i'); document.body.append(p)
         const read = (v) => { p.style.color = v; return getComputedStyle(p).color }
         return { fill: read('var(--aether-button-fill)'), line: read('var(--aether-line)'), ink: read('var(--aether-ink)'), warning: read('var(--aether-tone-warning)'),
+          cool: read('var(--aether-cool)'), onFill: read('color-mix(in srgb, var(--aether-cool) 12%, var(--aether-button-fill))'),
           touch: getComputedStyle(document.documentElement).getPropertyValue('--aether-touch').trim(), strong: getComputedStyle(document.documentElement).getPropertyValue('--aether-weight-strong').trim() }
       })()`)) as Read['tokens']
       return { looks, tokens }
@@ -61,6 +65,22 @@ describe("Button's filled look and touch size, mounted in a browser", () => {
 
   it('keeps the height of a plain button, with an icon too', () => {
     for (const id of ['filled', 'filled-icon']) expect(read.looks[id]!.height, id).toBeCloseTo(read.looks.plain!.height, 0)
+  })
+
+  it('draws a filled button that is on with the on edge and the on wash over the filled ground, in the filled ink and weight', () => {
+    const { filled, 'filled-on': on, 'plain-on': plainOn } = read.looks
+    expect(on!.border).toBe(read.tokens.cool)
+    expect(on!.background).toBe(read.tokens.onFill)
+    expect(on!.background).not.toBe(filled!.background)
+    expect(on!.background).not.toBe(plainOn!.background)
+    expect(on!.color).toBe(read.tokens.ink)
+    expect(on!.weight).toBe('500')
+  })
+
+  it('leaves a filled button that is off on the filled ground and edge, and a warning button that is on in its tone', () => {
+    expect(read.looks.filled!.background).toBe(read.tokens.fill)
+    expect(read.looks.filled!.border).toBe(read.tokens.line)
+    expect(read.looks['filled-warning-on']!.border).toBe(read.tokens.warning)
   })
 
   it('keeps a toned button in its tone', () => {

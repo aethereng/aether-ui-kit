@@ -44,6 +44,9 @@ described by their tag messages (`git tag -n`).
 
 ### Fixed
 
+- A Button with `variant="filled"` and `on` draws as on: the cool edge and the on wash, the wash mixed into the filled
+  ground (`--aether-button-fill`), its words in the filled ink at weight 500. It drew as a filled button that is off. A
+  filled button that is off, and a warning or danger button that is on, draw as before.
 - Select's `repick` no longer throws where the browser does not know the `:open` pseudo-class: there a row picked again
   from a list whose events reach the page emits `repick`, where the click handler threw before.
 - A Chip with a count carries a space between the count and its label, so its text and its name read `1 joint` (with

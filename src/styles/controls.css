@@ -73,7 +73,8 @@
 }
 
 /* ---- RadioGroup, the joined look (controls) ---- */
-/* `variant="joined"`: the options drawn as one bordered strip, the chosen one in the panel grey. The
+/* `variant="joined"`: the options drawn as one bordered strip, the chosen one in the panel grey by default
+   (--aether-radiogroup-joined-on-ground). The
    separate look is RadioGroup's own scoped style.
    The strip stands in a toolbar beside Buttons, so the strip, its border included, draws at their
    height whatever the font around it: the token is its least height, and the segments stretch to
@@ -127,8 +128,10 @@
   opacity: 0.55;
   cursor: default;
 }
+/* The chosen segment's ground is --aether-radiogroup-joined-on-ground (the panel by default), laid on the surface the
+   other segments stand on, so a translucent wash a host sets there reads as it would on them. */
 .aether-radiogroup--joined button.on {
-  background: var(--aether-panel);
+  background: linear-gradient(var(--aether-radiogroup-joined-on-ground), var(--aether-radiogroup-joined-on-ground)), var(--aether-surface);
   color: var(--aether-ink);
   font-weight: 600;
 }

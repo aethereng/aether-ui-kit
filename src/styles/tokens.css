@@ -217,6 +217,11 @@
   /* The ground of a Disclosure's card. The surface by default; a host whose column is itself the surface sets it raised
      or darker. The quiet look draws no card and does not read it. */
   --aether-disclosure-ground: var(--aether-surface);
+  /* The ground of a joined RadioGroup's chosen segment: the panel by default, the strip's own step, as a tab strip marks
+     its tab. It lies on the surface the other segments are drawn on, so an app that marks a choice in its accent sets a
+     translucent wash here (the kit's own is var(--aether-selected-wash)) and it reads as on those segments. An option
+     with a tone keeps its tone's wash. */
+  --aether-radiogroup-joined-on-ground: var(--aether-panel);
   /* A progress overlay's tints, which a theme sets beside its palette: the scrim over what it covers, the
      card's shadow, the glow of the sweeping bar, and the filter its mark breathes between. `none` is a
      mark that does not glow. The other two are the space at the card's foot and above its stop button. */

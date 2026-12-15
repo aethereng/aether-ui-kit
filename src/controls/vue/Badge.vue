@@ -29,8 +29,12 @@ withDefaults(
     dotTone?: 'info' | 'success' | 'warning' | 'danger'
     /** Lets the words break onto more lines where the badge's box is narrower than they are; by default they keep to one. */
     wrap?: boolean
+    /** The tone drawn as an edge round words in the ink, on the tone's wash, where a fill would be too loud: a refusal
+     *  beside the box it refuses. Neutral keeps its own edge and ground, its words in the ink. `bare` takes its place
+     *  where both are set. */
+    edged?: boolean
   }>(),
-  { tone: 'neutral', live: false, bare: false, dot: false, dotTone: undefined, wrap: false },
+  { tone: 'neutral', live: false, bare: false, dot: false, dotTone: undefined, wrap: false, edged: false },
 )
 
 /** A dot's own tone, set on the dot, where the badge's rules would give it the info tone or the words' colour. */
@@ -46,7 +50,13 @@ const dotStyle = (tone: string | undefined) => (tone ? { '--aether-badge-live': 
     :class="[
       'aether-badge',
       'aether-badge--' + tone,
-      { 'aether-badge--live': live || dot, 'aether-badge--bare': bare, 'aether-badge--wrap': wrap, 'aether-badge--dot-toned': dotTone },
+      {
+        'aether-badge--live': live || dot,
+        'aether-badge--bare': bare,
+        'aether-badge--wrap': wrap,
+        'aether-badge--dot-toned': dotTone,
+        'aether-badge--edged': edged && !bare,
+      },
     ]"
     ><span v-if="live" class="aether-badge__live" :style="dotStyle(dotTone)" aria-hidden="true"></span
     ><span v-else-if="dot" class="aether-badge__live aether-badge__dot" :style="dotStyle(dotTone)" aria-hidden="true"></span><slot
@@ -99,6 +109,24 @@ const dotStyle = (tone: string | undefined) => (tone ? { '--aether-badge-live': 
 .aether-badge--danger {
   background: var(--aether-tone-danger);
   color: var(--aether-warm-ink);
+}
+/* EDGED: the tone as the edge, its wash as the ground, the words in the ink, as a danger Callout draws its notice. The
+   words stand on the wash laid on the page, which the ink clears as it clears the page; the edge is the tone itself, as
+   a refused field's edge is. */
+.aether-badge--edged {
+  color: var(--aether-ink);
+}
+.aether-badge--edged.aether-badge--success {
+  background: var(--aether-tone-success-wash);
+  border-color: var(--aether-tone-success);
+}
+.aether-badge--edged.aether-badge--warning {
+  background: var(--aether-tone-warning-wash);
+  border-color: var(--aether-tone-warning);
+}
+.aether-badge--edged.aether-badge--danger {
+  background: var(--aether-tone-danger-wash);
+  border-color: var(--aether-tone-danger);
 }
 
 /* LIVE: a 6px dot with a ring of its own colour, the ring breathing out and back. On the quiet neutral ground the dot is

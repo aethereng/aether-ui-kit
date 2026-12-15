@@ -45,8 +45,9 @@ describe('Badge', () => {
      * colour: the host owns domain -> tone, the kit owns tone -> pixels. Same rule as `suffix`,
      * where the kit renders a unit and never knows one. If a domain vocabulary ever appears in
      * this component's props, this is the test that should have stopped it. `live` is a look (a
-     * dot that pulses), and which states are running stays the caller's to say; `bare`, `dot`, `dotTone` and `wrap` are looks too. */
-    expect(Object.keys(Badge.props ?? {})).toEqual(['tone', 'live', 'bare', 'dot', 'dotTone', 'wrap'])
+     * dot that pulses), and which states are running stays the caller's to say; `bare`, `dot`, `dotTone`, `wrap` and `edged`
+     * are looks too. */
+    expect(Object.keys(Badge.props ?? {})).toEqual(['tone', 'live', 'bare', 'dot', 'dotTone', 'wrap', 'edged'])
 
     // "verified" is content the caller chose; it changes nothing about the rendering.
     const w = mount(Badge, { props: { tone: 'success' }, slots: { default: 'verified' } })
@@ -94,6 +95,28 @@ describe('Badge', () => {
       background: 'var(--aether-panel)',
       'border-color': 'var(--aether-line-strong)',
     })
+  })
+
+  it('draws an edged badge with the tone as its edge and its wash as its ground, the words in the ink', () => {
+    const edged = mount(Badge, { props: { tone: 'danger', edged: true }, slots: { default: 'Too large' } })
+    expect([edged.classes(), edged.text()]).toEqual([['aether-badge', 'aether-badge--danger', 'aether-badge--edged'], 'Too large'])
+    edged.unmount()
+    const sheet = stylesOf('controls/vue/Badge.vue')
+    expect(declared(sheet, '.aether-badge--edged')).toEqual({ color: 'var(--aether-ink)' })
+    for (const tone of ['success', 'warning', 'danger']) {
+      expect(declared(sheet, `.aether-badge--edged.aether-badge--${tone}`), tone).toEqual({
+        background: `var(--aether-tone-${tone}-wash)`,
+        'border-color': `var(--aether-tone-${tone})`,
+      })
+    }
+    // The other arms: a badge not edged keeps its fill, and bare takes the place of edged where both are set.
+    const filled = mount(Badge, { props: { tone: 'danger' }, slots: { default: 'Too large' } })
+    expect(filled.classes()).toEqual(['aether-badge', 'aether-badge--danger'])
+    filled.unmount()
+    expect(declared(sheet, '.aether-badge--danger')).toMatchObject({ background: 'var(--aether-tone-danger)', color: 'var(--aether-warm-ink)' })
+    const both = mount(Badge, { props: { tone: 'danger', edged: true, bare: true }, slots: { default: 'Too large' } })
+    expect(both.classes()).toEqual(['aether-badge', 'aether-badge--danger', 'aether-badge--bare'])
+    both.unmount()
   })
 
   it('draws no dot on a badge that is not live', () => {

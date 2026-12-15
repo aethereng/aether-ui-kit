@@ -15,6 +15,10 @@ type __VLS_Props = {
     dotTone?: 'info' | 'success' | 'warning' | 'danger';
     /** Lets the words break onto more lines where the badge's box is narrower than they are; by default they keep to one. */
     wrap?: boolean;
+    /** The tone drawn as an edge round words in the ink, on the tone's wash, where a fill would be too loud: a refusal
+     *  beside the box it refuses. Neutral keeps its own edge and ground, its words in the ink. `bare` takes its place
+     *  where both are set. */
+    edged?: boolean;
 };
 declare var __VLS_1: {};
 type __VLS_Slots = {} & {
@@ -27,6 +31,7 @@ declare const __VLS_component: import("vue").DefineComponent<__VLS_Props, {}, {}
     dot: boolean;
     dotTone: "info" | "success" | "warning" | "danger";
     wrap: boolean;
+    edged: boolean;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;
 declare const _default: __VLS_WithSlots<typeof __VLS_component, __VLS_Slots>;
 export default _default;

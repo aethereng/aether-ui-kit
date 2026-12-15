@@ -50,6 +50,15 @@ const counts = [
       <Badge dot bare dot-tone="warning">2 held</Badge>
     </div>
 
+    <!-- edged draws the tone as the edge and its wash as the ground, the words in the ink: a refusal beside the box it
+         refuses, as RecordTable draws one, without the weight of a fill. -->
+    <span class="g-variant">edged: the tone as an edge, the words in the ink</span>
+    <div class="g-ex-row" data-g-badge-edged>
+      <Badge edged tone="danger">Refused for B2: A depth is more than 0</Badge>
+      <Badge edged tone="warning">2 held</Badge>
+      <Badge edged tone="success">Signed</Badge>
+    </div>
+
     <!-- bare drops the pill: the words stand on the page in the tone, beside the dot. -->
     <span class="g-variant">bare: the words and the dot with no pill</span>
     <div class="g-ex-row">

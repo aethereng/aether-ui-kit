@@ -2,7 +2,8 @@
 // The records of one kind as a table, for changing many at once: a row per record, a column per field (records/core's
 // tableColumns), numbers in the app's units. A cell's value is given when the cell is left or Enter is pressed, as a
 // field's is, and Escape puts the cell back as the record holds it. The app's `run` takes the values, one per row, and
-// answers null where it took them all, or the row and the words of its refusal, which are shown beside the cell.
+// answers null where it took them all, or the row and the words of its refusal, which are shown beside the cell in a
+// refusal chip: a Badge edged in the danger tone, read out as an alert.
 //
 // Rows ticked in the first column are changed together (each tick a Checkbox; the head's is partly on while some of the rows
 // shown are ticked, and a press on it then ticks them all): a cell changed in a ticked row gives its value to every ticked
@@ -21,6 +22,7 @@
 // Of a table of many rows only those in sight and a screenful each side are drawn, the rest being a gap of their height, so that a
 // thousand rows open and scroll as ten do. A cell scrolled out of the drawn rows is left first, which gives what is typed in it.
 import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch } from 'vue'
+import Badge from '../../controls/vue/Badge.vue'
 import Checkbox from '../../controls/vue/Checkbox.vue'
 import Select from '../../controls/vue/Select.vue'
 import Switch from '../../controls/vue/Switch.vue'
@@ -461,7 +463,9 @@ watch(() => props.openId, bringIn)
               </template>
               <span v-if="ownUnit(kind, r.record, c, units)" class="aether-record-table__unit"> {{ ownUnit(kind, r.record, c, units) }}</span>
             </template>
-            <p v-if="problem?.at === cellId(r.id, c)" class="aether-record-table__issue" role="alert" data-cell-issue>{{ problem.words }}</p>
+            <p v-if="problem?.at === cellId(r.id, c)" class="aether-record-table__issue" role="alert" data-cell-issue>
+              <Badge tone="danger" edged wrap>{{ problem.words }}</Badge>
+            </p>
           </td>
         </tr>
         <tr v-if="drawn.to < shownRows.length" class="aether-record-table__gap" aria-hidden="true" :style="gap(shownRows.length - drawn.to)" data-table-gap>
@@ -636,7 +640,7 @@ watch(() => props.openId, bringIn)
   width: max-content;
   max-width: 22em;
   white-space: normal;
-  color: var(--aether-tone-danger);
+  /* The words' look is the chip's (Badge, edged in the danger tone); this size is the measure of the width above. */
   font-size: 0.75rem;
 }
 .aether-record-table__text {

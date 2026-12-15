@@ -441,6 +441,32 @@
 .aether-search input::-webkit-search-cancel-button {
   appearance: none;
 }
+/* THE ICON (the #icon slot): 10px in from the edge and 8px before the text, at the kit's icon size in
+   the soft ink, on the box's middle. The input draws the box, so the icon lies over it as the clear
+   button does, and the input's left padding makes room: 10px, the icon, 8px. It takes no pointer, so a
+   press on it lands on the input and puts the focus and the caret there. Its span takes the size so
+   anything in the slot that inherits it lands there (the kit's Icon, drawn at 1em, and a font glyph),
+   and any <svg> at any depth is sized to it, as Button's #icon is. */
+.aether-search__icon {
+  position: absolute;
+  /* the input's 1px edge, then the 10px inset */
+  left: 11px;
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  line-height: 0;
+  font-size: var(--aether-icon-size);
+  color: var(--aether-ink-soft);
+  pointer-events: none;
+}
+.aether-search__icon svg {
+  width: var(--aether-icon-size);
+  height: var(--aether-icon-size);
+  display: block;
+}
+.aether-search--icon input {
+  padding-left: calc(10px + var(--aether-icon-size) + 8px);
+}
 .aether-search__clear {
   position: absolute;
   right: 7px;

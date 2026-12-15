@@ -31,6 +31,14 @@ const emit = defineEmits<{
   'update:modelValue': [value: string]
 }>()
 
+const slots = defineSlots<{
+  /** A leading icon inside the box before the text, the caller's own markup (the kit's Icon, an inline
+   *  SVG, a font glyph), drawn at --aether-icon-size in the soft ink. It is decoration and aria-hidden:
+   *  the input keeps its own name. It lies over the input and lets a press through to it, so a press on
+   *  it puts the focus in the field. The kit draws none by default. */
+  icon?: () => unknown
+}>()
+
 const inputEl = ref<HTMLInputElement | null>(null)
 
 /* A host with a focus-the-search shortcut (ours binds "/") needs a way in without
@@ -45,7 +53,8 @@ function onClear() {
 </script>
 
 <template>
-  <span class="aether-search" :class="{ has: modelValue.length > 0 }" v-bind="rootAttrs">
+  <span class="aether-search" :class="{ has: modelValue.length > 0, 'aether-search--icon': slots.icon }" v-bind="rootAttrs">
+    <span v-if="slots.icon" class="aether-search__icon" aria-hidden="true"><slot name="icon" /></span>
     <input
       ref="inputEl"
       type="search"

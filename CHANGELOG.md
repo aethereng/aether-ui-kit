@@ -35,6 +35,11 @@ described by their tag messages (`git tag -n`).
   Switch's track, so the fields of one column agree. `--aether-disclosure-ground` sets a Disclosure card's ground (the
   quiet look draws no card). Both default to `var(--aether-surface)`, the ground they draw on today; a host whose column
   is itself the surface sets them raised or darker. Cards, buttons, menus and DateField's calendar keep the surface.
+- TextField and SearchField take an `#icon` slot: a leading icon inside the box before the text, such as a magnifier
+  for a search, the caller's own markup (the kit's Icon, an inline SVG) drawn at `--aether-icon-size` in the soft ink,
+  10px in from the edge and 8px before the text. It is aria-hidden, as the field keeps its own label, and a press on it
+  puts the focus in the input. TextField takes it on one line only; a multiline field takes none. Without the slot
+  nothing changes, and SearchField draws no magnifier by default.
 
 ### Changed
 

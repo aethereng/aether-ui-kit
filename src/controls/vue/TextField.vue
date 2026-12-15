@@ -10,10 +10,10 @@
 import { computed, nextTick, ref, useAttrs, watch } from 'vue'
 import { useInputAttrs } from './inputAttrs'
 
-/* A caller's attributes. Without a suffix the input (or textarea) is the whole field and takes them
-   all, as it did when it was the root. With a suffix the box is a wrapper, as NumberField's is, and
-   inputAttrs.ts splits them by layout: a class and a style to the box, which a caller lays out, and
-   every other attribute to the input, as without a suffix: `id`, `aria-*`, `name`, `autocomplete`,
+/* A caller's attributes. Without a suffix or an icon the input (or textarea) is the whole field and
+   takes them all, as it did when it was the root. With either the box is a wrapper, as NumberField's
+   is, and inputAttrs.ts splits them by layout: a class and a style to the box, which a caller lays out,
+   and every other attribute to the input, as without them: `id`, `aria-*`, `name`, `autocomplete`,
    `maxlength`, `inputmode`, data-* and listeners (a caller's @blur or @focus does not bubble). */
 defineOptions({ inheritAttrs: false })
 const attrs = useAttrs()
@@ -59,7 +59,24 @@ const MAX_ROWS = 8
 
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
+const slots = defineSlots<{
+  /** One line only; a multiline field takes none. A leading icon inside the box before the text, the
+   *  caller's own markup (the kit's Icon, an inline SVG, a font glyph), drawn at --aether-icon-size in
+   *  the soft ink. It is decoration and aria-hidden: the field's own label names it. A press on it
+   *  puts the focus in the input. */
+  icon?: () => unknown
+}>()
+
 const textareaEl = ref<HTMLTextAreaElement | null>(null)
+const inputEl = ref<HTMLInputElement | null>(null)
+
+/* The icon is not a control, so a press on it is a press on the field: the focus goes to the input.
+   The press's own default is held back, so an input that already has the focus keeps it and does not
+   commit on a blur it never wanted. */
+function focusInput(e: MouseEvent) {
+  e.preventDefault()
+  inputEl.value?.focus()
+}
 
 function grow() {
   const el = textareaEl.value
@@ -137,14 +154,23 @@ function onBlur(e: FocusEvent) {
     @input="onInput"
     @blur="onBlur"
   />
-  <!-- NumberField's construction: the border on the box, a borderless input inside it, the suffix after it. -->
+  <!-- NumberField's construction: the border on the box, the icon first, a borderless input inside it,
+       the suffix after it. -->
   <span
-    v-else-if="suffix"
-    class="aether-textfield aether-textfield--suffix"
-    :class="{ 'aether-textfield--invalid': invalid, 'aether-textfield--disabled': disabled, 'aether-textfield--readonly': readonly }"
+    v-else-if="suffix || slots.icon"
+    class="aether-textfield aether-textfield--box"
+    :class="{
+      'aether-textfield--suffix': suffix,
+      'aether-textfield--icon': slots.icon,
+      'aether-textfield--invalid': invalid,
+      'aether-textfield--disabled': disabled,
+      'aether-textfield--readonly': readonly,
+    }"
     v-bind="boxAttrs"
   >
+    <span v-if="slots.icon" class="aether-textfield__icon" aria-hidden="true" @mousedown="focusInput"><slot name="icon" /></span>
     <input
+      ref="inputEl"
       type="text"
       class="aether-textfield__input"
       :value="modelValue"
@@ -156,7 +182,7 @@ function onBlur(e: FocusEvent) {
       @keydown.enter="onEnter"
       @blur="onBlur"
     />
-    <span class="aether-textfield__suffix">{{ suffix }}</span>
+    <span v-if="suffix" class="aether-textfield__suffix">{{ suffix }}</span>
   </span>
   <input
     v-else
@@ -211,10 +237,10 @@ input.aether-textfield {
   cursor: default;
   opacity: 0.55;
 }
-/* WITH A SUFFIX the box is a wrapper in the field's own look (the rule above), the input inside it has
-   no edge, and the suffix sits after it: NumberField's construction. Focus is drawn on the box, the
-   thing with the border. */
-.aether-textfield--suffix {
+/* WITH A SUFFIX OR AN ICON the box is a wrapper in the field's own look (the rule above), the input
+   inside it has no edge, the icon sits before it and the suffix after it: NumberField's construction.
+   Focus is drawn on the box, the thing with the border. */
+.aether-textfield--box {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -222,8 +248,29 @@ input.aether-textfield {
   padding-block: 0;
   cursor: text;
 }
-.aether-textfield--suffix:focus-within {
+.aether-textfield--box:focus-within {
   border-color: var(--aether-ink-soft);
+}
+/* THE ICON: 10px in from the edge and 8px before the text, at the kit's icon size in the soft ink, on
+   the box's middle. Its span takes the size so anything in the slot that inherits it lands there (the
+   kit's Icon, drawn at 1em, and a font glyph), and any <svg> at any depth is sized to it, as Button's
+   #icon is: through :deep, as the slotted markup carries the caller's scope and not this part's. The
+   2px margin and the box's 6px gap make the 8px. */
+.aether-textfield--icon {
+  padding-left: 10px;
+}
+.aether-textfield__icon {
+  display: inline-flex;
+  flex: none;
+  line-height: 0;
+  font-size: var(--aether-icon-size);
+  color: var(--aether-ink-soft);
+  margin-right: 2px;
+}
+.aether-textfield__icon :deep(svg) {
+  width: var(--aether-icon-size);
+  height: var(--aether-icon-size);
+  display: block;
 }
 .aether-textfield__input {
   flex: 1 1 auto;

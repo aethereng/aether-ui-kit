@@ -873,7 +873,7 @@ describe('a table that shows rows only', () => {
   })
 
   it('opens a record from its id', async () => {
-    const read = bare(STOCKS, STOCK())
+    const read = bare(STOCKS, STOCK(), { onOpen: () => {} })
     await read.find('[data-table-open="s2"]').trigger('click')
     expect(read.emitted('open')).toEqual([['s2']])
   })
@@ -881,7 +881,7 @@ describe('a table that shows rows only', () => {
 
 describe('the names a table is read by', () => {
   it('names every cell by its field and row, and every tick, and marks the heads of columns and rows', () => {
-    const { w } = table(PARTS, parts())
+    const { w } = table(PARTS, parts(), { onOpen: () => {} })
     const edited = tableColumns(PARTS).filter((c) => c.kind !== 'text')
     expect(w.findAll('[data-table-row="p1"] [data-cell]:not(span)').map((c) => c.attributes('aria-label'))).toEqual(edited.map((c) => `${c.label} of p1`))
     expect([w.find('[data-table-tick="p1"]').attributes('aria-label'), w.find('[data-table-tick-all]').attributes('aria-label')]).toEqual(['Tick p1', 'Tick every row'])
@@ -917,7 +917,7 @@ describe('the row open', () => {
   it('emits the id of a row whose id is clicked, marks the row open and brings it into sight', async () => {
     const into = vi.fn()
     Element.prototype.scrollIntoView = into
-    const { w } = table(PARTS, parts())
+    const { w } = table(PARTS, parts(), { onOpen: () => {} })
     await w.find('[data-table-open="p2"]').trigger('click')
     expect(w.emitted('open')).toEqual([['p2']])
     await w.setProps({ openId: 'p3' })

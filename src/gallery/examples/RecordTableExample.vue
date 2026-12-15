@@ -35,7 +35,8 @@ const UNITS: Units = {
 }
 
 /* Results: a table with no `run` shows its rows only, each cell its text and each number set right, with no tick column.
-   The Id column stays fixed while the rest scroll sideways, and an id still opens its record. A number field whose schema
+   Its id column is headed Member and its heads keep to one line; it stays fixed while the rest scroll sideways, and an id
+   opens its record, as the app listens for `open` (with no listener, ids are plain text). A number field whose schema
    also takes a string shows the words a record gives in place of a number: C1's torsion was not run. */
 const force = (label: string, short: string): KindDecl['fields'][string] => ({ schema: num, label, short, quantity: 'force' })
 const moment = (label: string, short: string): KindDecl['fields'][string] => ({ schema: num, label, short, quantity: 'moment' })
@@ -111,7 +112,7 @@ const openId = ref<string | null>(null)
     <code class="g-ex-state">ticked = {{ [...ticked].join(', ') || 'none' }} · open = {{ openId ?? 'none' }}</code>
     <span class="g-variant">no run: results, shown only</span>
     <div class="g-rt-results">
-      <RecordTable :kind="PEAKS" :rows="peaks" :units="UNITS" :open-id="openId" @open="openId = $event" />
+      <RecordTable :kind="PEAKS" :rows="peaks" :units="UNITS" :open-id="openId" id-head="Member" :wrap-heads="false" @open="openId = $event" />
     </div>
   </div>
 </template>

@@ -24,6 +24,13 @@ type __VLS_Props = {
     empty?: string;
     /** Free-text columns are edited in their cells; false shows them as text. */
     textEdited?: boolean;
+    /** The head of the column of ids. */
+    idHead?: string;
+    /** Heads wrap at their words within their column. False holds each to one line, its column as wide as the head up to
+     *  TEXT_CEILING, past which the head is cut and its words are its tooltip. */
+    wrapHeads?: boolean;
+    /** Declared so the table can tell whether the app listens for `open` (`@open`): each id is then a button, else text. */
+    onOpen?: (id: string) => void;
 };
 type __VLS_PublicProps = __VLS_Props & {
     /** The rows ticked, by id, shown or hidden by the search. Cleared when the table shows another kind. */
@@ -37,6 +44,7 @@ declare const _default: import("vue").DefineComponent<__VLS_PublicProps, {}, {},
     "onUpdate:ticked"?: ((value: ReadonlySet<string>) => any) | undefined;
 }>, {
     run: (field: string, values: readonly RowValue[], column: TableColumn) => CellRefusal | null;
+    onOpen: (id: string) => void;
     empty: string;
     ticks: boolean;
     units: Units;
@@ -45,5 +53,7 @@ declare const _default: import("vue").DefineComponent<__VLS_PublicProps, {}, {},
     openId: string | null;
     query: string;
     textEdited: boolean;
+    idHead: string;
+    wrapHeads: boolean;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;
 export default _default;

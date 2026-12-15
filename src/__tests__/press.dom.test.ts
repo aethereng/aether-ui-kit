@@ -133,6 +133,8 @@ describe('a press', () => {
           units: UNITS,
           run: () => null,
           optionsOf: () => [],
+          // the app listens for `open`, so each id is a button that opens its record
+          onOpen: () => {},
         },
         attachTo: document.body,
       }),
@@ -362,6 +364,8 @@ describe('a long press', () => {
           units: UNITS,
           run: () => null,
           optionsOf: () => [],
+          // the app listens for `open`, so each id is a button that opens its record
+          onOpen: () => {},
         },
         attachTo: document.body,
       }),

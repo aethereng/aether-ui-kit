@@ -18,7 +18,9 @@
 //
 // A table that takes no change (`editable` false, or no `run` to take it) shows rows only, as a table of results is read:
 // every cell is its text, a number set right in figures, and there is no tick column unless `ticks` asks for one. The Id
-// column stays fixed while the rest scroll sideways, and a press on an id still opens its record. Words a number column's
+// column (its head the app's `idHead`) stays fixed while the rest scroll sideways. An id is a button that opens its record
+// where the app listens for `open`, and the row's name in plain text where it does not. Heads wrap at their words within
+// their column; `wrapHeads` false holds each to one line, cut past TEXT_CEILING with its words in a tooltip. Words a number column's
 // record holds (records/core's holdsWords: a dash, "varies", a note) are its cell's text: set right with the figures, in
 // the table's own face and the soft ink; in a table that takes changes, its field holds them until a number is typed.
 //
@@ -32,6 +34,7 @@ import Switch from '../../controls/vue/Switch.vue'
 import TextField from '../../controls/vue/TextField.vue'
 import Tooltip from '../../controls/vue/Tooltip.vue'
 import { heldTips } from './heldTips'
+import { headTip } from './tableHeads'
 import {
   ARROW,
   PAD,
@@ -85,6 +88,13 @@ const props = withDefaults(
     empty?: string
     /** Free-text columns are edited in their cells; false shows them as text. */
     textEdited?: boolean
+    /** The head of the column of ids. */
+    idHead?: string
+    /** Heads wrap at their words within their column. False holds each to one line, its column as wide as the head up to
+     *  TEXT_CEILING, past which the head is cut and its words are its tooltip. */
+    wrapHeads?: boolean
+    /** Declared so the table can tell whether the app listens for `open` (`@open`): each id is then a button, else text. */
+    onOpen?: (id: string) => void
   }>(),
   {
     run: undefined,
@@ -96,6 +106,9 @@ const props = withDefaults(
     query: '',
     empty: undefined,
     textEdited: true,
+    idHead: 'Id',
+    wrapHeads: true,
+    onOpen: undefined,
   },
 )
 /** The cells take changes: the app asks for it and gives the `run` that takes them. */
@@ -103,6 +116,8 @@ const edits = computed(() => props.editable && props.run !== undefined)
 /** The tick column is drawn. */
 const ticking = computed(() => props.ticks ?? edits.value)
 const emit = defineEmits<{ open: [id: string] }>()
+/** A press on an id opens its record: the app listens for `open`. Else an id is its row's name, in plain text. */
+const opens = computed(() => props.onOpen !== undefined)
 /** The rows ticked, by id, shown or hidden by the search. Cleared when the table shows another kind. */
 const ticked = defineModel<ReadonlySet<string>>('ticked', { default: () => new Set<string>() })
 
@@ -259,6 +274,11 @@ const widths = computed(() => {
   return columnWidths(props.kind, columns.value, shownRows.value, props.units, props.optionsOf, measure)
 })
 const widthOf = (column: TableColumn) => ({ width: `${widths.value.get(column.key)}px` })
+/** Each column head's tooltip, and whether the head is drawn cut on its one line (tableHeads), by column. */
+const heads = computed(() => {
+  void fontsLoaded.value
+  return new Map(columns.value.map((c) => [c.key, headTip(c, headUnit(c), !props.wrapHeads, measure)]))
+})
 /** The whole value, as the cell's tooltip, where its column is too narrow for it. */
 const tipOf = (text: string, column: TableColumn): string | undefined =>
   isCut(text, widths.value.get(column.key) ?? 0, column.kind === 'choice' ? PAD + ARROW : PAD, measure) ? text : undefined
@@ -391,14 +411,20 @@ watch(() => props.openId, bringIn)
 </script>
 
 <template>
-  <div ref="body" :class="{ 'aether-record-table': true, 'aether-record-table--read': !edits, 'aether-record-table--no-ticks': !ticking }" @scroll.passive="scrolled" @focusin="tips.focusIn" @focusout="tips.focusOut">
+  <div
+    ref="body"
+    :class="{ 'aether-record-table': true, 'aether-record-table--read': !edits, 'aether-record-table--no-ticks': !ticking, 'aether-record-table--one-line': !wrapHeads }"
+    @scroll.passive="scrolled"
+    @focusin="tips.focusIn"
+    @focusout="tips.focusOut"
+  >
     <table class="aether-record-table__table" :aria-rowcount="manyRows ? shownRows.length + 1 : undefined">
       <thead>
         <tr>
           <th v-if="ticking" class="aether-record-table__tick" scope="col">
             <Checkbox :model-value="allTicked" :mixed="someTicked" label="Tick every row" data-table-tick-all @update:model-value="tickAll" /><span class="aether-record-table__tickword">Select</span>
           </th>
-          <th scope="col" class="aether-record-table__idhead">Id</th>
+          <th scope="col" class="aether-record-table__idhead">{{ idHead }}</th>
           <th
             v-for="c in columns"
             :key="c.key"
@@ -406,9 +432,15 @@ watch(() => props.openId, bringIn)
             :class="{ 'aether-record-table__number': !edits && c.kind === 'number' }"
             :data-column="c.key"
           >
-            <!-- A short head is a term the keyboard and a finger reach, its tooltip the field's full label. -->
-            <Tooltip v-if="c.head !== c.label" term :text="c.label">{{ c.head }}</Tooltip><template v-else>{{ c.head }}</template
-            ><span v-if="headUnit(c)" class="aether-record-table__unit"> ({{ headUnit(c) }})</span>
+            <!-- A short head is a term the keyboard and a finger reach, its tooltip the field's full label. A head cut on its one
+                 line is such a term whole, unit and all, its tooltip the label and the unit. -->
+            <Tooltip v-if="heads.get(c.key)?.cut" term :text="heads.get(c.key)!.tip!" class="aether-record-table__headline"
+              >{{ c.head }}<span v-if="headUnit(c)" class="aether-record-table__unit"> ({{ headUnit(c) }})</span></Tooltip
+            >
+            <template v-else>
+              <Tooltip v-if="c.head !== c.label" term :text="c.label">{{ c.head }}</Tooltip><template v-else>{{ c.head }}</template
+              ><span v-if="headUnit(c)" class="aether-record-table__unit"> ({{ headUnit(c) }})</span>
+            </template>
           </th>
         </tr>
       </thead>
@@ -428,7 +460,8 @@ watch(() => props.openId, bringIn)
             <Checkbox :model-value="ticked.has(r.id)" :label="`Tick ${r.id}`" :data-table-tick="r.id" @update:model-value="tick(r.id, $event)" />
           </td>
           <th scope="row" class="aether-record-table__id">
-            <button type="button" class="aether-record-table__open" :data-table-open="r.id" @click="emit('open', r.id)">{{ r.id }}</button>
+            <button v-if="opens" type="button" class="aether-record-table__open" :data-table-open="r.id" @click="emit('open', r.id)">{{ r.id }}</button
+            ><template v-else>{{ r.id }}</template>
           </th>
           <td
             v-for="c in columns"
@@ -554,8 +587,18 @@ watch(() => props.openId, bringIn)
   vertical-align: middle;
 }
 .aether-record-table__table thead .aether-record-table__tick,
-.aether-record-table__table thead .aether-record-table__idhead {
+.aether-record-table__table thead .aether-record-table__idhead,
+.aether-record-table--one-line .aether-record-table__table thead th {
   white-space: nowrap;
+}
+/* A head held to one line (`wrapHeads` false) and cut: its column grows to TEXT_CEILING and no further, and the head is
+   cut there with an ellipsis, its words in its tooltip. The term is the Tooltip's own span, hence :deep. */
+.aether-record-table__table thead :deep(.aether-record-table__headline) {
+  display: inline-block;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
 }
 .aether-record-table__tick,
 .aether-record-table__id,
@@ -608,6 +651,10 @@ watch(() => props.openId, bringIn)
 .aether-record-table__table td.aether-record-table__cell--words {
   font-family: inherit;
   color: var(--aether-ink-soft);
+}
+/* A row's id in the row's ink at 600: plain text where the app does not listen for `open`, as a head of a row is read. */
+.aether-record-table__id {
+  font-weight: 600;
 }
 /* A row's id, which opens the record: a native button drawn as a link in the row's own ink and weight, where Button's link
    look would draw it in the primary tone.

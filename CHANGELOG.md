@@ -3,7 +3,7 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
-## Unreleased
+## 0.42.0 (2026-12-15)
 
 ### Added
 
@@ -52,35 +52,35 @@ described by their tag messages (`git tag -n`).
 
 ### Changed
 
-- `--aether-field-radius` is `var(--aether-radius)`: the fields round at 8px, the control step of the corner scale, where
+- DEFAULT MOVED: `--aether-field-radius` is `var(--aether-radius)`: the fields round at 8px, the control step of the corner scale, where
   they rounded at 7px. A host that sets `--aether-radius` now sets the fields' corner too; one that wants them apart sets
   `--aether-field-radius`.
 - Spinner `size` takes a CSS length as well as a number of px (`size="var(--aether-icon-size)"`); the stroke is an eighth
   of the diameter the browser resolves, rounded to a whole pixel, as a number's is.
-- FigureLine draws the superscripts that end a value's text, the power of ten `resultText` prints (`2.75×10⁻⁴`), in a
+- DEFAULT MOVED: FigureLine draws the superscripts that end a value's text, the power of ten `resultText` prints (`2.75×10⁻⁴`), in a
   span of their own at 1.35 times the value's size, so they read at about three quarters of a digit's height where a
   face with no superscripts of its own left them to a fallback at half. The text is unchanged.
-- RecordTable draws its hints in the kit's Tooltip, where it set a native `title`, so they take the kit's look and the
+- DEFAULT MOVED: RecordTable draws its hints in the kit's Tooltip, where it set a native `title`, so they take the kit's look and the
   keyboard and a finger reach them: a short head's full label, the head then a term (a tab stop, dotted underline), and
   the whole value of a field, a choice or a text its column cuts. A text shown only gives its words only where its 200px
   ceiling cuts them, where it gave them on every cell, and such a text is a tab stop ringed as a term is. A value that
   fits mounts no tooltip, and no element of the table carries `title`. A focused cell keeps its drawing while its value
   comes to be cut or to fit, so focus stays on it. A host that read a head's or a cell's `title` reads the
   `[role="tooltip"]` in that head or cell.
-- A field declared read only, in RecordField and RecordTable, is drawn in the read-only look where it was disabled: its
+- DEFAULT MOVED: a field declared read only, in RecordField and RecordTable, is drawn in the read-only look where it was disabled: its
   controls take `readonly`, at full ink with the read-only edge, focusable, their text selectable, and they take no
   edit. The buttons that would change it (a preset, adding or removing a row) are not drawn, and a read-only summary
   opens to be read, its toggle named "Show as text". RecordField marks no read-only field "optional".
-- RecordTable draws a refusal as a chip: a Badge with the new `edged` look (the danger tone's edge on its wash, the
+- DEFAULT MOVED: RecordTable draws a refusal as a chip: a Badge with the new `edged` look (the danger tone's edge on its wash, the
   words in the ink), 11px at weight 650, where it drew 12px words in the danger colour. It is the same alert with the
   same words, and a chip of two lines keeps its row's height.
-- A RecordTable number column whose field also takes a string (`anyOf` number, then string) shows a string its record
+- DEFAULT MOVED: a RecordTable number column whose field also takes a string (`anyOf` number, then string) shows a string its record
   holds, in the soft ink, set with the numbers, where it showed a blank. In a table that takes changes, Enter on those
   words gives nothing, a typed number is taken, and typed words are refused.
-- A RecordTable id is a button only where the app listens for `open`; where it does not, the id is the row's name in
+- DEFAULT MOVED: a RecordTable id is a button only where the app listens for `open`; where it does not, the id is the row's name in
   plain text, no tab stop. `idHead` names the head of the ids, "Id" by default. `wrapHeads: false` holds each head to
   one line, cut past 200px with the full label in a tooltip; heads wrap by default, as before.
-- Tooltip arms on first use: at mount it draws its surface and wires its description, and hears a pointer coming in, a
+- DEFAULT MOVED: a Tooltip arms on first use: at mount it draws its surface and wires its description, and hears a pointer coming in, a
   press, focus and the browser's long-press menu. The first of these adds its other listeners and the observer on its
   trigger, and the anchor name goes on the trigger when the tip shows. A table of several hundred tooltips mounts and
   lays out with less work; what a person sees and hears is unchanged.

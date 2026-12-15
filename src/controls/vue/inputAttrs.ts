@@ -22,6 +22,14 @@ const FOR_LAYOUT = new Set(['class', 'style'])
 const forInput = (key: string): boolean =>
   FOR_INPUT.has(key.toLowerCase()) || key.startsWith('aria-')
 
+/** One half of a caller's attributes, split as useInputAttrs splits them: the input's (`input` true) or
+ *  the wrapper's. Read in a render, for a field that draws its wrapper only in some cases and reads the
+ *  split only there. */
+export function attrsHalf(attrs: Record<string, unknown>, split: 'control' | 'layout', input: boolean): Record<string, unknown> {
+  const toInput = split === 'layout' ? (key: string) => !FOR_LAYOUT.has(key) : forInput
+  return Object.fromEntries(Object.entries(attrs).filter(([k]) => toInput(k) === input))
+}
+
 /** `split` 'control' (the default) sends the control's attributes above to the input and the rest to
  *  the wrapper; 'layout' keeps `class` and `style` on the wrapper and sends the rest to the input. */
 export function useInputAttrs(split: 'control' | 'layout' = 'control'): {
@@ -29,8 +37,6 @@ export function useInputAttrs(split: 'control' | 'layout' = 'control'): {
   rootAttrs: ComputedRef<Record<string, unknown>>
 } {
   const attrs = useAttrs()
-  const toInput = split === 'layout' ? (key: string) => !FOR_LAYOUT.has(key) : forInput
-  const half = (input: boolean) =>
-    computed(() => Object.fromEntries(Object.entries(attrs).filter(([k]) => toInput(k) === input)))
+  const half = (input: boolean) => computed(() => attrsHalf(attrs, split, input))
   return { inputAttrs: half(true), rootAttrs: half(false) }
 }

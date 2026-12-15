@@ -7,23 +7,25 @@
  * and only its shape differs, which is the `enum` variant case. NumberField is a component for
  * the opposite reason: it cannot commit per keystroke without making "1.5" unreachable. */
 
-import { computed, nextTick, ref, useAttrs, watch } from 'vue'
-import { useInputAttrs } from './inputAttrs'
+import { nextTick, ref, useAttrs, watch } from 'vue'
+import { attrsHalf } from './inputAttrs'
 
 /* A caller's attributes. Without a suffix or an icon the input (or textarea) is the whole field and
    takes them all, as it did when it was the root. With either the box is a wrapper, as NumberField's
    is, and inputAttrs.ts splits them by layout: a class and a style to the box, which a caller lays out,
    and every other attribute to the input, as without them: `id`, `aria-*`, `name`, `autocomplete`,
-   `maxlength`, `inputmode`, data-* and listeners (a caller's @blur or @focus does not bubble). */
+   `maxlength`, `inputmode`, data-* and listeners (a caller's @blur or @focus does not bubble). The split
+   is read in the render, only where the box is drawn, so a field without one keeps no state for it. */
 defineOptions({ inheritAttrs: false })
 const attrs = useAttrs()
-const { inputAttrs: fieldAttrs, rootAttrs: boxAttrs } = useInputAttrs('layout')
+const boxAttrs = () => attrsHalf(attrs, 'layout', false)
+const fieldAttrs = () => attrsHalf(attrs, 'layout', true)
 /* INVALID is read from the caller's `aria-invalid`, which is what announces it: one attribute says it
-   to a screen reader and draws the danger edge, so the two cannot disagree. */
-const invalid = computed(() => {
+   to a screen reader and draws the danger edge, so the two cannot disagree. Read in the render. */
+function invalid(): boolean {
   const v = attrs['aria-invalid']
   return v !== undefined && v !== null && v !== false && v !== 'false'
-})
+}
 
 const props = withDefaults(
   defineProps<{
@@ -144,7 +146,7 @@ function onBlur(e: FocusEvent) {
     v-if="multiline"
     ref="textareaEl"
     class="aether-textfield aether-textfield--multiline"
-    :class="{ 'aether-textfield--autogrow': autogrow, 'aether-textfield--invalid': invalid, 'aether-textfield--readonly': readonly }"
+    :class="{ 'aether-textfield--autogrow': autogrow, 'aether-textfield--invalid': invalid(), 'aether-textfield--readonly': readonly }"
     :value="modelValue"
     :rows="rows"
     :placeholder="placeholder"
@@ -162,11 +164,11 @@ function onBlur(e: FocusEvent) {
     :class="{
       'aether-textfield--suffix': suffix,
       'aether-textfield--icon': slots.icon,
-      'aether-textfield--invalid': invalid,
+      'aether-textfield--invalid': invalid(),
       'aether-textfield--disabled': disabled,
       'aether-textfield--readonly': readonly,
     }"
-    v-bind="boxAttrs"
+    v-bind="boxAttrs()"
   >
     <span v-if="slots.icon" class="aether-textfield__icon" aria-hidden="true" @mousedown="focusInput"><slot name="icon" /></span>
     <input
@@ -177,7 +179,7 @@ function onBlur(e: FocusEvent) {
       :placeholder="placeholder"
       :disabled="disabled"
       :readonly="readonly"
-      v-bind="fieldAttrs"
+      v-bind="fieldAttrs()"
       @input="onInput"
       @keydown.enter="onEnter"
       @blur="onBlur"
@@ -188,7 +190,7 @@ function onBlur(e: FocusEvent) {
     v-else
     type="text"
     class="aether-textfield"
-    :class="{ 'aether-textfield--invalid': invalid, 'aether-textfield--readonly': readonly }"
+    :class="{ 'aether-textfield--invalid': invalid(), 'aether-textfield--readonly': readonly }"
     :value="modelValue"
     :placeholder="placeholder"
     :disabled="disabled"

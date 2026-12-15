@@ -967,7 +967,11 @@ export const COMPONENTS: CompMeta[] = [
     props: [
       { name: 'kind', type: 'KindDecl', note: "the app's declaration of the kind; its fields make the columns" },
       { name: 'rows', type: 'readonly Row[]', note: '{ id, record }, every record of the kind, those the search hides among them' },
-      { name: 'run', type: '(field, values: readonly RowValue[]) => CellRefusal | null?', note: 'takes a change, one value per row; null, or { row, words }. With none the table shows rows only' },
+      {
+        name: 'run',
+        type: '(field, values: readonly RowValue[], column: TableColumn) => CellRefusal | null?',
+        note: "takes a change, one value per row, and the column it was made in: a vector's number names its `axis`, and `label` the field and the axis. Answers null, or { row, words }. With none the table shows rows only",
+      },
       { name: 'units', type: 'Units?', note: 'how a quantity is shown and stored' },
       { name: 'optionsOf', type: '(column, row?) => readonly string[]?', note: "what a choice column offers; default the column's own values" },
       { name: 'editable', type: 'boolean?', note: 'cells take changes, where `run` is given; default true. False shows every cell as its text, numbers set right' },

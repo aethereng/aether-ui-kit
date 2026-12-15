@@ -3,12 +3,14 @@
 import { ref } from 'vue'
 import RecordTable from '@aether/ui-kit/records/table'
 import SearchField from '@aether/ui-kit/controls/search-field'
-import type { CellRefusal, KindDecl, Row, RowValue, Units } from '@aether/ui-kit/records/core'
+import type { CellRefusal, KindDecl, Row, RowValue, TableColumn, Units } from '@aether/ui-kit/records/core'
 import type { Schema } from '@aether/ui-kit/verbs'
 
 /* The same kind of declaration a form reads: the table makes a column of each field it can edit
-   in a cell. A kind this wide scrolls sideways under the fixed tick and Id columns. */
+   in a cell, and three of a vector, one per axis. A kind this wide scrolls sideways under the
+   fixed tick and Id columns. */
 const num: Schema = { type: 'number' }
+const vector: Schema = { type: 'array', items: num, minItems: 3, maxItems: 3 }
 const release: Schema = { enum: ['fixed', 'pinned'] }
 const MEMBERS: KindDecl = {
   name: 'members',
@@ -20,9 +22,7 @@ const MEMBERS: KindDecl = {
     grade: { schema: { enum: ['S235', 'S355'] }, label: 'Grade' },
     releaseStart: { schema: release, optional: true, label: 'Release start' },
     releaseEnd: { schema: release, optional: true, label: 'Release end' },
-    zx: { schema: num, optional: true, label: 'z axis x' },
-    zy: { schema: num, optional: true, label: 'z axis y' },
-    zz: { schema: num, optional: true, label: 'z axis z' },
+    z: { schema: vector, optional: true, label: 'z axis', control: 'vector' },
     braced: { schema: { type: 'boolean' }, optional: true, label: 'Braced' },
     note: { schema: { type: 'string' }, optional: true, label: 'Note' },
   },
@@ -64,18 +64,23 @@ const peaks: Row[] = [
 ]
 
 const rows = ref<Row[]>([
-  { id: 'B1', record: { ends: 'n1, n2', section: 'HEA 300', depth: 0.3, grade: 'S355', zx: 0, zy: 0, zz: 1, braced: true } },
-  { id: 'B2', record: { ends: 'n2, n3', section: 'HEA 300', depth: 0.3, grade: 'S355', releaseEnd: 'pinned', zx: 0, zy: 0, zz: 1, braced: false } },
-  { id: 'B3', record: { ends: 'n3, n4', section: 'IPE 300', depth: 0.45, grade: 'S235', zx: 0, zy: 0, zz: 1, note: 'over the opening' } },
-  { id: 'C1', record: { ends: 'n1, n5', section: 'HEA 200', depth: 0.2, grade: 'S355', releaseStart: 'fixed', zx: 1, zy: 0, zz: 0 } },
+  { id: 'B1', record: { ends: 'n1, n2', section: 'HEA 300', depth: 0.3, grade: 'S355', z: [0, 0, 1], braced: true } },
+  { id: 'B2', record: { ends: 'n2, n3', section: 'HEA 300', depth: 0.3, grade: 'S355', releaseEnd: 'pinned', z: [0, 0, 1], braced: false } },
+  { id: 'B3', record: { ends: 'n3, n4', section: 'IPE 300', depth: 0.45, grade: 'S235', z: [0, 0, 1], note: 'over the opening' } },
+  { id: 'C1', record: { ends: 'n1, n5', section: 'HEA 200', depth: 0.2, grade: 'S355', releaseStart: 'fixed', z: [1, 0, 0] } },
 ])
 
-/* The app's side of a change: one value per row, taken by all of them or by none. A refusal names
-   the row and says why in the app's words, and the table shows them beside the cell. */
-function run(field: string, values: readonly RowValue[]): CellRefusal | null {
+/* The app's side of a change: one value per row, taken by all of them or by none, and the column
+   it was made in, whose label names the field and, for a number of a vector, its axis. A refusal
+   names the row and says why in the app's words, and the table shows them beside the cell. */
+function run(field: string, values: readonly RowValue[], column: TableColumn): CellRefusal | null {
   if (field === 'depth') {
     const bad = values.find((v) => typeof v.value === 'number' && v.value <= 0)
     if (bad) return { row: bad.id, words: 'A depth is more than 0' }
+  }
+  if (field === 'z') {
+    const flat = values.find((v) => Array.isArray(v.value) && v.value.every((n) => n === 0))
+    if (flat) return { row: flat.id, words: `${column.label}: the axis needs a length` }
   }
   const given = new Map(values.map((v) => [v.id, v.value]))
   rows.value = rows.value.map((r) => (given.has(r.id) ? { ...r, record: { ...r.record, [field]: given.get(r.id) } } : r))

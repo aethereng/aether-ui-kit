@@ -4,8 +4,9 @@ type __VLS_Props = {
     /** Every record of the kind, those the search hides among them. */
     rows: readonly Row[];
     /** Takes the values a change gives a field, one per row: null where every one is taken, else the refusal. With none the
-     *  table takes no change. */
-    run?: (field: string, values: readonly RowValue[]) => CellRefusal | null;
+     *  table takes no change. `column` is the column the change was made in: for one number of a vector its `axis`, and
+     *  its `label` names the field and the axis, so the app's words can name what changed. */
+    run?: (field: string, values: readonly RowValue[], column: TableColumn) => CellRefusal | null;
     units?: Units;
     /**
      * The values a choice column offers: the ids of the kind a reference names, or the column's own values. Given a row, those
@@ -35,7 +36,7 @@ declare const _default: import("vue").DefineComponent<__VLS_PublicProps, {}, {},
     onOpen?: ((id: string) => any) | undefined;
     "onUpdate:ticked"?: ((value: ReadonlySet<string>) => any) | undefined;
 }>, {
-    run: (field: string, values: readonly RowValue[]) => CellRefusal | null;
+    run: (field: string, values: readonly RowValue[], column: TableColumn) => CellRefusal | null;
     empty: string;
     ticks: boolean;
     units: Units;

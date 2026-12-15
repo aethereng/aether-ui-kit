@@ -184,6 +184,17 @@ describe('the record table on the site', () => {
     expect(cell.element.closest('td')!.querySelector('[data-cell-issue]')?.textContent).toContain('A depth is more than 0')
     w.unmount()
   })
+
+  it("draws the z axis as a column per axis, and the app's refusal of one names its axis", async () => {
+    const w = mount(RecordTableExample, { attachTo: document.body })
+    const edit = w.find('.aether-record-table')
+    expect(['z.x', 'z.y', 'z.z'].map((k) => edit.find(`th[data-column="${k}"]`).text())).toEqual(['z axis x', 'z axis y', 'z axis z'])
+    const cell = edit.find('[data-cell="B1:z.z"]')
+    ;(cell.element as HTMLInputElement).value = '0'
+    await cell.trigger('change')
+    expect(cell.element.closest('td')!.querySelector('[data-cell-issue]')?.textContent?.trim()).toBe('z axis z: the axis needs a length')
+    w.unmount()
+  })
 })
 
 describe('the network graph on the site', () => {

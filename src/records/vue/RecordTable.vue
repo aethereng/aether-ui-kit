@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // The records of one kind as a table, for changing many at once: a row per record, a column per field (records/core's
 // tableColumns), numbers in the app's units. A cell's value is given when the cell is left or Enter is pressed, as a
-// field's is, and Escape puts the cell back as the record holds it. The app's `run` takes the values, one per row, and
-// answers null where it took them all, or the row and the words of its refusal, which are shown beside the cell in a
-// refusal chip: a Badge edged in the danger tone, read out as an alert.
+// field's is, and Escape puts the cell back as the record holds it. The app's `run` takes the values, one per row, and the
+// column they were given in, which names the axis where the cell is one number of a vector; it answers null where it took
+// them all, or the row and the words of its refusal, which are shown beside the cell in a refusal chip: a Badge edged in
+// the danger tone, read out as an alert.
 //
 // Rows ticked in the first column are changed together (each tick a Checkbox; the head's is partly on while some of the rows
 // shown are ticked, and a press on it then ticks them all): a cell changed in a ticked row gives its value to every ticked
@@ -61,8 +62,9 @@ const props = withDefaults(
     /** Every record of the kind, those the search hides among them. */
     rows: readonly Row[]
     /** Takes the values a change gives a field, one per row: null where every one is taken, else the refusal. With none the
-     *  table takes no change. */
-    run?: (field: string, values: readonly RowValue[]) => CellRefusal | null
+     *  table takes no change. `column` is the column the change was made in: for one number of a vector its `axis`, and
+     *  its `label` names the field and the axis, so the app's words can name what changed. */
+    run?: (field: string, values: readonly RowValue[], column: TableColumn) => CellRefusal | null
     units?: Units
     /**
      * The values a choice column offers: the ids of the kind a reference names, or the column's own values. Given a row, those
@@ -321,10 +323,10 @@ function choiceOf(row: Row, column: TableColumn) {
   }
 }
 
-/** Gives the values to the app's `run`, and shows its refusal beside the cell. */
+/** Gives the values, and the column they were given in, to the app's `run`, and shows its refusal beside the cell. */
 function take(at: string, column: TableColumn, values: RowValue[]): void {
   if (props.run === undefined) return
-  const refused = props.run(column.field, values)
+  const refused = props.run(column.field, values, column)
   if (refused !== null) {
     problem.value = { at, row: refused.row, words: values.length > 1 ? `Refused for ${refused.row}: ${refused.words}` : refused.words }
     return

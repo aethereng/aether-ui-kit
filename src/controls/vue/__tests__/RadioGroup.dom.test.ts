@@ -480,7 +480,7 @@ describe('RadioGroup tiles with drawings', () => {
   })
 
   it('leaves tiles with no icon and no slot as they were: a mark, and no drawing box', () => {
-    const w = mountFigures(shapes.map(({ icon: _, ...o }) => o))
+    const w = mountFigures(shapes.map((s) => ({ ...s, icon: undefined })))
     expect(w.classes()).not.toContain('aether-radiogroup--figures')
     expect(w.find('.aether-radiogroup__drawing').exists()).toBe(false)
     expect(w.findAll('.aether-radiogroup__mark')).toHaveLength(2)

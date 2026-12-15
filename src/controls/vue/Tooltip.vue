@@ -265,12 +265,14 @@ function onFocusIn(e: FocusEvent) {
   }
 }
 
-/* A trigger whose popup is open says so with aria-expanded: a Menu's button, a disclosure. The tip stands
-   down while it is open, so it does not lie over the popup, and comes back when the popup closes onto a
-   trigger that holds keyboard focus, as when Escape closes a menu. Focus returns before the attribute
-   changes, so the tip waits for the change rather than for the focus. */
+/* A trigger whose popup is open says so with aria-expanded: a Menu's button, a disclosure. The attribute is
+   looked for anywhere in the slot, so a button the caller wraps in a span of its own counts as well as one
+   that is the slot's first element. The tip stands down while it is open, so it does not lie over the
+   popup, and comes back when the popup closes onto a trigger that holds keyboard focus, as when Escape
+   closes a menu. Focus returns before the attribute changes, so the tip waits for the change rather than
+   for the focus. */
 function triggerExpanded(): boolean {
-  return anchor.value?.firstElementChild?.getAttribute('aria-expanded') === 'true'
+  return anchor.value?.querySelector('[aria-expanded="true"]') != null
 }
 let expandedSeen = false
 function onExpandedChange() {

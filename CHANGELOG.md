@@ -49,6 +49,12 @@ described by their tag messages (`git tag -n`).
   10px in from the edge and 8px before the text. It is aria-hidden, as the field keeps its own label, and a press on it
   puts the focus in the input. TextField takes it on one line only; a multiline field takes none. Without the slot
   nothing changes, and SearchField draws no magnifier by default.
+- Badge `edged` draws the tone as an edge round words in the ink, on the tone's wash, for a marker where a fill would be
+  too loud, such as a refusal beside the box it refuses. A neutral edged badge keeps its own edge and ground, its words
+  in the ink. Where `bare` is set too, the badge draws bare.
+- RecordTable's `run` is given a third argument, the column the change was made in: for one number of a vector its
+  `axis`, and its `label`, which names the field and the axis, so the app's words can name what changed. A run written
+  for two arguments works as before.
 
 ### Changed
 

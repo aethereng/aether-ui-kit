@@ -464,8 +464,8 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'href', type: 'string?', note: 'renders a link in the same look; target and rel reach it; disabled drops the href; with quiet and block, a list of links whose current one is `on` with aria-current="page"' },
       {
         name: 'variant',
-        type: "'quiet' | 'link'?",
-        note: "quiet: no border, background or shadow; a wash on hover and when on; with block, a frameless list row. link: a link's look, a button to a screen reader unless it has an href",
+        type: "'quiet' | 'link' | 'filled'?",
+        note: "quiet: no border, background or shadow; a wash on hover and when on; with block, a frameless list row. link: a link's look, a button to a screen reader unless it has an href. filled: the neutral button on a raised ground (--aether-button-fill), its edge the soft line, its words at the medium weight; a tone keeps its own look",
       },
       { name: 'summary', type: 'string?', note: 'a grey line after the label, for a row in a list of records: the label drawn as its id; ignored with the default slot' },
     ],

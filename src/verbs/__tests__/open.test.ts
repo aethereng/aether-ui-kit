@@ -145,7 +145,8 @@ describe('opening another state', () => {
       expect(store.redo('person').ok).toBe(true)
       return { ms: performance.now() - started, store }
     }
-    // Both sizes in one run, so the load of a full run slows them alike and their ratio holds where a time in ms does not.
+    // Both sizes in one run, so a loaded machine slows them alike and their ratio holds where a time in ms does not. This
+    // file runs in the timed project of vitest.config.ts, after the parallel pool has ended, so the pool does not load it.
     // The small size is the least of three after a first that warms the code, as its few ms move most with the machine.
     // The large size is the least of two, so one pause of a loaded machine during a single run does not decide the ratio.
     cycle(2000)
@@ -153,11 +154,11 @@ describe('opening another state', () => {
     const first = cycle(20000).ms
     const { ms: second, store } = cycle(20000)
     const large = Math.min(first, second)
-    // Ten times the size took 10.6 to 12.2 times as long over three runs alone on 2026-12-11 (2000 entities 25 to 32 ms,
-    // 20000 entities 311 to 342 ms), and 31 and 36 times as long in two full runs under load on 2026-12-15. A cost growing
-    // with the square of the size would take about 100 times as long, and a spin of n * n / 1e5 ms seeded in cycle read 75
-    // and 76: the bound lies between the loaded ratios and those.
-    expect(large / small).toBeLessThan(50)
+    // Ten times the size took 10.6 to 15.4 times as long over three runs of the timed project alone on 2026-12-15 (2000
+    // entities 24 to 28 ms, 20000 entities 290 to 375 ms), and 12.8 and 20.4 times as long in two full runs, the second
+    // with the machine loaded by other work. A cost growing with the square of the size would take about 100 times as
+    // long, and a spin of n * n / 1e5 ms seeded in cycle read 75 and 76: the bound lies between those and the full runs.
+    expect(large / small).toBeLessThan(30)
     expect([store.ids('box').length, store.ids('crate').length, store.ids('crate')[19999]]).toEqual([0, 20000, 'c20000'])
   })
   it('is named for the kind, targets it, is flagged as opening, is open to the person, and carries a schema the checker reads', () => {

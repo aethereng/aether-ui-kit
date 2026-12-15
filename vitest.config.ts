@@ -2,6 +2,11 @@ import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath } from 'node:url'
 
+/* The test files that bound a time read from the wall clock. They run in a project of their own, one
+   file at a time and after every other file has ended, so the load of the parallel pool does not decide
+   their bound. A file that fakes its clock whole reads no wall time and stays in the pool. */
+const timed = ['src/verbs/__tests__/open.test.ts', 'src/controls/core/__tests__/markdownBlocks.test.ts']
+
 export default defineConfig({
   plugins: [vue()],
   resolve: {
@@ -20,5 +25,9 @@ export default defineConfig({
        test. This turns Node's off in the workers; Node 24 takes the flag and has nothing to turn off.
        src/__tests__/storage-environment.test.ts holds the result. */
     execArgv: ['--no-experimental-webstorage'],
+    projects: [
+      { extends: true, test: { name: 'pool', exclude: timed } },
+      { extends: true, test: { name: 'timed', include: timed, fileParallelism: false, sequence: { groupOrder: 1 } } },
+    ],
   },
 })

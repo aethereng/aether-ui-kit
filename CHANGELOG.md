@@ -26,6 +26,10 @@ described by their tag messages (`git tag -n`).
 - `--aether-button-filled-shadow` sets the shadow of a Button with `variant="filled"` alone, so a host can lift or
   flatten the buttons of a bar without moving its cards and plain buttons. Its default is `var(--aether-shadow)`, the
   shadow the filled button draws today.
+- Disclosure `chevron` (`'start' | 'end'`) sets where the chevron stands in the toggle: `'end'` draws it after the label
+  and meta (or the `#head` content), for a "Details" line with its caret after the words, on the button and the
+  `native` rendering alike. The default `'start'` keeps it before the label. `--aether-disclosure-chevron-size` sets
+  the triangle's height, its width five eighths of it; the default 8px draws the 5 by 8px triangle of today.
 
 ### Changed
 

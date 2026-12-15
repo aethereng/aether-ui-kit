@@ -300,6 +300,10 @@ export interface DisclosureProps {
      *  the button does. A `<summary>` can hold no control and what follows it is hidden while closed,
      *  so `#aside` is not drawn here. */
     native?: boolean;
+    /** Where the chevron stands in the toggle: 'start' (default) before the label, 'end' after the label and meta (or
+     *  the `#head` content), for a line of words with its caret after them. Its size is
+     *  `--aether-disclosure-chevron-size`, the triangle's height, 8px by default. */
+    chevron?: 'start' | 'end';
 }
 export interface SelectOption {
     value: string;

@@ -17,6 +17,7 @@ const props = withDefaults(defineProps<DisclosureProps>(), {
   disabled: false,
   variant: 'panel',
   native: false,
+  chevron: 'start',
 })
 
 const emit = defineEmits<{
@@ -83,12 +84,13 @@ function onToggle() {
       :aria-label="slots.head ? label : undefined"
       @click.prevent="press"
     >
-      <span class="aether-disclosure__chev" aria-hidden="true"></span>
+      <span v-if="chevron !== 'end'" class="aether-disclosure__chev" aria-hidden="true"></span>
       <span v-if="slots.head" class="aether-disclosure__content"><slot name="head" /></span>
       <span v-else class="aether-disclosure__labels">
         <span class="aether-disclosure__label">{{ label }}</span>
         <span v-if="props.meta" class="aether-disclosure__meta">{{ props.meta }}</span>
       </span>
+      <span v-if="chevron === 'end'" class="aether-disclosure__chev" aria-hidden="true"></span>
     </summary>
     <div class="aether-disclosure__region">
       <div class="aether-disclosure__body"><slot /></div>
@@ -109,12 +111,13 @@ function onToggle() {
         :aria-label="slots.head ? label : undefined"
         @click="emit('update:open', !open)"
       >
-        <span class="aether-disclosure__chev" aria-hidden="true"></span>
+        <span v-if="chevron !== 'end'" class="aether-disclosure__chev" aria-hidden="true"></span>
         <span v-if="slots.head" class="aether-disclosure__content"><slot name="head" /></span>
         <span v-else class="aether-disclosure__labels">
           <span class="aether-disclosure__label">{{ label }}</span>
           <span v-if="props.meta" class="aether-disclosure__meta">{{ props.meta }}</span>
         </span>
+        <span v-if="chevron === 'end'" class="aether-disclosure__chev" aria-hidden="true"></span>
       </button>
       <slot name="aside" />
     </div>
@@ -211,14 +214,16 @@ function onToggle() {
    panels, so the component looked less finished than the thing it was meant to replace. A border
    triangle is font-independent (a glyph's size and weight vary with whatever font the host sets),
    crisp at any DPI, and takes a token via currentColor. --aether-ink-soft rather than --aether-faint
-   because this is the affordance that says the panel opens; faint is for incidental metadata. */
+   because this is the affordance that says the panel opens; faint is for incidental metadata.
+   Its size is --aether-disclosure-chevron-size, the triangle's height: the width is five eighths of it,
+   so the default 8px draws a triangle 5px wide and 8px tall. */
 .aether-disclosure__chev {
   flex: none;
   width: 0;
   height: 0;
-  border-left: 5px solid currentColor;
-  border-top: 4px solid transparent;
-  border-bottom: 4px solid transparent;
+  border-left: calc(var(--aether-disclosure-chevron-size) * 5 / 8) solid currentColor;
+  border-top: calc(var(--aether-disclosure-chevron-size) / 2) solid transparent;
+  border-bottom: calc(var(--aether-disclosure-chevron-size) / 2) solid transparent;
   color: var(--aether-ink-soft);
   transition: transform 0.15s ease;
 }

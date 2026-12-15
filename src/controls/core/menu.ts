@@ -2,7 +2,8 @@
  * No Vue, no DOM.
  *
  * A menu's keyboard contract is small but exact: arrows wrap, disabled
- * items are skipped rather than landed on and ignored, Home/End are not optional, Escape closes and
+ * items are skipped rather than landed on and ignored (a disabled item with a hint is the exception: it
+ * is landed on, so its reason can be read, and still never activated), Home/End are not optional, Escape closes and
  * returns focus to the trigger, and Tab closes rather than moving inside. Written once and tested
  * without a browser, because every one of those is a thing a hand-rolled menu forgets. */
 
@@ -28,8 +29,21 @@ export interface MenuItem {
   rel?: string
   /** A quieter second line under the label, saying what is behind the item: read as its description. */
   line?: string
+  /** Why the item cannot be picked now. Drawn only while the item is disabled, as a second line under the
+   *  label (after `line` when both are set), and read as its description. A disabled item with a hint
+   *  stays reachable by the arrows and typeahead, so a keyboard or screen-reader user can reach the
+   *  reason; it is still never activated. An enabled item draws no hint. */
+  hint?: string
+  /** The words a pick puts on the clipboard. The pick still reports `select`; the item then says how the
+   *  copy went, "Copied" or "Not copied", for 1.5 s with the menu open, and the menu then closes. */
+  copy?: string
   /** Whatever the caller dispatches on. The kit never reads it. */
   data?: unknown
+}
+
+/** The hint an item draws: its `hint` while it is disabled, else none. */
+export function disabledHint(item: MenuItem): string | undefined {
+  return item.disabled && item.hint ? item.hint : undefined
 }
 
 /** What the component should do. `id` is set for 'move'; for 'activate' it is the item activated. */
@@ -38,9 +52,11 @@ export interface MenuKeyResult {
   id?: string
 }
 
-/** Items a cursor may actually land on. A separator, a text row or a disabled row is still rendered. */
+/** Items a cursor may actually land on. A separator, a text row or a disabled row is still rendered. A
+ *  disabled row with a hint is landed on (the APG allows a focusable disabled menu item), so the reason
+ *  it gives can be read; `menuKey` still never activates it. */
 export function focusableItems(items: readonly MenuItem[]): MenuItem[] {
-  return items.filter((i) => !i.separator && !i.text && !i.disabled)
+  return items.filter((i) => !i.separator && !i.text && (!i.disabled || disabledHint(i) !== undefined))
 }
 
 /* Movement wraps in both directions: wrapping is the behaviour a menu is expected to have. */

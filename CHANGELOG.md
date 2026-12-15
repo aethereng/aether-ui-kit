@@ -15,6 +15,14 @@ described by their tag messages (`git tag -n`).
 - Badge `dotTone` (`'info' | 'success' | 'warning' | 'danger'`) draws its dot, live or still, in a tone of its own: a
   warning dot on a neutral badge. The words keep the badge's tone, a bare neutral badge's the ink-soft. Unset, a neutral
   badge's dot is the info tone and a toned badge's its words' colour, as before.
+- Menu items take `hint` and `copy`. `hint` says why an item cannot be picked now: drawn only while the item is
+  disabled, as a second line under the label (after `line`) in the soft ink, and read as its description. A disabled
+  item with a hint carries `aria-disabled` in place of the native `disabled`, so the arrows and typeahead land on it
+  and the reason can be read; it is still never picked. A disabled item without a hint is skipped as before, and
+  `focusableItems` counts a hinted disabled item (the new `disabledHint(item)` gives the hint an item draws). `copy` is
+  the words a pick puts on the clipboard: the pick still emits `select`, the item says "Copied" with a check or "Not
+  copied" with a cross for 1.5 s, as CopyButton does, with the menu open and the outcome in a status region a screen
+  reader hears, and the menu then closes with focus on the trigger. Items without either behave as before.
 
 ### Changed
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { firstItem, focusableItems, isTypeaheadKey, lastItem, menuKey, typeahead } from '../menu'
+import { disabledHint, firstItem, focusableItems, isTypeaheadKey, lastItem, menuKey, typeahead } from '../menu'
 import type { MenuItem } from '../menu'
 
 /* The File menu from a real consumer: five actions, one conditionally disabled, one separator. */
@@ -54,6 +54,36 @@ describe('text rows', () => {
   it('are not reached by typeahead over the focusable items', () => {
     expect(typeahead(focusableItems(foot), 'l', 'docs')).toBeNull()
     expect(typeahead(focusableItems(foot), 't', 'docs')).toBe('theme')
+  })
+})
+
+/* A Publish menu: one disabled item says why it cannot be picked, one is disabled with nothing to say,
+   and one enabled item carries a hint it has no use for. */
+const hinted: MenuItem[] = [
+  { id: 'draft', label: 'Save draft', hint: 'Nothing to explain' },
+  { id: 'publish', label: 'Publish', disabled: true, hint: 'Add a title first' },
+  { id: 'archive', label: 'Archive', disabled: true },
+  { id: 'share', label: 'Share' },
+]
+
+describe('disabled items with a hint', () => {
+  it('are landed on by the arrows, Home/End and typeahead, while a disabled item without one is skipped', () => {
+    expect(focusableItems(hinted).map((i) => i.id)).toEqual(['draft', 'publish', 'share'])
+    expect(menuKey(hinted, 'ArrowDown', 'draft')).toEqual({ kind: 'move', id: 'publish' })
+    expect(menuKey(hinted, 'ArrowDown', 'publish')).toEqual({ kind: 'move', id: 'share' })
+    expect(menuKey(hinted, 'ArrowUp', 'share')).toEqual({ kind: 'move', id: 'publish' })
+    expect(typeahead(focusableItems(hinted), 'p', 'draft')).toBe('publish')
+    expect(typeahead(focusableItems(hinted), 'a', 'draft')).toBeNull()
+  })
+  it('are never activated', () => {
+    expect(menuKey(hinted, 'Enter', 'publish')).toEqual({ kind: 'none' })
+    expect(menuKey(hinted, ' ', 'publish')).toEqual({ kind: 'none' })
+  })
+  it('draw their hint only while disabled', () => {
+    expect(hinted.map(disabledHint)).toEqual([undefined, 'Add a title first', undefined, undefined])
+  })
+  it('take an empty hint as none', () => {
+    expect(focusableItems([{ id: 'x', label: 'X', disabled: true, hint: '' }])).toEqual([])
   })
 })
 

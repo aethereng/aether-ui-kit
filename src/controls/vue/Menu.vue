@@ -4,11 +4,12 @@
  * click anywhere outside closes it without a document listener that has to be added, removed, and
  * taught not to fire on the opening click.
  *
- * The keyboard model is NOT here. It is in controls/core/menu.ts as pure functions: arrows wrap, disabled items are skipped rather than landed on, Home/End are
+ * The keyboard model is NOT here. It is in controls/core/menu.ts as pure functions: arrows wrap, disabled items are skipped rather than landed on
+ * (unless one gives a hint saying why), Home/End are
  * not optional, and Tab closes rather than walking into the surface. Every one of those is a thing
  * a hand-rolled menu forgets, and none of them need a browser to test. */
-import { nextTick, ref, useId, watch } from 'vue'
-import { firstItem, focusableItems, isTypeaheadKey, lastItem, menuKey, typeahead } from '../core/menu'
+import { nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { disabledHint, firstItem, focusableItems, isTypeaheadKey, lastItem, menuKey, typeahead } from '../core/menu'
 import type { MenuItem } from '../core/menu'
 import { addAnchorName } from './anchorName'
 
@@ -71,6 +72,7 @@ function triggerEl(): HTMLElement | null {
 
 function hide(returnFocus = true) {
   if (!open.value) return
+  clearCopied()
   if (supportsPopover) surface.value?.hidePopover()
   open.value = false
   cursor.value = null
@@ -148,16 +150,72 @@ function select(itemId: string) {
   const item = props.items.find((i) => i.id === itemId)
   if (!item || item.disabled || item.separator) return
   emit('select', itemId)
-  hide()
+  if (item.copy === undefined) hide()
+  else void copyThenClose(item.id, item.copy)
 }
+
+/* A copy item says how the copy went before the menu closes, in CopyButton's words and for its time:
+   "Copied" with a check, or "Not copied" with a cross where the write is refused or the page has no
+   clipboard. The menu stays open while it says so, the words are also given to the status region
+   inside the surface for a screen reader, and the menu then closes as on any pick. A second pick in
+   that time says it again and starts the time again; a close in that time ends it. */
+const COPY_SHOWN_MS = 1500
+type CopyOutcome = 'copied' | 'refused'
+const copied = ref<{ id: string; outcome: CopyOutcome } | null>(null)
+let copyTimer: ReturnType<typeof setTimeout> | null = null
+
+function clearCopied() {
+  if (copyTimer !== null) clearTimeout(copyTimer)
+  copyTimer = null
+  copied.value = null
+}
+
+async function copyThenClose(itemId: string, words: string) {
+  let outcome: CopyOutcome
+  try {
+    await navigator.clipboard.writeText(words)
+    outcome = 'copied'
+  } catch {
+    outcome = 'refused'
+  }
+  // Closed while the write was settling: there is no item left to say it on.
+  if (!open.value) return
+  clearCopied()
+  copied.value = { id: itemId, outcome }
+  copyTimer = setTimeout(() => {
+    copyTimer = null
+    hide()
+  }, COPY_SHOWN_MS)
+}
+
+const COPY_WORDS: Record<CopyOutcome, string> = { copied: 'Copied', refused: 'Not copied' }
+
+/** The words a copy item says in place of its label while it reports how the copy went, else none. */
+function copyWords(item: MenuItem): string | undefined {
+  return copied.value?.id === item.id ? COPY_WORDS[copied.value.outcome] : undefined
+}
+
+onBeforeUnmount(() => {
+  if (copyTimer !== null) clearTimeout(copyTimer)
+})
 
 /* An item's element and its attributes: a <button> for an action, an <a> for a link. A disabled link
    keeps the <a> and loses its href, so nothing follows it, and says so with aria-disabled, as a
-   disabled Button given an href does. */
+   disabled Button given an href does. A disabled button with a hint says so with aria-disabled too,
+   where the native attribute would take it out of focus: the arrows land on it so its reason can be
+   read, and select() refuses it as it refuses any disabled item. */
 function itemAttrs(item: MenuItem): Record<string, string | boolean | undefined> {
-  if (item.href === undefined) return { type: 'button', disabled: item.disabled }
+  if (item.href === undefined) {
+    return disabledHint(item) === undefined ? { type: 'button', disabled: item.disabled } : { type: 'button', 'aria-disabled': 'true' }
+  }
   if (item.disabled) return { 'aria-disabled': 'true' }
   return { href: item.href, target: item.target, rel: item.rel }
+}
+
+/* What describes an item: its second line, then its hint, each by id; none for an item with neither. */
+function describedBy(item: MenuItem, i: number): string | undefined {
+  const ids = [item.line ? `${id}-${i}-d` : '', disabledHint(item) !== undefined ? `${id}-${i}-h` : ''].filter(Boolean)
+  return ids.length ? ids.join(' ') : undefined
 }
 
 /* The browser can close an `auto` popover on its own: a click outside, or another popover opening.
@@ -165,6 +223,7 @@ function itemAttrs(item: MenuItem): Record<string, string | boolean | undefined>
 function onToggle(e: Event) {
   const newState = (e as ToggleEvent).newState
   if (newState === 'closed' && open.value) {
+    clearCopied()
     open.value = false
     cursor.value = null
   }
@@ -224,8 +283,8 @@ watch(() => props.items, () => {
         <div v-else-if="item.text" role="none" :class="`aether-menu__${item.text}`">
           <slot name="item" :item="item">{{ item.label }}</slot>
         </div>
-        <!-- An item with a second line is named by its label and described by the line, so a reader
-             hears the place first; one without keeps the single text it always had. -->
+        <!-- An item with a second line or a hint is named by its label and described by those, so a
+             reader hears the place first; one without keeps the single text it always had. -->
         <component
           :is="item.href === undefined ? 'button' : 'a'"
           v-else
@@ -235,23 +294,39 @@ watch(() => props.items, () => {
           class="aether-menu__item"
           :data-mid="item.id"
           :tabindex="cursor === item.id ? 0 : -1"
-          :aria-labelledby="item.line ? `${id}-${i}-l` : undefined"
-          :aria-describedby="item.line ? `${id}-${i}-d` : undefined"
+          :aria-labelledby="item.line || disabledHint(item) !== undefined ? `${id}-${i}-l` : undefined"
+          :aria-describedby="describedBy(item, i)"
           @click="select(item.id)"
         >
-          <!-- A toggle keeps its check's column while it is off, so its label stays where it was. -->
-          <span v-if="item.checked !== undefined" class="aether-menu__check" aria-hidden="true">
+          <!-- A copy item saying how the copy went draws a check or a cross before its words, in the
+               column a toggle's check takes. A toggle keeps its check's column while it is off, so its
+               label stays where it was. -->
+          <span
+            v-if="copyWords(item) !== undefined"
+            class="aether-menu__check"
+            :class="`aether-menu__check--${copied!.outcome}`"
+            aria-hidden="true"
+          >
+            <svg v-if="copied!.outcome === 'copied'" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8" /></svg>
+            <svg v-else viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+          </span>
+          <span v-else-if="item.checked !== undefined" class="aether-menu__check" aria-hidden="true">
             <svg v-if="item.checked" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8" /></svg>
           </span>
-          <span v-if="item.line" class="aether-menu__text">
+          <span v-if="item.line || disabledHint(item) !== undefined" class="aether-menu__text">
             <span :id="`${id}-${i}-l`" class="aether-menu__label">
-              <slot name="item" :item="item">{{ item.label }}</slot>
+              <template v-if="copyWords(item) !== undefined">{{ copyWords(item) }}</template>
+              <slot v-else name="item" :item="item">{{ item.label }}</slot>
             </span>
-            <span :id="`${id}-${i}-d`" class="aether-menu__line">{{ item.line }}</span>
+            <span v-if="item.line" :id="`${id}-${i}-d`" class="aether-menu__line">{{ item.line }}</span>
+            <span v-if="disabledHint(item) !== undefined" :id="`${id}-${i}-h`" class="aether-menu__hint">{{ disabledHint(item) }}</span>
           </span>
+          <template v-else-if="copyWords(item) !== undefined">{{ copyWords(item) }}</template>
           <slot v-else name="item" :item="item">{{ item.label }}</slot>
         </component>
       </template>
+      <!-- How a copy went, said to a screen reader as it happens; drawn nowhere. -->
+      <span class="aether-menu__status" role="status">{{ copied ? COPY_WORDS[copied.outcome] : '' }}</span>
     </div>
   </span>
 </template>
@@ -392,8 +467,10 @@ watch(() => props.items, () => {
   gap: 8px;
 }
 /* The line has Listbox's second-line look: the soft ink, a step under the label's size. A disabled
-   item draws it in the item's faint ink. */
-.aether-menu__line {
+   item draws it in the item's faint ink. A hint has the same look and keeps the soft ink on its
+   disabled item: it is there to be read. */
+.aether-menu__line,
+.aether-menu__hint {
   color: var(--aether-ink-soft);
   font-size: calc(var(--aether-field-font-size) - 1.5px);
   line-height: 1.35;
@@ -418,6 +495,26 @@ watch(() => props.items, () => {
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+/* How a copy went, in CopyButton's colours: the check in the cool, the cross in the danger tone. */
+.aether-menu__check--copied {
+  color: var(--aether-cool);
+}
+.aether-menu__check--refused {
+  color: var(--aether-tone-danger);
+}
+/* The status region a screen reader hears a copy's outcome from, drawn nowhere, as CopyButton's is. */
+.aether-menu__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 /* A note has the second line's look, set where an item's words start, and wraps in the column a
    second line keeps. A heading is the caption over a group, in capitals as a Gallery family's title

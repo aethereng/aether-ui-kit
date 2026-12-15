@@ -20,15 +20,27 @@ export interface MenuItem {
     rel?: string;
     /** A quieter second line under the label, saying what is behind the item: read as its description. */
     line?: string;
+    /** Why the item cannot be picked now. Drawn only while the item is disabled, as a second line under the
+     *  label (after `line` when both are set), and read as its description. A disabled item with a hint
+     *  stays reachable by the arrows and typeahead, so a keyboard or screen-reader user can reach the
+     *  reason; it is still never activated. An enabled item draws no hint. */
+    hint?: string;
+    /** The words a pick puts on the clipboard. The pick still reports `select`; the item then says how the
+     *  copy went, "Copied" or "Not copied", for 1.5 s with the menu open, and the menu then closes. */
+    copy?: string;
     /** Whatever the caller dispatches on. The kit never reads it. */
     data?: unknown;
 }
+/** The hint an item draws: its `hint` while it is disabled, else none. */
+export declare function disabledHint(item: MenuItem): string | undefined;
 /** What the component should do. `id` is set for 'move'; for 'activate' it is the item activated. */
 export interface MenuKeyResult {
     kind: 'move' | 'activate' | 'close' | 'none';
     id?: string;
 }
-/** Items a cursor may actually land on. A separator, a text row or a disabled row is still rendered. */
+/** Items a cursor may actually land on. A separator, a text row or a disabled row is still rendered. A
+ *  disabled row with a hint is landed on (the APG allows a focusable disabled menu item), so the reason
+ *  it gives can be read; `menuKey` still never activates it. */
 export declare function focusableItems(items: readonly MenuItem[]): MenuItem[];
 export declare function firstItem(items: readonly MenuItem[]): string | null;
 export declare function lastItem(items: readonly MenuItem[]): string | null;

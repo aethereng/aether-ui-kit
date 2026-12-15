@@ -44,9 +44,9 @@ export type { AnimatedFigureProps } from './types'
 export { holdFrame } from './animatedFigure'
 
 /* Menu's keyboard model, exported so a caller building its own menu surface can reuse its rules
-   for which keys wrap and which items are skipped. */
+   for which keys wrap and which items are skipped, and which hint a disabled item draws. */
 export type { MenuItem, MenuKeyResult } from './menu'
-export { focusableItems, firstItem, lastItem, menuKey, isTypeaheadKey, typeahead } from './menu'
+export { disabledHint, focusableItems, firstItem, lastItem, menuKey, isTypeaheadKey, typeahead } from './menu'
 
 /* The commit rule of a number box, which NumberField and RecordField's number field share: what Enter or
    leaving the box gives, against the number held, and what Escape puts back. Public so a caller with a

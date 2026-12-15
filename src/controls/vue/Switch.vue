@@ -99,14 +99,14 @@ function onClick(e: MouseEvent) {
   cursor: default;
   opacity: 0.55;
 }
-/* READ-ONLY: drawn as a read-only field is, undimmed: the track on the surface with its edge in
-   --aether-field-readonly-edge, and the knob flat, in the soft ink off and the cool on, at the place the state puts it.
+/* READ-ONLY: drawn as a read-only field is, undimmed: the track on the fields' ground (--aether-field-ground, the
+   surface by default) with its edge in --aether-field-readonly-edge, and the knob flat, in the soft ink off and the cool on, at the place the state puts it.
    The edge takes the track's outer pixel, so the knob moves 1px in to sit where it sits on a filled track. No press
    tint (global.css). */
 .aether-switch--readonly,
 .aether-switch--readonly:checked {
   border: 1px solid var(--aether-field-readonly-edge);
-  background: var(--aether-surface);
+  background: var(--aether-field-ground);
   cursor: default;
 }
 .aether-switch--readonly::after {

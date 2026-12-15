@@ -30,6 +30,11 @@ described by their tag messages (`git tag -n`).
   and meta (or the `#head` content), for a "Details" line with its caret after the words, on the button and the
   `native` rendering alike. The default `'start'` keeps it before the label. `--aether-disclosure-chevron-size` sets
   the triangle's height, its width five eighths of it; the default 8px draws the 5 by 8px triangle of today.
+- `--aether-field-ground` sets the ground inside the fields' boxes: TextField, NumberField, DateField, Select (the
+  field; its open list stays on the surface), Listbox and its sticky group headings, RecordField's box and a read-only
+  Switch's track, so the fields of one column agree. `--aether-disclosure-ground` sets a Disclosure card's ground (the
+  quiet look draws no card). Both default to `var(--aether-surface)`, the ground they draw on today; a host whose column
+  is itself the surface sets them raised or darker. Cards, buttons, menus and DateField's calendar keep the surface.
 
 ### Changed
 

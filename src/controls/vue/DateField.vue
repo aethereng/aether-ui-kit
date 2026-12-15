@@ -235,7 +235,7 @@ function stepMonth(delta: number) {
   gap: 6px;
   width: 100%;
   box-sizing: border-box;
-  background: var(--aether-surface);
+  background: var(--aether-field-ground);
   border: 1px solid var(--aether-line-strong);
   border-radius: var(--aether-field-radius);
   /* The kit's field height (ui-kit.css); the input and the 26px trigger sit on its middle. */

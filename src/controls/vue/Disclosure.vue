@@ -157,7 +157,7 @@ function onToggle() {
      literal 8px here and again in Card, so the two panels a consumer stacks in one column agreed
      only by coincidence. */
   border-radius: var(--aether-radius-surface);
-  background: var(--aether-surface);
+  background: var(--aether-disclosure-ground);
   overflow: hidden;
 }
 /* The head is a plain row, NOT the click target: only .aether-disclosure__toggle toggles, so

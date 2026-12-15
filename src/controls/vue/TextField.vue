@@ -187,7 +187,7 @@ function onBlur(e: FocusEvent) {
      bottom padding once autogrow's height comes from the same box-model math this pins. */
   line-height: 1.5;
   color: var(--aether-ink);
-  background: var(--aether-surface);
+  background: var(--aether-field-ground);
   border: 1px solid var(--aether-line-strong);
   border-radius: var(--aether-field-radius);
   padding: 7px 9px;

@@ -146,7 +146,7 @@ function hold(e: MouseEvent | KeyboardEvent): boolean {
   font: inherit;
   font-size: var(--aether-field-font-size);
   color: var(--aether-ink);
-  background: var(--aether-surface);
+  background: var(--aether-field-ground);
   border: 1px solid var(--aether-line-strong);
   border-radius: var(--aether-field-radius);
   /* The kit's field height (ui-kit.css); the text sits on its middle. */

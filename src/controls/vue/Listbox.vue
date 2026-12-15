@@ -193,7 +193,7 @@ defineExpose({ focus })
   padding: 4px;
   border: 1px solid var(--aether-line-strong);
   border-radius: var(--aether-field-radius);
-  background: var(--aether-surface);
+  background: var(--aether-field-ground);
   color: var(--aether-ink);
 }
 /* A row the keys move to is scrolled clear of the heading stuck at the top of the box. Scrolled to the
@@ -207,7 +207,7 @@ defineExpose({ focus })
 /* A group's heading stays at the top of the box while its rows scroll under it, so a reader deep in
    a family of hundreds still sees which family it is. Its look is Select's group heading. It is one
    line at `--heading` tall, the room the box keeps clear above a row, and a label too long for the
-   line ends in an ellipsis. */
+   line ends in an ellipsis. Its ground is the box's, so the rows scroll under it unseen. */
 .aether-listbox__heading {
   position: sticky;
   top: -4px;
@@ -219,7 +219,7 @@ defineExpose({ focus })
   padding: 6px 13px 3px;
   white-space: nowrap;
   text-overflow: ellipsis;
-  background: var(--aether-surface);
+  background: var(--aether-field-ground);
   color: var(--aether-ink-soft);
   /* A caption in capitals, set under the rows on purpose, as Select's group label is. */
   font-size: 11px;

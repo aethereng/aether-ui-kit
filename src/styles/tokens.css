@@ -171,6 +171,10 @@
      reads past the 3:1 a control's edge needs on the light and the dark palettes the tests measure, and
      stays short of the focus edge, the soft ink, so a focused read-only field still shows its focus. */
   --aether-field-readonly-edge: color-mix(in srgb, var(--aether-faint) 85%, var(--aether-surface));
+  /* The ground inside those fields' boxes: TextField, NumberField, DateField, Select (the field; its open list stays on
+     the surface), Listbox and its sticky headings, RecordField's box and a read-only Switch's track. The surface by
+     default; a host whose column is itself the surface sets it raised or darker, and the fields of that column agree. */
+  --aether-field-ground: var(--aether-surface);
   /* NOTE: there is deliberately no --aether-color-scheme token. `color-scheme` decides how the
      native widgets the kit does not draw are rendered: the system's date picker on touch, and a
      Select's list in a browser without `appearance: base-select`. (NumberField draws its own
@@ -210,6 +214,9 @@
   --aether-dialog-corner-top: 56px;
   /* The height of a Disclosure's chevron, the triangle that turns as it opens; its width is five eighths of it. */
   --aether-disclosure-chevron-size: 8px;
+  /* The ground of a Disclosure's card. The surface by default; a host whose column is itself the surface sets it raised
+     or darker. The quiet look draws no card and does not read it. */
+  --aether-disclosure-ground: var(--aether-surface);
   /* A progress overlay's tints, which a theme sets beside its palette: the scrim over what it covers, the
      card's shadow, the glow of the sweeping bar, and the filter its mark breathes between. `none` is a
      mark that does not glow. The other two are the space at the card's foot and above its stop button. */

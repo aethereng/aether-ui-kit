@@ -347,6 +347,13 @@ watch(() => props.items, () => {
   box-shadow: var(--aether-shadow);
   min-width: 168px;
   font: inherit;
+  /* Never taller than the window: the cap is the window less the surface's margin, padding and edge at the
+     top and the bottom. Items past it scroll inside the surface, and a wheel or a swipe at the end of them
+     stays in the menu rather than scrolling the page behind it. */
+  max-height: calc(100dvh - 2 * (4px + 4px + 1px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 /* See Tooltip: only where `popover` is inert, and guarded this way round so it cannot outrank the
    UA's own `[popover]:popover-open` rule where the attribute does work. */
@@ -359,11 +366,24 @@ watch(() => props.items, () => {
     position: fixed;
   }
 }
+/* Where the surface fits whole on neither side of its trigger, it fills the room on one side and scrolls in it:
+   its own side first, then the other. The room is the area its placement names between the trigger and the
+   window's edge, less the surface's margin. A side with less than a third of the window is passed over, so a
+   trigger near one edge opens toward the other. A popover's own height is fit-content, under which a box does not
+   stretch, so the fallback sets it back to auto. */
+@position-try --aether-menu-scroll {
+  height: auto;
+  align-self: stretch;
+  min-height: 33dvh;
+}
 @supports (position-anchor: --a) {
   .aether-menu {
     position: fixed;
     margin: 4px;
-    position-try-fallbacks: flip-block;
+    position-try-fallbacks:
+      flip-block,
+      --aether-menu-scroll,
+      --aether-menu-scroll flip-block;
   }
   .aether-menu--bottom.aether-menu--start {
     position-area: bottom span-right;

@@ -14,6 +14,12 @@ described by their tag messages (`git tag -n`).
   press anywhere in that room toggles it, as before. Its focus ring follows the drawn track. Read-only and disabled
   keep their looks at the new size.
 
+### Fixed
+
+- A Menu taller than the window stays inside it and scrolls. The surface is never taller than the window, and where it
+  fits whole on neither side of its trigger it fills the side with room and scrolls there; a menu that fits opens where
+  it did. A host that capped `.aether-menu` with a `max-height` and an `overflow` of its own can drop that rule.
+
 ## 0.42.1 (2026-12-15)
 
 ### Changed

@@ -11,7 +11,8 @@
 // is given. A choice of another record offers a link that opens the record chosen (`open`). A field declared read only is
 // shown in the kit's read-only look: each control takes `readonly`, so its value stays at full ink and can be focused and
 // selected; it takes no edit, gives nothing and answers nothing, and the buttons that would change it (a preset, adding or
-// removing a row) are not drawn. A summary's text opens to be read. `flush` gives what is typed and not yet given: a form's
+// removing a row) are not drawn, nor is its label's mark "optional", which tells only one who fills the field that it may
+// be left blank. A summary's text opens to be read. `flush` gives what is typed and not yet given: a form's
 // Enter, and its button for a draft, call it on every field. Escape puts back a value typed and not given, and uses the key
 // (`restored`); with nothing typed the key goes on to whatever holds the form. A refusal is announced when it appears, and
 // its control is marked and described by it.
@@ -342,11 +343,11 @@ const refused = computed(() => (props.issue ? { 'aria-invalid': 'true' as const,
     </template>
     <template v-else>
       <label v-if="!grouped" class="aether-record-field__label" :for="id">
-        {{ field.label }}{{ ' ' }}<em v-if="!field.required" class="aether-record-field__opt">optional</em>
+        {{ field.label }}{{ ' ' }}<em v-if="!field.required && !locked" class="aether-record-field__opt">optional</em>
       </label>
       <span v-else :id="`${id}-label`" class="aether-record-field__label">
         {{ field.label }}<span v-if="field.kind === 'vector' && unit" class="aether-record-field__label-unit" data-unit>, {{ unit }}</span
-        >{{ ' ' }}<em v-if="!field.required" class="aether-record-field__opt">optional</em>
+        >{{ ' ' }}<em v-if="!field.required && !locked" class="aether-record-field__opt">optional</em>
       </span>
 
       <div v-if="field.kind === 'number'" class="aether-record-field__box" :class="{ 'aether-record-field__box--readonly': locked }">

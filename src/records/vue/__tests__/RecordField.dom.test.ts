@@ -383,6 +383,15 @@ describe('the name each control is read by', () => {
     expect(field('made', 'Ann').find('.aether-record-field__opt').text()).toBe('optional')
     expect(field('size', 1).find('.aether-record-field__opt').exists(), 'a field the record requires').toBe(false)
   })
+
+  it('draws no mark "optional" on a field declared read only, which no one fills', () => {
+    const locked = (name: string, value: Json) => field(name, value, { field: { ...fieldOf(name), readonly: true } })
+    const made = locked('made', 'Ann')
+    expect([made.find('.aether-record-field__opt').exists(), made.find('label').text()]).toEqual([false, 'Made by'])
+    expect(locked('sides', ['left']).find('.aether-record-field__label').text(), 'a label of a group').toBe('Sides')
+    // The other arm: the same fields open to change keep their mark.
+    expect([field('made', 'Ann'), field('sides', ['left'])].map((w) => w.find('.aether-record-field__opt').text())).toEqual(['optional', 'optional'])
+  })
 })
 
 describe('what a field shows and gives as the app and the person change it', () => {

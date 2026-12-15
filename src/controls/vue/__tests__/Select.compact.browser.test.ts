@@ -50,8 +50,8 @@ describe("Select's compact size and chevron, in a browser", () => {
     expect(read.compact.width).toBeLessThan(read.field.width / 2)
   })
 
-  it("keeps the field's height, text and corner at the default size", () => {
-    expect(read.field).toMatchObject({ height: 32, font: '13.5px', radius: '7px' })
+  it("keeps the field's height, text and corner at the default size, the corner the control step a button's is", () => {
+    expect(read.field).toMatchObject({ height: 32, font: '13.5px', radius: read.compact.radius })
   })
 
   it("takes the field's touch size under a coarse pointer", () => {

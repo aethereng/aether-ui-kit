@@ -9,9 +9,12 @@
 // the record holds, so leaving a field unchanged changes nothing. A number is typed in the unit shown and given as the
 // record's units store it (Units). What cannot be read as the field's value is answered beside it (`invalid`) and nothing
 // is given. A choice of another record offers a link that opens the record chosen (`open`). A field declared read only is
-// shown and gives nothing. `flush` gives what is typed and not yet given: a form's Enter, and its button for a draft, call
-// it on every field. Escape puts back a value typed and not given, and uses the key (`restored`); with nothing typed the key
-// goes on to whatever holds the form. A refusal is announced when it appears, and its control is marked and described by it.
+// shown in the kit's read-only look: each control takes `readonly`, so its value stays at full ink and can be focused and
+// selected; it takes no edit, gives nothing and answers nothing, and the buttons that would change it (a preset, adding or
+// removing a row) are not drawn. A summary's text opens to be read. `flush` gives what is typed and not yet given: a form's
+// Enter, and its button for a draft, call it on every field. Escape puts back a value typed and not given, and uses the key
+// (`restored`); with nothing typed the key goes on to whatever holds the form. A refusal is announced when it appears, and
+// its control is marked and described by it.
 //
 // A `placeholder` is a value shown greyed in a number, a free text, or each box of three numbers, where the box holds no
 // text. A number shows as a held one does, in the unit and the digits of the field. It is read only: it is gone as soon as
@@ -100,9 +103,13 @@ function fill(): void {
 }
 watch(() => [props.value, props.field.quantity, props.units], fill, { immediate: true })
 
+/** A field declared read only gives nothing and answers nothing, also where its text was set by a script and not typed. */
 function give(value: Json): void {
-  if (same(value, props.value)) return
+  if (locked.value || same(value, props.value)) return
   emit('commit', value)
+}
+function refuse(words: string): void {
+  if (!locked.value) emit('invalid', words)
 }
 
 /** The number box as the commit rule reads it (controls/core/numberCommit), with the record's own reading of a typed number. */
@@ -114,7 +121,7 @@ const readStored = (t: string): number | null | undefined => {
 
 function commitNumber(): void {
   const c = numberCommit(numberBox(), readStored)
-  if (c.kind === 'refuse') return emit('invalid', (f.value.shape && shapeLine(f.value.shape, text.value)) || 'Write a number, such as 1')
+  if (c.kind === 'refuse') return refuse((f.value.shape && shapeLine(f.value.shape, text.value)) || 'Write a number, such as 1')
   if (c.kind === 'give') give(c.value)
 }
 
@@ -129,7 +136,7 @@ function commitVector(): void {
   if (parts.value.every((p) => p.trim() === '')) return give(null)
   const stored = Array.isArray(props.value) ? props.value : []
   const values = parts.value.map((p, i) => partValue(p, stored[i]))
-  if (values.some((v) => typeof v !== 'number')) return emit('invalid', 'Give x, y and z, each a number')
+  if (values.some((v) => typeof v !== 'number')) return refuse('Give x, y and z, each a number')
   give(values as number[])
 }
 
@@ -147,11 +154,11 @@ function commitJson(): void {
   if (t === '') return give(null)
   if (t === 'null' && (f.value.nullable || f.value.clears)) return give(null)
   const line = f.value.shape === undefined ? undefined : shapeLine(f.value.shape, t)
-  if (line !== undefined) return emit('invalid', line)
+  if (line !== undefined) return refuse(line)
   try {
     give(JSON.parse(t) as Json)
   } catch {
-    emit('invalid', 'Write it as JSON')
+    refuse('Write it as JSON')
   }
 }
 
@@ -231,7 +238,7 @@ function rowsValue(list = rows.value, sources: (Json | undefined)[] = storedRows
 }
 function commitRows(list = rows.value, sources: (Json | undefined)[] = storedRows()): void {
   const v = rowsValue(list, sources)
-  if (typeof v === 'string') return emit('invalid', v)
+  if (typeof v === 'string') return refuse(v)
   give(v)
 }
 function addRow(): void {
@@ -276,10 +283,12 @@ const summaryLine = computed(() => {
   return v === null || v === undefined ? 'None' : JSON.stringify(v)
 })
 const summaryOpen = ref(false)
-/** The words of a summary's text: its numbers are as the record stores them, in the stored unit where the app names one. */
+/** The words of a summary's text: its numbers are as the record stores them, in the stored unit where the app names one.
+ *  A field declared read only shows its text, to be read and copied. */
 const editWords = computed(() => {
   const stored = f.value.quantity === undefined ? undefined : props.units.storedLabel?.(f.value.quantity)
-  return stored ? `Edit as text, in ${stored}` : 'Edit as text'
+  const words = locked.value ? 'Show as text' : 'Edit as text'
+  return stored ? `${words}, in ${stored}` : words
 })
 
 /** Whether a control holds text other than the record's value. */
@@ -327,7 +336,7 @@ const refused = computed(() => (props.issue ? { 'aria-invalid': 'true' as const,
   <div v-if="field.kind !== 'app'" class="aether-record-field" :class="`aether-record-field--${field.kind}`" :data-field-row="field.name" @keydown.escape="restore">
     <template v-if="field.kind === 'flag'">
       <label class="aether-record-field__flag">
-        <Switch :model-value="value === true" :disabled="locked" :name="field.name" :data-field="field.name" v-bind="refused" @update:model-value="setFlag" />
+        <Switch :model-value="value === true" :readonly="locked" :name="field.name" :data-field="field.name" v-bind="refused" @update:model-value="setFlag" />
         <span class="aether-record-field__label">{{ field.label }}</span>
       </label>
     </template>
@@ -340,11 +349,11 @@ const refused = computed(() => (props.issue ? { 'aria-invalid': 'true' as const,
         >{{ ' ' }}<em v-if="!field.required" class="aether-record-field__opt">optional</em>
       </span>
 
-      <div v-if="field.kind === 'number'" class="aether-record-field__box">
+      <div v-if="field.kind === 'number'" class="aether-record-field__box" :class="{ 'aether-record-field__box--readonly': locked }">
         <TextField
           :id="id"
           v-model="text"
-          :disabled="locked"
+          :readonly="locked"
           :name="field.name"
           :data-field="field.name"
           v-bind="refused"
@@ -363,7 +372,7 @@ const refused = computed(() => (props.issue ? { 'aria-invalid': 'true' as const,
           :model-value="typeof value === 'string' ? value : ''"
           :options="[{ value: '', label: field.blank }, ...field.options]"
           :groups="field.groups ? [...field.groups] : undefined"
-          :disabled="locked"
+          :readonly="locked"
           :name="field.name"
           :data-field="field.name"
           v-bind="refused"
@@ -381,11 +390,11 @@ const refused = computed(() => (props.issue ? { 'aria-invalid': 'true' as const,
       </template>
 
       <div v-else-if="field.kind === 'vector'" class="aether-record-field__vector" role="group" :aria-labelledby="`${id}-label`" v-bind="described" @focusout="leaveVector">
-        <span v-for="(axis, i) in AXES" :key="axis" class="aether-record-field__box aether-record-field__axis">
+        <span v-for="(axis, i) in AXES" :key="axis" class="aether-record-field__box aether-record-field__axis" :class="{ 'aether-record-field__box--readonly': locked }">
           <span class="aether-record-field__axis-name" aria-hidden="true">{{ axis }}</span>
           <TextField
             :model-value="parts[i] ?? ''"
-            :disabled="locked"
+            :readonly="locked"
             :name="`${field.name}.${axis}`"
             :data-field="field.name"
             :data-axis="axis"
@@ -401,13 +410,13 @@ const refused = computed(() => (props.issue ? { 'aria-invalid': 'true' as const,
       </div>
 
       <div v-else-if="field.kind === 'switches'" class="aether-record-field__switches" role="group" :aria-labelledby="`${id}-label`" v-bind="described">
-        <div v-if="field.presets?.length" class="aether-record-field__presets">
-          <Button v-for="p in field.presets" :key="p.label" :label="p.label" :disabled="locked" :data-preset="p.label" @click="give(p.value)" />
+        <div v-if="field.presets?.length && !locked" class="aether-record-field__presets">
+          <Button v-for="p in field.presets" :key="p.label" :label="p.label" :data-preset="p.label" @click="give(p.value)" />
         </div>
         <label v-for="o in field.options" :key="o.value" class="aether-record-field__switch">
           <Switch
             :model-value="isOn(o.value)"
-            :disabled="locked"
+            :readonly="locked"
             :name="field.name"
             :data-field="field.name"
             :data-option="o.value"
@@ -424,7 +433,7 @@ const refused = computed(() => (props.issue ? { 'aria-invalid': 'true' as const,
           :key="i"
           :model-value="entries[i - 1] ?? ''"
           :options="[{ value: '', label: field.blank }, ...field.options]"
-          :disabled="locked"
+          :readonly="locked"
           :name="field.name"
           :data-field="field.name"
           :aria-label="`${field.label} ${i}`"
@@ -440,7 +449,7 @@ const refused = computed(() => (props.issue ? { 'aria-invalid': 'true' as const,
               <th v-for="c in field.columns" :key="c.key" scope="col">
                 {{ c.label }}<span v-if="unitOf(c.quantity)" class="aether-record-field__head-unit"> ({{ unitOf(c.quantity) }})</span>
               </th>
-              <th><span class="aether-record-field__hidden">Remove</span></th>
+              <th v-if="!locked"><span class="aether-record-field__hidden">Remove</span></th>
             </tr>
           </thead>
           <tbody>
@@ -451,7 +460,7 @@ const refused = computed(() => (props.issue ? { 'aria-invalid': 'true' as const,
                   v-if="c.options"
                   :model-value="cellText(i, c.key)"
                   :options="c.options"
-                  :disabled="locked"
+                  :readonly="locked"
                   :aria-label="`${c.label}, row ${i + 1}`"
                   @update:model-value="(setCell(i, c.key, $event), commitRows())"
                 />
@@ -460,7 +469,7 @@ const refused = computed(() => (props.issue ? { 'aria-invalid': 'true' as const,
                     v-for="(axis, p) in AXES"
                     :key="axis"
                     :model-value="cellPart(i, c.key, p)"
-                    :disabled="locked"
+                    :readonly="locked"
                     :aria-label="`${c.label} ${axis}, row ${i + 1}`"
                     :placeholder="axis"
                     inputmode="decimal"
@@ -472,7 +481,7 @@ const refused = computed(() => (props.issue ? { 'aria-invalid': 'true' as const,
                 <TextField
                   v-else
                   :model-value="cellText(i, c.key)"
-                  :disabled="locked"
+                  :readonly="locked"
                   :aria-label="`${c.label}, row ${i + 1}`"
                   inputmode="decimal"
                   autocomplete="off"
@@ -480,19 +489,19 @@ const refused = computed(() => (props.issue ? { 'aria-invalid': 'true' as const,
                   @keydown.enter="commitRows()"
                 />
               </td>
-              <td>
-                <Button :label="`Remove row ${i + 1}`" :disabled="locked" class="aether-record-field__remove" @click="removeRow(i)" />
+              <td v-if="!locked">
+                <Button :label="`Remove row ${i + 1}`" class="aether-record-field__remove" @click="removeRow(i)" />
               </td>
             </tr>
           </tbody>
         </table>
-        <Button :label="`Add a row to ${field.label.toLowerCase()}`" :disabled="locked" class="aether-record-field__add" @click="addRow" />
+        <Button v-if="!locked" :label="`Add a row to ${field.label.toLowerCase()}`" class="aether-record-field__add" @click="addRow" />
       </div>
 
       <div v-else-if="field.kind === 'summary'" class="aether-record-field__summary">
         <span class="aether-record-field__summary-line" :data-summary="field.name">{{ summaryLine }}</span>
-        <Disclosure v-model:open="summaryOpen" :label="editWords" :disabled="locked" class="aether-record-field__summary-edit">
-          <TextField :id="id" v-model="text" multiline :rows="3" :disabled="locked" :name="field.name" :data-field="field.name" v-bind="refused" autocomplete="off" @change="commitJson" />
+        <Disclosure v-model:open="summaryOpen" :label="editWords" class="aether-record-field__summary-edit">
+          <TextField :id="id" v-model="text" multiline :rows="3" :readonly="locked" :name="field.name" :data-field="field.name" v-bind="refused" autocomplete="off" @change="commitJson" />
         </Disclosure>
       </div>
 
@@ -500,7 +509,7 @@ const refused = computed(() => (props.issue ? { 'aria-invalid': 'true' as const,
         v-else-if="field.kind === 'text'"
         :id="id"
         v-model="text"
-        :disabled="locked"
+        :readonly="locked"
         :name="field.name"
         :data-field="field.name"
         v-bind="refused"
@@ -514,7 +523,7 @@ const refused = computed(() => (props.issue ? { 'aria-invalid': 'true' as const,
         v-else
         :id="id"
         v-model="text"
-        :disabled="locked"
+        :readonly="locked"
         :name="field.name"
         :data-field="field.name"
         v-bind="refused"
@@ -572,6 +581,11 @@ const refused = computed(() => (props.issue ? { 'aria-invalid': 'true' as const,
 /* As NumberField's and DateField's boxes show focus. */
 .aether-record-field__box:focus-within {
   border-color: var(--aether-ink-soft);
+}
+/* A field declared read only: the box draws the edge a read-only TextField draws, since the input inside it has none.
+   Focus still draws its edge (the rule above). */
+.aether-record-field__box--readonly {
+  border-color: var(--aether-field-readonly-edge);
 }
 .aether-record-field__box :deep(.aether-textfield) {
   border: 0;

@@ -635,13 +635,29 @@ describe('a cell changed', () => {
     expect([cell(w, 'h1:width'), cell(w, 'h1:held')].map((c) => c.element.tagName), 'not editable: text, no field').toEqual(['SPAN', 'SPAN'])
     expect([await paste(cell(w, 'h1:width'), '1\n2'), runs], 'a paste where the table is not editable').toEqual([false, []])
     await w.setProps({ editable: true })
-    expect([cell(w, 'h1:width'), cell(w, 'h1:held')].map((c) => (c.element as HTMLInputElement).disabled), 'editable: the read-only field alone').toEqual([false, true])
+    const box = (at: string) => cell(w, at).element as HTMLInputElement
+    expect(['h1:width', 'h1:held'].map((at) => [box(at).readOnly, box(at).disabled]), 'editable: the read-only field alone, and not disabled').toEqual([[false, false], [true, false]])
     const stock = table(STOCKS, [row('s1', { grade: 'S355', coat: 'zinc', mill: 'north', rolled: true })]).w
-    const disabled = (at: string) => (cell(stock, at).element as HTMLInputElement).disabled
-    expect(['s1:mill', 's1:rolled'].map(disabled), 'a read-only choice and flag').toEqual([true, true])
-    expect(['s1:grade', 's1:coat'].map(disabled), 'the positive arm').toEqual([false, false])
+    const state = (at: string) => [cell(stock, at).attributes('aria-readonly') ?? null, (cell(stock, at).element as HTMLInputElement).disabled]
+    expect(['s1:mill', 's1:rolled'].map(state), 'a read-only choice and flag, not disabled').toEqual([['true', false], ['true', false]])
+    expect(['s1:grade', 's1:coat'].map(state), 'the positive arm').toEqual([[null, false], [null, false]])
     expect(await paste(cell(w, 'h1:held'), '1\n2')).toBe(true)
     expect([issueOf(w, 'h1:held'), runs], 'a paste into it').toEqual(['Weight held is read only', []])
+  })
+
+  it('takes no edit in a read-only cell, in a ticked row too: text left or Entered, another option, a press on its switch', async () => {
+    const { w, runs } = table(SHELVES, [row('h1', { hung: 'wall', width: 1, held: 500 }), row('h2', { hung: 'wall', width: 1, held: 700 })])
+    await tick(w, 'h1', 'h2')
+    await give(cell(w, 'h1:held'), '9')
+    await cell(w, 'h1:held').trigger('keydown', { key: 'Enter' })
+    const stock = table(STOCKS, [row('s1', { grade: 'S355', coat: 'zinc', mill: 'north', rolled: true })])
+    await give(cell(stock.w, 's1:mill'), 'south')
+    await cell(stock.w, 's1:rolled').trigger('click')
+    expect([runs, stock.runs, issueOf(w, 'h1:held')]).toEqual([[], [], null])
+    expect([valueOf(stock.w, 's1:mill'), (cell(stock.w, 's1:rolled').element as HTMLInputElement).checked], 'the list and the switch as they were').toEqual(['north', true])
+    await give(cell(w, 'h1:width'), '9')
+    await give(cell(stock.w, 's1:coat'), 'paint')
+    expect([...runs, ...stock.runs].map((r) => r.field), 'the positive arm: a field beside it takes the edit').toEqual(['width', 'coat'])
   })
 
   it('puts a cell back as the record holds it when Escape is pressed, its refusal with it', async () => {

@@ -2,9 +2,10 @@
 // when it is left or Enter is pressed, and what it gives nothing for.
 import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
-import { mount, type VueWrapper } from '@vue/test-utils'
+import { mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils'
 import RecordField from '../RecordField.vue'
 import { pastThisMillisecond } from '../../../__tests__/clock'
+import { declared, stylesOf } from '../../../__tests__/sfcRules'
 import { STORED, exampleOf, formFields, shapeLine, type FieldView, type FormContext, type KindDecl } from '../../core'
 import { PARTS, SHELVES, UNITS } from '../../core/__tests__/toy'
 import type { Json } from '../../../verbs'
@@ -184,14 +185,21 @@ describe('what a field gives nothing for', () => {
     expect(field('size', 1).find('.aether-record-field').exists(), 'the positive arm').toBe(true)
   })
 
-  it('shows a field declared read only and gives nothing from it', async () => {
+  it('shows a field declared read only in a read-only box, not a disabled one, and gives nothing from it', async () => {
     const w = field('held', 500, {}, SHELVES, 'wall')
-    const input = w.find('input[data-field="held"]')
-    expect([(input.element as HTMLInputElement).value, (input.element as HTMLInputElement).disabled]).toEqual(['0.5', true])
+    const input = w.find('input[data-field="held"]').element as HTMLInputElement
+    expect([input.value, input.readOnly, input.disabled]).toEqual(['0.5', true, false])
+    expect(w.find('.aether-record-field__box').classes(), 'the box draws the read-only edge').toContain('aether-record-field__box--readonly')
+    expect(declared(stylesOf('records/vue/RecordField.vue'), '.aether-record-field__box--readonly')['border-color']).toBe('var(--aether-field-readonly-edge)')
     await type(w, 'input[data-field="held"]', '9')
-    expect(given(w)).toEqual([])
-    const open = field('width', 0.5, {}, SHELVES, 'wall').find('input[data-field="width"]')
-    expect((open.element as HTMLInputElement).disabled, 'the positive arm: a field not read only').toBe(false)
+    await type(w, 'input[data-field="held"]', 'ten', 'enter')
+    ;(w.vm as unknown as { flush(): void }).flush()
+    expect([given(w), said(w)], 'text set by a script, left, Enter, and a flush: nothing given, nothing answered').toEqual([[], []])
+    const open = field('width', 0.5, {}, SHELVES, 'wall')
+    const box = open.find('input[data-field="width"]').element as HTMLInputElement
+    expect([box.readOnly, box.disabled, open.find('.aether-record-field__box--readonly').exists()], 'the positive arm: a field not read only').toEqual([false, false, false])
+    await type(open, 'input[data-field="width"]', '9')
+    expect(given(open)).toEqual([0.009])
   })
 
   // One field of each control, with a value that draws every part of it: a table's rows, a choice's link, a switch's presets.
@@ -210,20 +218,66 @@ describe('what a field gives nothing for', () => {
     ['parts', ['p1'], SHELVES, 'wall'],
     ['outline', [[0, 0, 0]], SHELVES, 'wall'],
   ]
-  /** Every control a person could change a field with: the link that opens a record changes nothing, so it is not one. */
-  const controlsOf = (w: VueWrapper) => w.findAll('input, select, textarea, button').filter((c) => c.attributes('data-open-ref') === undefined)
+  /** The controls that hold a field's value: a box, a list, a switch. */
+  const valuesOf = (w: VueWrapper) => w.findAll('input, select, textarea')
+  /** The buttons that change a value: a preset, adding a row, removing one. Not the link that opens a record, nor the
+   *  toggle that shows a summary's text, nor the button a Select draws inside its list. */
+  const changersOf = (w: VueWrapper) =>
+    w.findAll('button').filter((b) => b.attributes('data-open-ref') === undefined && !b.classes('aether-disclosure__toggle') && b.element.closest('select') === null)
+  /** Read only as its control says it: the `readonly` of a box, the `aria-readonly` of a list or a switch. */
+  const readOnly = (c: DOMWrapper<Element>): boolean => (c.element as HTMLInputElement).readOnly || c.attributes('aria-readonly') === 'true'
+  const disabled = (c: DOMWrapper<Element>): boolean => (c.element as HTMLInputElement).disabled
+  const lockedField = (name: string, value: Json | undefined, kind: KindDecl, variant: string) =>
+    field(name, value, { field: { ...fieldOf(name, kind, variant), readonly: true } }, kind, variant)
 
-  it.each(everyKind)('shows %s declared read only with every control it draws disabled', (name, value, kind, variant) => {
-    const view = fieldOf(name, kind, variant)
-    const locked = controlsOf(field(name, value, { field: { ...view, readonly: true } }, kind, variant))
-    expect(locked.length, 'the field draws its controls').toBeGreaterThan(0)
-    expect(locked.filter((c) => !(c.element as HTMLInputElement).disabled).map((c) => c.html().slice(0, 80))).toEqual([])
-    const open = controlsOf(field(name, value, {}, kind, variant))
-    expect(open.length, 'the positive arm draws as many').toBe(locked.length)
-    expect(
-      open.every((c) => !(c.element as HTMLInputElement).disabled),
-      'the positive arm: not read only, every control can be changed',
-    ).toBe(true)
+  it.each(everyKind)('draws %s declared read only in read-only controls, none disabled, and no button that changes it', (name, value, kind, variant) => {
+    const locked = lockedField(name, value, kind, variant)
+    expect(valuesOf(locked).length, 'the field draws its controls').toBeGreaterThan(0)
+    expect(valuesOf(locked).filter((c) => !readOnly(c) || disabled(c)).map((c) => c.html().slice(0, 80))).toEqual([])
+    expect(changersOf(locked).map((b) => b.text())).toEqual([])
+    const open = valuesOf(field(name, value, {}, kind, variant))
+    expect(open.length, 'the positive arm draws as many').toBe(valuesOf(locked).length)
+    expect(open.filter((c) => readOnly(c) || disabled(c)).length, 'the positive arm: not read only, every control can be changed').toBe(0)
+  })
+
+  /** Every edit a person or a script can try on the field: a press on each switch, another option in each list, text in
+   *  each box with its leaving, Enter and focus moving on, and a form's flush. */
+  async function tryEveryEdit(w: VueWrapper): Promise<void> {
+    for (const c of valuesOf(w)) {
+      const el = c.element as HTMLInputElement | HTMLSelectElement
+      if (el instanceof HTMLInputElement && el.type === 'checkbox') await c.trigger('click')
+      else if (el instanceof HTMLSelectElement) {
+        const other = [...el.options].filter((o) => o.value !== el.value)
+        el.value = (other.find((o) => o.value !== '') ?? other[0]!).value
+        await c.trigger('change')
+      } else {
+        el.value = '7'
+        for (const e of ['input', 'change', 'focusout']) await c.trigger(e)
+        await c.trigger('keydown', { key: 'Enter' })
+      }
+    }
+    ;(w.vm as unknown as { flush(): void }).flush()
+  }
+
+  it.each(everyKind)('takes no edit on %s declared read only: nothing given or answered, no switch or list moved', async (name, value, kind, variant) => {
+    const locked = lockedField(name, value, kind, variant)
+    /** What each switch and list shows. */
+    const picked = () => locked.findAll('select, [type="checkbox"]').map((c) => [(c.element as HTMLInputElement).checked, (c.element as HTMLSelectElement).value])
+    const before = picked()
+    await tryEveryEdit(locked)
+    expect([given(locked), said(locked)]).toEqual([[], []])
+    expect(picked(), 'each switch and list as it was').toEqual(before)
+    const open = field(name, value, {}, kind, variant)
+    await tryEveryEdit(open)
+    expect(given(open).length + said(open).length, 'the positive arm: the same edits reach a field not read only').toBeGreaterThan(0)
+  })
+
+  it('opens the text of a summary declared read only to be read, and names it for reading', async () => {
+    const toggle = lockedField('outline', [[0, 0, 0]], SHELVES, 'wall').find('.aether-disclosure__toggle')
+    expect([toggle.text(), (toggle.element as HTMLButtonElement).disabled]).toEqual(['Show as text, in m', false])
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    expect(field('outline', [[0, 0, 0]], {}, SHELVES, 'wall').find('.aether-disclosure__toggle').text(), 'the positive arm').toBe('Edit as text, in m')
   })
 })
 

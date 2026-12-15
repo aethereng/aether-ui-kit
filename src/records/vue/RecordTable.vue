@@ -8,7 +8,8 @@
 // shown are ticked, and a press on it then ticks them all): a cell changed in a ticked row gives its value to every ticked
 // row, and several lines pasted into a cell go one to a row, from that row down. A change goes to every row or to none, as
 // records/core's cellChange and pasteRows state it. The search (`query`) narrows the rows shown, and a field declared read
-// only is shown and takes no change.
+// only is shown in the kit's read-only look (each control's `readonly`), focusable and at full ink, and takes no change:
+// Enter in it gives nothing, also in a ticked row, and lines pasted into it are refused beside it.
 //
 // What stays the app's: the head (which kind is shown, the counts), the table's place on screen, and what a change calls.
 // `ticked` is a model the app may hold, for its counts and for anything it does with the rows ticked.
@@ -286,7 +287,7 @@ function fieldOf(row: Row, column: TableColumn) {
     inputmode: column.kind === 'number' ? 'decimal' : undefined,
     autocomplete: 'off',
     modelValue: shownInCell(row, column),
-    disabled: column.readonly === true,
+    readonly: column.readonly === true,
     style: widthOf(column),
     'aria-label': `${column.label} of ${row.id}`,
     'aria-invalid': problem.value?.at === at || undefined,
@@ -309,7 +310,7 @@ function choiceOf(row: Row, column: TableColumn) {
     modelValue: textOf(row.record, column),
     options: looseOptions(column, row),
     groups: choiceGroups(column, row),
-    disabled: column.readonly === true,
+    readonly: column.readonly === true,
     style: widthOf(column),
     'aria-label': `${column.label} of ${row.id}`,
     'aria-invalid': problem.value?.at === at || undefined,
@@ -447,7 +448,7 @@ watch(() => props.openId, bringIn)
               <Switch
                 v-else-if="c.kind === 'flag'"
                 :model-value="cellValue(r.record, c) === true"
-                :disabled="c.readonly === true"
+                :readonly="c.readonly === true"
                 :aria-label="`${c.label} of ${r.id}`"
                 :data-cell="cellId(r.id, c)"
                 @update:model-value="commit(r, c, $event)"

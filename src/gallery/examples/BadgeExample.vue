@@ -46,6 +46,8 @@ const counts = [
       <Badge dot bare tone="danger">Refused</Badge>
       <Badge dot bare tone="danger" />
       <Badge dot tone="success">Signed</Badge>
+      <Badge dot dot-tone="warning">2 held</Badge>
+      <Badge dot bare dot-tone="warning">2 held</Badge>
     </div>
 
     <!-- bare drops the pill: the words stand on the page in the tone, beside the dot. -->

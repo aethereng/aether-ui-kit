@@ -10,6 +10,9 @@ type __VLS_Props = {
     /** A leading dot that stands still, in the colour `live` gives its dot, with no ring: a state that holds, such as a
      *  finding beside a record. It is drawn and not read, as the live dot is. `live` takes its place where both are set. */
     dot?: boolean;
+    /** The dot's own tone, live or still, where it differs from the badge's: a warning dot on a neutral badge. Unset, a
+     *  neutral badge's dot is the info tone and a toned badge's dot its words' colour. The words keep the badge's tone. */
+    dotTone?: 'info' | 'success' | 'warning' | 'danger';
     /** Lets the words break onto more lines where the badge's box is narrower than they are; by default they keep to one. */
     wrap?: boolean;
 };
@@ -22,6 +25,7 @@ declare const __VLS_component: import("vue").DefineComponent<__VLS_Props, {}, {}
     live: boolean;
     bare: boolean;
     dot: boolean;
+    dotTone: "info" | "success" | "warning" | "danger";
     wrap: boolean;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;
 declare const _default: __VLS_WithSlots<typeof __VLS_component, __VLS_Slots>;

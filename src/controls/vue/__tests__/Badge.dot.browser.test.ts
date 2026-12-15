@@ -15,25 +15,49 @@ createApp({
     h('div', { style: 'width: 90px' }, [h(Badge, { id: 'wrapped', wrap: true, dot: true }, () => '${LONG}')]),
     h('div', { style: 'width: 90px' }, [h(Badge, { id: 'one-line' }, () => '${LONG}')]),
     h(Badge, { id: 'short' }, () => 'Free'),
+    h(Badge, { id: 'neutral', dot: true }, () => 'Held'),
+    h(Badge, { id: 'neutral-warning', dot: true, dotTone: 'warning' }, () => 'Held'),
+    h(Badge, { id: 'live-warning', live: true, dotTone: 'warning' }, () => 'Held'),
+    h(Badge, { id: 'bare-plain', bare: true }, () => 'Held'),
+    h(Badge, { id: 'bare-warning', bare: true, dot: true, dotTone: 'warning' }, () => 'Held'),
+    h(Badge, { id: 'danger-warning', tone: 'danger', dot: true, dotTone: 'warning' }, () => 'Held'),
+    h('i', { id: 'probe-warning', style: 'color: var(--aether-tone-warning)' }),
+    h('i', { id: 'probe-info', style: 'color: var(--aether-tone-info)' }),
   ]),
 }).mount('#app')
 `
 type Dot = { width: number; background: string; shadow: string; animation: string } | null
-type Read = { dots: Record<string, Dot>; heights: Record<string, number>; line: number }
+type Read = { dots: Record<string, Dot>; heights: Record<string, number>; line: number; colors: Record<string, string> }
+const TONED = ['neutral', 'neutral-warning', 'live-warning', 'bare-warning', 'danger-warning']
 
 describe("Badge's still dot and wrap, mounted in a browser", () => {
   let read: Read
   beforeAll(async () => {
     read = await withPage(await bundle(ENTRY, 'aether-badge'), async (page) => {
-      const dots = (await page.evaluate(`Object.fromEntries(['still', 'live', 'wrapped'].map((id) => {
+      const dots = (await page.evaluate(`Object.fromEntries(['still', 'live', 'wrapped', ...${JSON.stringify(TONED)}].map((id) => {
         const d = document.getElementById(id).querySelector('.aether-badge__live'); if (!d) return [id, null]
         const s = getComputedStyle(d)
         return [id, { width: d.getBoundingClientRect().width, background: s.backgroundColor, shadow: s.boxShadow, animation: s.animationName }]
       }))`)) as Read['dots']
       const heights = (await page.evaluate(`Object.fromEntries(['wrapped', 'one-line', 'short'].map((id) => [id, document.getElementById(id).getBoundingClientRect().height]))`)) as Read['heights']
-      return { dots, heights, line: heights.short! }
+      const colors = (await page.evaluate(`Object.fromEntries(['probe-warning', 'probe-info', 'neutral', 'neutral-warning', 'bare-plain', 'bare-warning', 'danger-warning'].map((id) => [id, getComputedStyle(document.getElementById(id)).color]))`)) as Read['colors']
+      return { dots, heights, line: heights.short!, colors }
     })
   }, 90_000)
+
+  it('draws the dot in its own tone where one is given, still or live, filled or bare, and in the info tone where not', () => {
+    const { colors, dots } = read
+    expect(colors['probe-warning']).not.toBe(colors['probe-info'])
+    expect(dots.neutral!.background).toBe(colors['probe-info'])
+    for (const id of ['neutral-warning', 'live-warning', 'bare-warning', 'danger-warning']) expect(dots[id]!.background, id).toBe(colors['probe-warning'])
+  })
+
+  it('keeps the words in the badge’s own tone beside a dot of another', () => {
+    const { colors } = read
+    expect(colors['neutral-warning']).toBe(colors.neutral)
+    expect(colors['bare-warning']).toBe(colors['bare-plain'])
+    expect(colors['danger-warning']).not.toBe(colors['probe-warning'])
+  })
 
   it('draws a still dot the live dot’s size and colour, with no ring and no breath', () => {
     const { still, live } = read.dots

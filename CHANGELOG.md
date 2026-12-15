@@ -5,6 +5,12 @@ described by their tag messages (`git tag -n`).
 
 ## Unreleased
 
+### Added
+
+- Badge `dotTone` (`'info' | 'success' | 'warning' | 'danger'`) draws its dot, live or still, in a tone of its own: a
+  warning dot on a neutral badge. The words keep the badge's tone, a bare neutral badge's the ink-soft. Unset, a neutral
+  badge's dot is the info tone and a toned badge's its words' colour, as before.
+
 ### Changed
 
 - FigureLine draws the superscripts that end a value's text, the power of ten `resultText` prints (`2.75×10⁻⁴`), in a

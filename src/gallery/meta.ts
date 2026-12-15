@@ -319,6 +319,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'live', type: 'boolean?', note: 'a leading dot that pulses, for a state running now; it stands still with reduced motion' },
       { name: 'bare', type: 'boolean?', note: 'no pill: the words in the tone, drawn toward the ink, beside the dot; live on neutral is the info tone' },
       { name: 'dot', type: 'boolean?', note: "a still leading dot, the live dot's size and colour: a state that holds" },
+      { name: 'dotTone', type: "'info' | 'success' | 'warning' | 'danger'?", note: "the dot's own tone, live or still: a warning dot on a neutral badge; the words keep the badge's tone. Unset, a neutral badge's dot is the info tone" },
       { name: 'wrap', type: 'boolean?', note: 'the words break onto more lines in a narrow box' },
     ],
     slots: [{ name: 'default', type: 'string', note: 'the badge text; caller-supplied' }],

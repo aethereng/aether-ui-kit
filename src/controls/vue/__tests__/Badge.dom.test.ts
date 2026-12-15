@@ -45,8 +45,8 @@ describe('Badge', () => {
      * colour: the host owns domain -> tone, the kit owns tone -> pixels. Same rule as `suffix`,
      * where the kit renders a unit and never knows one. If a domain vocabulary ever appears in
      * this component's props, this is the test that should have stopped it. `live` is a look (a
-     * dot that pulses), and which states are running stays the caller's to say; `bare`, `dot` and `wrap` are looks too. */
-    expect(Object.keys(Badge.props ?? {})).toEqual(['tone', 'live', 'bare', 'dot', 'wrap'])
+     * dot that pulses), and which states are running stays the caller's to say; `bare`, `dot`, `dotTone` and `wrap` are looks too. */
+    expect(Object.keys(Badge.props ?? {})).toEqual(['tone', 'live', 'bare', 'dot', 'dotTone', 'wrap'])
 
     // "verified" is content the caller chose; it changes nothing about the rendering.
     const w = mount(Badge, { props: { tone: 'success' }, slots: { default: 'verified' } })

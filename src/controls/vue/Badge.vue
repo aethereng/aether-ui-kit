@@ -24,11 +24,17 @@ withDefaults(
     /** A leading dot that stands still, in the colour `live` gives its dot, with no ring: a state that holds, such as a
      *  finding beside a record. It is drawn and not read, as the live dot is. `live` takes its place where both are set. */
     dot?: boolean
+    /** The dot's own tone, live or still, where it differs from the badge's: a warning dot on a neutral badge. Unset, a
+     *  neutral badge's dot is the info tone and a toned badge's dot its words' colour. The words keep the badge's tone. */
+    dotTone?: 'info' | 'success' | 'warning' | 'danger'
     /** Lets the words break onto more lines where the badge's box is narrower than they are; by default they keep to one. */
     wrap?: boolean
   }>(),
-  { tone: 'neutral', live: false, bare: false, dot: false, wrap: false },
+  { tone: 'neutral', live: false, bare: false, dot: false, dotTone: undefined, wrap: false },
 )
+
+/** A dot's own tone, set on the dot, where the badge's rules would give it the info tone or the words' colour. */
+const dotStyle = (tone: string | undefined) => (tone ? { '--aether-badge-live': `var(--aether-tone-${tone})` } : undefined)
 
 /* No role="status". Most badges are static, and a live region on a count that never changes makes a
    screen reader announce furniture. A caller whose badge DOES change (a result landing)
@@ -40,10 +46,10 @@ withDefaults(
     :class="[
       'aether-badge',
       'aether-badge--' + tone,
-      { 'aether-badge--live': live || dot, 'aether-badge--bare': bare, 'aether-badge--wrap': wrap },
+      { 'aether-badge--live': live || dot, 'aether-badge--bare': bare, 'aether-badge--wrap': wrap, 'aether-badge--dot-toned': dotTone },
     ]"
-    ><span v-if="live" class="aether-badge__live" aria-hidden="true"></span
-    ><span v-else-if="dot" class="aether-badge__live aether-badge__dot" aria-hidden="true"></span><slot
+    ><span v-if="live" class="aether-badge__live" :style="dotStyle(dotTone)" aria-hidden="true"></span
+    ><span v-else-if="dot" class="aether-badge__live aether-badge__dot" :style="dotStyle(dotTone)" aria-hidden="true"></span><slot
   /></span>
 </template>
 
@@ -166,5 +172,10 @@ withDefaults(
 }
 .aether-badge--bare.aether-badge--live {
   --aether-badge-live: var(--aether-badge-tone);
+}
+/* DOT TONE: the dot takes its tone on itself (the template sets --aether-badge-live there), so a bare neutral badge's
+   words stay the ink-soft beside it rather than taking the info tone a neutral dot would give them. */
+.aether-badge--bare.aether-badge--neutral.aether-badge--dot-toned {
+  --aether-badge-tone: var(--aether-ink-soft);
 }
 </style>

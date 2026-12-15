@@ -293,6 +293,7 @@ describe('a bare Badge’s words draw at 4.5:1 or more on surface and panel', ()
       'var(--aether-tone-warning)',
       'var(--aether-tone-danger)',
       'var(--aether-tone-info)',
+      'var(--aether-ink-soft)',
     ])
   })
 

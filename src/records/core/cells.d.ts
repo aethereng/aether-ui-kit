@@ -24,11 +24,18 @@ export declare const numberText: (value: number) => string;
 export declare function cellValue(record: Fields, column: Pick<TableColumn, 'field' | 'axis'>): Json | undefined;
 /** A value shown as text: a list of plain values joined, the switches that are on; anything else as JSON. */
 export declare function textOf(v: Json | undefined): string;
-/** What a cell shows: a number in its unit, anything else as text; nothing for a field its row's variant does not take. */
+/**
+ * Whether a number column's cell holds words where a number would be: a dash, "varies", a note the app gives. A field
+ * whose schema takes a number or a string (anyOf, the number first) is a number column, and its words are shown as they
+ * are, as a form shows them.
+ */
+export declare function holdsWords(record: Fields, column: TableColumn): boolean;
+/** What a cell shows: a number in its unit, words a number column holds as they are, anything else as text; nothing for a
+ *  field its row's variant does not take. */
 export declare function cellText(kind: KindDecl, record: Fields, column: TableColumn, units: Units): string;
 /** A cell's own unit, where its row's variant gives the field another quantity than the column's head says; else ''. */
 export declare function ownUnit(kind: KindDecl, record: Fields, column: TableColumn, units: Units): string;
-/** A cell's value in words, in the unit it shows in: 'none' where it holds nothing. */
+/** A cell's value in words, in the unit it shows in: 'none' where it holds nothing; words a number column holds, alone. */
 export declare function cellWords(kind: KindDecl, record: Fields, column: TableColumn, units: Units): string;
 /**
  * A choice's labels as its cell offers them: the blank first, "(none)" where a blank is a value, else "(choose)"; then each

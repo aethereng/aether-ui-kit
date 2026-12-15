@@ -48,11 +48,23 @@ export function textOf(v: Json | undefined): string {
   return on.length > 0 && Object.values(v).every((x) => typeof x === 'boolean') ? on.join(', ') : JSON.stringify(v)
 }
 
-/** What a cell shows: a number in its unit, anything else as text; nothing for a field its row's variant does not take. */
+/**
+ * Whether a number column's cell holds words where a number would be: a dash, "varies", a note the app gives. A field
+ * whose schema takes a number or a string (anyOf, the number first) is a number column, and its words are shown as they
+ * are, as a form shows them.
+ */
+export function holdsWords(record: Fields, column: TableColumn): boolean {
+  const v = column.kind === 'number' ? cellValue(record, column) : undefined
+  return typeof v === 'string' && v !== ''
+}
+
+/** What a cell shows: a number in its unit, words a number column holds as they are, anything else as text; nothing for a
+ *  field its row's variant does not take. */
 export function cellText(kind: KindDecl, record: Fields, column: TableColumn, units: Units): string {
   if (!takesField(kind, record, column.field)) return ''
   const v = cellValue(record, column)
   if (column.kind !== 'number') return textOf(v)
+  if (typeof v === 'string') return v
   if (typeof v !== 'number') return ''
   const quantity = quantityOf(kind, record, column)
   return numberText(quantity === undefined ? v : units.shown(v, quantity))
@@ -65,13 +77,13 @@ export function ownUnit(kind: KindDecl, record: Fields, column: TableColumn, uni
   return units.label(quantity) ?? ''
 }
 
-/** A cell's value in words, in the unit it shows in: 'none' where it holds nothing. */
+/** A cell's value in words, in the unit it shows in: 'none' where it holds nothing; words a number column holds, alone. */
 export function cellWords(kind: KindDecl, record: Fields, column: TableColumn, units: Units): string {
   const text = cellText(kind, record, column, units)
   if (text === '') return 'none'
   const quantity = quantityOf(kind, record, column)
   const label = quantity === undefined ? undefined : units.label(quantity)
-  return column.kind === 'number' && label !== undefined ? `${text} ${label}` : text
+  return column.kind === 'number' && label !== undefined && !holdsWords(record, column) ? `${text} ${label}` : text
 }
 
 /**

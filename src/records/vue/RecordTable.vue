@@ -18,7 +18,9 @@
 //
 // A table that takes no change (`editable` false, or no `run` to take it) shows rows only, as a table of results is read:
 // every cell is its text, a number set right in figures, and there is no tick column unless `ticks` asks for one. The Id
-// column stays fixed while the rest scroll sideways, and a press on an id still opens its record.
+// column stays fixed while the rest scroll sideways, and a press on an id still opens its record. Words a number column's
+// record holds (records/core's holdsWords: a dash, "varies", a note) are its cell's text: set right with the figures, in
+// the table's own face and the soft ink; in a table that takes changes, its field holds them until a number is typed.
 //
 // Of a table of many rows only those in sight and a screenful each side are drawn, the rest being a gap of their height, so that a
 // thousand rows open and scroll as ten do. A cell scrolled out of the drawn rows is left first, which gives what is typed in it.
@@ -40,6 +42,7 @@ import {
   cellValue,
   choiceLabels,
   columnWidths,
+  holdsWords,
   isCut,
   matches,
   measurer,
@@ -259,20 +262,20 @@ const widthOf = (column: TableColumn) => ({ width: `${widths.value.get(column.ke
 /** The whole value, as the cell's tooltip, where its column is too narrow for it. */
 const tipOf = (text: string, column: TableColumn): string | undefined =>
   isCut(text, widths.value.get(column.key) ?? 0, column.kind === 'choice' ? PAD + ARROW : PAD, measure) ? text : undefined
-/** A text shown only, whole, as its tooltip where TEXT_CEILING cuts it; a number's none. The span has no padding. The measure is
- *  the fields' 13.5 px, a little wider than the table's own text, so a text that just fits may be given one too, and none that
- *  is cut goes without. */
-const textTipOf = (text: string, column: TableColumn): string | undefined =>
-  column.kind !== 'number' && isCut(text, TEXT_CEILING, 0, measure) ? text : undefined
+/** A text shown only, whole, as its tooltip where TEXT_CEILING cuts it; a number's none, and words a number column holds one as
+ *  any text. The span has no padding. The measure is the fields' 13.5 px, a little wider than the table's own text, so a text
+ *  that just fits may be given one too, and none that is cut goes without. */
+const textTipOf = (text: string, column: TableColumn, record: Fields): string | undefined =>
+  (column.kind !== 'number' || holdsWords(record, column)) && isCut(text, TEXT_CEILING, 0, measure) ? text : undefined
 /** The cell that holds focus keeps its tooltip, or its lack of one, while it holds focus (heldTips). */
 const tips = heldTips()
 /** A cell's tooltip as drawn: its words where the cell is drawn in one (a focused cell's may be none), else null. */
 const tipAt = (row: Row, column: TableColumn, tip: string | undefined): string | null => (tips.wraps(cellId(row.id, column), tip) ? (tip ?? '') : null)
 /** The tooltip of each kind of cell as drawn: a text shown only, a field, a choice, a text a table that takes changes shows. */
-const readTip = (r: Row, c: TableColumn) => tipAt(r, c, textTipOf(readText(r, c), c))
+const readTip = (r: Row, c: TableColumn) => tipAt(r, c, textTipOf(readText(r, c), c, r.record))
 const fieldTip = (r: Row, c: TableColumn) => tipAt(r, c, tipOf(textOf(r.record, c), c))
 const choiceTip = (r: Row, c: TableColumn) => tipAt(r, c, tipOf(shownText(r, c), c))
-const declaredTip = (r: Row, c: TableColumn) => tipAt(r, c, textTipOf(declaredText(r.record, c), c))
+const declaredTip = (r: Row, c: TableColumn) => tipAt(r, c, textTipOf(declaredText(r.record, c), c, r.record))
 
 // A cell is drawn in a Tooltip or alone from one set of bindings each, so a table of many rows mounts no wrapper on a cell with
 // nothing to say.
@@ -430,7 +433,11 @@ watch(() => props.openId, bringIn)
           <td
             v-for="c in columns"
             :key="c.key"
-            :class="{ 'aether-record-table__cell--refused': problem?.at === cellId(r.id, c), 'aether-record-table__number': !edits && c.kind === 'number' }"
+            :class="{
+              'aether-record-table__cell--refused': problem?.at === cellId(r.id, c),
+              'aether-record-table__number': !edits && c.kind === 'number',
+              'aether-record-table__cell--words': !edits && holdsWords(r.record, c),
+            }"
           >
             <template v-if="takesField(kind, r.record, c.field)">
               <!-- A value its column cuts is drawn in a tooltip that holds it whole, a text shown only then being a tab stop; a
@@ -595,6 +602,12 @@ watch(() => props.openId, bringIn)
 .aether-record-table__table td.aether-record-table__number {
   font-family: var(--aether-font-mono);
   font-variant-numeric: tabular-nums;
+}
+/* Words in a number column (a dash, "varies", a note) are not figures: set right with them, in the table's own face, in
+   the soft ink, so a column of results reads its numbers first. */
+.aether-record-table__table td.aether-record-table__cell--words {
+  font-family: inherit;
+  color: var(--aether-ink-soft);
 }
 /* A row's id, which opens the record: a native button drawn as a link in the row's own ink and weight, where Button's link
    look would draw it in the primary tone.

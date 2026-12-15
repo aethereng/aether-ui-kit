@@ -35,7 +35,8 @@ const UNITS: Units = {
 }
 
 /* Results: a table with no `run` shows its rows only, each cell its text and each number set right, with no tick column.
-   The Id column stays fixed while the rest scroll sideways, and an id still opens its record. */
+   The Id column stays fixed while the rest scroll sideways, and an id still opens its record. A number field whose schema
+   also takes a string shows the words a record gives in place of a number: C1's torsion was not run. */
 const force = (label: string, short: string): KindDecl['fields'][string] => ({ schema: num, label, short, quantity: 'force' })
 const moment = (label: string, short: string): KindDecl['fields'][string] => ({ schema: num, label, short, quantity: 'moment' })
 const PEAKS: KindDecl = {
@@ -45,7 +46,7 @@ const PEAKS: KindDecl = {
     n: force('Axial force', 'N'),
     vy: force('Shear force y', 'Vy'),
     vz: force('Shear force z', 'Vz'),
-    t: moment('Torsion', 'T'),
+    t: { ...moment('Torsion', 'T'), schema: { anyOf: [num, { type: 'string' }] } },
     my: moment('Bending moment y', 'My'),
     mz: moment('Bending moment z', 'Mz'),
     governs: { schema: { enum: ['bending', 'shear', 'axial'] }, label: 'Governs', options: [
@@ -60,7 +61,7 @@ const peaks: Row[] = [
   { id: 'B1', record: { n: -20000, vy: 0, vz: 46800, t: 0, my: -46900, mz: 0, governs: 'bending', passes: true } },
   { id: 'B2', record: { n: -20000, vy: 0, vz: 73200, t: 0, my: -46900, mz: 0, governs: 'shear', passes: true } },
   { id: 'B3', record: { n: 1250, vy: 310, vz: 58400, t: 120, my: 61300, mz: -540, governs: 'bending', passes: false } },
-  { id: 'C1', record: { n: -120000, vy: 4200, vz: 0, t: 0, my: 0, mz: 8900, governs: 'axial', passes: true } },
+  { id: 'C1', record: { n: -120000, vy: 4200, vz: 0, t: 'not run', my: 0, mz: 8900, governs: 'axial', passes: true } },
 ]
 
 const rows = ref<Row[]>([

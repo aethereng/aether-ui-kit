@@ -14,6 +14,7 @@ export {
   cellWords,
   choiceLabels,
   columnWidths,
+  holdsWords,
   matches,
   numberText,
   ownUnit,

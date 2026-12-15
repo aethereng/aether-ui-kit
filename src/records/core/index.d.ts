@@ -6,7 +6,7 @@ export { fieldsTaken, quantityOf, tableColumns, takesField, variantOf } from './
 export type { TableColumn } from './columns';
 export { ARROW, CHOICE, NUMBER, PAD, TEXT_CEILING, choiceWidth, isCut, measurer, numberWidth, textWidth } from './widths';
 export type { Measure } from './widths';
-export { bulkRefusal, cellChange, cellText, cellValue, cellWords, choiceLabels, columnWidths, matches, numberText, ownUnit, pasteRows, textOf, valueFor, } from './cells';
+export { bulkRefusal, cellChange, cellText, cellValue, cellWords, choiceLabels, columnWidths, holdsWords, matches, numberText, ownUnit, pasteRows, textOf, valueFor, } from './cells';
 export type { CellRefusal, Row, RowValue } from './cells';
 export { formFields, groupFields, issueField, keepOnVariant, placeholderOf } from './form';
 export type { FieldView, FormContext, Option } from './form';

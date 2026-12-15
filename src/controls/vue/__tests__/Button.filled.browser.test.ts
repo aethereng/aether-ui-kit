@@ -24,12 +24,16 @@ createApp({
     h(Button, { id: 'touch', size: 'touch', label: 'Add' }),
     h(Button, { id: 'touch-icon', size: 'touch', label: 'Add' }, { icon: plus }),
     h(Button, { id: 'touch-alone', size: 'touch', label: 'Add', labelHidden: true }, { icon: plus }),
+    h('div', { style: '--aether-button-filled-shadow: 0 4px 10px rgb(255, 0, 0)' }, [
+      h(Button, { id: 'host-filled', variant: 'filled', label: 'Share' }),
+      h(Button, { id: 'host-plain', label: 'Plain' }),
+    ]),
   ]),
 }).mount('#app')
 `
-const IDS = ['plain', 'filled', 'filled-icon', 'filled-warning', 'filled-on', 'plain-on', 'filled-warning-on', 'primary', 'touch', 'touch-icon', 'touch-alone']
+const IDS = ['plain', 'filled', 'filled-icon', 'filled-warning', 'filled-on', 'plain-on', 'filled-warning-on', 'primary', 'touch', 'touch-icon', 'touch-alone', 'host-filled', 'host-plain']
 
-type Look = { background: string; border: string; color: string; weight: string; height: number; width: number; textTop: number }
+type Look = { background: string; border: string; color: string; weight: string; shadow: string; height: number; width: number; textTop: number }
 type Read = { looks: Record<string, Look>; tokens: Record<string, string> }
 
 describe("Button's filled look and touch size, mounted in a browser", () => {
@@ -40,7 +44,7 @@ describe("Button's filled look and touch size, mounted in a browser", () => {
         const b = document.getElementById(id), s = getComputedStyle(b), r = b.getBoundingClientRect()
         const t = [...b.childNodes].find((n) => n.nodeType === 3 || (n.nodeType === 1 && n.textContent.trim() !== '' && !n.className.includes('icon')))
         const range = document.createRange(); if (t) range.selectNodeContents(t)
-        return [id, { background: s.backgroundColor, border: s.borderTopColor, color: s.color, weight: s.fontWeight, height: r.height, width: r.width, textTop: t ? range.getBoundingClientRect().top - r.top : -1 }]
+        return [id, { background: s.backgroundColor, border: s.borderTopColor, color: s.color, weight: s.fontWeight, shadow: s.boxShadow, height: r.height, width: r.width, textTop: t ? range.getBoundingClientRect().top - r.top : -1 }]
       }))`)) as Read['looks']
       const tokens = (await page.evaluate(`(() => {
         const p = document.createElement('i'); document.body.append(p)
@@ -81,6 +85,18 @@ describe("Button's filled look and touch size, mounted in a browser", () => {
     expect(read.looks.filled!.background).toBe(read.tokens.fill)
     expect(read.looks.filled!.border).toBe(read.tokens.line)
     expect(read.looks['filled-warning-on']!.border).toBe(read.tokens.warning)
+  })
+
+  it("draws a filled button's shadow from --aether-button-filled-shadow, the surfaces' shadow by default", () => {
+    const { plain, filled, 'host-filled': hostFilled } = read.looks
+    expect(filled!.shadow).toBe(plain!.shadow)
+    expect(hostFilled!.shadow).toContain('rgb(255, 0, 0)')
+    expect(hostFilled!.shadow).not.toBe(filled!.shadow)
+  })
+
+  it('leaves a plain button on the surfaces\' shadow where a host sets the filled shadow', () => {
+    expect(read.looks['host-plain']!.shadow).toBe(read.looks.plain!.shadow)
+    expect(read.looks['host-plain']!.shadow).not.toContain('rgb(255, 0, 0)')
   })
 
   it('keeps a toned button in its tone', () => {

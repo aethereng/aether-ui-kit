@@ -23,6 +23,9 @@ described by their tag messages (`git tag -n`).
   the words a pick puts on the clipboard: the pick still emits `select`, the item says "Copied" with a check or "Not
   copied" with a cross for 1.5 s, as CopyButton does, with the menu open and the outcome in a status region a screen
   reader hears, and the menu then closes with focus on the trigger. Items without either behave as before.
+- `--aether-button-filled-shadow` sets the shadow of a Button with `variant="filled"` alone, so a host can lift or
+  flatten the buttons of a bar without moving its cards and plain buttons. Its default is `var(--aether-shadow)`, the
+  shadow the filled button draws today.
 
 ### Changed
 

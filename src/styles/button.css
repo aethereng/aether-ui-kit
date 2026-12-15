@@ -243,10 +243,12 @@
   }
 }
 /* FILLED: the neutral button on a raised ground, for the actions of an app's bar: the ground a step of the ink over the
-   surface, the edge the soft line, the words in the ink at the medium weight. A tone keeps its own look. */
+   surface, the edge the soft line, the words in the ink at the medium weight, the shadow its own token's
+   (--aether-button-filled-shadow, the surfaces' shadow by default). A tone keeps its own look. */
 .aether-button--filled:not(.aether-button--primary, .aether-button--warning, .aether-button--danger) {
   background: var(--aether-button-fill);
   border-color: var(--aether-line);
+  box-shadow: var(--aether-button-filled-shadow);
   color: var(--aether-ink);
   font-weight: 500;
 }

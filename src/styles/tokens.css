@@ -116,6 +116,9 @@
   /* The ground of a filled Button: a step of the ink over the surface, so it stands raised on a bar of the surface in a
      light theme and a dark one alike. */
   --aether-button-fill: color-mix(in srgb, var(--aether-ink) 5%, var(--aether-surface));
+  /* The shadow of a filled Button, read by the filled look alone: the surfaces' shadow by default, so a host can lift or
+     flatten the buttons of its bar without moving its cards and plain buttons. */
+  --aether-button-filled-shadow: var(--aether-shadow);
 
   --aether-shadow: 0 1px 2px rgba(27, 30, 35, 0.06);
   /* lift on hover, and the faint stripe that separates alternating chart lanes */

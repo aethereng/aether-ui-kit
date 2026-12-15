@@ -39,6 +39,7 @@ export const PART_PAGES: CompMeta[] = [
       { name: 'disabled', type: 'boolean?', note: 'the toggle emits nothing' },
       { name: 'variant', type: "'panel' | 'quiet'?", note: "default 'panel'; 'quiet' draws no card: a line of small faint words, the region in the text's flow under it" },
       { name: 'native', type: 'boolean?', note: 'a <details> and <summary>, which open with no script; #aside is not drawn' },
+      { name: 'chevron', type: "'start' | 'end'?", note: "default 'start'; 'end' draws the chevron after the label; its size is --aether-disclosure-chevron-size" },
     ],
     emits: [{ name: 'update:open', type: '[boolean]', note: 'also fired by find-in-page reveal' }],
     slots: [

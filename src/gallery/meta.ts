@@ -143,6 +143,7 @@ export const COMPONENTS: CompMeta[] = [
     props: [
       { name: 'modelValue', type: 'boolean', note: 'controlled; v-model' },
       { name: 'disabled', type: 'boolean?' },
+      { name: 'readonly', type: 'boolean?', note: 'takes no toggle; drawn on the surface inside the read-only edge, undimmed; still focusable' },
     ],
     emits: [{ name: 'update:modelValue', type: '[value: boolean]' }],
   },
@@ -221,6 +222,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'options', type: 'SelectOption[]?', note: '{ value, label, subtitle?, disabled? }' },
       { name: 'groups', type: 'SelectGroup[]?', note: 'rendered as <optgroup>; combine with options' },
       { name: 'disabled', type: 'boolean?' },
+      { name: 'readonly', type: 'boolean?', note: 'opens no list and no key moves the value; the read-only edge, no chevron; still focusable' },
       { name: 'size', type: "'compact'?", note: "a button's height, text and corner, for a row of buttons; its list opens at that size; a field's touch size under a coarse pointer" },
     ],
     emits: [
@@ -399,7 +401,7 @@ export const COMPONENTS: CompMeta[] = [
       {
         name: 'items',
         type: 'MenuItem[]',
-        note: '{ id, label, disabled?, separator?, text?, checked?, href?, target?, rel?, line?, data? }. `checked` makes the item a toggle: a menuitemcheckbox with aria-checked, drawn with a check in the selected ink while on; a pick reports `select` and the caller flips the state. `text` (\'note\' | \'heading\') makes the row words rather than an action: no tab stop, passed by the arrows and typeahead, read where it stands; a note draws in the soft ink at the second line size, a heading as a caption in capitals. `href` makes the item an `<a role="menuitem">` that Enter follows (Space is held, so the page does not scroll); a disabled one has no href and is aria-disabled. `line` draws a quieter second line, read as the item\'s description',
+        note: '{ id, label, disabled?, separator?, text?, checked?, href?, target?, rel?, line?, hint?, copy?, data? }. `hint` says why a disabled item cannot be picked, under its label, and keeps it reachable by the arrows; `copy` puts its words on the clipboard and the item says Copied or Not copied before the menu closes. `checked` makes the item a toggle: a menuitemcheckbox with aria-checked, drawn with a check in the selected ink while on; a pick reports `select` and the caller flips the state. `text` (\'note\' | \'heading\') makes the row words rather than an action: no tab stop, passed by the arrows and typeahead, read where it stands; a note draws in the soft ink at the second line size, a heading as a caption in capitals. `href` makes the item an `<a role="menuitem">` that Enter follows (Space is held, so the page does not scroll); a disabled one has no href and is aria-disabled. `line` draws a quieter second line, read as the item\'s description',
       },
       { name: 'label', type: 'string?', note: 'trigger text; #trigger replaces the button' },
       { name: 'placement', type: "'bottom' | 'top'?" },

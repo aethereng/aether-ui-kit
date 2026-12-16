@@ -144,6 +144,7 @@ export const COMPONENTS: CompMeta[] = [
       { name: 'modelValue', type: 'boolean', note: 'controlled; v-model' },
       { name: 'disabled', type: 'boolean?' },
       { name: 'readonly', type: 'boolean?', note: 'takes no toggle; drawn on the surface inside the read-only edge, undimmed; still focusable' },
+      { name: 'variant', type: "'pill' | 'slim'?", note: "default 'pill'; 'slim' draws a thinner track and knob in the same room and target" },
     ],
     emits: [{ name: 'update:modelValue', type: '[value: boolean]' }],
   },

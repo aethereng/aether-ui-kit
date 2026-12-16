@@ -10,6 +10,9 @@ const locked = ref(true)
 /* A count beside the name, which is what a layer panel wants and what a schema-driven form has
    nowhere to put. Standalone, the label is ordinary markup and the caller decides its shape. */
 const sampleCount = 4812
+
+const variants = ['pill', 'slim'] as const
+const picks = ref({ pill: false, slim: false })
 </script>
 
 <template>
@@ -31,6 +34,15 @@ const sampleCount = 4812
       <label for="sw-locked">Locked while the run is active</label>
     </div>
 
+    <!-- `variant="slim"` draws a thinner track and knob in the room the pill takes, so the rows line up. -->
+    <span class="g-variant">variant: pill, slim; each off, on, disabled</span>
+    <div v-for="v in variants" :key="v" class="g-ex-row g-sw-variant">
+      <Switch v-model="picks[v]" :variant="v" :aria-label="`${v}, off`" />
+      <Switch :model-value="true" :variant="v" :aria-label="`${v}, on`" />
+      <Switch :model-value="true" disabled :variant="v" :aria-label="`${v}, disabled`" />
+      <span class="g-sw-n">{{ v }}</span>
+    </div>
+
     <code class="g-ex-state">gravity = {{ gravity }} · raw samples = {{ samples }}</code>
   </div>
 </template>
@@ -45,5 +57,8 @@ const sampleCount = 4812
   margin-left: 4px;
   font-size: 12px;
   color: var(--aether-ink-soft);
+}
+.g-sw-variant {
+  gap: 14px;
 }
 </style>

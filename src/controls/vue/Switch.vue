@@ -20,6 +20,9 @@ const props = defineProps<{
   /** The state is shown and cannot be changed here: a press or Space moves nothing, the switch keeps its focus, and a
    *  reader is told it is read-only. Drawn as a read-only field is (below). */
   readonly?: boolean
+  /** How the switch is drawn. `pill`, the default: the full track and knob. `slim`: a thinner track and knob in the
+   *  same room, which a press anywhere in still toggles. */
+  variant?: 'pill' | 'slim'
 }>()
 
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
@@ -47,7 +50,7 @@ function onClick(e: MouseEvent) {
 <template>
   <input
     type="checkbox"
-    :class="['aether-switch', { 'aether-switch--readonly': readonly }]"
+    :class="['aether-switch', { 'aether-switch--readonly': readonly, 'aether-switch--slim': variant === 'slim' }]"
     :checked="modelValue"
     :disabled="disabled"
     :aria-readonly="readonly || undefined"
@@ -65,12 +68,10 @@ function onClick(e: MouseEvent) {
   border: 0;
   appearance: none;
   -webkit-appearance: none;
-  /* The box is the drawn track. Its margin makes up the room a layout gives the switch, the same as the
-     target below, so a row around it keeps its place. */
-  width: 32px;
-  height: 16px;
-  margin: 3px;
-  border-radius: 8px;
+  width: 38px;
+  height: 22px;
+  margin: 0;
+  border-radius: 11px;
   background: var(--aether-line-strong);
   /* No text, so this is the knob's colour: the press tint (ui-kit.css) is drawn in it. */
   color: var(--aether-surface);
@@ -79,20 +80,13 @@ function onClick(e: MouseEvent) {
   flex: none;
   transition: background 0.15s;
 }
-/* The target: wider and taller than the track by the margin on each side. A press on it is a press on the
-   input, so the pointer can land on the room around the track as well as on the track. */
-.aether-switch::before {
-  content: '';
-  position: absolute;
-  inset: -3px;
-}
 .aether-switch::after {
   content: '';
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 12px;
-  height: 12px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: var(--aether-surface);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
@@ -101,9 +95,28 @@ function onClick(e: MouseEvent) {
 .aether-switch:checked {
   background: var(--aether-cool);
 }
-/* The knob crosses the track to the far inset: the track's width less the knob and both insets. */
+/* The knob crosses the track to the far inset: the track's width less the knob and both insets, the same in the slim
+   look below. */
 .aether-switch:checked::after {
   transform: translateX(16px);
+}
+/* SLIM: a thinner track and knob in the room the default takes. The box is the drawn track and its margin makes up
+   that room, so a row lays out around it as around the default. The ::before reaches over the margin, so a press
+   anywhere in the room lands on the input. */
+.aether-switch--slim {
+  width: 32px;
+  height: 16px;
+  margin: 3px;
+  border-radius: 8px;
+}
+.aether-switch--slim::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+}
+.aether-switch--slim::after {
+  width: 12px;
+  height: 12px;
 }
 .aether-switch:disabled {
   cursor: default;
@@ -119,8 +132,8 @@ function onClick(e: MouseEvent) {
   background: var(--aether-field-ground);
   cursor: default;
 }
-/* The target is placed from inside the edge, so it reaches one pixel further to stay the same size. */
-.aether-switch--readonly::before {
+/* A slim switch's target is placed from inside the edge, so it reaches one pixel further to stay the same size. */
+.aether-switch--slim.aether-switch--readonly::before {
   inset: -4px;
 }
 .aether-switch--readonly::after {

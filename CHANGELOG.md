@@ -7,6 +7,10 @@ described by their tag messages (`git tag -n`).
 
 ### Added
 
+- Switch takes `variant` (`'pill' | 'slim'`, default `'pill'`). `slim` draws a 32 by 16 px track with a 12 px knob in
+  the 38 by 22 px room the pill takes, so a row around it lays out as around the pill, and a press anywhere in that room
+  toggles it. Its focus ring follows the drawn track; read-only and disabled keep their looks. Unset, a Switch draws as
+  it did.
 - Checkbox takes `variant` (`'key' | 'round' | 'square'`, default `'key'`). `round` and `square` draw a circle or a
   square box: a flat ring off, in the well's ring colour and at full ink under the pointer, and on the key's light
   without its lift, with a check in the dot's ink drawn along its path. Partly on keeps the key's dimmed light and bar.
@@ -20,10 +24,6 @@ described by their tag messages (`git tag -n`).
 
 - A one-line TextField without a suffix or an icon makes no computed values when it mounts; its look, its attributes and
   its mount time as measured are the same.
-- DEFAULT MOVED: a Switch draws a slimmer track and knob: the track is 32 by 16 px with a 12 px knob, where it was 38
-  by 22 px with an 18 px knob. The room a layout gives it is still 38 by 22 px, so a row around it does not move, and a
-  press anywhere in that room toggles it, as before. Its focus ring follows the drawn track. Read-only and disabled
-  keep their looks at the new size.
 
 ### Fixed
 

@@ -1,7 +1,7 @@
 // @vitest-environment node
-// A Switch mounted live in a browser, editable and read-only: the track it draws, the room a layout gives it, and the
-// target a press lands on. The target covers the whole room, edge to edge and no further, and a press at its corner
-// toggles the switch. See browserPage.ts for why this runs in Chrome.
+// A Switch mounted live in a browser, slim editable and read-only, and the default pill: the track it draws, the room a
+// layout gives it, and the target a press lands on. A slim switch's target covers the whole room, edge to edge and no
+// further, and a press at its corner toggles it. See browserPage.ts for why this runs in Chrome.
 import { beforeAll, describe, expect, it } from 'vitest'
 import { bundle, partPath, withPage } from './browserPage'
 
@@ -12,8 +12,9 @@ const on = ref(false)
 window.__on = () => on.value
 createApp({
   render: () => h('div', { style: 'padding: 60px; display: flex; flex-direction: column; gap: 30px; align-items: flex-start' }, [
-    h('div', { style: 'display: flex; align-items: center' }, [h(Switch, { class: 'rw', 'aria-label': 'rw', modelValue: on.value, 'onUpdate:modelValue': (v) => (on.value = v) })]),
-    h('div', { style: 'display: flex; align-items: center' }, [h(Switch, { class: 'ro', 'aria-label': 'ro', modelValue: true, readonly: true })]),
+    h('div', { style: 'display: flex; align-items: center' }, [h(Switch, { class: 'rw', variant: 'slim', 'aria-label': 'rw', modelValue: on.value, 'onUpdate:modelValue': (v) => (on.value = v) })]),
+    h('div', { style: 'display: flex; align-items: center' }, [h(Switch, { class: 'ro', variant: 'slim', 'aria-label': 'ro', modelValue: true, readonly: true })]),
+    h('div', { style: 'display: flex; align-items: center' }, [h(Switch, { class: 'def', 'aria-label': 'def', modelValue: false })]),
   ]),
 }).mount('#app')
 `
@@ -36,7 +37,7 @@ describe('a Switch in a browser: the track it draws and the target a press lands
   beforeAll(async () => {
     ;[looks, pressed] = await withPage(await bundle(ENTRY, 'aether-switch'), async (page) => {
       const out: Record<string, Look> = {}
-      for (const cls of ['rw', 'ro']) out[cls] = (await page.evaluate(LOOK(cls))) as Look
+      for (const cls of ['rw', 'ro', 'def']) out[cls] = (await page.evaluate(LOOK(cls))) as Look
       const room = out.rw!.room
       const values: boolean[] = [(await page.evaluate('window.__on()')) as boolean]
       await page.click(room.left + 1, room.top + 1)
@@ -49,7 +50,13 @@ describe('a Switch in a browser: the track it draws and the target a press lands
     })
   }, 90_000)
 
-  it('draws a track smaller than the room a layout gives it, centred in that room', () => {
+  it('draws the default pill as the whole room, its track the box a layout gives it', () => {
+    const { track, room } = looks.def!
+    expect([track.width, track.height]).toEqual([room.width, room.height])
+    expect([room.width, room.height]).toEqual([38, 22])
+  })
+
+  it('draws a slim track smaller than the room a layout gives it, centred in that room', () => {
     for (const cls of ['rw', 'ro']) {
       const { track, room } = looks[cls]!
       expect([room.width, room.height], cls).toEqual([38, 22])

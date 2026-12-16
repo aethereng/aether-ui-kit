@@ -271,19 +271,27 @@ function onFocusIn(e: FocusEvent) {
    looked for anywhere in the slot, so a button the caller wraps in a span of its own counts as well as one
    that is the slot's first element. The tip stands down while the popup is open, so it does not lie over
    it, and stays down on the focus the popup hands back to the trigger as it closes. `expandedSeen` holds
-   from the moment the attribute is seen set until its clearing has been heard, which covers a focus handed
-   back before the attribute clears and one handed back after it. The next focus the trigger takes opens it. */
+   from the moment the attribute is seen set until the task after its clearing is heard. That covers a focus
+   handed back before the attribute clears, and one handed back after it in the same task: in Vue's next
+   tick or a promise chain. A focus handed back from a later task, such as a timer, opens the tip as any
+   other keyboard focus does. The next focus the trigger takes opens it. */
 function triggerExpanded(): boolean {
   return anchor.value?.querySelector('[aria-expanded="true"]') != null
 }
 let expandedSeen = false
+let expandedClear: ReturnType<typeof setTimeout> | null = null
 function onExpandedChange() {
+  if (expandedClear) clearTimeout(expandedClear)
+  expandedClear = null
   if (triggerExpanded()) {
     expandedSeen = true
     if (shown.value) hide()
     return
   }
-  expandedSeen = false
+  if (expandedSeen) expandedClear = setTimeout(() => {
+    expandedClear = null
+    expandedSeen = false
+  })
 }
 
 /* A trigger removed or disabled while it holds focus can fire no focusout, so the listeners above never
@@ -388,6 +396,7 @@ onBeforeUnmount(() => {
   anchor.value?.removeEventListener('click', onClickCapture, true)
   listenOutside(false)
   watcher?.disconnect()
+  if (expandedClear) clearTimeout(expandedClear)
   // A popover left open while its element is removed leaves a stranded surface in the top layer.
   if (shown.value && supportsPopover) tip.value?.hidePopover()
 })

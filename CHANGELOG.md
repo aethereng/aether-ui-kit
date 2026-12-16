@@ -34,7 +34,9 @@ described by their tag messages (`git tag -n`).
   did so only when the slot's first element carried `aria-expanded`, so a menu button wrapped in a span of the host's
   kept its tip over the open menu on hover and on focus.
 - A Tooltip opens on none of the focus a popup hands back to its trigger as it closes, such as a Menu's after Escape or
-  a pick; the next focus the trigger takes opens it. It opened there, over what the pick had just done.
+  a pick; the next focus the trigger takes opens it. It opened there, over what the pick had just done. The focus may
+  come before the trigger's `aria-expanded` clears or after it in the same task, in Vue's next tick or a promise
+  chain; a focus a popup hands back from a timer opens the tip as any keyboard focus does.
 
 ## 0.42.1 (2026-12-15)
 

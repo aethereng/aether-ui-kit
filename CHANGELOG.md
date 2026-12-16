@@ -5,6 +5,14 @@ described by their tag messages (`git tag -n`).
 
 ## Unreleased
 
+### Added
+
+- Checkbox takes `variant` (`'key' | 'round' | 'square'`, default `'key'`). `round` and `square` draw a circle or a
+  square box: a flat ring off, in the well's ring colour and at full ink under the pointer, and on the key's light
+  without its lift, with a check in the dot's ink drawn along its path. Partly on keeps the key's dimmed light and bar.
+  Keyboard, the focus ring on the box, disabled and a forced palette are as for the key. Unset, a Checkbox draws as it
+  did.
+
 ### Changed
 
 - A one-line TextField without a suffix or an icon makes no computed values when it mounts; its look, its attributes and

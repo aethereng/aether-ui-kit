@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /* A checkbox drawn as a small key: a well pressed into the surface when off; when on it stands up and
  * lights in the two colours of the mark, with a dot in it; a group partly on is dimmed, with a bar.
+ * `variant` draws a round or a square box instead: a flat ring off, and on the same light with a check.
  *
  * DELIBERATELY NOT Switch, which stays for a setting that takes effect as it moves. This is for a choice
  * in a list: rows of it read as a column at 16px, where a 38px pill does not fit a table's row, and it
@@ -34,6 +35,7 @@ const props = withDefaults(defineProps<CheckboxProps>(), {
   mixed: false,
   disabled: false,
   label: undefined,
+  variant: 'key',
 })
 
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
@@ -94,7 +96,7 @@ function onKeyup(e: KeyboardEvent) {
     type="button"
     role="checkbox"
     class="aether-checkbox"
-    :class="`aether-checkbox--${drawn}`"
+    :class="[`aether-checkbox--${drawn}`, variant === 'key' ? undefined : `aether-checkbox--${variant}`]"
     :style="lengths"
     :aria-checked="ariaChecked(drawn)"
     :aria-label="slots.default ? undefined : label"
@@ -103,7 +105,13 @@ function onKeyup(e: KeyboardEvent) {
     @keydown="onKeydown"
     @keyup="onKeyup"
   >
-    <span class="aether-checkbox__key" aria-hidden="true"><span class="aether-checkbox__glyph" /></span>
+    <span class="aether-checkbox__key" aria-hidden="true"
+      ><span class="aether-checkbox__glyph" /><svg
+        v-if="variant !== 'key'"
+        class="aether-checkbox__check"
+        viewBox="0 0 16 16"
+      ><path d="M4 8.4l2.6 2.6L12 5.6" pathLength="1" /></svg
+    ></span>
     <span v-if="slots.default" class="aether-checkbox__label"><slot /></span>
   </button>
 </template>
@@ -233,6 +241,55 @@ function onKeyup(e: KeyboardEvent) {
   transform: scale(1);
 }
 
+/* ROUND AND SQUARE. Off, a flat ring with nothing pressed in: the well's ring, which holds the 3:1 a graphic owes, at
+   full ink under the pointer. On, the key's light without its lift, and a check in the dot's ink drawn along its
+   path. Partly on keeps the key's dimmed light and bar. */
+.aether-checkbox--round .aether-checkbox__key {
+  border-radius: 50%;
+}
+.aether-checkbox--square .aether-checkbox__key {
+  border-radius: calc(var(--radius) * 0.6);
+}
+:is(.aether-checkbox--round, .aether-checkbox--square) .aether-checkbox__key {
+  position: relative;
+}
+:is(.aether-checkbox--round, .aether-checkbox--square).aether-checkbox--off .aether-checkbox__key {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--aether-ink) 52%, transparent);
+}
+:is(.aether-checkbox--round, .aether-checkbox--square).aether-checkbox--on .aether-checkbox__key {
+  box-shadow: none;
+}
+@media (hover: hover) {
+  :is(.aether-checkbox--round, .aether-checkbox--square).aether-checkbox--off:hover:not(:disabled) .aether-checkbox__key {
+    box-shadow: inset 0 0 0 1.5px var(--aether-ink);
+  }
+  :is(.aether-checkbox--round, .aether-checkbox--square).aether-checkbox--on:hover:not(:disabled) .aether-checkbox__key {
+    box-shadow: none;
+  }
+}
+/* The check takes the dot's place, so the dot is not drawn on. */
+:is(.aether-checkbox--round, .aether-checkbox--square).aether-checkbox--on .aether-checkbox__glyph {
+  transform: scale(0);
+}
+.aether-checkbox__check {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--aether-warm-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.16s ease-out;
+}
+.aether-checkbox--on .aether-checkbox__check {
+  stroke-dashoffset: 0;
+}
+
 .aether-checkbox:disabled {
   cursor: default;
   opacity: 0.55;
@@ -258,7 +315,8 @@ function onKeyup(e: KeyboardEvent) {
 
 @media (prefers-reduced-motion: reduce) {
   .aether-checkbox__key,
-  .aether-checkbox__glyph {
+  .aether-checkbox__glyph,
+  .aether-checkbox__check {
     transition: none;
   }
   .aether-checkbox:active:not(:disabled) .aether-checkbox__key {
@@ -292,6 +350,15 @@ function onKeyup(e: KeyboardEvent) {
   .aether-checkbox__glyph,
   .aether-checkbox--mixed .aether-checkbox__glyph {
     background: HighlightText;
+  }
+  /* Round and square set their ring as a shadow by rules that outrank the ones above, so it is taken off again here
+     and the border above draws the edge. */
+  :is(.aether-checkbox--round, .aether-checkbox--square):is(.aether-checkbox--off, .aether-checkbox--on) .aether-checkbox__key,
+  :is(.aether-checkbox--round, .aether-checkbox--square):is(.aether-checkbox--off, .aether-checkbox--on):hover .aether-checkbox__key {
+    box-shadow: none;
+  }
+  .aether-checkbox__check {
+    stroke: HighlightText;
   }
 }
 </style>

@@ -311,6 +311,9 @@ export interface CheckboxProps {
   disabled?: boolean
   /** The accessible name of a key with no words in its slot. */
   label?: string
+  /** How the box is drawn. `key`: a well that stands up and lights, with a dot. `round` and `square`: a flat ring, a
+   *  circle or a square, that fills with the same light and draws a check. All three draw partly on with a bar. */
+  variant?: 'key' | 'round' | 'square'
 }
 
 /* A collapsible panel: a header row that stays visible, and a region below it that does not.

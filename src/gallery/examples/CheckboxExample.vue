@@ -19,6 +19,9 @@ function setAll(on: boolean) {
 }
 
 const locked = ref(true)
+
+const variants = ['key', 'round', 'square'] as const
+const picks = ref({ key: false, round: false, square: false })
 </script>
 
 <template>
@@ -38,6 +41,15 @@ const locked = ref(true)
       <Checkbox :model-value="false" mixed label="Partly on" />
     </div>
 
+    <!-- `variant` draws a round or a square box: a flat ring off, and the same light with a check on. -->
+    <span class="g-variant">variant: key, round, square; each off, on, partly on, disabled</span>
+    <div v-for="v in variants" :key="v" class="g-ex-row g-cb-variant">
+      <Checkbox v-model="picks[v]" :variant="v">{{ v }}</Checkbox>
+      <Checkbox :model-value="true" :variant="v" :label="`${v}, on`" />
+      <Checkbox :model-value="false" mixed :variant="v" :label="`${v}, partly on`" />
+      <Checkbox :model-value="true" disabled :variant="v" :label="`${v}, disabled`" />
+    </div>
+
     <code class="g-ex-state">{{ onCount }} of {{ layers.length }} on</code>
   </div>
 </template>
@@ -51,5 +63,12 @@ const locked = ref(true)
   gap: 6px;
   align-items: flex-start;
   padding-left: 23px;
+}
+/* A variant's states side by side, its name on the first, as the rows above are set. */
+.g-cb-variant {
+  gap: 14px;
+}
+.g-cb-variant > :first-child {
+  min-width: 76px;
 }
 </style>

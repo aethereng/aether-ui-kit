@@ -281,6 +281,9 @@ export interface CheckboxProps {
     disabled?: boolean;
     /** The accessible name of a key with no words in its slot. */
     label?: string;
+    /** How the box is drawn. `key`: a well that stands up and lights, with a dot. `round` and `square`: a flat ring, a
+     *  circle or a square, that fills with the same light and draws a check. All three draw partly on with a bar. */
+    variant?: 'key' | 'round' | 'square';
 }
 export interface DisclosureProps {
     /** Header text, and the toggle's accessible name. */

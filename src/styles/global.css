@@ -148,3 +148,16 @@
   display: none;
 }
 
+/* Content kept on screen while it no longer matches what it was made from, such as a result shown while its model is
+   being edited, dimmed by --aether-stale-opacity. A host sets the class while the content is stale and removes it
+   when the content is current. The content stays readable and still takes the pointer. */
+.aether-stale {
+  opacity: var(--aether-stale-opacity);
+  transition: opacity 0.2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aether-stale {
+    transition: none;
+  }
+}
+

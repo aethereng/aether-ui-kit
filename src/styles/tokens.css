@@ -241,5 +241,10 @@
   /* The tint a part takes while a finger or the mouse holds it down: its own text colour, faint, over
      its background, so it shows on a plain, a filled and a dark part alike (the press rule below). */
   --aether-press: color-mix(in srgb, currentColor 16%, transparent);
+  /* The opacity of content kept on screen that no longer matches what it was made from: a result shown while its
+     model is edited, a preview behind a pending change. It dims toward whatever ground the content stands on, so one
+     value serves a light and a dark theme; a theme sets its own beside its palette where it wants. `.aether-stale`
+     (global.css) applies it. */
+  --aether-stale-opacity: 0.5;
 }
 

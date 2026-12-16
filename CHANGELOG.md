@@ -12,6 +12,9 @@ described by their tag messages (`git tag -n`).
   without its lift, with a check in the dot's ink drawn along its path. Partly on keeps the key's dimmed light and bar.
   Keyboard, the focus ring on the box, disabled and a forced palette are as for the key. Unset, a Checkbox draws as it
   did.
+- `--aether-stale-opacity` and the class `aether-stale`: content kept on screen that no longer matches what it was made
+  from, such as a result shown while its model is edited, is dimmed toward the ground it stands on. One value serves a
+  light and a dark theme, and a theme may set its own. The content stays readable and still takes the pointer.
 
 ### Changed
 
@@ -27,6 +30,9 @@ described by their tag messages (`git tag -n`).
 - A Menu taller than the window stays inside it and scrolls. The surface is never taller than the window, and where it
   fits whole on neither side of its trigger it fills the side with room and scrolls there; a menu that fits opens where
   it did. A host that capped `.aether-menu` with a `max-height` and an `overflow` of its own can drop that rule.
+- A Tooltip stands down while a popup its trigger opened is open, wherever the trigger sits in the Tooltip's slot. It
+  did so only when the slot's first element carried `aria-expanded`, so a menu button wrapped in a span of the host's
+  kept its tip over the open menu on hover and on focus.
 
 ## 0.42.1 (2026-12-15)
 

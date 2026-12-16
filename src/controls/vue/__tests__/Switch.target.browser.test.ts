@@ -1,7 +1,7 @@
 // @vitest-environment node
 // A Switch mounted live in a browser, slim editable and read-only, and the default pill: the track it draws, the room a
 // layout gives it, and the target a press lands on. A slim switch's target covers the whole room, edge to edge and no
-// further, and a press at its corner toggles it. See browserPage.ts for why this runs in Chrome.
+// further, at least 24 px each way, and a press at its corner toggles it. See browserPage.ts for why this runs in Chrome.
 import { beforeAll, describe, expect, it } from 'vitest'
 import { bundle, partPath, withPage } from './browserPage'
 
@@ -19,17 +19,22 @@ createApp({
 }).mount('#app')
 `
 type Box = { left: number; top: number; width: number; height: number }
-type Look = { track: Box; room: Box; knob: number; travel: string; hits: Record<string, boolean> }
+type Look = { track: Box; room: Box; knob: number; travel: string; hits: Record<string, boolean>; target: [number, number] }
 
-/** The track's box, the room its parent row gives it, the knob's side, the knob's travel, and which points of the
- *  room's corners and of the pixels just past them land on the switch. */
+/** The track's box, the room its parent row gives it, the knob's side, the knob's travel, which points of the
+ *  room's corners and of the pixels just past them land on the switch, and the width and height of the target a press
+ *  lands on: the count of whole-pixel points across the track's middle, from 10 px outside the room, that land on
+ *  the switch. */
 const LOOK = (cls: string) => `(() => { const s = document.querySelector('.${cls}'), r = s.getBoundingClientRect(), p = s.parentElement.getBoundingClientRect()
   const after = getComputedStyle(s, '::after'), box = (b) => ({ left: b.left, top: b.top, width: b.width, height: b.height })
   const at = (x, y) => document.elementFromPoint(x, y) === s
+  const span = (from, to, point) => { let n = 0; for (let v = Math.floor(from); v <= to; v++) if (at(...point(v))) n++; return n }
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2
   return { track: box(r), room: box(p), knob: parseFloat(after.width), travel: getComputedStyle(s, '::after').transform,
     hits: { 'top left in': at(p.left + 0.5, p.top + 0.5), 'bottom right in': at(p.right - 0.5, p.bottom - 0.5),
       'left out': at(p.left - 1, r.top + r.height / 2), 'right out': at(p.right + 1, r.top + r.height / 2),
-      'above out': at(r.left + r.width / 2, p.top - 1), 'below out': at(r.left + r.width / 2, p.bottom + 1) } } })()`
+      'above out': at(r.left + r.width / 2, p.top - 1), 'below out': at(r.left + r.width / 2, p.bottom + 1) },
+    target: [span(p.left - 10, p.right + 10, (x) => [x, cy]), span(p.top - 10, p.bottom + 10, (y) => [cx, y])] } })()`
 
 describe('a Switch in a browser: the track it draws and the target a press lands on', () => {
   let looks: Record<string, Look>
@@ -59,7 +64,7 @@ describe('a Switch in a browser: the track it draws and the target a press lands
   it('draws a slim track smaller than the room a layout gives it, centred in that room', () => {
     for (const cls of ['rw', 'ro']) {
       const { track, room } = looks[cls]!
-      expect([room.width, room.height], cls).toEqual([38, 22])
+      expect([room.width, room.height], cls).toEqual([38, 24])
       expect(track.width, cls).toBeLessThan(room.width)
       expect(track.height, cls).toBeLessThan(room.height)
       expect(track.left - room.left, cls).toBe(room.left + room.width - track.left - track.width)
@@ -78,6 +83,11 @@ describe('a Switch in a browser: the track it draws and the target a press lands
         'below out': false,
       })
     }
+  })
+
+  it('gives a slim switch a target of at least 24 px each way, the room the pill takes in width and 24 px tall', () => {
+    for (const cls of ['rw', 'ro']) expect(looks[cls]!.target, cls).toEqual([38, 24])
+    expect(looks.def!.target).toEqual([38, 22])
   })
 
   it('toggles on a click at a corner of the room, and not on one just past it', () => {

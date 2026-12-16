@@ -34,7 +34,7 @@ const picks = ref({ pill: false, slim: false })
       <label for="sw-locked">Locked while the run is active</label>
     </div>
 
-    <!-- `variant="slim"` draws a thinner track and knob in the room the pill takes, so the rows line up. -->
+    <!-- `variant="slim"` draws a thinner track and knob in a room of the pill's width and 24px tall. -->
     <span class="g-variant">variant: pill, slim; each off, on, disabled</span>
     <div v-for="v in variants" :key="v" class="g-ex-row g-sw-variant">
       <Switch v-model="picks[v]" :variant="v" :aria-label="`${v}, off`" />

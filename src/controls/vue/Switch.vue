@@ -100,19 +100,19 @@ function onClick(e: MouseEvent) {
 .aether-switch:checked::after {
   transform: translateX(16px);
 }
-/* SLIM: a thinner track and knob in the room the default takes. The box is the drawn track and its margin makes up
-   that room, so a row lays out around it as around the default. The ::before reaches over the margin, so a press
-   anywhere in the room lands on the input. */
+/* SLIM: a thinner track and knob in a room as wide as the default's and 24px tall, the least target a pointer is
+   given (WCAG 2.5.8). The box is the drawn track and its margin makes up that room. The ::before reaches over the
+   margin, so a press anywhere in the room lands on the input. */
 .aether-switch--slim {
   width: 32px;
   height: 16px;
-  margin: 3px;
+  margin: 4px 3px;
   border-radius: 8px;
 }
 .aether-switch--slim::before {
   content: '';
   position: absolute;
-  inset: -3px;
+  inset: -4px -3px;
 }
 .aether-switch--slim::after {
   width: 12px;
@@ -134,7 +134,7 @@ function onClick(e: MouseEvent) {
 }
 /* A slim switch's target is placed from inside the edge, so it reaches one pixel further to stay the same size. */
 .aether-switch--slim.aether-switch--readonly::before {
-  inset: -4px;
+  inset: -5px -4px;
 }
 .aether-switch--readonly::after {
   top: 1px;

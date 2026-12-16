@@ -8,8 +8,8 @@ described by their tag messages (`git tag -n`).
 ### Added
 
 - Switch takes `variant` (`'pill' | 'slim'`, default `'pill'`). `slim` draws a 32 by 16 px track with a 12 px knob in
-  the 38 by 22 px room the pill takes, so a row around it lays out as around the pill, and a press anywhere in that room
-  toggles it. Its focus ring follows the drawn track; read-only and disabled keep their looks. Unset, a Switch draws as
+  a 38 by 24 px room: the pill's width, and the 24 px height WCAG 2.5.8 asks of a pointer target, 2 px taller than the
+  pill's 22. A press anywhere in that room toggles it. Its focus ring follows the drawn track; read-only and disabled keep their looks. Unset, a Switch draws as
   it did.
 - Checkbox takes `variant` (`'key' | 'round' | 'square'`, default `'key'`). `round` and `square` draw a circle or a
   square box: a flat ring off, in the well's ring colour and at full ink under the pointer, and on the key's light

@@ -204,7 +204,7 @@ focus ring, the pressed look), which every component needs and no component owns
 | **Gallery** | `controls/gallery` | Sample cards in one section per family: a picture, a title, a line, chips, a foot and a note; or a family of compact tiles. Emits `open` with the item's id, and `chip` with the id and the chip's value. The page around it stays the app's. |
 | **Spinner** | `controls/spinner` | Indeterminate busy indicator. `label` names it for a screen reader; omit it when text beside it already says what is happening. |
 | **Icon** | `controls/icon` | An icon from an SVG path string on a 24 by 24 grid, the form `@mdi/js` exports; the app keeps the icon set. 1em unless `size` says otherwise; `label` names it, and without one it is hidden from a screen reader. |
-| **Tooltip** | `controls/tooltip` | Hover, focus and tap tooltip that escapes any ancestor clipping it, via the top layer. |
+| **Tooltip** | `controls/tooltip` | Hover, focus and tap tooltip that escapes any ancestor clipping it, via the top layer. It stays down while any element in its slot carries `aria-expanded="true"`: a menu button, or an open tree or combobox inside a group the tooltip wraps, which keeps the tip down for the whole slot. |
 | **CopyButton** | `controls/copy-button` | An icon that puts words on the clipboard and says how that went: Copied, or Not copied where the write is refused, for 1.5 s, in its tooltip and its accessible name. A 44 px tap area on a coarse pointer. |
 | **Menu** | `controls/menu` | Dropdown menu with the full APG keyboard model. |
 | **Dialog** | `controls/dialog` | Modal dialog over the native `<dialog>` element. |

@@ -35,7 +35,8 @@ described by their tag messages (`git tag -n`).
   it did. A host that capped `.aether-menu` with a `max-height` and an `overflow` of its own can drop that rule.
 - A Tooltip stands down while a popup its trigger opened is open, wherever the trigger sits in the Tooltip's slot. It
   did so only when the slot's first element carried `aria-expanded`, so a menu button wrapped in a span of the host's
-  kept its tip over the open menu on hover and on focus.
+  kept its tip over the open menu on hover and on focus. Any element of the slot that carries `aria-expanded="true"`
+  counts, so an open tree or combobox inside a group a Tooltip wraps keeps the tip down for the whole group.
 - A Tooltip opens on none of the focus a popup hands back to its trigger as it closes, such as a Menu's after Escape or
   a pick; the next focus the trigger takes opens it. It opened there, over what the pick had just done. The focus may
   come before the trigger's `aria-expanded` clears or after it in the same task, in Vue's next tick or a promise

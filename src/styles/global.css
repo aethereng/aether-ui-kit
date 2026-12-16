@@ -150,13 +150,20 @@
 
 /* Content kept on screen while it no longer matches what it was made from, such as a result shown while its model is
    being edited, dimmed by --aether-stale-opacity. A host sets the class while the content is stale and removes it
-   when the content is current. The content stays readable and still takes the pointer. */
+   when the content is current. The content stays readable and still takes the pointer. The opacity is 0.5 by
+   default, which takes the text under 4.5:1 against its ground (WCAG 1.4.3): readable, and marked as not to be read
+   as current.
+   A transition runs on the style an element has when it changes, so a fade on the stale class alone would run as the
+   class goes on and not as it comes off. The fade is on a class of its own that a host keeps on the content in both
+   states; without it the content changes at once, both ways. */
 .aether-stale {
   opacity: var(--aether-stale-opacity);
+}
+.aether-stale-fade {
   transition: opacity 0.2s;
 }
 @media (prefers-reduced-motion: reduce) {
-  .aether-stale {
+  .aether-stale-fade {
     transition: none;
   }
 }

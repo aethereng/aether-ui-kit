@@ -16,9 +16,12 @@ described by their tag messages (`git tag -n`).
   without its lift, with a check in the dot's ink drawn along its path. Partly on keeps the key's dimmed light and bar.
   Keyboard, the focus ring on the box, disabled and a forced palette are as for the key. Unset, a Checkbox draws as it
   did.
-- `--aether-stale-opacity` and the class `aether-stale`: content kept on screen that no longer matches what it was made
-  from, such as a result shown while its model is edited, is dimmed toward the ground it stands on. One value serves a
-  light and a dark theme, and a theme may set its own. The content stays readable and still takes the pointer.
+- `--aether-stale-opacity` and the classes `aether-stale` and `aether-stale-fade`: content kept on screen that no longer
+  matches what it was made from, such as a result shown while its model is edited, is dimmed toward the ground it
+  stands on. One value serves a light and a dark theme, and a theme may set its own. The content stays readable and
+  still takes the pointer. The default, 0.5, takes text under the 4.5:1 contrast WCAG 1.4.3 asks of text, which marks
+  it as not current. Content that keeps `aether-stale-fade` in both states fades over 200 ms as it goes stale and as it
+  comes back; without it the change is at once, both ways.
 
 ### Changed
 

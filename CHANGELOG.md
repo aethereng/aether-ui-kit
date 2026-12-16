@@ -33,6 +33,8 @@ described by their tag messages (`git tag -n`).
 - A Tooltip stands down while a popup its trigger opened is open, wherever the trigger sits in the Tooltip's slot. It
   did so only when the slot's first element carried `aria-expanded`, so a menu button wrapped in a span of the host's
   kept its tip over the open menu on hover and on focus.
+- A Tooltip opens on none of the focus a popup hands back to its trigger as it closes, such as a Menu's after Escape or
+  a pick; the next focus the trigger takes opens it. It opened there, over what the pick had just done.
 
 ## 0.42.1 (2026-12-15)
 

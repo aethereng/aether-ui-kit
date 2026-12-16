@@ -1,8 +1,8 @@
 // @vitest-environment node
 // A Tooltip and a Menu on one button, mounted live in a browser: the Tooltip stands inside the Menu's #trigger slot around
 // the button. Each surface sits by the button, the tip shows on hover while the menu is closed and stands down while it is
-// open, comes back when Escape returns keyboard focus to the button, and the button's aria-describedby names the tip and
-// its aria-controls the menu. See browserPage.ts for why this runs in Chrome.
+// open, stays down on the focus the menu hands back as it closes, shows on the next keyboard focus, and the button's
+// aria-describedby names the tip and its aria-controls the menu. See browserPage.ts for why this runs in Chrome.
 import { beforeAll, describe, expect, it } from 'vitest'
 import { bundle, partPath, withPage } from './browserPage'
 
@@ -64,6 +64,10 @@ describe('a Tooltip and a Menu on one button, mounted in a browser', () => {
       await page.evaluate(`document.querySelector('.more').setAttribute('aria-expanded', 'false')`)
       await wait(50)
       await shot('collapsed, focus kept')
+      // a button before the menu's, so a Tab from it reaches the menu's button
+      await page.evaluate(`(() => { const b = document.createElement('button'); b.className = 'pre'; b.textContent = 'pre'; document.body.prepend(b); b.focus() })()`)
+      await page.key('Tab')
+      await shot('Tab after close')
       await page.key('Enter')
       await shot('Enter')
       // a tip whose words change after it is mounted, as a copy's do, wires the button again
@@ -95,14 +99,15 @@ describe('a Tooltip and a Menu on one button, mounted in a browser', () => {
     expect([read.shots['hover again, menu open']!.tip, read.shots['hover again, menu open']!.menu]).toEqual([false, true])
   })
 
-  it('shows the tip again when Escape closes the menu onto the button, and hides it when Enter opens the menu', () => {
-    expect([read.shots['Escape']!.tip, read.shots['Escape']!.menu, read.shots['Escape']!.focused]).toEqual([true, false, 'more'])
+  it('keeps the tip down on the focus Escape hands back to the button, shows it on the next Tab, and hides it when Enter opens the menu', () => {
+    expect([read.shots['Escape']!.tip, read.shots['Escape']!.menu, read.shots['Escape']!.focused]).toEqual([false, false, 'more'])
+    expect([read.shots['Tab after close']!.tip, read.shots['Tab after close']!.focused]).toEqual([true, 'more'])
     expect([read.shots['Enter']!.tip, read.shots['Enter']!.menu, read.shots['Enter']!.focused]).toEqual([false, true, 'docs'])
   })
 
-  it('stands the tip down while its trigger says it is expanded, though focus stays on the trigger', () => {
+  it('stands the tip down while its trigger says it is expanded, though focus stays on the trigger, and keeps it down as that clears', () => {
     expect([read.shots['expanded, focus kept']!.tip, read.shots['expanded, focus kept']!.focused]).toEqual([false, 'more'])
-    expect(read.shots['collapsed, focus kept']!.tip).toBe(true)
+    expect(read.shots['collapsed, focus kept']!.tip).toBe(false)
   })
 
   it('names the tip in aria-describedby and the menu in aria-controls, and anchors each surface by its own name on the button', () => {

@@ -1,8 +1,8 @@
 // @vitest-environment node
 // A Tooltip around a Menu's button that the caller wraps in an element of its own, mounted live in a browser: one span
 // around the button, and two. While the button says its menu is open, the tip stays down on hover, on keyboard focus and
-// on a finger held on the button; with the menu closed each of those shows it. See browserPage.ts for why this runs in
-// Chrome.
+// on a finger held on the button, and on the focus the menu hands back as it closes; with the menu closed each of those
+// shows it. See browserPage.ts for why this runs in Chrome.
 import { beforeAll, describe, expect, it } from 'vitest'
 import { bundle, partPath, withPage } from './browserPage'
 
@@ -99,14 +99,14 @@ describe('a Tooltip around a wrapped Menu button, mounted in a browser', () => {
       expect([s('hover, open').tip, s('hover, open').menu, s('hover, open').focused]).toEqual([false, true, 'docs'])
     })
 
-    it(`${cls}: shows the tip again when Escape closes the menu onto the button`, () => {
-      expect([s('Escape').tip, s('Escape').menu, s('Escape').focused]).toEqual([true, false, cls])
+    it(`${cls}: keeps the tip down on the focus Escape hands back to the button`, () => {
+      expect([s('Escape').tip, s('Escape').menu, s('Escape').focused]).toEqual([false, false, cls])
     })
 
-    it(`${cls}: shows the tip on keyboard focus, and keeps it down while the button says its menu is open`, () => {
+    it(`${cls}: shows the tip on keyboard focus, and keeps it down while the button says its menu is open and as that clears`, () => {
       expect([s('Tab, closed').tip, s('Tab, closed').focused]).toEqual([true, cls])
       expect([s('Tab, expanded').tip, s('Tab, expanded').focused]).toEqual([false, cls])
-      expect(s('collapsed, focus kept').tip).toBe(true)
+      expect(s('collapsed, focus kept').tip).toBe(false)
     })
 
     it(`${cls}: shows the tip on a held finger, and keeps it down while the button says its menu is open`, () => {

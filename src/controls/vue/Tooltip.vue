@@ -259,6 +259,8 @@ function keyboardFocus(el: Element | null): boolean {
 }
 function onFocusIn(e: FocusEvent) {
   arm()
+  // A focus taken while the trigger's popup is open or closing is the popup's, handed back (below).
+  if (expandedSeen) return
   if (keyboardFocus(e.target as Element | null)) {
     show()
     fromFocus = shown.value
@@ -267,10 +269,10 @@ function onFocusIn(e: FocusEvent) {
 
 /* A trigger whose popup is open says so with aria-expanded: a Menu's button, a disclosure. The attribute is
    looked for anywhere in the slot, so a button the caller wraps in a span of its own counts as well as one
-   that is the slot's first element. The tip stands down while it is open, so it does not lie over the
-   popup, and comes back when the popup closes onto a trigger that holds keyboard focus, as when Escape
-   closes a menu. Focus returns before the attribute changes, so the tip waits for the change rather than
-   for the focus. */
+   that is the slot's first element. The tip stands down while the popup is open, so it does not lie over
+   it, and stays down on the focus the popup hands back to the trigger as it closes. `expandedSeen` holds
+   from the moment the attribute is seen set until its clearing has been heard, which covers a focus handed
+   back before the attribute clears and one handed back after it. The next focus the trigger takes opens it. */
 function triggerExpanded(): boolean {
   return anchor.value?.querySelector('[aria-expanded="true"]') != null
 }
@@ -281,12 +283,7 @@ function onExpandedChange() {
     if (shown.value) hide()
     return
   }
-  if (!expandedSeen) return
   expandedSeen = false
-  if (keyboardFocus(document.activeElement) && holdsFocus()) {
-    show()
-    fromFocus = shown.value
-  }
 }
 
 /* A trigger removed or disabled while it holds focus can fire no focusout, so the listeners above never

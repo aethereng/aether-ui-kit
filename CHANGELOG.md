@@ -5,6 +5,14 @@ described by their tag messages (`git tag -n`).
 
 ## Unreleased
 
+### Added
+
+- RadioGroup's tiles look takes `size: 'compact'`: each option a square at `--aether-button-height-tool` holding its
+  icon or `drawing` alone at `--aether-icon-size-tool`, 4 px apart in a row that wraps where it runs out of room, so
+  seven kinds of section stand in one row of a 340 px side pane. The label is the option's accessible name and its
+  Tooltip, the `hint` after it; the chosen square keeps the tiles' edge and wash, and the arrows, Home, End and the
+  one tab stop are the group's. `columns` still asks for a grid. An option with no drawing shows its label.
+
 ### Changed
 
 - An id may hold single spaces between other characters, as a catalogue designation such as `HE 220 A` does. A store

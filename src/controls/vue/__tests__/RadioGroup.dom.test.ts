@@ -495,6 +495,68 @@ describe('RadioGroup tiles with drawings', () => {
   })
 })
 
+describe('RadioGroup compact tiles', () => {
+  const kinds: RadioOption[] = [
+    { value: 'i', label: 'I section', icon: 'M1 1' },
+    { value: 'rect', label: 'Rectangle', icon: 'M2 2', hint: 'solid' },
+    { value: 'circle', label: 'Circle', icon: 'M3 3' },
+  ]
+  const mountCompact = (options: RadioOption[] = kinds, more = {}) =>
+    mount(RadioGroup, { props: { options, modelValue: 'rect', ariaLabel: 'Section', variant: 'tiles' as const, size: 'compact' as const, ...more }, attachTo: document.body })
+
+  it('draws each option its icon alone: no words, no line and no mark, the label its accessible name', () => {
+    const w = mountCompact(kinds.map((k) => ({ ...k, line: 'a line' })))
+    expect(w.classes()).toEqual(expect.arrayContaining(['aether-radiogroup--tiles', 'aether-radiogroup--compact', 'aether-radiogroup--figures']))
+    const buttons = w.findAll('[role="radio"]')
+    expect(buttons.map((b) => b.attributes('aria-label'))).toEqual(['I section', 'Rectangle', 'Circle'])
+    expect(buttons.map((b) => b.text())).toEqual(['', '', ''])
+    expect(buttons.map((b) => b.find('.aether-radiogroup__drawing path').attributes('d'))).toEqual(['M1 1', 'M2 2', 'M3 3'])
+    expect(w.find('.aether-radiogroup__title').exists() || w.find('.aether-radiogroup__line').exists() || w.find('.aether-radiogroup__mark').exists()).toBe(false)
+    w.unmount()
+  })
+
+  it('names each option in its Tooltip, its hint after its name', () => {
+    const w = mountCompact()
+    expect(w.findAll('[role="tooltip"]').map((t) => t.text())).toEqual(['I section', 'Rectangle: solid', 'Circle'])
+    w.unmount()
+  })
+
+  it('is a row, not a grid, unless columns asks for one', () => {
+    expect(mountCompact().attributes('style')).toBeUndefined()
+    const grid = mountCompact(kinds, { columns: 2 })
+    expect(grid.classes()).toContain('aether-radiogroup--grid')
+    expect(grid.attributes('style')).toContain('repeat(2, minmax(0, 1fr))')
+  })
+
+  it('shows the label of an option with no drawing, and keeps the other looks as they were', () => {
+    const w = mountCompact(kinds.map((k) => ({ ...k, icon: undefined })))
+    expect(w.findAll('[role="radio"]').map((b) => b.text())).toEqual(['I section', 'Rectangle', 'Circle'])
+    const tiles = mount(RadioGroup, { props: { options: kinds, modelValue: 'rect', variant: 'tiles' as const } })
+    expect(tiles.classes()).not.toContain('aether-radiogroup--compact')
+    expect(tiles.findAll('[role="radio"]').map((b) => [b.attributes('aria-label'), b.text()])).toEqual([[undefined, 'I section'], [undefined, 'Rectangle'], [undefined, 'Circle']])
+    expect(mount(RadioGroup, { props: { options: kinds, modelValue: 'rect', variant: 'joined' as const, size: 'compact' as const } }).classes()).not.toContain('aether-radiogroup--compact')
+    w.unmount()
+  })
+
+  it('keeps one tab stop, and the arrows, Home and End moving the choice', async () => {
+    const w = mountCompact()
+    expect(w.findAll('[role="radio"]').map((b) => b.attributes('tabindex'))).toEqual(['-1', '0', '-1'])
+    const group = w.find('[role="radiogroup"]')
+    for (const key of ['ArrowRight', 'ArrowLeft', 'Home', 'End']) await group.trigger('keydown', { key })
+    expect(w.emitted('update:modelValue')).toEqual([['circle'], ['i'], ['i'], ['circle']])
+    w.unmount()
+  })
+
+  it('declares its squares at the tool size, its icons at the tool icon size, and its ring inside the gap', () => {
+    const sheet = stylesOf('controls/vue/RadioGroup.vue')
+    expect(declared(sheet, '.aether-radiogroup--compact').gap).toBe('4px')
+    expect(declared(sheet, '.aether-radiogroup--compact.aether-radiogroup--figures button').width).toBe('var(--aether-button-height-tool)')
+    expect(declared(sheet, '.aether-radiogroup--compact button').height).toBe('var(--aether-button-height-tool)')
+    expect(declared(sheet, '.aether-radiogroup--compact .aether-radiogroup__drawing')['font-size']).toBe('var(--aether-icon-size-tool)')
+    expect(declared(sheet, '.aether-radiogroup--compact button:focus-visible')['outline-offset']).toBe('1px')
+  })
+})
+
 describe('RadioGroup wrap', () => {
   it('wraps by default, at both ends', async () => {
     const last = mountGroup('risk')

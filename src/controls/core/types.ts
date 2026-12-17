@@ -60,9 +60,13 @@ export interface RadioGroupProps<V extends string = string> {
   columns?: number
   /** Where an option's `hint` opens. Default 'top'. */
   hintPlacement?: 'top' | 'bottom' | 'left' | 'right'
-  /** The joined look only. 'tool': the strip at the tool size, --aether-button-height-tool, level with an
-   *  .aether-button-group--tool beside it over a drawing. Without it the strip is at the button height. */
-  size?: 'tool'
+  /** The joined look: 'tool' draws the strip at the tool size, --aether-button-height-tool, level with an
+   *  .aether-button-group--tool beside it over a drawing. Without it the strip is at the button height.
+   *  The tiles look: 'compact' draws each option as a square at the tool size holding its drawing alone, at
+   *  --aether-icon-size-tool, in one row that wraps where it runs out of room, as a row of tools; the option's
+   *  label is its accessible name and its Tooltip, followed there by its `hint`. An option with no drawing
+   *  shows its label. */
+  size?: 'tool' | 'compact'
   /** The joined look only: the strip floats over a drawing, with the deeper shadow --aether-shadow-float, as an
    *  .aether-button-group--float beside it does. Without it the strip keeps --aether-shadow. Default false. */
   float?: boolean

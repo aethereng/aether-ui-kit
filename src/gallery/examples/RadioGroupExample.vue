@@ -59,6 +59,18 @@ const shapes: RadioOption[] = [
   { value: 'slab', label: 'Slab' },
   { value: 'solid', label: 'Solid' },
 ]
+/* COMPACT TILES, for the same kind of choice in a narrow panel: each kind of section an icon alone on a 24 by 24 grid,
+   seven in one row, each named by its label and its tooltip. */
+const kind = ref('i')
+const kinds: RadioOption[] = [
+  { value: 'i', label: 'I section', icon: 'M5 4h14v3h-5.5v10H19v3H5v-3h5.5V7H5z' },
+  { value: 'rect', label: 'Rectangle', icon: 'M8 3h8v18H8z' },
+  { value: 'circle', label: 'Circle', icon: 'M12 4a8 8 0 1 1 0 16a8 8 0 1 1 0-16z' },
+  { value: 'chs', label: 'Circular hollow', icon: 'M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18zm0 3a6 6 0 1 0 0 12a6 6 0 1 0 0-12z' },
+  { value: 'rhs', label: 'Rectangular hollow', icon: 'M6 3h12v18H6zm3 3v12h6V6z' },
+  { value: 'u', label: 'Channel', icon: 'M6 3h12v3H9v12h9v3H6z' },
+  { value: 'c', label: 'Lipped channel', icon: 'M6 3h12v6h-3V6H9v12h6v-3h3v6H6z' },
+]
 const SHAPES: Record<string, { d: string; look?: 'load' | 'dashed' }[]> = {
   empty: [{ d: 'M11 6h26a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z', look: 'dashed' }, { d: 'M24 13v10M19 18h10' }],
   beam: [{ d: 'M6 21h36M9 22l-3 5h6zM39 22l-3 5h6z' }, { d: 'M24 7v9M21 13l3 3 3-3', look: 'load' }],
@@ -126,11 +138,16 @@ const SHAPES: Record<string, { d: string; look?: 'load' | 'dashed' }[]> = {
     </div>
 
     <div class="g-field">
+      <span id="g-rg-kind" class="g-variant">Section: compact tiles, an icon each, named in its tooltip</span>
+      <RadioGroup v-model="kind" variant="tiles" size="compact" :options="kinds" aria-labelledby="g-rg-kind" />
+    </div>
+
+    <div class="g-field">
       <span id="g-rg-standing" class="g-variant">Standing: each option in its tone when chosen</span>
       <RadioGroup v-model="standing" :options="standings" aria-labelledby="g-rg-standing" />
     </div>
 
-    <code class="g-ex-state">smoothing = {{ smoothing }} · source = {{ source }} · page = {{ page }} · point = {{ point }} · units = {{ units }} · shape = {{ shape }}</code>
+    <code class="g-ex-state">smoothing = {{ smoothing }} · source = {{ source }} · page = {{ page }} · point = {{ point }} · units = {{ units }} · shape = {{ shape }} · kind = {{ kind }}</code>
   </div>
 </template>
 

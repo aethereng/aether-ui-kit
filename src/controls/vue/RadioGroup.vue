@@ -24,6 +24,10 @@
  * word: an option's `icon`, or the `drawing` slot for the caller's own SVG. The group's tiles are then
  * figures, the drawing over a short label, all of them, so a row keeps one height.
  *
+ * COMPACT TILES (`size="compact"`) are those drawings alone, a small square each in one row, for a picker that sits in
+ * a narrow panel beside other fields (a section's seven kinds of shape). The words move to the accessible name and the
+ * Tooltip, so the option is still named to a reader and to a resting pointer.
+ *
  * ONE EMIT. v-model is the contract, and nothing else is offered.
  *
  * The keyboard model lives in this file rather than controls/core, and that is proportionate:
@@ -49,8 +53,14 @@ const props = withDefaults(defineProps<RadioGroupProps<V>>(), {
    and the dots are a row by what they are. A count below one would be a grid with no column, so it is
    read as none; tiles then take a column each. */
 const asked = computed(() => (props.columns !== undefined && props.columns >= 1 ? props.columns : 0))
+/* The compact tiles are a row of squares, which wraps, unless `columns` asks for a grid. */
+const compact = computed(() => props.variant === 'tiles' && props.size === 'compact')
 const columnCount = computed(() =>
-  props.variant === 'tiles' ? asked.value || Math.max(1, props.options.length) : props.variant === 'separate' ? asked.value : 0,
+  props.variant === 'tiles'
+    ? asked.value || (compact.value ? 0 : Math.max(1, props.options.length))
+    : props.variant === 'separate'
+      ? asked.value
+      : 0,
 )
 const grid = computed(() => columnCount.value > 0)
 
@@ -84,6 +94,12 @@ function toneStyle(opt: RadioOption<V>): Record<string, string> | undefined {
   if (!opt.tone) return undefined
   return { '--aether-selected': `var(--aether-tone-${opt.tone})`, '--aether-selected-wash': `var(--aether-tone-${opt.tone}-wash)` }
 }
+
+/* A compact tile shows no words, so its Tooltip names it, the hint after the name; every other option's Tooltip is its
+   hint alone. A dot, a bar and a compact tile take the label as their accessible name. */
+const tipOf = (opt: RadioOption<V>): string | undefined => (compact.value ? (opt.hint ? `${opt.label}: ${opt.hint}` : opt.label) : opt.hint)
+const nameOf = (opt: RadioOption<V>): string | undefined =>
+  props.variant === 'dots' || props.variant === 'bars' || compact.value ? opt.label : undefined
 
 function select(opt: RadioOption<V>) {
   if (opt.disabled || opt.value === props.modelValue) return
@@ -142,6 +158,7 @@ function onKey(e: KeyboardEvent) {
         'aether-radiogroup--figures': figures,
         'aether-radiogroup--dots': variant === 'bars',
         'aether-radiogroup--tool': variant === 'joined' && size === 'tool',
+        'aether-radiogroup--compact': compact,
         'aether-radiogroup--float': variant === 'joined' && float,
       },
     ]"
@@ -151,7 +168,7 @@ function onKey(e: KeyboardEvent) {
     @keydown="onKey"
   >
     <!-- An option with a hint stands in the kit's Tooltip; one without stands alone (optionHint.ts). -->
-    <OptionHint v-for="opt in options" :key="opt.value" :text="opt.hint" :placement="hintPlacement">
+    <OptionHint v-for="opt in options" :key="opt.value" :text="tipOf(opt)" :placement="hintPlacement">
       <button
         type="button"
         role="radio"
@@ -162,7 +179,7 @@ function onKey(e: KeyboardEvent) {
         :class="{ on: opt.value === modelValue }"
         :data-tone="opt.tone"
         :style="toneStyle(opt)"
-        :aria-label="variant === 'dots' || variant === 'bars' ? opt.label : undefined"
+        :aria-label="nameOf(opt)"
         :data-seen="opt.seen || undefined"
         @click="select(opt)"
       >
@@ -175,9 +192,9 @@ function onKey(e: KeyboardEvent) {
             <Icon v-if="opt.icon" :path="opt.icon" />
             <slot v-else name="drawing" :option="opt" :checked="opt.value === modelValue" />
           </span>
-          <span class="aether-radiogroup__title">{{ opt.label }}</span>
-          <template v-if="opt.line">{{ ' ' }}<span class="aether-radiogroup__line">{{ opt.line }}</span></template>
-          <span v-if="!figures" class="aether-radiogroup__mark" aria-hidden="true">
+          <span v-if="!compact || !figures" class="aether-radiogroup__title">{{ opt.label }}</span>
+          <template v-if="opt.line && !compact">{{ ' ' }}<span class="aether-radiogroup__line">{{ opt.line }}</span></template>
+          <span v-if="!figures && !compact" class="aether-radiogroup__mark" aria-hidden="true">
             <svg viewBox="0 0 16 16" width="10" height="10" focusable="false">
               <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" />
             </svg>
@@ -461,6 +478,41 @@ function onKey(e: KeyboardEvent) {
   height: 36px;
   font-size: 28px;
   color: var(--aether-ink);
+}
+/* THE COMPACT TILES (`size="compact"`): a square per option at the tool size, holding its drawing alone at the tool
+   icon size, in a row that wraps, 4 px apart as a row of tools is. Chosen is the tiles' own look, the edge doubled
+   and the wash behind. The ring sits 1 px out, inside the 4 px gap, so it does not cross a neighbour's edge. */
+.aether-radiogroup--compact {
+  gap: 4px;
+}
+.aether-radiogroup--compact:not(.aether-radiogroup--grid) {
+  display: flex;
+  flex-wrap: wrap;
+}
+.aether-radiogroup--compact button {
+  place-content: center;
+  justify-items: center;
+  min-width: var(--aether-button-height-tool);
+  width: auto;
+  height: var(--aether-button-height-tool);
+  padding: 0 6px;
+}
+.aether-radiogroup--compact.aether-radiogroup--figures button {
+  width: var(--aether-button-height-tool);
+  padding: 0;
+}
+.aether-radiogroup--compact .aether-radiogroup__drawing {
+  min-width: 0;
+  height: auto;
+  font-size: var(--aether-icon-size-tool);
+}
+.aether-radiogroup--compact .aether-radiogroup__title {
+  font-family: inherit;
+  font-size: var(--aether-control-font-size);
+  letter-spacing: 0;
+}
+.aether-radiogroup--compact button:focus-visible {
+  outline-offset: 1px;
 }
 @media (pointer: coarse) {
   .aether-radiogroup--dots {

@@ -155,9 +155,13 @@ function onPointerEnter(e: PointerEvent) {
   arm()
   if (!isTouch(e)) showAfterDelay()
 }
-// A touch pointer leaves the trigger the moment the finger lifts, which is the moment a tap is made.
+/* A touch pointer leaves the trigger the moment the finger lifts, which is the moment a tap is made. A tip that
+   keyboard focus holds stays while that focus does: the pointer leaving ends only what the pointer began, and a
+   trigger can move out from under a resting pointer as the page lays out again. */
 function onPointerLeave(e: PointerEvent) {
-  if (!isTouch(e)) hide()
+  if (isTouch(e)) return
+  if (fromFocus && shown.value && holdsFocus()) clear()
+  else hide()
 }
 function onPointerDown(e: PointerEvent) {
   arm()

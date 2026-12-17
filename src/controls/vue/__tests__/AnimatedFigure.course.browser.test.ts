@@ -28,6 +28,8 @@ createApp({
 }).mount('#app')
 `
 type Shot = {
+  /** The document timeline's time: 0 until the page draws its first frame, when no animation has started. */
+  timeline: number
   times: (number | null)[]
   play: string
   playLate: string
@@ -50,11 +52,14 @@ type Read = {
 const SHOT = `(() => {
   const fig = document.getElementById('fig')
   const css = (id) => getComputedStyle(document.getElementById(id)).animationPlayState
-  return { times: fig.getAnimations({ subtree: true }).map((a) => a.currentTime), play: css('block'), playLate: css('late'),
+  return { timeline: Number(document.timeline.currentTime), times: fig.getAnimations({ subtree: true }).map((a) => a.currentTime), play: css('block'), playLate: css('late'),
     mark: getComputedStyle(fig.querySelector('.aether-animated-figure__mark')).opacity, focused: document.activeElement?.id ?? '',
     outline: getComputedStyle(fig.querySelector('.aether-animated-figure__picture')).outlineStyle }
 })()`
 const wait = (ms: number) => `new Promise((r) => setTimeout(() => r(true), ${ms}))`
+/** Resolves once the page has drawn two frames, so its animations have started: a headless Chrome can draw its first
+ *  frame later than a fixed wait after the load. */
+const drawn = `new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))`
 
 describe('AnimatedFigure, mounted in a browser', () => {
   let read: Read
@@ -67,7 +72,7 @@ describe('AnimatedFigure, mounted in a browser', () => {
         await page.evaluate(wait(200))
         return { first, then: await shot() }
       }
-      await page.evaluate(wait(100))
+      await page.evaluate(drawn)
       const playing = await pair()
 
       const [x, y] = (await page.evaluate(
@@ -104,6 +109,7 @@ describe('AnimatedFigure, mounted in a browser', () => {
   const moving = (p: Pair) => p.then.times.map((t, i) => (t ?? 0) - (p.first.times[i] ?? 0))
 
   it('plays both blocks at first, with no mark and no ring', () => {
+    expect(read.playing.first.timeline, 'precondition: the page has drawn a frame').toBeGreaterThan(0)
     expect(read.playing.first.times).toHaveLength(2)
     expect(read.playing.then.play).toBe('running')
     for (const d of moving(read.playing)) expect(d).toBeGreaterThan(100)

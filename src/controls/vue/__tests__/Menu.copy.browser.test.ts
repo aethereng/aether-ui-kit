@@ -3,6 +3,9 @@
 // clipboard and reports `select`, the item says "Copied" with a check or "Not copied" with a cross for 1.5 s with the
 // menu open, a status region says the same, a second pick starts the time again, and the menu then closes with focus on
 // the trigger. An item without `copy` closes at once. See browserPage.ts for why this runs in Chrome.
+//
+// The times are the page's own: each pick and each close is stamped with performance.now() as it happens, so a slow
+// machine that delays the test's next step does not change what is measured.
 import { beforeAll, describe, expect, it } from 'vitest'
 import { bundle, partPath, withPage } from './browserPage'
 
@@ -12,6 +15,7 @@ import Menu from '${partPath('Menu.vue')}'
 window.picked = []
 window.written = []
 window.refuse = false
+window.stamps = { picks: [], closes: [] }
 Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (words) => {
   if (window.refuse) throw new Error('refused')
   window.written.push(words)
@@ -21,12 +25,14 @@ createApp({
     h(Menu, { label: 'Share', items: [
       { id: 'link', label: 'Copy link', copy: 'https://example.test/model/7' },
       { id: 'rename', label: 'Rename' },
-    ], onSelect: (id) => window.picked.push(id) }),
+    ], onSelect: (id) => { window.picked.push(id); window.stamps.picks.push(performance.now()) } }),
   ]),
 }).mount('#app')
+document.querySelector('[role="menu"]').addEventListener('toggle', (e) => { if (e.newState === 'closed') window.stamps.closes.push(performance.now()) })
 `
 type State = { open: boolean; focused: string; text: string; icon: string; iconColour: string; status: string; picked: string[]; written: string[] }
-type Read = { copied: State; name: string; tones: { cool: string; danger: string }; closed: State; refused: State; restarted: State; afterRestart: State; plain: State }
+type Stamps = { picks: number[]; closes: number[] }
+type Read = { copied: State; name: string; tones: { cool: string; danger: string }; closed: State; refused: State; restarted: State; afterRestart: State; plain: State; stamps: Stamps }
 
 const STATE = `(() => { const e = document.querySelector('[data-mid="link"]'), ic = e.querySelector('.aether-menu__check')
   return { open: document.querySelector('[role="menu"]').matches(':popover-open'),
@@ -37,6 +43,17 @@ const TONES = `(() => { const p = document.createElement('i'); document.body.app
   const of = (v) => { p.style.color = v; return getComputedStyle(p).color }
   const t = { cool: of('var(--aether-cool)'), danger: of('var(--aether-tone-danger)') }; p.remove(); return t })()`
 const wait = (ms: number) => `new Promise((r) => setTimeout(r, ${ms}))`
+/** Resolves once the page has stamped `n` closes, or after 6 s, whichever is first. */
+const closes = (n: number) => `new Promise((r) => { const t0 = performance.now(); const go = () => (window.stamps.closes.length >= ${n} || performance.now() - t0 > 6000 ? r() : setTimeout(go, 20)); go() })`
+
+const COPY_TIME = 1500
+/** How long the menu stayed open after the last pick before a close, for each close in turn; the picks that came before
+ *  each close are counted from the stamps. A second pick that starts the time again moves its close to 1.5 s after it. */
+function openAfterLastPick(stamps: Stamps, close: number): number {
+  const c = stamps.closes[close]!
+  const before = stamps.picks.filter((p) => p < c)
+  return c - before[before.length - 1]!
+}
 
 describe('Menu copy items, mounted in a browser', () => {
   let read: Read
@@ -49,26 +66,26 @@ describe('Menu copy items, mounted in a browser', () => {
       const copied = await state()
       const name = (await page.ax('[data-mid="link"]'))?.name?.value ?? ''
       const tones = (await page.evaluate(TONES)) as Read['tones']
-      await page.evaluate(wait(1700))
+      await page.evaluate(closes(1))
       const closed = await state()
 
       await page.evaluate(`window.refuse = true`)
       await page.key('ArrowDown')
       await page.key('Enter')
       const refused = await state()
-      // A second pick 1 s in starts the 1.5 s again: 0.8 s after it the menu is still open, and 0.9 s later it is not.
-      await page.evaluate(wait(1000))
+      // a second pick partway through the time, while the menu is still open
+      await page.evaluate(wait(600))
       await page.key('Enter')
-      await page.evaluate(wait(800))
       const restarted = await state()
-      await page.evaluate(wait(900))
+      await page.evaluate(closes(2))
       const afterRestart = await state()
 
       await page.key('ArrowDown')
       await page.key('ArrowDown')
       await page.key('Enter')
       const plain = await state()
-      return { copied, name, tones, closed, refused, restarted, afterRestart, plain }
+      const stamps = (await page.evaluate('window.stamps')) as Stamps
+      return { copied, name, tones, closed, refused, restarted, afterRestart, plain, stamps }
     })
   }, 90_000)
 
@@ -82,6 +99,7 @@ describe('Menu copy items, mounted in a browser', () => {
 
   it('closes after the time, with focus on the trigger and the label back', () => {
     expect(read.closed).toMatchObject({ open: false, focused: 'aether-menu__trigger', text: 'Copy link', icon: 'none', status: '' })
+    expect(openAfterLastPick(read.stamps, 0)).toBeGreaterThanOrEqual(COPY_TIME)
   })
 
   it('says "Not copied" with a cross where the write is refused, the menu open', () => {
@@ -94,6 +112,20 @@ describe('Menu copy items, mounted in a browser', () => {
   it('starts the time again on a second pick, then closes', () => {
     expect(read.restarted).toMatchObject({ open: true, text: 'Not copied', picked: ['link', 'link', 'link'] })
     expect(read.afterRestart).toMatchObject({ open: false, focused: 'aether-menu__trigger', text: 'Copy link', status: '' })
+    // the second pick came while the menu was open, and the close came 1.5 s after it, not after the first
+    const [, first, second] = read.stamps.picks
+    expect(read.stamps.closes.length).toBeGreaterThanOrEqual(2)
+    expect(second! - first!).toBeGreaterThan(0)
+    expect(second! - first!).toBeLessThan(COPY_TIME)
+    expect(openAfterLastPick(read.stamps, 1)).toBeGreaterThanOrEqual(COPY_TIME)
+  })
+
+  it('tells a close that the second pick did not move from one it did, on the same picks', () => {
+    const [, first, second] = read.stamps.picks
+    const notMoved: Stamps = { picks: read.stamps.picks.slice(0, 3), closes: [read.stamps.closes[0]!, first! + COPY_TIME] }
+    expect(openAfterLastPick(notMoved, 1)).toBeLessThan(COPY_TIME)
+    const moved: Stamps = { picks: read.stamps.picks.slice(0, 3), closes: [read.stamps.closes[0]!, second! + COPY_TIME] }
+    expect(openAfterLastPick(moved, 1)).toBeGreaterThanOrEqual(COPY_TIME)
   })
 
   it('closes at once on a pick of an item without copy, writing nothing', () => {

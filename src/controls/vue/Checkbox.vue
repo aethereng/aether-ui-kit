@@ -353,9 +353,14 @@ function onKeyup(e: KeyboardEvent) {
   }
   /* Round and square set their ring as a shadow by rules that outrank the ones above, so it is taken off again here
      and the border above draws the edge. */
-  :is(.aether-checkbox--round, .aether-checkbox--square):is(.aether-checkbox--off, .aether-checkbox--on) .aether-checkbox__key,
-  :is(.aether-checkbox--round, .aether-checkbox--square):is(.aether-checkbox--off, .aether-checkbox--on):hover .aether-checkbox__key {
+  :is(.aether-checkbox--round, .aether-checkbox--square):is(.aether-checkbox--off, .aether-checkbox--on) .aether-checkbox__key {
     box-shadow: none;
+  }
+  @media (hover: hover) {
+    :is(.aether-checkbox--round, .aether-checkbox--square):is(.aether-checkbox--off, .aether-checkbox--on):hover:not(:disabled)
+      .aether-checkbox__key {
+      box-shadow: none;
+    }
   }
   .aether-checkbox__check {
     stroke: HighlightText;

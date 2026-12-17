@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick } from 'vue'
 
-/* A boolean toggle, rendered as a pill switch.
+/* A boolean toggle, rendered as a slim switch, or as a pill with `variant="pill"`.
  *
  * WHY THIS EXISTS AS A COMPONENT. The kit already drew this switch; but only under
  * `.aether-property-editor__field input[type='checkbox']`, so the appearance existed solely inside
@@ -20,8 +20,8 @@ const props = defineProps<{
   /** The state is shown and cannot be changed here: a press or Space moves nothing, the switch keeps its focus, and a
    *  reader is told it is read-only. Drawn as a read-only field is (below). */
   readonly?: boolean
-  /** How the switch is drawn. `pill`, the default: the full track and knob. `slim`: a thinner track and knob in the
-   *  same room, which a press anywhere in still toggles. */
+  /** How the switch is drawn. `slim`, the default: a thin track and knob in a room 38 px wide and 24 px tall, which a
+   *  press anywhere in toggles. `pill`: the full track and knob, 38 by 22 px. */
   variant?: 'pill' | 'slim'
 }>()
 
@@ -50,7 +50,7 @@ function onClick(e: MouseEvent) {
 <template>
   <input
     type="checkbox"
-    :class="['aether-switch', { 'aether-switch--readonly': readonly, 'aether-switch--slim': variant === 'slim' }]"
+    :class="['aether-switch', { 'aether-switch--readonly': readonly, 'aether-switch--slim': variant !== 'pill' }]"
     :checked="modelValue"
     :disabled="disabled"
     :aria-readonly="readonly || undefined"
@@ -100,7 +100,7 @@ function onClick(e: MouseEvent) {
 .aether-switch:checked::after {
   transform: translateX(16px);
 }
-/* SLIM: a thinner track and knob in a room as wide as the default's and 24px tall, the least target a pointer is
+/* SLIM, the default: a thinner track and knob in a room as wide as the pill's and 24px tall, the least target a pointer is
    given (WCAG 2.5.8). The box is the drawn track and its margin makes up that room. The ::before reaches over the
    margin, so a press anywhere in the room lands on the input. */
 .aether-switch--slim {

@@ -53,7 +53,7 @@ describe('Switch', () => {
     const el = w.element as HTMLInputElement
     el.click()
     await nextTick()
-    expect([el.checked, w.emitted('update:modelValue'), w.attributes('aria-readonly'), w.classes()]).toEqual([false, undefined, 'true', ['aether-switch', 'aether-switch--readonly']])
+    expect([el.checked, w.emitted('update:modelValue'), w.attributes('aria-readonly'), w.classes()]).toEqual([false, undefined, 'true', ['aether-switch', 'aether-switch--readonly', 'aether-switch--slim']])
     await w.setProps({ readonly: false })
     el.click()
     expect([w.emitted('update:modelValue'), w.attributes('aria-readonly')]).toEqual([[[true]], undefined])

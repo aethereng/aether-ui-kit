@@ -1,5 +1,5 @@
 // @vitest-environment node
-// A Switch mounted live in a browser, slim editable and read-only, and the default pill: the track it draws, the room a
+// A Switch mounted live in a browser, the default slim editable, slim read-only, and the pill: the track it draws, the room a
 // layout gives it, and the target a press lands on. A slim switch's target covers the whole room, edge to edge and no
 // further, at least 24 px each way, and a press at its corner toggles it. See browserPage.ts for why this runs in Chrome.
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -12,9 +12,9 @@ const on = ref(false)
 window.__on = () => on.value
 createApp({
   render: () => h('div', { style: 'padding: 60px; display: flex; flex-direction: column; gap: 30px; align-items: flex-start' }, [
-    h('div', { style: 'display: flex; align-items: center' }, [h(Switch, { class: 'rw', variant: 'slim', 'aria-label': 'rw', modelValue: on.value, 'onUpdate:modelValue': (v) => (on.value = v) })]),
+    h('div', { style: 'display: flex; align-items: center' }, [h(Switch, { class: 'rw', 'aria-label': 'rw', modelValue: on.value, 'onUpdate:modelValue': (v) => (on.value = v) })]),
     h('div', { style: 'display: flex; align-items: center' }, [h(Switch, { class: 'ro', variant: 'slim', 'aria-label': 'ro', modelValue: true, readonly: true })]),
-    h('div', { style: 'display: flex; align-items: center' }, [h(Switch, { class: 'def', 'aria-label': 'def', modelValue: false })]),
+    h('div', { style: 'display: flex; align-items: center' }, [h(Switch, { class: 'pill', variant: 'pill', 'aria-label': 'pill', modelValue: false })]),
   ]),
 }).mount('#app')
 `
@@ -42,7 +42,7 @@ describe('a Switch in a browser: the track it draws and the target a press lands
   beforeAll(async () => {
     ;[looks, pressed] = await withPage(await bundle(ENTRY, 'aether-switch'), async (page) => {
       const out: Record<string, Look> = {}
-      for (const cls of ['rw', 'ro', 'def']) out[cls] = (await page.evaluate(LOOK(cls))) as Look
+      for (const cls of ['rw', 'ro', 'pill']) out[cls] = (await page.evaluate(LOOK(cls))) as Look
       const room = out.rw!.room
       const values: boolean[] = [(await page.evaluate('window.__on()')) as boolean]
       await page.click(room.left + 1, room.top + 1)
@@ -55,8 +55,8 @@ describe('a Switch in a browser: the track it draws and the target a press lands
     })
   }, 90_000)
 
-  it('draws the default pill as the whole room, its track the box a layout gives it', () => {
-    const { track, room } = looks.def!
+  it('draws the pill as the whole room, its track the box a layout gives it', () => {
+    const { track, room } = looks.pill!
     expect([track.width, track.height]).toEqual([room.width, room.height])
     expect([room.width, room.height]).toEqual([38, 22])
   })
@@ -87,7 +87,7 @@ describe('a Switch in a browser: the track it draws and the target a press lands
 
   it('gives a slim switch a target of at least 24 px each way, the room the pill takes in width and 24 px tall', () => {
     for (const cls of ['rw', 'ro']) expect(looks[cls]!.target, cls).toEqual([38, 24])
-    expect(looks.def!.target).toEqual([38, 22])
+    expect(looks.pill!.target).toEqual([38, 22])
   })
 
   it('toggles on a click at a corner of the room, and not on one just past it', () => {

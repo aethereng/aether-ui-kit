@@ -213,7 +213,7 @@ focus ring, the pressed look), which every component needs and no component owns
 | **ChatRefChip** | `controls/chat-ref-chip` | One reference as a chip: the value, its unit and where it came from. A reference that could not be resolved says so. |
 | **Toast** | `controls/toast` | Transient status pill that fades itself out. Controlled: you own the message. |
 | **Player** | `controls/player` | Playback bar: play/pause/replay, scrub, speed, precompute progress, and before the compute a card with its estimate, Start and Cancel. `stepped` walks a result in whole steps with Previous and Next. Unit-agnostic: drives simulation seconds or calendar days. |
-| **Switch** | `controls/switch` | Boolean toggle as a pill switch. One bare input; you own the label. A switch is one setting that acts at once; to tick items in a list, or a choice that waits for an Apply, use a Checkbox. |
+| **Switch** | `controls/switch` | Boolean toggle as a slim switch, or a pill with `variant="pill"`. One bare input; you own the label. A switch is one setting that acts at once; to tick items in a list, or a choice that waits for an Apply, use a Checkbox. |
 | **Checkbox** | `controls/checkbox` | One choice in a list, drawn as a small key: a well when off; when on it stands up and lights, with a dot; a group partly on is dimmed, with a bar. `variant: 'round' \| 'square'` draws a flat ring off and the same light with a check on. A checkbox ticks items in a list, down to 16px in a row, or a choice that waits for an Apply; one setting that acts at once is a Switch. A `role="checkbox"` button holding its label, so it takes no part in a form's submission. Whatever is interactive in the label keeps its own keys and clicks. A button may not hold interactive content, so write "I accept the terms" with a link as a `Checkbox` and a `<label for>` beside it, with the link in the label. |
 | **TextField** | `controls/text-field` | Free text, single- or multi-line via `multiline`. `autogrow` tracks content instead of a fixed row count, live. |
 | **NumberField** | `controls/number-field` | A typed number with its unit inside the box. Gives it on Enter or on leaving the box (or as it is typed, with `commit="typing"`); Escape puts the held number back. `values` gives a set of numbers it takes: the arrows go to the neighbouring member and a number typed to the nearest. |
@@ -248,7 +248,7 @@ have no border to sit inside, and their labels stay exactly where `'above'` puts
 
 | label moves inside | unchanged |
 |---|---|
-| `text` · `textarea` · `number` · `date` · `select` | `range` (a track and a read-out) · `boolean` (a pill switch) · `enum` with `variant: 'buttons'` (a button group) · `reference` and `placement` (the value, read only) |
+| `text` · `textarea` · `number` · `date` · `select` | `range` (a track and a read-out) · `boolean` (a slim switch) · `enum` with `variant: 'buttons'` (a button group) · `reference` and `placement` (the value, read only) |
 
 The label is permanent, not animated: it does not rest in the value's place and rise on focus.
 `placeholder` is a real `FieldDescriptor` field, and the CSS-only floating behaviour needs

@@ -137,14 +137,14 @@ export const COMPONENTS: CompMeta[] = [
     name: 'Switch',
     subpath: '@aether/ui-kit/controls/switch',
     group: 'Forms',
-    blurb: 'Boolean toggle as a pill switch. One bare input; you own the label.',
+    blurb: 'Boolean toggle as a slim switch, or a pill. One bare input; you own the label.',
     detail:
-      'A boolean, drawn as a pill switch. One bare `input[type=checkbox]` with no wrapper and no label of its own: pair it with a `<label for>` so the label can carry whatever the surface needs: a count, a swatch, a second line. A switch is one setting that acts at once; to tick items in a list, or a choice that waits for an Apply, use a Checkbox.',
+      'A boolean, drawn as a slim switch, or as a pill with `variant="pill"`. One bare `input[type=checkbox]` with no wrapper and no label of its own: pair it with a `<label for>` so the label can carry whatever the surface needs: a count, a swatch, a second line. A switch is one setting that acts at once; to tick items in a list, or a choice that waits for an Apply, use a Checkbox.',
     props: [
       { name: 'modelValue', type: 'boolean', note: 'controlled; v-model' },
       { name: 'disabled', type: 'boolean?' },
       { name: 'readonly', type: 'boolean?', note: 'takes no toggle; drawn on the surface inside the read-only edge, undimmed; still focusable' },
-      { name: 'variant', type: "'pill' | 'slim'?", note: "default 'pill'; 'slim' draws a thinner track and knob in a 38 by 24 px room and target" },
+      { name: 'variant', type: "'pill' | 'slim'?", note: "default 'slim': a thin track and knob in a 38 by 24 px room and target; 'pill' draws the full 38 by 22 px track" },
     ],
     emits: [{ name: 'update:modelValue', type: '[value: boolean]' }],
   },

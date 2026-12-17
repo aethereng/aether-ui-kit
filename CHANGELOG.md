@@ -7,10 +7,10 @@ described by their tag messages (`git tag -n`).
 
 ### Added
 
-- Switch takes `variant` (`'pill' | 'slim'`, default `'pill'`). `slim` draws a 32 by 16 px track with a 12 px knob in
+- Switch takes `variant` (`'pill' | 'slim'`, default `'slim'`). `slim` draws a 32 by 16 px track with a 12 px knob in
   a 38 by 24 px room: the pill's width, and the 24 px height WCAG 2.5.8 asks of a pointer target, 2 px taller than the
-  pill's 22. A press anywhere in that room toggles it. Its focus ring follows the drawn track; read-only and disabled keep their looks. Unset, a Switch draws as
-  it did.
+  pill's 22. A press anywhere in that room toggles it. Its focus ring follows the drawn track; read-only and disabled
+  keep their looks. `pill` draws the 38 by 22 px track with an 18 px knob.
 - Checkbox takes `variant` (`'key' | 'round' | 'square'`, default `'key'`). `round` and `square` draw a circle or a
   square box: a flat ring off, in the well's ring colour and at full ink under the pointer, and on the key's light
   without its lift, with a check in the dot's ink drawn along its path. Partly on keeps the key's dimmed light and bar.
@@ -25,6 +25,9 @@ described by their tag messages (`git tag -n`).
 
 ### Changed
 
+- DEFAULT MOVED: a Switch with no `variant` draws slim, a 32 by 16 px track in a 38 by 24 px room, where it drew the
+  38 by 22 px pill. Every host that renders a Switch without a `variant`, PropertyEditor's, RecordField's and
+  RecordTable's switches included, changes look and takes 2 px more height. `variant="pill"` draws the pill as before.
 - A one-line TextField without a suffix or an icon makes no computed values when it mounts; its look, its attributes and
   its mount time as measured are the same.
 

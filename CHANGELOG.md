@@ -3,6 +3,20 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
+## Unreleased
+
+### Changed
+
+- An id may hold single spaces between other characters, as a catalogue designation such as `HE 220 A` does. A store
+  takes such an id when it is offered, opened from a snapshot or built on one; a reference, a verb's input, `model.read`
+  (`box[HE 220 A].Name`), undo and redo reach it, and a record table keys, names, searches, ticks and pastes by it. An
+  id is still refused when it is empty or only spaces, starts or ends with a space, holds two spaces in a row, holds any
+  other whitespace or a control character, holds a reserved character, starts with `#`, or is `__proto__`. The name of
+  a kind, a prefix or a group still holds no space. A control character that is not whitespace, such as U+0007, is
+  refused as well; an id could hold one.
+- `notAnId(id)` names the one reason an id is refused, as in `'HE  220 A' cannot be an id: it holds two spaces in a
+  row`, where it listed every reason an id can be refused.
+
 ## 0.43.1 (2026-12-17)
 
 ### Fixed

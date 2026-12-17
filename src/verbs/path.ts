@@ -59,19 +59,39 @@ export function resolvePath(root: Json, steps: readonly Step[]): Json | undefine
   return at
 }
 
+const CONTROL = /\p{Cc}/u
+
+/** Why text may not be the id of a new entity, in the words of its refusal; null where it may be one. */
+function idFault(id: string): string | null {
+  if (id === '') return 'it is empty'
+  if (id === PROTO_KEY) return `it is named ${PROTO_KEY}`
+  if (id.startsWith('#')) return "it starts with '#'"
+  const chars = [...id]
+  if (chars.some((ch) => CONTROL.test(ch))) return 'it holds a control character'
+  const reserved = chars.find((ch) => ID_RESERVED.has(ch))
+  if (reserved !== undefined) return `it holds the reserved character '${reserved}'`
+  if (chars.some((ch) => ch !== ' ' && ch.trim() === '')) return 'it holds whitespace other than a space'
+  if (id.trim() === '') return 'it holds only spaces'
+  if (id.startsWith(' ') || id.endsWith(' ')) return 'it starts or ends with a space'
+  if (id.includes('  ')) return 'it holds two spaces in a row'
+  return null
+}
+
 /**
- * Whether text may be the id of a new entity: it is not empty, holds no whitespace and no reserved character except the dot,
- * does not start with `#`, and is not the key `__proto__`, which stored content cannot hold (see PROTO_KEY), so an id never
- * sets the prototype of an object that is keyed by it. An id may hold a dot, as v1.2 does: a path reads it inside brackets.
+ * Whether text may be the id of a new entity: it is not empty and not the key `__proto__`, which stored content cannot hold
+ * (see PROTO_KEY), so an id never sets the prototype of an object that is keyed by it; it does not start with `#`; and it
+ * holds no control character and no reserved character except the dot. An id may hold a dot, as v1.2 does: a path reads it
+ * inside brackets. It may hold single spaces between other characters, as HE 220 A does; any other whitespace, a space at
+ * either end, and two spaces in a row are refused, so two ids never differ by spacing a reader cannot see.
  */
 export function isValidId(id: string): boolean {
-  return id !== '' && id !== PROTO_KEY && !id.startsWith('#') && ![...id].some((ch) => ID_RESERVED.has(ch) || ch.trim() === '')
+  return idFault(id) === null
 }
 
-/** Whether text may be the name of a kind, a prefix or a group: an id that holds no dot, since a kind is named as a field of a path. */
+/** Whether text may be the name of a kind, a prefix or a group: an id that holds no dot and no space, since a kind is named as a field of a path. */
 export function isValidName(name: string): boolean {
-  return isValidId(name) && !name.includes('.')
+  return isValidId(name) && !name.includes('.') && !name.includes(' ')
 }
 
-/** The refusal of an id isValidId refuses: what it may not be, in one place for every entry that checks. */
-export const notAnId = (id: string): string => `'${id}' cannot be an id: it is empty, holds a reserved character or whitespace, starts with '#', or is named ${PROTO_KEY}`
+/** The refusal of an id isValidId refuses: the one thing it may not be, in one place for every entry that checks. */
+export const notAnId = (id: string): string => `'${id}' cannot be an id: ${idFault(id) ?? 'it is refused'}`

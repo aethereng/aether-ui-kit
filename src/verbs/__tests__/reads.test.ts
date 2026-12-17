@@ -135,11 +135,11 @@ describe('the path grammar', () => {
     expect(resolvePath(root, parsePath('list[01]')!)).toBeUndefined()
   })
   it('keeps every valid id addressable and refuses an id the grammar could not address', () => {
-    for (const id of ['b1', 'e1234', 'T0_p_top_2_m', 'a-b', 'C15x33.9']) {
+    for (const id of ['b1', 'e1234', 'T0_p_top_2_m', 'a-b', 'C15x33.9', 'a b', 'HE 220 A']) {
       expect({ id, valid: isValidId(id) }).toEqual({ id, valid: true })
       expect(resolvePath({ [id]: 1 }, parsePath(`[${id}]`)!)).toBe(1)
     }
     const tab = String.fromCharCode(9)
-    for (const id of ['', '#x', 'a[b]', 'a{b}', 'a~b', 'a b', `a${tab}b`]) expect({ id: JSON.stringify(id), valid: isValidId(id) }).toEqual({ id: JSON.stringify(id), valid: false })
+    for (const id of ['', '#x', 'a[b]', 'a{b}', 'a~b', ' a', 'a ', 'a  b', `a${tab}b`]) expect({ id: JSON.stringify(id), valid: isValidId(id) }).toEqual({ id: JSON.stringify(id), valid: false })
   })
 })

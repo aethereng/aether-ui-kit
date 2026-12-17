@@ -256,9 +256,9 @@ describe('minting', () => {
     expect(r.ok && r.records[0]?.id).toBe('b5')
     expect(store.run([create('b', 1, 1, 'x')], person).ok && store.ids('box')).toEqual(['b5', 'b6'])
   })
-  it('refuses an offered id with a reserved character, whitespace or a leading hash', () => {
+  it('refuses an offered id with a reserved character, a space at an end or a leading hash', () => {
     const store = createStore(toyRegistry())
-    for (const id of ['a~b', 'a[1]', 'a b', '#a', '']) {
+    for (const id of ['a~b', 'a[1]', 'a ', '#a', '']) {
       const r = store.run([{ verb: 'box.create', input: { name: 'a', w: 1, h: 1, id } }], { actor: 'person', allowOfferedIds: true })
       expect(r.ok, `id '${id}'`).toBe(false)
     }

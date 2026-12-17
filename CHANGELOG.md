@@ -40,6 +40,10 @@ described by their tag messages (`git tag -n`).
   did so only when the slot's first element carried `aria-expanded`, so a menu button wrapped in a span of the host's
   kept its tip over the open menu on hover and on focus. Any element of the slot that carries `aria-expanded="true"`
   counts, so an open tree or combobox inside a group a Tooltip wraps keeps the tip down for the whole group.
+- A Tooltip describes the control in its slot where the host wraps it, such as a Button inside a span, and its surface
+  is anchored there: `aria-describedby` and the anchor name go on the slot's first element that takes focus, or else on
+  the first element inside it that does. They went on the slot's first element, so a Button wrapped in a span was read
+  with no description and the tip was anchored to the span.
 - A Tooltip opens on none of the focus a popup hands back to its trigger as it closes, such as a Menu's after Escape or
   a pick; the next focus the trigger takes opens it. It opened there, over what the pick had just done. The focus may
   come before the trigger's `aria-expanded` clears or after it in the same task, in Vue's next tick or a promise

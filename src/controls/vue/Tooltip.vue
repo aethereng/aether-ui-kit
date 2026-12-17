@@ -339,8 +339,18 @@ function place() {
  * And it is set only when the tooltip says something the accessible name does not. Half the real
  * call sites are label restatements on icon buttons ("Fit view" on a button already labelled "Fit
  * view"), where a description would make a screen reader read the same words twice. */
+const FOCUSABLE =
+  'button, a[href], input, select, textarea, summary, [role="button"], [role="link"], [contenteditable], [tabindex]:not([tabindex="-1"])'
+/** The element the tip describes and anchors to: the slot's first element where it can take focus, else the first
+ *  element inside it that can, such as a button the caller wraps in a span, else the slot's first element. */
+function describedTrigger(): HTMLElement | null {
+  const first = anchor.value?.firstElementChild as HTMLElement | null
+  if (!first || first.matches(FOCUSABLE)) return first
+  return first.querySelector<HTMLElement>(FOCUSABLE) ?? first
+}
+
 function wireTrigger() {
-  const trigger = anchor.value?.firstElementChild as HTMLElement | null
+  const trigger = describedTrigger()
   if (!trigger) return
   const name = (trigger.getAttribute('aria-label') || trigger.textContent || '').trim()
   const restatesName = name.toLowerCase() === props.text.trim().toLowerCase()
@@ -363,7 +373,7 @@ onUpdated(() => {
    shows, so a trigger the slot has replaced since is the one named, and a tip never shown names none:
    every named anchor is one more the browser tracks through each layout. */
 function nameAnchor() {
-  const trigger = anchor.value?.firstElementChild as HTMLElement | null
+  const trigger = describedTrigger()
   if (supportsAnchor && trigger) addAnchorName(trigger, anchorName)
 }
 

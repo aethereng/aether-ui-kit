@@ -3,6 +3,14 @@
 A release is a tag, and a tag is never moved. Each entry names what a consumer of that tag sees. Releases before 0.28.0 are
 described by their tag messages (`git tag -n`).
 
+## 0.43.1 (2026-12-17)
+
+### Fixed
+
+- A Tooltip that keyboard focus opened stays open when the pointer leaves its trigger, for as long as focus stays
+  there; Escape, or focus moving on, hides it. A pointer leaving hid it, and so did a trigger moving out from under a
+  resting pointer as the page laid out again. A tip the pointer opened still hides when the pointer leaves.
+
 ## 0.43.0 (2026-12-17)
 
 ### Added

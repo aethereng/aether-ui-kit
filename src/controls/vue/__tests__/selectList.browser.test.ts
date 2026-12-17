@@ -335,12 +335,20 @@ describe('a Select drawn: the width of its open panel, and its closed field', ()
   }
   const MOVED = ['into the gutter', 'short of the gutter']
   let seeded: Record<string, Record<string, Read>>
+  /** The width of the moved case's long option, its words drawn at 16 px in the page's own font and in each font a seed
+   *  sets, read in Chrome. A machine can resolve both families to one installed face. */
+  let fontWidths: { own: number; set: Record<string, number> }
   beforeAll(async () => {
     await withChrome(async (chrome) => {
       ;({ supported, read, closed: closed! } = await widths(chrome, await page()))
       ;({ read: scrolled } = await widths(chrome, await page({ scrollbar: true })))
       seeded = {}
       for (const [seed, { width, font }] of Object.entries(SEEDS)) seeded[seed] = (await widths(chrome, await page({ only: MOVED, font }), { width })).read
+      const measure = (family: string) =>
+        `(() => { const c = document.createElement('canvas').getContext('2d'); c.font = '16px ' + ${JSON.stringify(family)}; return c.measureText(${JSON.stringify(CASES['into the gutter']!.options[1])}).width })()`
+      const fonts = [...new Set(Object.values(SEEDS).flatMap((s) => (s.font ? [s.font] : [])))]
+      fontWidths = { own: (await chrome.evaluate(measure(read['into the gutter']!.font))) as number, set: {} }
+      for (const f of fonts) fontWidths.set[f] = (await chrome.evaluate(measure(f))) as number
     })
   }, 150_000)
 
@@ -476,15 +484,23 @@ describe('a Select drawn: the width of its open panel, and its closed field', ()
       const cases = seeded[seed]!
       expect(Object.keys(cases), seed).toEqual(MOVED)
       const r = cases['into the gutter']!
-      // the seed took: the viewport is the width set, or the field's text is in the font set and its list another width
+      // the seed took: the viewport is the width set, or the field's text is in the font set
       if (width) expect(r.viewport, `${seed}: the viewport set`).toBe(width)
       else expect(r.viewport, `${seed}: the window's own viewport, not a width set for a page before it`).toBe(own.viewport)
-      if (font) {
-        expect(r.font, `${seed}: the font set`).toBe(font)
-        expect(Math.abs(r.panel.width - own.panel.width), `${seed}: a list of another width than the page's own font gives`).toBeGreaterThan(1)
-      }
+      if (font) expect(r.font, `${seed}: the font set`).toBe(font)
       intoTheGutter(r, seed)
       shortOfTheGutter(cases['short of the gutter']!, seed)
+    }
+  })
+
+  it('draws the list of a seed that sets a font another width than the page\'s own font gives, where the two fonts differ', (ctx) => {
+    const same = Object.entries(fontWidths.set).filter(([, w]) => Math.abs(w - fontWidths.own) <= 1).map(([f]) => f)
+    if (same.length) ctx.skip(`precondition unmet: ${same.join(', ')} measures as the page's own font on this machine (${fontWidths.own.toFixed(2)} px)`)
+    const own = read['into the gutter']!
+    for (const [seed, { font }] of Object.entries(SEEDS)) {
+      if (!font) continue
+      const r = seeded[seed]!['into the gutter']!
+      expect(Math.abs(r.panel.width - own.panel.width), `${seed}: a list of another width than the page's own font gives`).toBeGreaterThan(1)
     }
   })
 
